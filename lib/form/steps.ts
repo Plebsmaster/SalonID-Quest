@@ -344,10 +344,19 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     id: 'icon-choice',
     key: 'iconChoice',
     title: 'Icoon Keuze',
-    componentFile: 'Slide9.tsx',
+    componentFile: 'ConsolidatedSlide9.tsx', // Use consolidated version
     showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
-    nextStep: (formData: Partial<FormData>): string => 'icon-selection',
+    nextStep: (formData: Partial<FormData>): string => {
+      // Handle navigation based on icon choice
+      if (formData.icoonJaNee === 'met-icoon') {
+        return 'icon-selection'
+      } else if (formData.icoonJaNee === 'zonder-icoon') {
+        return 'slide21'  // According to doc, should go to slide21
+      }
+      // Fallback to next logical step
+      return 'icon-selection'
+    },
   }],
   
   ['icon-selection', {
@@ -355,10 +364,13 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'iconSelection',
     title: 'Icoon Selectie',
     schema: iconSelectionSchema,
-    componentFile: 'Slide10.tsx',
+    componentFile: 'ConsolidatedSlide10.tsx', // Use consolidated version
     showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
-    nextStep: (formData: Partial<FormData>): string => 'ingredients',
+    nextStep: (formData: Partial<FormData>): string => {
+      // After icon selection, always go to slide21 according to doc
+      return 'slide21'
+    },
   }],
   
   // Additional Slides
@@ -416,11 +428,17 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide19Icon',
     title: 'Icoon Keuze (Slide 19)',
     schema: slide19IconSchema,
-    componentFile: 'Slide19.tsx',
+    componentFile: 'ConsolidatedSlide19.tsx', // Use consolidated version
     showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
-      // Conditional navigation based on icon choice
+      // Check if dynamic navigation was set by migrated component
+      if ((formData as any).__nextSlide) {
+        const next = (formData as any).__nextSlide
+        delete (formData as any).__nextSlide
+        return next
+      }
+      // Legacy navigation logic
       if (formData.icoonJaNee === 'met-icoon') {
         return 'slide20'
       } else if (formData.icoonJaNee === 'zonder-icoon') {
@@ -435,10 +453,19 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'iconChoice',
     title: 'Icoon Selectie (Slide 20)',
     schema: iconChoiceSchema,
-    componentFile: 'Slide20.tsx',
+    componentFile: 'ConsolidatedSlide20.tsx', // Use consolidated version
     showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
-    nextStep: (formData: Partial<FormData>): string => 'slide21',
+    nextStep: (formData: Partial<FormData>): string => {
+      // Check if dynamic navigation was set by migrated component
+      if ((formData as any).__nextSlide) {
+        const next = (formData as any).__nextSlide
+        delete (formData as any).__nextSlide
+        return next
+      }
+      // Legacy navigation
+      return 'slide21'
+    },
   }],
 
   ['slide21', {

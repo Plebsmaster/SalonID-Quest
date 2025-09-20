@@ -1,0 +1,1777 @@
+/**
+ * DEFINITIEVE SLIDE NAVIGATION & DATABASE STRUCTURE
+ * Ready for AI/Replit implementation
+ */
+
+Slide1.tsx
+// Navigation only - no database storage
+const handleNext = () => {
+  navigateToSlide('Slide2');
+};
+
+Slide2.tsx
+// No database storage for this slide
+const answers = [
+  { text: 'Elegant', nextSlide: 'Slide3' },
+  { text: 'Modern', nextSlide: 'Slide11' }
+];
+// Database: NONE
+
+Slide3.tsx
+const answers = [
+  { text: 'Elegant 1', nextSlide: 'Slide4', dbValue: null },
+  { text: 'Elegant 2', nextSlide: 'Slide5', dbValue: null },
+  { text: 'Elegant 3', nextSlide: 'Slide7', dbValue: 'Elegant 3.' },
+  { text: 'Elegant 4', nextSlide: 'Slide6', dbValue: 'Elegant 4.' },
+  { text: 'Elegant 5', nextSlide: 'Slide6', dbValue: 'Elegant 5.' }
+];
+// Database column: 'Template'
+// Only store dbValue when it's not null
+const handleAnswer = (answer) => {
+  if (answer.dbValue) {
+    updateDatabase('Template', answer.dbValue);
+  }
+  navigateToSlide(answer.nextSlide);
+};
+
+Slide4.tsx
+const answers = [
+  { 
+    text: 'Uitlijning links', 
+    nextSlide: 'Slide6', 
+    dbValue: 'Elegant 1.1' 
+  },
+  { 
+    text: 'Uitlijning midden', 
+    nextSlide: 'Slide6', 
+    dbValue: 'Elegant 1.2' 
+  }
+];
+// Database column: 'Template'
+const handleAnswer = (answer) => {
+  updateDatabase('Template', answer.dbValue);
+  navigateToSlide(answer.nextSlide);
+};
+Slide5.tsx
+const answers = [
+  { 
+    text: 'Uitlijning links', 
+    nextSlide: 'Slide6', 
+    dbValue: 'Elegant 2.1' 
+  },
+  { 
+    text: 'Uitlijning midden', 
+    nextSlide: 'Slide6', 
+    dbValue: 'Elegant 2.2' 
+  }
+];
+// Database column: 'Template'
+const handleAnswer = (answer) => {
+  updateDatabase('Template', answer.dbValue);
+  navigateToSlide(answer.nextSlide);
+};
+
+Slide6.tsx
+const answers = [
+  { 
+    text: 'Zwart', 
+    nextSlide: 'Slide9', 
+    dbValue: 'Zwart' 
+  },
+  { 
+    text: 'Kleur', 
+    nextSlide: 'Slide8', 
+    dbValue: 'Kleur' 
+  }
+];
+// Database column: 'Kleur/Zwart/Wit'
+const handleAnswer = (answer) => {
+  updateDatabase('Kleur/Zwart/Wit', answer.dbValue);
+  navigateToSlide(answer.nextSlide);
+};
+
+Slide7.tsx
+const answers = [
+  { 
+    text: 'Zwart', 
+    nextSlide: 'Slide9', 
+    dbValue: 'Zwart' 
+  },
+  { 
+    text: 'Kleur', 
+    nextSlide: 'Slide8', 
+    dbValue: 'Kleur' 
+  },
+  { 
+    text: 'Wit', 
+    nextSlide: 'Slide9', 
+    dbValue: 'Wit' 
+  }
+];
+// Database column: 'Kleur/Zwart/Wit'
+const handleAnswer = (answer) => {
+  updateDatabase('Kleur/Zwart/Wit', answer.dbValue);
+  navigateToSlide(answer.nextSlide);
+};
+Slide8.tsx
+Voor elk product moet een kolom aangemaakt worden in de database (dus “Kleur no Yellow shampoo”, “Kleur Repair shampoo”) En daar moet de pantoon kleur naar gestuurd worden. (Samen checken). 
+
+Na slide8.tsx ga je altijd naar slide9.tsx
+
+Slide9.tsx
+const answers = [
+  { 
+    text: 'Met icoon', 
+    nextSlide: 'Slide10', 
+    dbValue: 'Met icoon' 
+  },
+  { 
+    text: 'Zonder icoon', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Zonder icoon' 
+  }
+];
+// Database column: 'Icoon ja/nee'
+const handleAnswer = (answer) => {
+  updateDatabase('Icoon ja/nee', answer.dbValue);
+  navigateToSlide(answer.nextSlide);
+};
+
+
+Slide10.tsx
+
+const answers = [
+  { 
+    text: 'Icoon 16', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 16' 
+  },
+  { 
+    text: 'Icoon 17', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 17' 
+  },
+  { 
+    text: 'Icoon 18', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 18' 
+  },
+  { 
+    text: 'Icoon 19', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 19' 
+  },
+  { 
+    text: 'Icoon 20', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 20' 
+  },
+  { 
+    text: 'Icoon 21', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 21' 
+  },
+  { 
+    text: 'Icoon 22', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 22' 
+  },
+  { 
+    text: 'Icoon 23', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 23' 
+  }
+];
+// Database column: 'Icoon'
+const handleAnswer = (answer) => {
+  updateDatabase('Icoon', answer.dbValue);
+  navigateToSlide(answer.nextSlide);
+};
+
+Slide11.tsx
+const answers = [
+  { text: 'Modern 1', nextSlide: 'Slide12', dbValue: null },
+  { text: 'Modern 2', nextSlide: 'Slide13', dbValue: null },
+  { text: 'Modern 3', nextSlide: 'Slide14', dbValue: null  },
+  { text: 'Modern 4', nextSlide: 'Slide16', dbValue: 'Modern 4.' },
+  { text: 'Modern 5', nextSlide: 'Slide16', dbValue: 'Modern 5.' },
+  { text: 'Modern 6', nextSlide: 'Slide15', dbValue: null }
+];
+// Database column: 'Template'
+// Only store dbValue when it's not null
+const handleAnswer = (answer) => {
+  if (answer.dbValue) {
+    updateDatabase('Template', answer.dbValue);
+  }
+  navigateToSlide(answer.nextSlide);
+};
+
+Slide12.tsx
+const answers = [
+  { 
+    text: 'Uitlijning links', 
+    nextSlide: 'Slide16', 
+    dbValue: 'Modern 1.1' 
+  },
+  { 
+    text: 'Uitlijning midden', 
+    nextSlide: 'Slide16', 
+    dbValue: 'Modern 1.2' 
+  }
+];
+// Database column: 'Template'
+const handleAnswer = (answer) => {
+  updateDatabase('Template', answer.dbValue);
+  navigateToSlide(answer.nextSlide);
+};
+
+Slide13.tsx
+const answers = [
+  { 
+    text: 'Uitlijning links', 
+    nextSlide: 'Slide16', 
+    dbValue: 'Modern 2.1' 
+  },
+  { 
+    text: 'Uitlijning midden', 
+    nextSlide: 'Slide16', 
+    dbValue: 'Modern 2.2' 
+  }
+];
+// Database column: 'Template'
+const handleAnswer = (answer) => {
+  updateDatabase('Template', answer.dbValue);
+  navigateToSlide(answer.nextSlide);};
+
+
+Slide14.tsx
+
+const answers = [
+  { 
+    text: ‘Vlak ronding', 
+    nextSlide: 'Slide17', 
+    dbValue: 'Modern 3.1' 
+  },
+  { 
+    text: 'Vlak vierkant', 
+    nextSlide: 'Slide17', 
+    dbValue: 'Modern 3.2' 
+  }
+];
+// Database column: 'Template'
+const handleAnswer = (answer) => {
+  updateDatabase('Template', answer.dbValue);
+  navigateToSlide(answer.nextSlide);};
+
+Slide15.tsx
+const answers = [
+  { 
+    text: 'Uitlijning links', 
+    nextSlide: 'Slide16', 
+    dbValue: 'Modern 6.1' 
+  },
+  { 
+    text: 'Uitlijning midden', 
+    nextSlide: 'Slide16', 
+    dbValue: 'Modern 6.2' 
+  }
+];
+// Database column: 'Template'
+const handleAnswer = (answer) => {
+  updateDatabase('Template', answer.dbValue);
+  navigateToSlide(answer.nextSlide);};
+
+
+Slide16.tsx
+const answers = [
+  { 
+    text: 'Zwart', 
+    nextSlide: 'Slide19', 
+    dbValue: 'Zwart' 
+  },
+  { 
+    text: 'Kleur', 
+    nextSlide: 'Slide18', 
+    dbValue: 'Kleur' 
+  }
+];
+// Database column: 'Kleur/Zwart/Wit'
+const handleAnswer = (answer) => {
+  updateDatabase('Kleur/Zwart/Wit', answer.dbValue);
+  navigateToSlide(answer.nextSlide);
+};
+
+Slide17.tsx
+const answers = [
+  { 
+    text: 'Zwart', 
+    nextSlide: 'Slide19', 
+    dbValue: 'Zwart' 
+  },
+  { 
+    text: 'Kleur', 
+    nextSlide: 'Slide18', 
+    dbValue: 'Kleur' 
+  },
+  { 
+    text: 'Wit', 
+    nextSlide: 'Slide19', 
+    dbValue: 'Wit' 
+  }
+];
+// Database column: 'Kleur/Zwart/Wit'
+const handleAnswer = (answer) => {
+  updateDatabase('Kleur/Zwart/Wit', answer.dbValue);
+  navigateToSlide(answer.nextSlide);
+};
+Slide18.tsx
+Voor elk product moet een kolom aangemaakt worden in de database (dus “Kleur no Yellow shampoo”, “Kleur Repair shampoo”) En daar moet de pantoon kleur naar gestuurd worden. (Samen checken). 
+
+Na slide18.tsx ga je altijd naar slide19.tsx
+
+Slide19.tsx
+const answers = [
+  { 
+    text: 'Met icoon', 
+    nextSlide: 'Slide20', 
+    dbValue: 'Met icoon' 
+  },
+  { 
+    text: 'Zonder icoon', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Zonder icoon' 
+  }
+];
+// Database column: 'Icoon ja/nee'
+const handleAnswer = (answer) => {
+  updateDatabase('Icoon ja/nee', answer.dbValue);
+  navigateToSlide(answer.nextSlide);
+};
+
+
+Slide20.tsx
+
+const answers = [
+  { 
+    text: 'Icoon 1', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 1' 
+  },
+  { 
+    text: 'Icoon 2', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 2' 
+  },
+  { 
+    text: 'Icoon 3', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 3' 
+  },
+  { 
+    text: 'Icoon 4', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 4' 
+  },
+  { 
+    text: 'Icoon 5', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 5' 
+  },
+  { 
+    text: 'Icoon 6', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 6' 
+  },
+  { 
+    text: 'Icoon 7', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 7' 
+  },
+  { 
+    text: 'Icoon 8', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 8' 
+  },
+  { 
+    text: 'Icoon 9', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 9' 
+  },
+  { 
+    text: 'Icoon 10', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 10' 
+  },
+  { 
+    text: 'Icoon 11', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 11' 
+  },
+  { 
+    text: 'Icoon 12', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 12' 
+  },
+  { 
+    text: 'Icoon 13', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 13' 
+  },
+  { 
+    text: 'Icoon 14', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 14' 
+  },
+  { 
+    text: 'Icoon 15', 
+    nextSlide: 'Slide21', 
+    dbValue: 'Icoon 15' 
+  }
+];
+// Database column: 'Icoon'
+const handleAnswer = (answer) => {
+  updateDatabase('Icoon', answer.dbValue);
+  navigateToSlide(answer.nextSlide);
+};
+
+Slide21.tsx
+const answers = [
+  { 
+    text: 'Keuze door SalonID', 
+    nextSlide: 'Slide29', 
+    dbValue: 'SalonID',
+    // When this option is selected, auto-fill these database columns:
+    autoFillData: {
+      'Naam No Yellow Shampoo': '"1. No Yellow Shampoo"',
+      'Naam No Yellow Conditioner': '"1. No Yellow Conditioner"', 
+      'Naam Repair Shampoo': '"1. Repair Shampoo"',
+      'Naam Repair Conditioner': '"1. Repair Conditioner"',
+      'Naam Color Shampoo': '"1. Color Shampoo"',
+      'Naam Color Conditioner': '"1. Color Conditioner"',
+      'Naam Haarlak': '"1. Strong Hairspray"',
+      'Naam Mousse': '"1. Volume Mousse"',
+      'Naam Droogshampoo': '"1. Dry Shampoo"',
+      'Naam Repair Mask': '"1. Repair Mask"',
+      'Naam Color Mask': '"1. Color Mask"',
+      'Naam Curly Girl Shampoo': '"1. Curly Girl Shampoo"',
+      'Naam Curly Girl Conditioner': '"1. Curly Girl Conditioner"',
+      'Naam Curly Girl Mask': '"1. Curly Girl Mask"',
+      'Naam Gel': '"1. Volume Gel"',
+      'Naam Clay Paste': '"1. Matte Texture Paste"',
+      'Naam Fiber Paste': '"1. Shaping Fiber"',
+      'Naam Cream Paste': '"1. Styling Cream"',
+      'Naam Mannen Shampoo': '"1. Strong Men Shampoo"',
+      'Naam Haarserum': '"1. Keratin Haarserum"'
+    }
+  },
+  { 
+    text: 'Ik bepaal zelf', 
+    nextSlide: 'Slide22', 
+    dbValue: null 
+  }
+];
+// Database column: Multiple columns when SalonID selected, none when self-selected
+const handleAnswer = (answer) => {
+  if (answer.autoFillData) {
+    // Fill multiple database columns at once for SalonID choice
+    Object.entries(answer.autoFillData).forEach(([column, value]) => {
+      updateDatabase(column, value);
+    });
+  }
+  // No database storage for 'Ik bepaal zelf' - data will be filled later
+  navigateToSlide(answer.nextSlide);
+};
+
+
+Slide22.tsx
+
+// No Yellow Shampoo section
+const noYellowShampooAnswers = [
+  { text: '1. "No Yellow Shampoo"', dbValue: '"1. No Yellow Shampoo"' },
+  { text: '2. "Anti-Yellow Shampoo"', dbValue: '"2. Anti-Yellow Shampoo"' },
+  { text: '3. "Goodbye Yellow Shampoo"', dbValue: '"3. Goodbye Yellow Shampoo"' },
+  { text: '4. "Silver Shampoo"', dbValue: '"4. Silver Shampoo"' },
+  { text: '5. "Cool Blonde Shampoo"', dbValue: '"5. Cool Blonde Shampoo"' }
+];
+
+// No Yellow Conditioner section  
+const noYellowConditionerAnswers = [
+  { text: '1. "No Yellow Conditioner"', dbValue: '"1. No Yellow Conditioner"' },
+  { text: '2. "Anti-Yellow Conditioner"', dbValue: '"2. Anti-Yellow Conditioner"' },
+  { text: '3. "Goodbye Yellow Conditioner"', dbValue: '"3. Goodbye Yellow Conditioner"' },
+  { text: '4. "Silver Conditioner"', dbValue: '"4. Silver Conditioner"' },
+  { text: '5. "Cool Blonde Conditioner"', dbValue: '"5. Cool Blonde Conditioner"' }
+];
+
+// Database columns: 'Naam No Yellow Shampoo' and 'Naam No Yellow Conditioner'
+// Default selections: option 1 for both (as shown with black dots)
+// Next slide: Slide23 after both selections made
+const handleShampooSelection = (answer) => {
+  updateDatabase('Naam No Yellow Shampoo', answer.dbValue);
+};
+
+const handleConditionerSelection = (answer) => {
+  updateDatabase('Naam No Yellow Conditioner', answer.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after both products selected
+  navigateToSlide('Slide23');
+};
+
+
+
+Slide23.tsx
+
+// Repair Shampoo section
+const repairShampooAnswers = [
+  { text: '1. "Repair Shampoo"', dbValue: '"1. Repair Shampoo"' },
+  { text: '2. "Deep Care Shampoo"', dbValue: '"2. Deep Care Shampoo"' },
+  { text: '3. "Reconstruct Shampoo"', dbValue: '"3. Reconstruct Shampoo"' },
+  { text: '4. "Moisturizing Shampoo"', dbValue: '"4. Moisturizing Shampoo"' },
+  { text: '5. "Intense Hydrate Shampoo"', dbValue: '"5. Intense Hydrate Shampoo"' }
+];
+
+// Repair Conditioner section  
+const repairConditionerAnswers = [
+  { text: '1. "Repair Conditioner"', dbValue: '"1. Repair Conditioner"' },
+  { text: '2. "Deep Care Conditioner"', dbValue: '"2. Deep Care Conditioner"' },
+  { text: '3. "Reconstruct Conditioner"', dbValue: '"3. Reconstruct Conditioner"' },
+  { text: '4. "Moisturizing Conditioner"', dbValue: '"4. Moisturizing Conditioner"' },
+  { text: '5. "Intense Hydrate Conditioner"', dbValue: '"5. Intense Hydrate Conditioner"' }
+];
+
+// Repair Mask section
+const repairMaskAnswers = [
+  { text: '1. "Repair Mask"', dbValue: '"1. Repair Mask"' },
+  { text: '2. "Deep Care Mask"', dbValue: '"2. Deep Care Mask"' },
+  { text: '3. "Reconstruct Mask"', dbValue: '"3. Reconstruct Mask"' },
+  { text: '4. "Moisturizing Mask"', dbValue: '"4. Moisturizing Mask"' },
+  { text: '5. "Intense Hydrate Mask"', dbValue: '"5. Intense Hydrate Mask"' }
+];
+
+// Database columns: 'Naam Repair Shampoo', 'Naam Repair Conditioner', 'Naam Repair Mask'
+// Default selections: option 1 for all three (as shown with black dots)
+// Next slide: Slide24 after all selections made
+const handleRepairShampooSelection = (answer) => {
+  updateDatabase('Naam Repair Shampoo', answer.dbValue);
+};
+
+const handleRepairConditionerSelection = (answer) => {
+  updateDatabase('Naam Repair Conditioner', answer.dbValue);
+};
+
+const handleRepairMaskSelection = (answer) => {
+  updateDatabase('Naam Repair Mask', answer.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after all three products selected
+  navigateToSlide('Slide24');
+};
+
+
+Slide24.tsx
+
+// Color Shampoo section
+const colorShampooAnswers = [
+  { text: '1. "Color Shampoo"', dbValue: '"1. Color Shampoo"' },
+  { text: '2. "Color Protect Shampoo"', dbValue: '"2. Color Protect Shampoo"' },
+  { text: '3. "Color Brilliance Shampoo"', dbValue: '"3. Color Brilliance Shampoo"' },
+  { text: '4. "Vibrant Color Shampoo"', dbValue: '"4. Vibrant Color Shampoo"' },
+  { text: '5. "Color Shine Shampoo"', dbValue: '"5. Color Shine Shampoo"' }
+];
+
+// Color Conditioner section  
+const colorConditionerAnswers = [
+  { text: '1. "Color Conditioner"', dbValue: '"1. Color Conditioner"' },
+  { text: '2. "Color Protect Conditioner"', dbValue: '"2. Color Protect Conditioner"' },
+  { text: '3. "Color Brilliance Conditioner"', dbValue: '"3. Color Brilliance Conditioner"' },
+  { text: '4. "Vibrant Color Conditioner"', dbValue: '"4. Vibrant Color Conditioner"' },
+  { text: '5. "Color Shine Conditioner"', dbValue: '"5. Color Shine Conditioner"' }
+];
+
+// Color Mask section
+const colorMaskAnswers = [
+  { text: '1. "Color Mask"', dbValue: '"1. Color Mask"' },
+  { text: '2. "Color Protect Mask"', dbValue: '"2. Color Protect Mask"' },
+  { text: '3. "Color Brilliance Mask"', dbValue: '"3. Color Brilliance Mask"' },
+  { text: '4. "Vibrant Color Mask"', dbValue: '"4. Vibrant Color Mask"' },
+  { text: '5. "Color Shine Mask"', dbValue: '"5. Color Shine Mask"' }
+];
+
+// Database columns: 'Naam Color Shampoo', 'Naam Color Conditioner', 'Naam Color Mask'
+// Default selections: option 1 for all three (as shown with black dots)
+// Next slide: Slide25 after all selections made
+const handleColorShampooSelection = (answer) => {
+  updateDatabase('Naam Color Shampoo', answer.dbValue);
+};
+
+const handleColorConditionerSelection = (answer) => {
+  updateDatabase('Naam Color Conditioner', answer.dbValue);
+};
+
+const handleColorMaskSelection = (answer) => {
+  updateDatabase('Naam Color Mask', answer.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after all three products selected
+  navigateToSlide('Slide25');
+};
+
+Slide25.tsx
+
+// Curly Girl Shampoo section
+const curlyGirlShampooAnswers = [
+  { text: '1. "Curly Girl Shampoo"', dbValue: '"1. Curly Girl Shampoo"' },
+  { text: '2. "Curly Care Shampoo"', dbValue: '"2. Curly Care Shampoo"' },
+  { text: '3. "Curly Balance Shampoo"', dbValue: '"3. Curly Balance Shampoo"' },
+  { text: '4. "Curl Control Shampoo"', dbValue: '"4. Curl Control Shampoo"' },
+  { text: '5. "Curl Hydrate Shampoo"', dbValue: '"5. Curl Hydrate Shampoo"' }
+];
+
+// Curly Girl Conditioner section  
+const curlyGirlConditionerAnswers = [
+  { text: '1. "Curly Girl Conditioner"', dbValue: '"1. Curly Girl Conditioner"' },
+  { text: '2. "Curly Care Conditioner"', dbValue: '"2. Curly Care Conditioner"' },
+  { text: '3. "Curly Balance Conditioner"', dbValue: '"3. Curly Balance Conditioner"' },
+  { text: '4. "Curl Control Conditioner"', dbValue: '"4. Curl Control Conditioner"' },
+  { text: '5. "Curl Hydrate Conditioner"', dbValue: '"5. Curl Hydrate Conditioner"' }
+];
+
+// Curly Girl Mask section
+const curlyGirlMaskAnswers = [
+  { text: '1. "Curly Girl Mask"', dbValue: '"1. Curly Girl Mask"' },
+  { text: '2. "Curly Care Mask"', dbValue: '"2. Curly Care Mask"' },
+  { text: '3. "Curly Balance Mask"', dbValue: '"3. Curly Balance Mask"' },
+  { text: '4. "Curl Control Mask"', dbValue: '"4. Curl Control Mask"' },
+  { text: '5. "Curl Hydrate Mask"', dbValue: '"5. Curl Hydrate Mask"' }
+];
+
+// Database columns: 'Naam Curly Girl Shampoo', 'Naam Curly Girl Conditioner', 'Naam Curly Girl Mask'
+// Default selections: option 1 for all three (as shown with black dots)
+// Next slide: Slide26 after all selections made
+const handleCurlyGirlShampooSelection = (answer) => {
+  updateDatabase('Naam Curly Girl Shampoo', answer.dbValue);
+};
+
+const handleCurlyGirlConditionerSelection = (answer) => {
+  updateDatabase('Naam Curly Girl Conditioner', answer.dbValue);
+};
+
+const handleCurlyGirlMaskSelection = (answer) => {
+  updateDatabase('Naam Curly Girl Mask', answer.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after all three products selected
+  navigateToSlide('Slide26');
+};
+
+
+Slide26.tsx
+
+
+
+
+// Mannen Shampoo section
+const mannenShampooAnswers = [
+  { text: '1. "Strong Men Shampoo"', dbValue: '"1. Strong Men Shampoo"' },
+  { text: '2. "Daily Men Shampoo"', dbValue: '"2. Daily Men Shampoo"' },
+  { text: '3. "Pure Men Shampoo"', dbValue: '"3. Pure Men Shampoo"' },
+  { text: '4. "Urban Men Shampoo"', dbValue: '"4. Urban Men Shampoo"' },
+  { text: '5. "Gentlemen\'s Shampoo"', dbValue: '"5. Gentlemen\'s Shampoo"' }
+];
+
+// Database column: 'Naam Mannen Shampoo'
+// Default selection: option 1 (as shown with black dot)
+// Next slide: Slide27 after selection made
+const handleMannenShampooSelection = (answer) => {
+  updateDatabase('Naam Mannen Shampoo', answer.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after selection made
+  navigateToSlide('Slide27');
+};
+Slide27.tsx
+// Haarserum section
+const haarseurumAnswers = [
+  { text: '1. "Keratin Haarserum"', dbValue: '"1. Keratin Haarserum"' },
+  { text: '2. "Argan Haarserum"', dbValue: '"2. Argan Haarserum"' },
+  { text: '3. "Elixir Haarserum"', dbValue: '"3. Elixir Haarserum"' },
+  { text: '4. "Silk & Shine Haarserum"', dbValue: '"4. Silk & Shine Haarserum"' },
+  { text: '5. "Crystal Care Haarserum"', dbValue: '"5. Crystal Care Haarserum"' }
+];
+
+// Database column: 'Naam Haarserum'
+// Default selection: option 1 (as shown with black dot)
+// Next slide: Slide28 after selection made
+const handleHaarseurumSelection = (answer) => {
+  updateDatabase('Naam Haarserum', answer.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after selection made
+  navigateToSlide('Slide28');
+};
+
+Slide28.tsx
+/ Haarspray section
+const haarsprayAnswers = [
+  { text: '1. "Strong Hairspray"', dbValue: '"1. Strong Hairspray"' },
+  { text: '2. "Strong Fix Hairspray"', dbValue: '"2. Strong Fix Hairspray"' },
+  { text: '3. "Extreme Hold Hairspray"', dbValue: '"3. Extreme Hold Hairspray"' },
+  { text: '4. "Fix It Spray"', dbValue: '"4. Fix It Spray"' },
+  { text: '5. "Flexible Hold Hairspray"', dbValue: '"5. Flexible Hold Hairspray"' }
+];
+
+// Mousse section  
+const mousseAnswers = [
+  { text: '1. "Volume Mousse"', dbValue: '"1. Volume Mousse"' },
+  { text: '2. "Full Body Mousse"', dbValue: '"2. Full Body Mousse"' },
+  { text: '3. "Natural Volume Mousse"', dbValue: '"3. Natural Volume Mousse"' },
+  { text: '4. "Styling Mousse"', dbValue: '"4. Styling Mousse"' },
+  { text: '5. "Extreme Hold Mousse"', dbValue: '"5. Extreme Hold Mousse"' }
+];
+
+// Droogshampoo section
+const droogshampooAnswers = [
+  { text: '1. "Dry Shampoo"', dbValue: '"1. Dry Shampoo"' },
+  { text: '2. "Refreshing Dry Shampoo"', dbValue: '"2. Refreshing Dry Shampoo"' },
+  { text: '3. "Bodifying Dry Shampoo"', dbValue: '"3. Bodifying Dry Shampoo"' },
+  { text: '4. "Detox Dry Shampoo"', dbValue: '"4. Detox Dry Shampoo"' },
+  { text: '5. "Fresh Volume Dry Shampoo"', dbValue: '"5. Fresh Volume Dry Shampoo"' }
+];
+
+// Gel section
+const gelAnswers = [
+  { text: '1. "Volume Gel"', dbValue: '"1. Volume Gel"' },
+  { text: '2. "Volume Boost Gel"', dbValue: '"2. Volume Boost Gel"' },
+  { text: '3. "Strong Grip Gel"', dbValue: '"3. Strong Grip Gel"' },
+  { text: '4. "Power Hold Gel"', dbValue: '"4. Power Hold Gel"' },
+  { text: '5. "Ultra Hold Gel"', dbValue: '"5. Ultra Hold Gel"' }
+];
+
+// Clay Paste section
+const clayPasteAnswers = [
+  { text: '1. "Matte Texture Paste"', dbValue: '"1. Matte Texture Paste"' },
+  { text: '2. "Texture Boost Paste"', dbValue: '"2. Texture Boost Paste"' },
+  { text: '3. "Urban Control Paste"', dbValue: '"3. Urban Control Paste"' },
+  { text: '4. "Flex Control Paste"', dbValue: '"4. Flex Control Paste"' },
+  { text: '5. "Ultra Flex Paste"', dbValue: '"5. Ultra Flex Paste"' }
+];
+
+// Fiber Paste section
+const fiberPasteAnswers = [
+  { text: '1. "Shaping Fiber"', dbValue: '"1. Shaping Fiber"' },
+  { text: '2. "Texture Control Fiber"', dbValue: '"2. Texture Control Fiber"' },
+  { text: '3. "Matte Finish Fiber"', dbValue: '"3. Matte Finish Fiber"' },
+  { text: '4. "Ultimate Hold Fiber"', dbValue: '"4. Ultimate Hold Fiber"' },
+  { text: '5. "Flex Style Fiber"', dbValue: '"5. Flex Style Fiber"' }
+];
+
+// Cream Paste section
+const creamPasteAnswers = [
+  { text: '1. "Styling Cream"', dbValue: '"1. Styling Cream"' },
+  { text: '2. "Smooth Control Cream"', dbValue: '"2. Smooth Control Cream"' },
+  { text: '3. "Creative Styling Cream"', dbValue: '"3. Creative Styling Cream"' },
+  { text: '4. "Flexible Style Cream"', dbValue: '"4. Flexible Style Cream"' },
+  { text: '5. "Prestige Styling Cream"', dbValue: '"5. Prestige Styling Cream"' }
+];
+
+// Database columns: 'Naam Haarlak', 'Naam Mousse', 'Naam Droogshampoo', 'Naam Gel', 'Naam Clay Paste', 'Naam Fiber Paste', 'Naam Cream Paste'
+// Default selections: option 1 for all seven (as shown with black dots)
+// Next slide: Slide29 after all selections made
+const handleHaarspraySelection = (answer) => {
+  updateDatabase('Naam Haarlak', answer.dbValue);
+};
+
+const handleMousseSelection = (answer) => {
+  updateDatabase('Naam Mousse', answer.dbValue);
+};
+
+const handleDroogshampooSelection = (answer) => {
+  updateDatabase('Naam Droogshampoo', answer.dbValue);
+};
+
+const handleGelSelection = (answer) => {
+  updateDatabase('Naam Gel', answer.dbValue);
+};
+
+const handleClayPasteSelection = (answer) => {
+  updateDatabase('Naam Clay Paste', answer.dbValue);
+};
+
+const handleFiberPasteSelection = (answer) => {
+  updateDatabase('Naam Fiber Paste', answer.dbValue);
+};
+
+const handleCreamPasteSelection = (answer) => {
+  updateDatabase('Naam Cream Paste', answer.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after all seven products selected
+  navigateToSlide('Slide29');
+};
+Slide29.tsx
+const answers = [
+  { 
+    text: 'Keuze door SalonID', 
+    nextSlide: 'Slide37', 
+    dbValue: 'SalonID',
+    // When this option is selected, auto-fill ingredient database columns (only ingredient names):
+    autoFillIngredients: {
+      'Marketing ingredienten No Yellow Shampoo': 'Hyaluronzuur',
+      'Marketing ingredienten No Yellow Conditioner': 'Jojoba-olie',
+      'Marketing ingredienten Repair Shampoo': 'Gehydrolyseerd Tarweproteïne',
+      'Marketing ingredienten Repair Conditioner': 'Vitamine E',
+      'Marketing ingredienten Repair Mask': 'Vitamine B5',
+      'Marketing ingredienten Color Shampoo': 'Vitamine C',
+      'Marketing ingredienten Color Conditioner': 'Arganolie',
+      'Marketing ingredienten Color Mask': 'Vitamine E',
+      'Marketing ingredienten Curly Girl Shampoo': 'Hyaluronzuur',
+      'Marketing ingredienten Curly Girl Conditioner': 'Hyaluronzuur',
+      'Marketing ingredienten Curly Girl Mask': 'Hyaluronzuur',
+      'Marketing ingredienten Mannen Shampoo': 'Vitamine B5',
+      'Marketing ingredienten Haarserum': 'Vitamine B5',
+      'Marketing ingredienten Haarlak': 'UV Filter',
+      'Marketing ingredienten Mousse': 'Vitamine B5',
+      'Marketing ingredienten Droogshampoo': 'Arganolie',
+      'Marketing ingredienten Gel': 'Vitamine B5',
+      'Marketing ingredienten Clay Paste': 'Vitamine E',
+      'Marketing ingredienten Fiber Paste': 'Vitamine E',
+      'Marketing ingredienten Cream Paste': 'Vitamine E'
+    }
+  },
+  { 
+    text: 'Ik bepaal zelf', 
+    nextSlide: 'Slide30', 
+    dbValue: null 
+  }
+];
+// Database columns: All "Marketing ingredienten [Product]" columns when SalonID selected, none when self-selected
+const handleAnswer = (answer) => {
+  if (answer.autoFillIngredients) {
+    // Fill multiple ingredient database columns at once for SalonID choice
+    Object.entries(answer.autoFillIngredients).forEach(([column, ingredient]) => {
+      updateDatabase(column, ingredient);
+    });
+  }
+  // No database storage for 'Ik bepaal zelf' - ingredient data will be filled later
+  navigateToSlide(answer.nextSlide);
+};
+Slide30.tsx
+// No Yellow Shampoo section
+const noYellowShampooIngredients = [
+  { text: 'Aloë Vera', dbValue: 'Aloë Vera' },
+  { text: 'Arganolie', dbValue: 'Arganolie' },
+  { text: 'Biotine', dbValue: 'Biotine' },
+  { text: 'Druivenpit Extract', dbValue: 'Druivenpit Extract' },
+  { text: 'Gehydrolyseerd Tarweproteïne', dbValue: 'Gehydrolyseerd Tarweproteïne' },
+  { text: 'Jojoba-olie', dbValue: 'Jojoba-olie' },
+  { text: 'Hyaluronzuur', dbValue: 'Hyaluronzuur', selected: true },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5' },
+  { text: 'Vitamine C', dbValue: 'Vitamine C' },
+  { text: 'Vitamine E', dbValue: 'Vitamine E' }
+];
+
+// No Yellow Conditioner section  
+const noYellowConditionerIngredients = [
+  { text: 'Aloë Vera', dbValue: 'Aloë Vera' },
+  { text: 'Arganolie', dbValue: 'Arganolie' },
+  { text: 'Biotine', dbValue: 'Biotine' },
+  { text: 'Druivenpit Extract', dbValue: 'Druivenpit Extract' },
+  { text: 'Gehydrolyseerd Tarweproteïne', dbValue: 'Gehydrolyseerd Tarweproteïne' },
+  { text: 'Jojoba-olie', dbValue: 'Jojoba-olie', selected: true },
+  { text: 'Hyaluronzuur', dbValue: 'Hyaluronzuur' },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5' },
+  { text: 'Vitamine C', dbValue: 'Vitamine C' },
+  { text: 'Vitamine E', dbValue: 'Vitamine E' }
+];
+
+// Database columns: 'Marketing ingredienten No Yellow Shampoo' and 'Marketing ingredienten No Yellow Conditioner'
+// Default selections: Hyaluronzuur for Shampoo, Jojoba-olie for Conditioner (as shown with black dots)
+// Next slide: Slide31 after both selections made
+const handleShampooIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten No Yellow Shampoo', ingredient.dbValue);
+};
+
+const handleConditionerIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten No Yellow Conditioner', ingredient.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after both ingredients selected
+  navigateToSlide('Slide31');
+};
+Slide31.tsx
+// Repair Shampoo section
+const repairShampooIngredients = [
+  { text: 'Aloë Vera', dbValue: 'Aloë Vera' },
+  { text: 'Arganolie', dbValue: 'Arganolie' },
+  { text: 'Biotine', dbValue: 'Biotine' },
+  { text: 'Druivenpit Extract', dbValue: 'Druivenpit Extract' },
+  { text: 'Gehydrolyseerd Tarweproteïne', dbValue: 'Gehydrolyseerd Tarweproteïne', selected: true },
+  { text: 'Jojoba-olie', dbValue: 'Jojoba-olie' },
+  { text: 'Hyaluronzuur', dbValue: 'Hyaluronzuur' },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5' },
+  { text: 'Vitamine C', dbValue: 'Vitamine C' },
+  { text: 'Vitamine E', dbValue: 'Vitamine E' }
+];
+
+// Repair Conditioner section  
+const repairConditionerIngredients = [
+  { text: 'Aloë Vera', dbValue: 'Aloë Vera' },
+  { text: 'Arganolie', dbValue: 'Arganolie' },
+  { text: 'Biotine', dbValue: 'Biotine' },
+  { text: 'Druivenpit Extract', dbValue: 'Druivenpit Extract' },
+  { text: 'Gehydrolyseerd Tarweproteïne', dbValue: 'Gehydrolyseerd Tarweproteïne' },
+  { text: 'Jojoba-olie', dbValue: 'Jojoba-olie' },
+  { text: 'Hyaluronzuur', dbValue: 'Hyaluronzuur' },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5' },
+  { text: 'Vitamine C', dbValue: 'Vitamine C' },
+  { text: 'Vitamine E', dbValue: 'Vitamine E', selected: true }
+];
+
+// Repair Mask section
+const repairMaskIngredients = [
+  { text: 'Aloë Vera', dbValue: 'Aloë Vera' },
+  { text: 'Arganolie', dbValue: 'Arganolie' },
+  { text: 'Biotine', dbValue: 'Biotine' },
+  { text: 'Druivenpit Extract', dbValue: 'Druivenpit Extract' },
+  { text: 'Gehydrolyseerd Tarweproteïne', dbValue: 'Gehydrolyseerd Tarweproteïne' },
+  { text: 'Jojoba-olie', dbValue: 'Jojoba-olie' },
+  { text: 'Hyaluronzuur', dbValue: 'Hyaluronzuur' },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5', selected: true },
+  { text: 'Vitamine C', dbValue: 'Vitamine C' },
+  { text: 'Vitamine E', dbValue: 'Vitamine E' }
+];
+
+// Database columns: 'Marketing ingredienten Repair Shampoo', 'Marketing ingredienten Repair Conditioner', 'Marketing ingredienten Repair Mask'
+// Default selections: Gehydrolyseerd Tarweproteïne for Shampoo, Vitamine E for Conditioner, Vitamine B5 for Mask (as shown in code)
+// Next slide: Slide32 after all three selections made
+const handleRepairShampooIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten Repair Shampoo', ingredient.dbValue);
+};
+
+const handleRepairConditionerIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten Repair Conditioner', ingredient.dbValue);
+};
+
+const handleRepairMaskIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten Repair Mask', ingredient.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after all three ingredients selected
+  navigateToSlide('Slide32');
+};
+Slide32.tsx
+// Color Shampoo section
+const colorShampooIngredients = [
+  { text: 'Aloë Vera', dbValue: 'Aloë Vera' },
+  { text: 'Arganolie', dbValue: 'Arganolie' },
+  { text: 'Biotine', dbValue: 'Biotine' },
+  { text: 'Druivenpit Extract', dbValue: 'Druivenpit Extract' },
+  { text: 'Gehydrolyseerd Tarweproteïne', dbValue: 'Gehydrolyseerd Tarweproteïne' },
+  { text: 'Jojoba-olie', dbValue: 'Jojoba-olie' },
+  { text: 'Hyaluronzuur', dbValue: 'Hyaluronzuur' },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5' },
+  { text: 'Vitamine C', dbValue: 'Vitamine C', selected: true },
+  { text: 'Vitamine E', dbValue: 'Vitamine E' }
+];
+
+// Color Conditioner section  
+const colorConditionerIngredients = [
+  { text: 'Aloë Vera', dbValue: 'Aloë Vera' },
+  { text: 'Arganolie', dbValue: 'Arganolie', selected: true },
+  { text: 'Biotine', dbValue: 'Biotine' },
+  { text: 'Druivenpit Extract', dbValue: 'Druivenpit Extract' },
+  { text: 'Gehydrolyseerd Tarweproteïne', dbValue: 'Gehydrolyseerd Tarweproteïne' },
+  { text: 'Jojoba-olie', dbValue: 'Jojoba-olie' },
+  { text: 'Hyaluronzuur', dbValue: 'Hyaluronzuur' },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5' },
+  { text: 'Vitamine C', dbValue: 'Vitamine C' },
+  { text: 'Vitamine E', dbValue: 'Vitamine E' }
+];
+
+// Color Mask section
+const colorMaskIngredients = [
+  { text: 'Aloë Vera', dbValue: 'Aloë Vera' },
+  { text: 'Arganolie', dbValue: 'Arganolie' },
+  { text: 'Biotine', dbValue: 'Biotine' },
+  { text: 'Druivenpit Extract', dbValue: 'Druivenpit Extract' },
+  { text: 'Gehydrolyseerd Tarweproteïne', dbValue: 'Gehydrolyseerd Tarweproteïne' },
+  { text: 'Jojoba-olie', dbValue: 'Jojoba-olie' },
+  { text: 'Hyaluronzuur', dbValue: 'Hyaluronzuur' },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5' },
+  { text: 'Vitamine C', dbValue: 'Vitamine C' },
+  { text: 'Vitamine E', dbValue: 'Vitamine E', selected: true }
+];
+
+// Database columns: 'Marketing ingredienten Color Shampoo', 'Marketing ingredienten Color Conditioner', 'Marketing ingredienten Color Mask'
+// Default selections: Vitamine C for Shampoo, Arganolie for Conditioner, Vitamine E for Mask (as shown in code)
+// Next slide: Slide33 after all three selections made
+const handleColorShampooIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten Color Shampoo', ingredient.dbValue);
+};
+
+const handleColorConditionerIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten Color Conditioner', ingredient.dbValue);
+};
+
+const handleColorMaskIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten Color Mask', ingredient.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after all three ingredients selected
+  navigateToSlide('Slide33');
+};
+
+Slide33.tsx
+// Curly Girl Shampoo section
+const curlyGirlShampooIngredients = [
+  { text: 'Aloë Vera', dbValue: 'Aloë Vera' },
+  { text: 'Arganolie', dbValue: 'Arganolie' },
+  { text: 'Biotine', dbValue: 'Biotine' },
+  { text: 'Druivenpit Extract', dbValue: 'Druivenpit Extract' },
+  { text: 'Gehydrolyseerd Tarweproteïne', dbValue: 'Gehydrolyseerd Tarweproteïne' },
+  { text: 'Jojoba-olie', dbValue: 'Jojoba-olie' },
+  { text: 'Hyaluronzuur', dbValue: 'Hyaluronzuur', selected: true },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5' },
+  { text: 'Vitamine C', dbValue: 'Vitamine C' },
+  { text: 'Vitamine E', dbValue: 'Vitamine E' }
+];
+
+// Curly Girl Conditioner section  
+const curlyGirlConditionerIngredients = [
+  { text: 'Aloë Vera', dbValue: 'Aloë Vera' },
+  { text: 'Arganolie', dbValue: 'Arganolie' },
+  { text: 'Biotine', dbValue: 'Biotine' },
+  { text: 'Druivenpit Extract', dbValue: 'Druivenpit Extract' },
+  { text: 'Gehydrolyseerd Tarweproteïne', dbValue: 'Gehydrolyseerd Tarweproteïne' },
+  { text: 'Jojoba-olie', dbValue: 'Jojoba-olie' },
+  { text: 'Hyaluronzuur', dbValue: 'Hyaluronzuur' },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5' },
+  { text: 'Vitamine C', dbValue: 'Vitamine C' },
+  { text: 'Vitamine E', dbValue: 'Vitamine E', selected: true }
+];
+
+// Curly Girl Mask section
+const curlyGirlMaskIngredients = [
+  { text: 'Aloë Vera', dbValue: 'Aloë Vera' },
+  { text: 'Arganolie', dbValue: 'Arganolie' },
+  { text: 'Biotine', dbValue: 'Biotine' },
+  { text: 'Druivenpit Extract', dbValue: 'Druivenpit Extract' },
+  { text: 'Gehydrolyseerd Tarweproteïne', dbValue: 'Gehydrolyseerd Tarweproteïne' },
+  { text: 'Jojoba-olie', dbValue: 'Jojoba-olie' },
+  { text: 'Hyaluronzuur', dbValue: 'Hyaluronzuur' },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5' },
+  { text: 'Vitamine C', dbValue: 'Vitamine C' },
+  { text: 'Vitamine E', dbValue: 'Vitamine E', selected: true }
+];
+
+// Database columns: 'Marketing ingredienten Curly Girl Shampoo', 'Marketing ingredienten Curly Girl Conditioner', 'Marketing ingredienten Curly Girl Mask'
+// Default selections: Hyaluronzuur for Shampoo, Vitamine E for Conditioner, Vitamine E for Mask (as shown in code)
+// Next slide: Slide34 after all three selections made
+const handleCurlyGirlShampooIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten Curly Girl Shampoo', ingredient.dbValue);
+};
+
+const handleCurlyGirlConditionerIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten Curly Girl Conditioner', ingredient.dbValue);
+};
+
+const handleCurlyGirlMaskIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten Curly Girl Mask', ingredient.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after all three ingredients selected
+  navigateToSlide('Slide34');
+};
+
+Slide34.tsx
+// Mannen Shampoo section
+const mannenShampooIngredients = [
+  { text: 'Arganolie', dbValue: 'Arganolie' },
+  { text: 'UV Filter', dbValue: 'UV Filter' },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5', selected: true },
+  { text: 'Vitamine E', dbValue: 'Vitamine E' }
+];
+
+// Database column: 'Marketing ingredienten Mannen Shampoo'
+// Default selection: Vitamine B5 (as shown in code)
+// Next slide: Slide35 after selection made
+const handleMannenShampooIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten Mannen Shampoo', ingredient.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after ingredient selected
+  navigateToSlide('Slide35');
+};
+Slide35.tsx
+// Haarserum section
+const haarseurumIngredients = [
+  { text: 'Arganolie', dbValue: 'Arganolie' },
+  { text: 'UV Filter', dbValue: 'UV Filter' },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5', selected: true },
+  { text: 'Vitamine E', dbValue: 'Vitamine E' }
+];
+
+// Database column: 'Marketing ingredienten Haarserum'
+// Default selection: Vitamine B5 (as shown in code)
+// Next slide: Slide36 after selection made
+const handleHaarseurumIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten Haarserum', ingredient.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after ingredient selected
+  navigateToSlide('Slide36');
+};
+Slide36.tsx
+// Haarlak section
+const haarlakIngredients = [
+  { text: 'Arganolie', dbValue: 'Arganolie' },
+  { text: 'UV Filter', dbValue: 'UV Filter', selected: true },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5' },
+  { text: 'Vitamine E', dbValue: 'Vitamine E' }
+];
+
+// Mousse section
+const mousseIngredients = [
+  { text: 'Arganolie', dbValue: 'Arganolie' },
+  { text: 'UV Filter', dbValue: 'UV Filter' },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5', selected: true },
+  { text: 'Vitamine E', dbValue: 'Vitamine E' }
+];
+
+// Droogshampoo section (note: typo "Droogshampooo" in code)
+const droogshampooIngredients = [
+  { text: 'Arganolie', dbValue: 'Arganolie', selected: true },
+  { text: 'UV Filter', dbValue: 'UV Filter' },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5' },
+  { text: 'Vitamine E', dbValue: 'Vitamine E' }
+];
+
+// Gel section
+const gelIngredients = [
+  { text: 'Arganolie', dbValue: 'Arganolie' },
+  { text: 'UV Filter', dbValue: 'UV Filter' },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5', selected: true },
+  { text: 'Vitamine E', dbValue: 'Vitamine E' }
+];
+
+// Clay Paste section
+const clayPasteIngredients = [
+  { text: 'Arganolie', dbValue: 'Arganolie' },
+  { text: 'UV Filter', dbValue: 'UV Filter' },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5' },
+  { text: 'Vitamine E', dbValue: 'Vitamine E', selected: true }
+];
+
+// Fiber Paste section
+const fiberPasteIngredients = [
+  { text: 'Arganolie', dbValue: 'Arganolie' },
+  { text: 'UV Filter', dbValue: 'UV Filter' },
+  { text: 'Vitamine B5', dbValue: 'Vitamine B5' },
+  { text: 'Vitamine E', dbValue: 'Vitamine E', selected: true }
+];
+
+// Database columns: 'Marketing ingredienten Haarlak', 'Marketing ingredienten Mousse', 'Marketing ingredienten Droogshampoo', 'Marketing ingredienten Gel', 'Marketing ingredienten Clay Paste', 'Marketing ingredienten Fiber Paste'
+// Default selections (as shown in code): UV Filter for Haarlak, Vitamine B5 for Mousse, Arganolie for Droogshampoo, Vitamine B5 for Gel, Vitamine E for Clay Paste, Vitamine E for Fiber Paste
+// Next slide: Slide37 after all six selections made
+const handleHaarlakIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten Haarlak', ingredient.dbValue);
+};
+
+const handleMousseIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten Mousse', ingredient.dbValue);
+};
+
+const handleDroogshampooIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten Droogshampoo', ingredient.dbValue);
+};
+
+const handleGelIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten Gel', ingredient.dbValue);
+};
+
+const handleClayPasteIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten Clay Paste', ingredient.dbValue);
+};
+
+const handleFiberPasteIngredientSelection = (ingredient) => {
+  updateDatabase('Marketing ingredienten Fiber Paste', ingredient.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after all six ingredients selected
+  navigateToSlide('Slide37');
+};
+
+Slide37.tsx
+const answers = [
+  { 
+    text: 'Met claim', 
+    nextSlide: 'Slide38', 
+    dbValue: 'Met claim' 
+  },
+  { 
+    text: 'Zonder claim', 
+    nextSlide: 'Slide46', 
+    dbValue: 'Zonder claim' 
+  }
+];
+// Database column: 'Met/zonder claim'
+// Direct navigation - no default selection (user must choose)
+const handleAnswer = (answer) => {
+  updateDatabase('Met/zonder claim', answer.dbValue);
+  navigateToSlide(answer.nextSlide);
+};
+
+Slide38.tsx
+const answers = [
+  { 
+    text: 'Keuze door SalonID', 
+    nextSlide: 'Slide46', 
+    dbValue: 'SalonID',
+    // When this option is selected, auto-fill claim database columns:
+    autoFillClaims: {
+      'Standaard Claim No Yellow Shampoo': '"1. Reinigt, hydrateert en verheldert geblondeerd, blond en grijs haar"',
+      'Standaard Claim No Yellow Conditioner': '"1. Hydrateert, herstelt en verheldert blond, grijs en geblondeerd haar"',
+      'Standaard Claim Repair Shampoo': '"1. Diepe reiniging die het haar tegelijkertijd herstelt en voedt"',
+      'Standaard Claim Repair Conditioner': '"1. Intensieve hydratatie en diepgaand herstel van beschadigd haar"',
+      'Standaard Claim Repair Mask': '"1. Intensief herstellend masker voor beschadigd en verzwakt haar"',
+      'Standaard Claim Color Shampoo': '"1. Milde reiniging, verlengt de levensduur van haarkleuring en behoudt levendigheid"',
+      'Standaard Claim Color Conditioner': '"1. Helpt bij het behouden van een levendige en langdurige haarkleur"',
+      'Standaard Claim Color Mask': '"1. Intensief verzorgend masker dat de haarkleur beschermt en verlengt"',
+      'Standaard Claim Curly Girl Shampoo': '"1. Milde reiniging speciaal ontwikkeld voor krullend en golvend haar"',
+      'Standaard Claim Curly Girl Conditioner': '"1. Intensief voedende conditioner die krullen onwart en hydrateert"',
+      'Standaard Claim Curly Girl Mask': '"1. Intensief herstellend masker dat krullen diep van binnenuit voedt"',
+      'Standaard Claim Mannen Shampoo': '"1. Verfrissende shampoo speciaal ontwikkeld voor mannenhaar"',
+      'Standaard Claim Haarserum': '"1. Geeft directe glans en zachtheid"',
+      'Standaard Claim Haarlak': '"1. Sterk fixerende haarspray voor een natuurlijke uitstraling en langdurige hold"',
+      'Standaard Claim Mousse': '"1. Geeft fijn futloos haar meer volume en body"',
+      'Standaard Claim Droog Shampoo': '"1. Zorgt direct voor een fris gevoel en geeft het haar extra volume en textuur"'
+    }
+  },
+  { 
+    text: 'Ik bepaal zelf', 
+    nextSlide: 'Slide39', 
+    dbValue: null 
+  }
+];
+// Database columns: All product claim columns when SalonID selected, none when self-selected
+const handleAnswer = (answer) => {
+  if (answer.autoFillClaims) {
+    // Fill multiple claim database columns at once for SalonID choice
+    Object.entries(answer.autoFillClaims).forEach(([product, claim]) => {
+      updateDatabase(product, claim);
+    });
+  }
+  // No database storage for 'Ik bepaal zelf' - claim data will be filled later
+  navigateToSlide(answer.nextSlide);
+};
+
+Slide39.tsx
+// No Yellow Shampoo claims
+const noYellowShampooClaims = [
+  { text: 'Reinigt, hydrateert en verheldert geblondeerd, blond en grijs haar', dbValue: '"1. Reinigt, hydrateert en verheldert geblondeerd, blond en grijs haar"', selected: true },
+  { text: 'Verhelderende en neutraliserende shampoo speciaal voor blond en grijs haar', dbValue: '"2. Verhelderende en neutraliserende shampoo speciaal voor blond en grijs haar"' },
+  { text: 'Toningshampoo voor grijs, blond en geblondeerd haar', dbValue: '"3. Toningshampoo voor grijs, blond en geblondeerd haar"' },
+  { text: 'Milde reiniging en verheldering van blonde en grijze tinten', dbValue: '"4. Milde reiniging en verheldering van blonde en grijze tinten"' },
+  { text: 'Reinigt en hydrateert het haar, terwijl het warme tinten in blond en grijs haar elimineert', dbValue: '"5. Reinigt en hydrateert het haar, terwijl het warme tinten in blond en grijs haar elimineert"' },
+  { text: 'Reinigt het haar en verwijdert onmiddellijk gele tinten uit blond en grijs haar', dbValue: '"6. Reinigt het haar en verwijdert onmiddellijk gele tinten uit blond en grijs haar"' },
+  { text: 'Vermindert de warme, gele tinten in blond haar en biedt milde reiniging', dbValue: '"7. Vermindert de warme, gele tinten in blond haar en biedt milde reiniging"' },
+  { text: 'Reinigt, verbetert de elasticiteit en behoudt de koele tint en glans van blond en grijs haar', dbValue: '"8. Reinigt, verbetert de elasticiteit en behoudt de koele tint en glans van blond en grijs haar"' },
+  { text: 'Reinigt het haar, beschermt tegen externe schade en behoudt de koele tint', dbValue: '"9. Reinigt het haar, beschermt tegen externe schade en behoudt de koele tint"' },
+  { text: 'Biedt een langdurige, stralende kleur zonder gele ondertonen', dbValue: '"10. Biedt een langdurige, stralende kleur zonder gele ondertonen"' }
+];
+
+// No Yellow Conditioner claims
+const noYellowConditionerClaims = [
+  { text: 'Hydrateert, herstelt en verheldert blond, grijs en geblondeerd haar', dbValue: '"1. Hydrateert, herstelt en verheldert blond, grijs en geblondeerd haar"', selected: true },
+  { text: 'Neutraliserende en verhelderende conditioner voor blond en grijs haar', dbValue: '"2. Neutraliserende en verhelderende conditioner voor blond en grijs haar"' },
+  { text: 'Toningsconditioner voor grijs, blond en geblondeerd haar', dbValue: '"3. Toningsconditioner voor grijs, blond en geblondeerd haar"' },
+  { text: 'Verzacht het haar en verheldert blonde en grijze tinten', dbValue: '"4. Verzacht het haar en verheldert blonde en grijze tinten"' },
+  { text: 'Hydrateert het haar en elimineert gele tinten in blond en grijs haar', dbValue: '"5. Hydrateert het haar en elimineert gele tinten in blond en grijs haar"' },
+  { text: 'Biedt zachte verzorging en vermindert warme gele tonen in blond haar', dbValue: '"6. Biedt zachte verzorging en vermindert warme gele tonen in blond haar"' },
+  { text: 'Zorgt voor een langdurige, stralende kleur zonder gele ondertonen', dbValue: '"7. Zorgt voor een langdurige, stralende kleur zonder gele ondertonen"' },
+  { text: 'Conditioneert en verbetert de elasticiteit, terwijl het de koele tint en glans behoudt', dbValue: '"8. Conditioneert en verbetert de elasticiteit, terwijl het de koele tint en glans behoudt"' },
+  { text: 'Verzorgt het haar, beschermt tegen externe schade en behoudt de koele tint', dbValue: '"9. Verzorgt het haar, beschermt tegen externe schade en behoudt de koele tint"' },
+  { text: 'Zorgt voor een langdurige, stralende kleur zonder gele ondertonen', dbValue: '"10. Zorgt voor een langdurige, stralende kleur zonder gele ondertonen"' }
+];
+
+// Database columns: 'Standaard Claim No Yellow Shampoo' and 'Standaard Claim No Yellow Conditioner'
+// Default selections: option 1 for both (as shown in code)
+// Next slide: Slide40 after both selections made
+const handleNoYellowShampooClaimSelection = (claim) => {
+  updateDatabase('Standaard Claim No Yellow Shampoo', claim.dbValue);
+};
+
+const handleNoYellowConditionerClaimSelection = (claim) => {
+  updateDatabase('Standaard Claim No Yellow Conditioner', claim.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after both claims selected
+  navigateToSlide('Slide40');
+};
+
+Slide40.tsx
+// Repair Shampoo claims
+const repairShampooClaims = [
+  { text: 'Diepe reiniging die het haar tegelijkertijd herstelt en voedt', dbValue: '"1. Diepe reiniging die het haar tegelijkertijd herstelt en voedt"', selected: true },
+  { text: 'Versterkt zwak haar en voorkomt haarbreuk', dbValue: '"2. Versterkt zwak haar en voorkomt haarbreuk"' },
+  { text: 'Reinigt en herstelt beschadigd haar van wortel tot punt', dbValue: '"3. Reinigt en herstelt beschadigd haar van wortel tot punt"' },
+  { text: 'Verbetert de algehele gezondheid en uitstraling van het haar', dbValue: '"4. Verbetert de algehele gezondheid en uitstraling van het haar"' },
+  { text: 'Herstelt de natuurlijke glans en zachtheid van het haar', dbValue: '"5. Herstelt de natuurlijke glans en zachtheid van het haar"' },
+  { text: 'Bevordert een gezonde hoofdhuid voor sterkere haargroei', dbValue: '"6. Bevordert een gezonde hoofdhuid voor sterkere haargroei"' },
+  { text: 'Beschermt tegen toekomstige schade en gespleten haarpunten', dbValue: '"7. Beschermt tegen toekomstige schade en gespleten haarpunten"' },
+  { text: 'Hydrateert en herstelt droog en broos haar', dbValue: '"8. Hydrateert en herstelt droog en broos haar"' },
+  { text: 'Verbetert de handelbaarheid en elasticiteit van het haar', dbValue: '"9. Verbetert de handelbaarheid en elasticiteit van het haar"' },
+  { text: 'Zorgt voor gezond en vitaal haar, ideaal voor dagelijks gebruik', dbValue: '"10. Zorgt voor gezond en vitaal haar, ideaal voor dagelijks gebruik"' }
+];
+
+// Repair Conditioner claims
+const repairConditionerClaims = [
+  { text: 'Intensieve hydratatie en diepgaand herstel van beschadigd haar', dbValue: '"1. Intensieve hydratatie en diepgaand herstel van beschadigd haar"', selected: true },
+  { text: 'Voedt en versterkt het haar voor verbeterde veerkracht', dbValue: '"2. Voedt en versterkt het haar voor verbeterde veerkracht"' },
+  { text: 'Herstelt schade veroorzaakt door hitte en chemische behandelingen', dbValue: '"3. Herstelt schade veroorzaakt door hitte en chemische behandelingen"' },
+  { text: 'Verbetert de algehele gezondheid en uitstraling van het haar', dbValue: '"4. Verbetert de algehele gezondheid en uitstraling van het haar"' },
+  { text: 'Herstelt de natuurlijke glans en zachtheid van het haar', dbValue: '"5. Herstelt de natuurlijke glans en zachtheid van het haar"' },
+  { text: 'Bevordert langdurige reparatie en bescherming voor sterker haar', dbValue: '"6. Bevordert langdurige reparatie en bescherming voor sterker haar"' },
+  { text: 'Beschermt tegen toekomstige schade en gespleten haarpunten', dbValue: '"7. Beschermt tegen toekomstige schade en gespleten haarpunten"' },
+  { text: 'Hydrateert en herstelt droog en broos haar', dbValue: '"8. Hydrateert en herstelt droog en broos haar"' },
+  { text: 'Verbetert de handelbaarheid en elasticiteit van het haar', dbValue: '"9. Verbetert de handelbaarheid en elasticiteit van het haar"' },
+  { text: 'Zorgt voor gezond en vitaal haar, ideaal voor dagelijks gebruik', dbValue: '"10. Zorgt voor gezond en vitaal haar, ideaal voor dagelijks gebruik"' }
+];
+
+// Repair Mask claims
+const repairMaskClaims = [
+  { text: 'Intensief herstellend masker voor beschadigd en verzwakt haar', dbValue: '"1. Intensief herstellend masker voor beschadigd en verzwakt haar"', selected: true },
+  { text: 'Krachtige formule die de haarvezel van binnenuit versterkt', dbValue: '"2. Krachtige formule die de haarvezel van binnenuit versterkt"' },
+  { text: 'Diepgaand herstel voor door hitte en chemisch behandeld haar', dbValue: '"3. Diepgaand herstel voor door hitte en chemisch behandeld haar"' },
+  { text: 'Verbetert de haarstructuur en vitaliteit met intensieve voeding', dbValue: '"4. Verbetert de haarstructuur en vitaliteit met intensieve voeding"' },
+  { text: 'Herstelt de natuurlijke veerkracht en glans van het haar', dbValue: '"5. Herstelt de natuurlijke veerkracht en glans van het haar"' },
+  { text: 'Versterkt de haarvezels en voorkomt toekomstige beschadiging', dbValue: '"6. Versterkt de haarvezels en voorkomt toekomstige beschadiging"' },
+  { text: 'Intensieve verzorging tegen gespleten haarpunten en broosheid', dbValue: '"7. Intensieve verzorging tegen gespleten haarpunten en broosheid"' },
+  { text: 'Voedt en revitaliseert extreem beschadigd haar', dbValue: '"8. Voedt en revitaliseert extreem beschadigd haar"' },
+  { text: 'Verbetert de elasticiteit en stevigheid van het haar', dbValue: '"9. Verbetert de elasticiteit en stevigheid van het haar"' },
+  { text: 'Biedt intensieve verzorging voor direct zichtbaar gezonder en sterker haar', dbValue: '"10. Biedt intensieve verzorging voor direct zichtbaar gezonder en sterker haar"' }
+];
+
+// Database columns: 'Standaard Claim Repair Shampoo', 'Standaard Claim Repair Conditioner', 'Standaard Claim Repair Mask'
+// Default selections: option 1 for all three (as shown in code)
+// Next slide: Slide41 after all three selections made
+const handleRepairShampooClaimSelection = (claim) => {
+  updateDatabase('Standaard Claim Repair Shampoo', claim.dbValue);
+};
+
+const handleRepairConditionerClaimSelection = (claim) => {
+  updateDatabase('Standaard Claim Repair Conditioner', claim.dbValue);
+};
+
+const handleRepairMaskClaimSelection = (claim) => {
+  updateDatabase('Standaard Claim Repair Mask', claim.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after all three claims selected
+  navigateToSlide('Slide41');
+};
+
+Slide41.tsx
+// Color Shampoo claims
+const colorShampooClaims = [
+  { text: 'Milde reiniging, verlengt de levensduur van haarkleuring en behoudt levendigheid', dbValue: '"1. Milde reiniging, verlengt de levensduur van haarkleuring en behoudt levendigheid"', selected: true },
+  { text: 'Reinigt zachtjes zonder de kleur te vervagen', dbValue: '"2. Reinigt zachtjes zonder de kleur te vervagen"' },
+  { text: 'Verrijkt met UV-filters om kleurvervaging door de zon te voorkomen', dbValue: '"3. Verrijkt met UV-filters om kleurvervaging door de zon te voorkomen"' },
+  { text: 'Reinigt en hydrateert het haar, terwijl het de glans van gekleurd haar behoudt', dbValue: '"4. Reinigt en hydrateert het haar, terwijl het de glans van gekleurd haar behoudt"' },
+  { text: 'Versterkt en beschermt het haar tegen kleurverlies met milde reiniging', dbValue: '"5. Versterkt en beschermt het haar tegen kleurverlies met milde reiniging"' },
+  { text: 'Behoudt de diepte en rijkdom van de haarkleur en reinigt het haar mild', dbValue: '"6. Behoudt de diepte en rijkdom van de haarkleur en reinigt het haar mild"' },
+  { text: 'Verzacht en versterkt gekleurd haar voor een gezonde, stralende uitstraling', dbValue: '"7. Verzacht en versterkt gekleurd haar voor een gezonde, stralende uitstraling"' },
+  { text: 'Verbetert de levendigheid en intensiteit van de haarkleur na elke wasbeurt', dbValue: '"8. Verbetert de levendigheid en intensiteit van de haarkleur na elke wasbeurt"' },
+  { text: 'Verbetert de algehele gezondheid van gekleurd haar', dbValue: '"9. Verbetert de algehele gezondheid van gekleurd haar"' },
+  { text: 'Laat het haar zacht en beheerbaar aanvoelen met een levendige kleur', dbValue: '"10. Laat het haar zacht en beheerbaar aanvoelen met een levendige kleur"' }
+];
+
+// Color Conditioner claims
+const colorConditionerClaims = [
+  { text: 'Helpt bij het behouden van een levendige en langdurige haarkleur', dbValue: '"1. Helpt bij het behouden van een levendige en langdurige haarkleur"', selected: true },
+  { text: 'Geschikt voor dagelijks gebruik zonder de kleur te vervagen', dbValue: '"2. Geschikt voor dagelijks gebruik zonder de kleur te vervagen"' },
+  { text: 'Herstelt en beschermt het haar tegen UV-schade door de zon', dbValue: '"3. Herstelt en beschermt het haar tegen UV-schade door de zon"' },
+  { text: 'Hydrateert het haar en behoudt de glans van gekleurd haar', dbValue: '"4. Hydrateert het haar en behoudt de glans van gekleurd haar"' },
+  { text: 'Versterkt en beschermt het haar tegen kleurverlies', dbValue: '"5. Versterkt en beschermt het haar tegen kleurverlies"' },
+  { text: 'Bevordert glans en elasticiteit in gekleurd haar', dbValue: '"6. Bevordert glans en elasticiteit in gekleurd haar"' },
+  { text: 'Verbetert de zachtheid en geeft gekleurd haar een gezonde uitstraling', dbValue: '"7. Verbetert de zachtheid en geeft gekleurd haar een gezonde uitstraling"' },
+  { text: 'Verbetert de levendigheid en intensiteit van de haarkleur', dbValue: '"8. Verbetert de levendigheid en intensiteit van de haarkleur"' },
+  { text: 'Verbetert de algehele gezondheid van gekleurd haar', dbValue: '"9. Verbetert de algehele gezondheid van gekleurd haar"' },
+  { text: 'Laat het haar zacht en beheerbaar aanvoelen met een levendige kleur', dbValue: '"10. Laat het haar zacht en beheerbaar aanvoelen met een levendige kleur"' }
+];
+
+// Color Mask claims
+const colorMaskClaims = [
+  { text: 'Intensief verzorgend masker dat de haarkleur beschermt en verlengt', dbValue: '"1. Intensief verzorgend masker dat de haarkleur beschermt en verlengt"', selected: true },
+  { text: 'Kleurintensiverende formule met UV-bescherming', dbValue: '"2. Kleurintensiverende formule met UV-bescherming"' },
+  { text: 'Diepwerkend masker voor optimaal kleurbehoud', dbValue: '"3. Diepwerkend masker voor optimaal kleurbehoud"' },
+  { text: 'Voedt intensief terwijl het de kleurintensiteit versterkt', dbValue: '"4. Voedt intensief terwijl het de kleurintensiteit versterkt"' },
+  { text: 'Beschermt gekleurd haar tegen vervaging en externe invloeden', dbValue: '"5. Beschermt gekleurd haar tegen vervaging en externe invloeden"' },
+  { text: 'Verbetert de glans en veerkracht van gekleurd haar', dbValue: '"6. Verbetert de glans en veerkracht van gekleurd haar"' },
+  { text: 'Intensieve verzorging voor een langdurig levendige haarkleur', dbValue: '"7. Intensieve verzorging voor een langdurig levendige haarkleur"' },
+  { text: 'Versterkt de kleurdiepte en verbetert de haarstructuur', dbValue: '"8. Versterkt de kleurdiepte en verbetert de haarstructuur"' },
+  { text: 'Herstelt de vitaliteit van gekleurd haar zonder kleurverlies', dbValue: '"9. Herstelt de vitaliteit van gekleurd haar zonder kleurverlies"' },
+  { text: 'Geeft gekleurd haar een intense verzorging en stralende glans', dbValue: '"10. Geeft gekleurd haar een intense verzorging en stralende glans"' }
+];
+
+// Database columns: 'Standaard Claim Color Shampoo', 'Standaard Claim Color Conditioner', 'Standaard Claim Color Mask'
+// Default selections: option 1 for all three (as shown in code)
+// Next slide: Slide42 after all three selections made
+const handleColorShampooClaimSelection = (claim) => {
+  updateDatabase('Standaard Claim Color Shampoo', claim.dbValue);
+};
+
+const handleColorConditionerClaimSelection = (claim) => {
+  updateDatabase('Standaard Claim Color Conditioner', claim.dbValue);
+};
+
+const handleColorMaskClaimSelection = (claim) => {
+  updateDatabase('Standaard Claim Color Mask', claim.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after all three claims selected
+  navigateToSlide('Slide42');
+};
+
+Slide42.tsx
+// Curly Girl Shampoo claims
+const curlyGirlShampooClaims = [
+  { text: 'Milde reiniging speciaal ontwikkeld voor krullend en golvend haar', dbValue: '"1. Milde reiniging speciaal ontwikkeld voor krullend en golvend haar"', selected: true },
+  { text: 'Rijk aan natuurlijke extracten die krullen voeden en beschermen', dbValue: '"2. Rijk aan natuurlijke extracten die krullen voeden en beschermen"' },
+  { text: 'Verrijkt met voedende ingrediënten voor zachte en pluisvrije krullen', dbValue: '"3. Verrijkt met voedende ingrediënten voor zachte en pluisvrije krullen"' },
+  { text: 'Helpt het natuurlijke krulpatroon te versterken en definiëren', dbValue: '"4. Helpt het natuurlijke krulpatroon te versterken en definiëren"' },
+  { text: 'Beschermt tegen uitdroging en vermindert pluisvorming', dbValue: '"5. Beschermt tegen uitdroging en vermindert pluisvorming"' },
+  { text: 'Geeft krullen glans, veerkracht en souplesse', dbValue: '"6. Geeft krullen glans, veerkracht en souplesse"' },
+  { text: 'Verbetert de elasticiteit en vitaliteit van je krullen', dbValue: '"7. Verbetert de elasticiteit en vitaliteit van je krullen"' },
+  { text: 'Biedt dagelijkse verzorging voor zichtbaar gezonde en gedefinieerde krullen', dbValue: '"8. Biedt dagelijkse verzorging voor zichtbaar gezonde en gedefinieerde krullen"' },
+  { text: 'Speciaal ontwikkelde shampoo volgens de Curly Girl Methode', dbValue: '"9. Speciaal ontwikkelde shampoo volgens de Curly Girl Methode"' },
+  { text: 'Geeft krullen energie, souplesse en een frisse uitstraling', dbValue: '"10. Geeft krullen energie, souplesse en een frisse uitstraling"' }
+];
+
+// Curly Girl Conditioner claims
+const curlyGirlConditionerClaims = [
+  { text: 'Intensief voedende conditioner die krullen onwart en hydrateert', dbValue: '"1. Intensief voedende conditioner die krullen onwart en hydrateert"', selected: true },
+  { text: 'Verzacht en maakt krullen direct makelijk doorkambaar', dbValue: '"2. Verzacht en maakt krullen direct makelijk doorkambaar"' },
+  { text: 'Herstelt de natuurlijke elasticiteit en veerkracht van krullen', dbValue: '"3. Herstelt de natuurlijke elasticiteit en veerkracht van krullen"' },
+  { text: 'Geeft krullen souplesse, glans en definitie', dbValue: '"4. Geeft krullen souplesse, glans en definitie"' },
+  { text: 'Voorkomt pluis en houdt krullen luchtig en soepel', dbValue: '"5. Voorkomt pluis en houdt krullen luchtig en soepel"' },
+  { text: 'Ondersteunt gezond, sterk en veerkrachtig krullend haar', dbValue: '"6. Ondersteunt gezond, sterk en veerkrachtig krullend haar"' },
+  { text: 'Intensieve verzorging speciaal ontwikkeld voor alle krultypes', dbValue: '"7. Intensieve verzorging speciaal ontwikkeld voor alle krultypes"' },
+  { text: 'Laat krullen zijdezacht aanvoelen met een natuurlijke glans', dbValue: '"8. Laat krullen zijdezacht aanvoelen met een natuurlijke glans"' },
+  { text: 'Intensieve verzorging speciaal ontwikkeld voor alle krultypes', dbValue: '"9. Intensieve verzorging speciaal ontwikkeld voor alle krultypes"' },
+  { text: 'Geeft krullen een zijdezachte touch zonder te verzwaren', dbValue: '"10. Geeft krullen een zijdezachte touch zonder te verzwaren"' }
+];
+
+// Curly Girl Mask claims
+const curlyGirlMaskClaims = [
+  { text: 'Intensief herstellend masker dat krullen diep van binnenuit voedt', dbValue: '"1. Intensief herstellend masker dat krullen diep van binnenuit voedt"', selected: true },
+  { text: 'Herstelt de kracht en elasticiteit van vermoeide en droge krullen', dbValue: '"2. Herstelt de kracht en elasticiteit van vermoeide en droge krullen"' },
+  { text: 'Geeft krullen een intensieve vochtboost voor langdurige hydratatie', dbValue: '"3. Geeft krullen een intensieve vochtboost voor langdurige hydratatie"' },
+  { text: 'Geeft krullen nieuwe energie, souplesse en veerkracht', dbValue: '"4. Geeft krullen nieuwe energie, souplesse en veerkracht"' },
+  { text: 'Herstelt de natuurlijke glans en zachtheid van krullen', dbValue: '"5. Herstelt de natuurlijke glans en zachtheid van krullen"' },
+  { text: 'Laat krullen sterker aanvoelen en beter bestand tegen breuk', dbValue: '"6. Laat krullen sterker aanvoelen en beter bestand tegen breuk"' },
+  { text: 'Intensieve verzorging voor een langdurig levendige haarkleur', dbValue: '"7. Intensieve verzorging voor een langdurig levendige haarkleur"' },
+  { text: 'Biedt langdurige pluiscontrole en betere kruldefinitie', dbValue: '"8. Biedt langdurige pluiscontrole en betere kruldefinitie"' },
+  { text: 'Geeft krullen zichtbaar meer vitaliteit en een gezonde uitstraling', dbValue: '"9. Geeft krullen zichtbaar meer vitaliteit en een gezonde uitstraling"' },
+  { text: 'Geeft krullen een intensieve reset voor zichtbaar gezonder en sterker haar', dbValue: '"10. Geeft krullen een intensieve reset voor zichtbaar gezonder en sterker haar"' }
+];
+
+// Database columns: 'Standaard Claim Curly Girl Shampoo', 'Standaard Claim Curly Girl Conditioner', 'Standaard Claim Curly Girl Mask'
+// Default selections: option 1 for all three (as shown in code)
+// Next slide: Slide43 after all three selections made
+const handleCurlyGirlShampooClaimSelection = (claim) => {
+  updateDatabase('Standaard Claim Curly Girl Shampoo', claim.dbValue);
+};
+
+const handleCurlyGirlConditionerClaimSelection = (claim) => {
+  updateDatabase('Standaard Claim Curly Girl Conditioner', claim.dbValue);
+};
+
+const handleCurlyGirlMaskClaimSelection = (claim) => {
+  updateDatabase('Standaard Claim Curly Girl Mask', claim.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after all three claims selected
+  navigateToSlide('Slide43');
+};
+
+Slide43.tsx
+// Mannen Shampoo claims
+const mannenShampooClaims = [
+  { text: 'Verfrissende shampoo speciaal ontwikkeld voor mannenhaar', dbValue: '"1. Verfrissende shampoo speciaal ontwikkeld voor mannenhaar"', selected: true },
+  { text: 'Geeft een energieke boost en fris gevoel', dbValue: '"2. Geeft een energieke boost en fris gevoel"' },
+  { text: 'Speciaal geformuleerd voor dagelijks gebruik', dbValue: '"3. Speciaal geformuleerd voor dagelijks gebruik"' },
+  { text: 'Laat het haar gezond, sterk en veerkrachtig aanvoelen', dbValue: '"4. Laat het haar gezond, sterk en veerkrachtig aanvoelen"' },
+  { text: 'Bevat voedende ingrediënten voor sterker haar vanaf de wortel', dbValue: '"5. Bevat voedende ingrediënten voor sterker haar vanaf de wortel"' },
+  { text: 'Stimuleert een gezonde haargroei door een schone hoofdhuid', dbValue: '"6. Stimuleert een gezonde haargroei door een schone hoofdhuid"' },
+  { text: 'Biedt de perfecte balans tussen reiniging en verzorging', dbValue: '"7. Biedt de perfecte balans tussen reiniging en verzorging"' },
+  { text: 'Geeft een verkoelend effect voor direct fris resultaat', dbValue: '"8. Geeft een verkoelend effect voor direct fris resultaat"' },
+  { text: 'Makkelijk uit te spoelen formule, snel en praktisch', dbValue: '"9. Makkelijk uit te spoelen formule, snel en praktisch"' },
+  { text: 'Krachtige reiniging en verzorging in één stap', dbValue: '"10. Krachtige reiniging en verzorging in één stap"' }
+];
+
+// Database column: 'Standaard Claim Mannen Shampoo'
+// Default selection: option 1 (as shown in code)
+// Next slide: Slide44 after selection made
+const handleMannenShampooClaimSelection = (claim) => {
+  updateDatabase('Standaard Claim Mannen Shampoo', claim.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after claim selected
+  navigateToSlide('Slide44');
+};
+Slide44.tsx
+/ Haarserum claims
+const haarseurumClaims = [
+  { text: 'Geeft directe glans en zachtheid', dbValue: '"1. Geeft directe glans en zachtheid"', selected: true },
+  { text: 'Verrijkt met natuurlijke oliën voor diepe voeding', dbValue: '"2. Verrijkt met natuurlijke oliën voor diepe voeding"' },
+  { text: 'Herstelt beschadigd en droog haar van binnenuit', dbValue: '"3. Herstelt beschadigd en droog haar van binnenuit"' },
+  { text: 'Creëert een tijdloze, elegante glans die de hele dag houdt', dbValue: '"4. Creëert een tijdloze, elegante glans die de hele dag houdt"' },
+  { text: 'Creëert een langdurige, gezonde glans', dbValue: '"5. Creëert een langdurige, gezonde glans"' },
+  { text: 'Verrijkt met actieve ingrediënten voor een diepe verzorging', dbValue: '"6. Verrijkt met actieve ingrediënten voor een diepe verzorging"' },
+  { text: 'Maakt het haar direct doorkambaar en zijdezacht', dbValue: '"7. Maakt het haar direct doorkambaar en zijdezacht"' },
+  { text: 'Geeft het haar een professionele salon-finish', dbValue: '"8. Geeft het haar een professionele salon-finish"' },
+  { text: 'Versterkt de haarvezel en voorkomt breuk en gespleten punten', dbValue: '"9. Versterkt de haarvezel en voorkomt breuk en gespleten punten"' },
+  { text: 'Zorgt voor een fluweelzachte finish zonder te verzwaren', dbValue: '"10. Zorgt voor een fluweelzachte finish zonder te verzwaren"' }
+];
+
+// Database column: 'Standaard Claim Haarserum'
+// Default selection: option 1 (as shown in code)
+// Next slide: Slide45 after selection made
+const handleHaarseurumClaimSelection = (claim) => {
+  updateDatabase('Standaard Claim Haarserum', claim.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after claim selected
+  navigateToSlide('Slide45');
+};
+
+Slide45.tsx
+// Haarlak claims
+const haarlakClaims = [
+  { text: 'Sterk fixerende haarspray voor een natuurlijke uitstraling en langdurige hold', dbValue: '"1. Sterk fixerende haarspray voor een natuurlijke uitstraling en langdurige hold"', selected: true },
+  { text: 'Biedt langdurige, flexibele fixatie zonder het haar hard te maken', dbValue: '"2. Biedt langdurige, flexibele fixatie zonder het haar hard te maken"' },
+  { text: 'Laat geen witte resten achter en is gemakkelijk uit te borstelen', dbValue: '"3. Laat geen witte resten achter en is gemakkelijk uit te borstelen"' },
+  { text: 'Droogt snel voor een onmiddellijke sterke fixatie', dbValue: '"4. Droogt snel voor een onmiddellijke sterke fixatie"' },
+  { text: 'Houdt het haar de hele dag perfect in model', dbValue: '"5. Houdt het haar de hele dag perfect in model"' }
+];
+
+// Mousse claims
+const mousseClaims = [
+  { text: 'Geeft fijn en futloos haar meer volume en body', dbValue: '"1. Geeft fijn en futloos haar meer volume en body"', selected: true },
+  { text: 'Creëer moeiteloos volle en gedefinieerde kapsels met volume en controle', dbValue: '"2. Creëer moeiteloos volle en gedefinieerde kapsels met volume en controle"' },
+  { text: 'Versterkt en definieert krullen zonder ze te verzwaren', dbValue: '"3. Versterkt en definieert krullen zonder ze te verzwaren"' },
+  { text: 'Luchtige, gewichtloze formule die volume geeft zonder het haar te verzwaren', dbValue: '"4. Luchtige, gewichtloze formule die volume geeft zonder het haar te verzwaren"' },
+  { text: 'Verbetert de textuur en beheersbaarheid van het haar', dbValue: '"5. Verbetert de textuur en beheersbaarheid van het haar"' }
+];
+
+// Droogshampoo claims
+const droogshampooClaims = [
+  { text: 'Zorgt direct voor een fris gevoel en geeft het haar extra volume en textuur', dbValue: '"1. Zorgt direct voor een fris gevoel en geeft het haar extra volume en textuur"', selected: true },
+  { text: 'Verfrist het haar onmiddellijk en absorbeert overtollige olie', dbValue: '"2. Verfrist het haar onmiddellijk en absorbeert overtollige olie"' },
+  { text: 'Frist je haar op en zorgt voor een levendige look', dbValue: '"3. Frist je haar op en zorgt voor een levendige look"' },
+  { text: 'Revitaliseert en geeft het haar een schone, frisse uitstraling', dbValue: '"4. Revitaliseert en geeft het haar een schone, frisse uitstraling"' },
+  { text: 'Verrijkt met een frisse en subtiele geur', dbValue: '"5. Verrijkt met een frisse en subtiele geur"' }
+];
+
+// Database columns: 'Standaard Claim Haarlak', 'Standaard Claim Mousse', 'Standaard Claim Droog Shampoo'
+// Default selections: option 1 for all three (as shown in code)
+// Note: Gel, Clay Paste, Fiber Paste, Cream Paste have no claims (clean look)
+// Next slide: Slide46 after all three selections made
+const handleHaarlakClaimSelection = (claim) => {
+  updateDatabase('Standaard Claim Haarlak', claim.dbValue);
+};
+
+const handleMousseClaimSelection = (claim) => {
+  updateDatabase('Standaard Claim Mousse', claim.dbValue);
+};
+
+const handleDroogshampooClaimSelection = (claim) => {
+  updateDatabase('Standaard Claim Droog Shampoo', claim.dbValue);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after all three claims selected
+  navigateToSlide('Slide46');
+};
+
+Slide46.tsx
+// Country selection
+const countryOptions = [
+  { text: 'Nederland', dbValue: 'NL', selected: true },
+  { text: 'Duitsland', dbValue: 'DE' },
+  { text: 'België', dbValue: 'BE' }
+];
+
+// Database column: 'Verkoopland'
+// Default selection: Nederland (as shown in code)
+// Navigation: Always goes to Slide48 after selection
+const handleCountrySelection = (country) => {
+  updateDatabase('Verkoopland', country.dbValue);
+  // Auto-progress after selection with delay (as shown in code)
+  setTimeout(() => {
+    navigateToSlide('Slide48');
+  }, 500);
+};
+
+Slide47.tsx
+
+Deze slide gebruiken we niet en staat uit
+
+Slide48.tsx
+const answers = [
+  { 
+    text: 'Met slogan', 
+    nextSlide: 'Slide49', 
+    dbValue: null // No database storage
+  },
+  { 
+    text: 'Zonder slogan', 
+    nextSlide: 'Slide50', 
+    dbValue: null // No database storage
+  }
+];
+// No database storage for this slide
+// Direct navigation after selection
+const handleAnswer = (answer) => {
+  // No database update - only navigation
+  navigateToSlide(answer.nextSlide);
+};
+
+Slide49.tsx
+// Text input for slogan/quote
+// User can enter up to 100 characters
+// Database column: 'Quote'
+// Next slide: Slide50 after input
+const handleSloganInput = (sloganText) => {
+  updateDatabase('Quote', sloganText);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after slogan entered
+  navigateToSlide('Slide50');
+};
+
+
+Slide50.tsx
+const answers = [
+  { 
+    text: 'Met QR-Code', 
+    nextSlide: 'Slide55', 
+    dbValue: null // No database storage
+  },
+  { 
+    text: 'Zonder QR-Code', 
+    nextSlide: 'Slide51', 
+    dbValue: null // No database storage
+  }
+];
+// No database storage for this slide
+// Direct navigation after selection
+const handleAnswer = (answer) => {
+  // No database update - only navigation
+  navigateToSlide(answer.nextSlide);
+};
+
+Slide51.tsx
+const answers = [
+  { 
+    text: 'Merknaam', 
+    nextSlide: 'Slide52', 
+    dbValue: 'Merknaam'
+  },
+  { 
+    text: 'Logo', 
+    nextSlide: 'Slide53', 
+    dbValue: 'Logo'
+  }
+];
+// Database column: 'Logo of merknaam'
+// Direct navigation after selection
+const handleAnswer = (answer) => {
+  updateDatabase('Logo of merknaam', answer.dbValue);
+  navigateToSlide(answer.nextSlide);
+};
+
+Slide52.tsx
+// Text input for brand name
+// User can enter up to 100 characters
+// Database column: 'Merknaam'
+// Next slide: Slide54 after input
+const handleBrandNameInput = (brandNameText) => {
+  updateDatabase('Merknaam', brandNameText);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after brand name entered
+  navigateToSlide('Slide54');
+};
+
+Slide53.tsx
+// File upload for logo
+// Accepts AI, EPS, PDF, JPG, PNG files
+// Database columns: 'Naam logo' (filename) and 'AfbeeldingsURL' (file)
+// Next slide: Slide54 after upload
+const handleLogoUpload = (file) => {
+  updateDatabase('Naam logo', file.name);
+  updateDatabase('AfbeeldingsURL', file); // Note: actual file upload handling neededSamen checken dit stuk hoe we dat deden
+};
+
+const handleContinue = () => {
+  // Continue to next slide after logo uploaded
+  navigateToSlide('Slide54');
+};
+
+Slide54.tsx
+// Contact form with multiple fields
+// Database column: 'Email' (storing email address)
+// Additional form data: firstName, lastName, phone, terms agreement, newsletter subscription
+// Form validation required before submission
+// Next slide: After form submission (likely final slide or confirmation)
+const handleContactFormSubmit = (formData) => {
+  // Primary database storage for email
+  updateDatabase('Email', formData.email);
+
+const handleContinue = () => {
+  // Continue to next slide after contact form submitted
+  // Likely goes to final confirmation or summary slide
+  navigateToSlide('Slide56');
+};
+
+Slide55.tsx
+// QR-Code website input
+// User enters website URL for QR code generation
+// Database column: 'QRCode'
+// Next slide: Slide51 after URL entered
+const handleQRCodeInput = (websiteUrl) => {
+  updateDatabase('QRCode', websiteUrl);
+};
+
+const handleContinue = () => {
+  // Continue to next slide after QR code URL entered
+  navigateToSlide('Slide51');
+};
+
+Slide56.tsx
+Final Bye bye we zijn klaar stinkie
