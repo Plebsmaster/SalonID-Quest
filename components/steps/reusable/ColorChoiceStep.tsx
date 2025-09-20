@@ -24,33 +24,15 @@ export default function ColorChoiceStep({
     formData.modernStyle === 'modern3'
   )
   
-  // Get options based on template (3 options for Template 3, otherwise use config)
+  // Get options based on template (3 options for Template 3, otherwise filter to 2)
   const getOptionsForTemplate = () => {
-    // If this is ANY color selection step and it's Template 3, show all 3 options
     if (isTemplate3) {
-      return [
-        {
-          key: 'Zwart',
-          text: 'Zwart',
-          description: 'Kies voor een krachtige en stijlvolle uitstraling met diepzwarte accenten. Perfect voor een moderne en strakke look.',
-          imageSrc: '/img/slide16/black.jpg'
-        },
-        {
-          key: 'Kleur',
-          text: 'Kleur',
-          description: 'Voeg dynamiek toe met een volledig kleurenpalnet dat je ontwerp levendiger en opvallender maakt.',
-          imageSrc: '/img/slide16/color.jpg'
-        },
-        {
-          key: 'Wit',
-          text: 'Wit',
-          description: 'Kies voor een frisse en verfijnde uitstraling met zuivere witte tinten. Deze optie straalt eenvoud en rust uit.',
-          imageSrc: '/img/slide17/white.jpg'
-        }
-      ]
+      // For Template 3: Show all 3 options from config
+      return config.options
+    } else {
+      // For other templates: Show only first 2 options (Zwart, Kleur)
+      return config.options.slice(0, 2)
     }
-    // Otherwise use the configured options
-    return config.options
   }
   
   const effectiveOptions = getOptionsForTemplate()
