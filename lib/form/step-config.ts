@@ -218,10 +218,10 @@ export const stepConfigurations: Record<string, StepConfiguration> = {
     type: 'color-choice',
     id: 'slide16',
     title: 'Let op!',
-    subtitle: 'Kleurselectie voor Modern stijl',
+    subtitle: 'Kleurselectie voor Modern stijl (smart Template 3 detection)',
     dbColumn: 'kleurZwartWit',
     contentType: 'warning',
-    nextSlide: 'slide17',
+    nextSlide: 'color-palette',  // Smart navigation: skip slide17 for Template 3
     options: [
       {
         key: 'Zwart',
@@ -389,10 +389,10 @@ export const stepConfigurations: Record<string, StepConfiguration> = {
     type: 'color-choice',
     id: 'slide16',
     title: 'Let op!',
-    subtitle: 'Kleurselectie voor Modern stijl',
+    subtitle: 'Kleurselectie voor Modern stijl (smart Template 3 detection)',
     dbColumn: 'kleurZwartWit',
     contentType: 'warning',
-    nextSlide: 'slide17',
+    nextSlide: 'color-palette',  // Smart navigation: skip slide17 for Template 3
     options: [
       {
         key: 'Zwart',

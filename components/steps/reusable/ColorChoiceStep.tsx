@@ -17,6 +17,43 @@ export default function ColorChoiceStep({
   config
 }: ColorChoiceStepProps) {
   const { formData, updateFormData, goToStep } = useWizard()
+  
+  // Template 3 detection logic - using actual form field values
+  const isTemplate3 = (
+    formData.elegantStyle === 'elegant3' ||
+    formData.modernStyle === 'modern3'
+  )
+  
+  // Get options based on template (3 options for Template 3, otherwise use config)
+  const getOptionsForTemplate = () => {
+    // If this is slide16 and it's Template 3, show all 3 options
+    if (config.id === 'slide16' && isTemplate3) {
+      return [
+        {
+          key: 'Zwart',
+          text: 'Zwart',
+          description: 'Kies voor een krachtige en stijlvolle uitstraling met diepzwarte accenten. Perfect voor een moderne en strakke look.',
+          imageSrc: '/img/slide16/black.jpg'
+        },
+        {
+          key: 'Kleur',
+          text: 'Kleur',
+          description: 'Voeg dynamiek toe met een volledig kleurenpalnet dat je ontwerp levendiger en opvallender maakt.',
+          imageSrc: '/img/slide16/color.jpg'
+        },
+        {
+          key: 'Wit',
+          text: 'Wit',
+          description: 'Kies voor een frisse en verfijnde uitstraling met zuivere witte tinten. Deze optie straalt eenvoud en rust uit.',
+          imageSrc: '/img/slide17/white.jpg'
+        }
+      ]
+    }
+    // Otherwise use the configured options
+    return config.options
+  }
+  
+  const effectiveOptions = getOptionsForTemplate()
 
   const handleChooseColor = (colorChoice: string) => {
     // Update form data with the choice based on configuration
@@ -32,9 +69,19 @@ export default function ColorChoiceStep({
     
     updateFormData(updates)
     
-    // Navigate to the configured next slide
+    // Smart navigation: Skip slide17 for Template 3 when on slide16
+    const getNextSlide = () => {
+      if (config.id === 'slide16' && isTemplate3) {
+        // For Template 3, go directly to color-palette, skipping slide17
+        return 'color-palette'
+      }
+      // Otherwise use the configured next slide
+      return config.nextSlide
+    }
+    
+    // Navigate to the determined next slide
     setTimeout(() => {
-      goToStep(config.nextSlide)
+      goToStep(getNextSlide())
     }, 50) // Small delay to ensure state is committed
   }
 
@@ -50,8 +97,8 @@ export default function ColorChoiceStep({
     return null
   }
 
-  // Convert config options to carousel format
-  const carouselOptions = config.options.map(option => ({
+  // Convert effective options to carousel format
+  const carouselOptions = effectiveOptions.map(option => ({
     key: option.key,
     label: option.text,
     imageSrc: option.imageSrc,
@@ -93,7 +140,11 @@ export default function ColorChoiceStep({
                   Kleurselectie
                 </h3>
                 <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-                  Maak je ontwerp persoonlijk door te kiezen tussen een zwart schema of levendige kleuren.
+                  Maak je ontwerp persoonlijk door te kiezen tussen{" "}
+                  {effectiveOptions.length === 2 
+                    ? 'een zwart schema of levendige kleuren.'
+                    : `${effectiveOptions.slice(0, -1).map(o => o.text.toLowerCase()).join(', ')} of ${effectiveOptions[effectiveOptions.length - 1].text.toLowerCase()}.`
+                  }
                 </p>
               </div>
             </>
@@ -103,9 +154,9 @@ export default function ColorChoiceStep({
             <>
               <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
                 Maak je ontwerp persoonlijk door te kiezen tussen{" "}
-                {config.options.length === 2 
-                  ? `${config.options[0].text.toLowerCase()} of ${config.options[1].text.toLowerCase()} schema.`
-                  : `${config.options.slice(0, -1).map(o => o.text.toLowerCase()).join(', ')} of ${config.options[config.options.length - 1].text.toLowerCase()} schema.`
+                {effectiveOptions.length === 2 
+                  ? `${effectiveOptions[0].text.toLowerCase()} of ${effectiveOptions[1].text.toLowerCase()} schema.`
+                  : `${effectiveOptions.slice(0, -1).map(o => o.text.toLowerCase()).join(', ')} of ${effectiveOptions[effectiveOptions.length - 1].text.toLowerCase()} schema.`
                 }
               </p>
             </>
@@ -113,7 +164,7 @@ export default function ColorChoiceStep({
 
           {/* Color descriptions */}
           <div className="space-y-2">
-            {config.options.map(option => (
+            {effectiveOptions.map(option => (
               <div key={option.key} className={getTypographyClasses("paragraph", { alignment: "left" })}>
                 <strong>{option.text}:</strong> {option.description}
               </div>
@@ -125,7 +176,7 @@ export default function ColorChoiceStep({
           items={carouselOptions}
           selectedItem={getCurrentSelection()}
           onItemClick={handleChooseColor}
-          columns={config.options.length === 3 ? 3 : 2}
+          columns={effectiveOptions.length === 3 ? 3 : 2}
         />
       </section>
     </SlideContainer>
