@@ -383,7 +383,7 @@ export const FormDataSchema = z.object({
   // Style Selection
   style: z.enum(['elegant', 'modern']).nullable().default(null),
   elegantStyle: z.string().default(''),
-  modernStyle: z.enum(['modern1', 'modern2', 'modern3', 'modern6']).nullable().default(null),
+  modernStyle: z.enum(['modern1', 'modern2', 'modern3', 'modern4', 'modern5', 'modern6']).nullable().default(null),
   styleVariant: z.string().default(''),
   variantNumber: z.string().default(''),
   
