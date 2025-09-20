@@ -4,6 +4,7 @@ import React from "react"
 import { CheckCircle, XCircle } from "lucide-react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
+import { useWizard } from "@/contexts/WizardContext"
 import type { StepProps } from "@/lib/form/steps"
 import type { FormData } from "@/lib/form/schema"
 import type { IconYesNoConfig } from "@/lib/form/step-config"
@@ -18,6 +19,8 @@ export default function IconYesNoStep({
   formData,
   config
 }: IconYesNoStepProps) {
+  const { goToStep } = useWizard()
+  
   const handleChoice = (choice: 'yes' | 'no') => {
     const option = choice === 'yes' ? config.yesOption : config.noOption
     
@@ -29,9 +32,11 @@ export default function IconYesNoStep({
     
     updateFormData(updates as any)
     
-    // Navigate directly to the configured next slide
-    // The step registry will handle the navigation based on updated form data
-    queueMicrotask(() => onNext())
+    // Navigate directly to avoid race condition with state updates
+    // Use goToStep to ensure deterministic navigation based on config
+    setTimeout(() => {
+      goToStep(option.nextSlide)
+    }, 50) // Small delay to ensure state is committed
   }
   
   return (

@@ -59,6 +59,17 @@ The application uses several database tables (SQL scripts available in `/scripts
 - **Build**: `npm run build`
 - **Start**: `npm start -p $PORT -H 0.0.0.0` (Cloud-compatible)
 
+## Recent Changes (September 20, 2025)
+- **COMPLETED: Phase 1 - Icon Component Migration**
+  - Created configuration-driven architecture in `lib/form/step-config.ts`
+  - Built reusable IconYesNoStep consolidating Slides 9 & 19
+  - Built reusable IconGridStep consolidating Slides 10 & 20
+  - Implemented feature flag system for safe gradual rollout
+  - Fixed navigation race conditions with deterministic goToStep
+  - Standardized wrapper components with isMigrationEnabled
+  - Reduced 4 duplicate icon components to 2 reusable ones
+  - Migration ready for testing with NEXT_PUBLIC_MIGRATED_SLIDES flag
+
 ## Recent Changes (September 19, 2025)
 - **COMPLETED: Fixed selection state persistence across 8+ form slides**
   - Updated Slide3, Slide11, Slide12-15, Slide9-10 to read from formData
@@ -112,6 +123,25 @@ The application uses several database tables (SQL scripts available in `/scripts
   - Added debug database submission functionality for development testing
   - Fixed critical security vulnerability in database access policies
   - All database fields properly mapped with perfect schema alignment
+
+## Ongoing Migration (September 2025)
+- **Goal**: Consolidate 56 duplicate slides into 8-10 reusable components
+- **Status**: Phase 1 complete (icon components migrated)
+- **Next Phases**: 
+  - Phase 2: Color selection (Slides 6, 7, 16, 17)
+  - Phase 3: Pantone palettes (Slides 8, 18)
+  - Phase 4: Product configurators (Slides 21-45)
+  - Phase 5: Style variants and final consolidation
+
+## Migration Testing
+To test migrated components, set environment variable:
+```bash
+# Test icon components only
+NEXT_PUBLIC_MIGRATED_SLIDES=icon-choice,icon-selection,slide19,slide20
+
+# Test all migrated components
+NEXT_PUBLIC_MIGRATED_SLIDES=*
+```
 
 ## Project Structure
 - `/app`: Next.js app router structure with API routes

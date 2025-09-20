@@ -359,6 +359,15 @@ export function getStepConfigWithAlias(slideId: string): StepConfiguration | nul
   return stepConfigurations[aliasedId] || null
 }
 
+// Check if migration is enabled for a specific slide
+export function isMigrationEnabled(slideId: string): boolean {
+  const migratedSlides = process.env.NEXT_PUBLIC_MIGRATED_SLIDES?.split(',') || []
+  const aliasedId = slideAliases[slideId] || slideId
+  return migratedSlides.includes('*') || 
+         migratedSlides.includes(slideId) || 
+         migratedSlides.includes(aliasedId)
+}
+
 // Helper to determine if we should use the new consolidated component
 export function shouldUseNewComponent(slideId: string): boolean {
   return isMigrationEnabled(slideId) && !!getStepConfig(slideId)

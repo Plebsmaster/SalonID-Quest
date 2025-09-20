@@ -1,7 +1,7 @@
 "use client"
 
 import dynamic from "next/dynamic"
-import { getStepConfigWithAlias } from "@/lib/form/step-config"
+import { getStepConfigWithAlias, isMigrationEnabled } from "@/lib/form/step-config"
 import type { StepProps } from "@/lib/form/steps"
 
 // Dynamically import the reusable component
@@ -19,8 +19,7 @@ export default function ConsolidatedSlide20(props: StepProps) {
   const config = getStepConfigWithAlias('slide20')
   
   // Use feature flag to determine which component to render
-  const useMigrated = process.env.NEXT_PUBLIC_MIGRATED_SLIDES?.includes('slide20') || 
-                      process.env.NEXT_PUBLIC_MIGRATED_SLIDES?.includes('*')
+  const useMigrated = isMigrationEnabled('slide20')
   
   if (useMigrated && config && config.type === 'icon-grid') {
     return <IconGridStep {...props} config={config} />
