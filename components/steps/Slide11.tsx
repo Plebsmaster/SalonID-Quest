@@ -5,6 +5,7 @@ import { SlideContainer } from "@/components/ui/slide-container"
 import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
+import { useWizard } from "@/lib/form/wizard-context"
 
 type Props = StepProps & {
   selectedStyle?: string | null
@@ -12,6 +13,7 @@ type Props = StepProps & {
 }
 
 export default function Slide11({ onBack, onNext, updateFormData, formData, selectedStyle: globalSelectedStyle, onSelectionChange }: Props) {
+  const { goToStep } = useWizard()
   const [localSelectedStyle, setLocalSelectedStyle] = useState<string | null>(formData.modernStyle || globalSelectedStyle || null)
   
   const selectedStyle = globalSelectedStyle !== undefined ? globalSelectedStyle : localSelectedStyle
@@ -41,10 +43,25 @@ export default function Slide11({ onBack, onNext, updateFormData, formData, sele
       localStorage.setItem("salonid:dateISO", new Date().toISOString())
     } catch {}
 
-    // Auto-progress with delay to allow state machine to process the update
-    setTimeout(() => {
+    // Navigate directly to the correct variant to avoid race condition
+    const targetMap: Record<string, string> = {
+      'modern1': 'modern1-variant',
+      'modern2': 'modern2-variant',
+      'modern3': 'modern3-variant',
+      'modern4': 'modern4-variant',
+      'modern5': 'modern5-variant',
+      'modern6': 'modern6-variant'
+    }
+    
+    // Use goToStep for deterministic navigation
+    const target = targetMap[key]
+    if (target) {
+      setTimeout(() => {
+        goToStep(target)
+      }, 100)
+    } else {
       onNext()
-    }, 100)
+    }
   }
 
 

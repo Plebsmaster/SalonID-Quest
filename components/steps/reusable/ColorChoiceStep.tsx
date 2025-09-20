@@ -51,10 +51,16 @@ export default function ColorChoiceStep({
     
     updateFormData(updates)
     
-    // Smart navigation: Dynamic routing based on style
+    // Smart navigation: Dynamic routing based on style and color choice
     const getNextSlide = () => {
-      // Route to appropriate Pantone palette based on selected style
-      return formData.elegantStyle ? 'slide8' : 'slide18'
+      // If user selected 'Kleur' (color), go to Pantone palette
+      if (colorChoice === 'Kleur') {
+        // Route to appropriate Pantone palette based on style
+        return formData.style === 'elegant' ? 'slide8' : 'slide18'
+      }
+      // For Zwart (black) or Wit (white), route to appropriate icon selection
+      // Elegant uses icon-choice (slide9), Modern uses slide19
+      return formData.style === 'elegant' ? 'icon-choice' : 'slide19'
     }
     
     // Navigate to the determined next slide

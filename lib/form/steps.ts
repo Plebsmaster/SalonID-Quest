@@ -306,7 +306,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     guards: {
       canEnter: (formData: Partial<FormData>) => formData.style === 'modern',
     },
-    nextStep: (formData: Partial<FormData>): string => 'slide16',
+    nextStep: (formData: Partial<FormData>): string => 'color-scheme',
   }],
   
   ['modern5-variant', {
@@ -320,7 +320,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     guards: {
       canEnter: (formData: Partial<FormData>) => formData.style === 'modern',
     },
-    nextStep: (formData: Partial<FormData>): string => 'slide16',
+    nextStep: (formData: Partial<FormData>): string => 'color-scheme',
   }],
   ['modern6-variant', {
     id: 'modern6-variant',
@@ -346,12 +346,14 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
-      // Conditional navigation based on color choice (like original slide16/17 logic)
+      // Conditional navigation based on color choice and style
       if (formData.colorScheme === 'Kleur') {
-        return 'color-palette' // Show palette for color selection
-      } else {
-        return 'icon-choice' // Skip palette for black/white, go directly to icons
+        // Route to appropriate Pantone palette based on style
+        return formData.style === 'elegant' ? 'slide8' : 'slide18'
       }
+      // For black or white, route to appropriate icon selection
+      // Elegant uses icon-choice (slide9), Modern uses slide19
+      return formData.style === 'elegant' ? 'icon-choice' : 'slide19'
     },
   }],
   
