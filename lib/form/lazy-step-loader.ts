@@ -82,11 +82,11 @@ const stepComponents: Record<string, LazyStepComponent> = {
   'modern6-variant': () => import('@/components/steps/Slide15'),
   'slide15': () => import('@/components/steps/Slide15'),
   
-  // Color Configuration Flow (with semantic IDs)
-  'color-scheme': () => import('@/components/steps/Slide6'),
-  'slide6': () => import('@/components/steps/Slide6'),
-  'final-color': () => import('@/components/steps/Slide7'),
-  'slide7': () => import('@/components/steps/Slide7'),
+  // Color Configuration Flow (with semantic IDs) - Using consolidated components
+  'color-scheme': () => import('@/components/steps/ConsolidatedSlide6'),
+  'slide6': () => import('@/components/steps/ConsolidatedSlide6'),
+  'final-color': () => import('@/components/steps/ConsolidatedSlide7'),
+  'slide7': () => import('@/components/steps/ConsolidatedSlide7'),
   'color-palette': () => import('@/components/steps/Slide8'),
   'slide8': () => import('@/components/steps/Slide8'),
   
