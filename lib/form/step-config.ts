@@ -52,12 +52,14 @@ export interface IconGridConfig extends StepConfig {
 export interface ColorChoiceConfig extends StepConfig {
   type: 'color-choice'
   dbColumn: string
+  contentType: 'warning' | 'simple'  // Controls content displayed
+  nextSlide: string  // Auto-navigation target
   options: Array<{
     key: string
     text: string
-    dbValue: string
-    nextSlide: string
-    imageSrc?: string
+    description?: string
+    imageSrc: string
+    alt?: string
   }>
 }
 
@@ -161,58 +163,53 @@ export const stepConfigurations: Record<string, StepConfiguration> = {
     ]
   },
 
-  // Color Choice configurations
-  'slide6': {
+  // Color Choice configurations - using step registry IDs
+  'color-scheme': {
     type: 'color-choice',
-    id: 'slide6',
-    title: 'Kies je kleurvoorkeur',
-    subtitle: 'Selecteer zwart of kleur voor je producten',
-    dbColumn: 'Kleur/Zwart/Wit',
+    id: 'color-scheme',
+    title: 'Let op!',
+    subtitle: 'Kleurselectie voor Elegant stijl',
+    dbColumn: 'colorScheme',
+    contentType: 'warning',
+    nextSlide: 'final-color',
     options: [
-      { 
-        key: 'zwart',
+      {
+        key: 'Zwart',
         text: 'Zwart',
-        dbValue: 'Zwart',
-        nextSlide: 'slide9',
+        description: 'Kies voor een krachtige en stijlvolle uitstraling met diepzwarte accenten. Perfect voor een moderne en strakke look.',
         imageSrc: '/img/slide6/black.jpg'
       },
-      { 
-        key: 'kleur',
+      {
+        key: 'Kleur',
         text: 'Kleur',
-        dbValue: 'Kleur',
-        nextSlide: 'slide8',
+        description: 'Voeg dynamiek toe met een volledig kleurenpalnet dat je ontwerp levendiger en opvallender maakt.',
         imageSrc: '/img/slide6/color.jpg'
       }
     ]
   },
 
-  'slide7': {
+  'final-color': {
     type: 'color-choice',
-    id: 'slide7',
-    title: 'Kies je kleurvoorkeur',
-    subtitle: 'Selecteer zwart, wit of kleur voor je producten',
-    dbColumn: 'Kleur/Zwart/Wit',
+    id: 'final-color',
+    title: 'Kleurselectie',
+    subtitle: 'Maak je finale kleurkeuze',
+    dbColumn: 'finalColorChoice',
+    contentType: 'simple',
+    nextSlide: 'color-palette',
     options: [
-      { 
-        key: 'zwart',
+      {
+        key: 'Zwart',
         text: 'Zwart',
-        dbValue: 'Zwart',
-        nextSlide: 'slide9',
-        imageSrc: '/img/slide7/black.jpg'
+        description: 'Kies voor een krachtige en stijlvolle uitstraling met diepzwarte accenten. Perfect voor een moderne en strakke look.',
+        imageSrc: '/img/slide7/black.jpg',
+        alt: 'Black color scheme'
       },
-      { 
-        key: 'kleur',
-        text: 'Kleur',
-        dbValue: 'Kleur',
-        nextSlide: 'slide8',
-        imageSrc: '/img/slide7/color.jpg'
-      },
-      { 
-        key: 'wit',
+      {
+        key: 'Wit',
         text: 'Wit',
-        dbValue: 'Wit',
-        nextSlide: 'slide9',
-        imageSrc: '/img/slide7/white.jpg'
+        description: 'Kies voor een frisse en verfijnde uitstraling met zuivere witte tinten. Deze optie straalt eenvoud en rust uit.',
+        imageSrc: '/img/slide7/white.jpg',
+        alt: 'White color scheme'
       }
     ]
   },
@@ -220,22 +217,22 @@ export const stepConfigurations: Record<string, StepConfiguration> = {
   'slide16': {
     type: 'color-choice',
     id: 'slide16',
-    title: 'Kies je kleurvoorkeur',
-    subtitle: 'Selecteer zwart of kleur voor je producten',
-    dbColumn: 'Kleur/Zwart/Wit',
+    title: 'Let op!',
+    subtitle: 'Kleurselectie voor Modern stijl',
+    dbColumn: 'kleurZwartWit',
+    contentType: 'warning',
+    nextSlide: 'slide17',
     options: [
-      { 
-        key: 'zwart',
+      {
+        key: 'Zwart',
         text: 'Zwart',
-        dbValue: 'Zwart',
-        nextSlide: 'slide19',
+        description: 'Kies voor een krachtige en stijlvolle uitstraling met diepzwarte accenten. Perfect voor een moderne en strakke look.',
         imageSrc: '/img/slide16/black.jpg'
       },
-      { 
-        key: 'kleur',
+      {
+        key: 'Kleur',
         text: 'Kleur',
-        dbValue: 'Kleur',
-        nextSlide: 'slide18',
+        description: 'Voeg dynamiek toe met een volledig kleurenpalnet dat je ontwerp levendiger en opvallender maakt.',
         imageSrc: '/img/slide16/color.jpg'
       }
     ]
@@ -244,30 +241,32 @@ export const stepConfigurations: Record<string, StepConfiguration> = {
   'slide17': {
     type: 'color-choice',
     id: 'slide17',
-    title: 'Kies je kleurvoorkeur',
-    subtitle: 'Selecteer zwart, wit of kleur voor je producten',
-    dbColumn: 'Kleur/Zwart/Wit',
+    title: 'Kleurselectie',
+    subtitle: 'Maak je finale kleurkeuze voor Modern stijl',
+    dbColumn: 'kleurZwartWit',
+    contentType: 'simple',
+    nextSlide: 'color-palette',
     options: [
-      { 
-        key: 'zwart',
+      {
+        key: 'Zwart',
         text: 'Zwart',
-        dbValue: 'Zwart',
-        nextSlide: 'slide19',
-        imageSrc: '/img/slide17/black.jpg'
+        description: 'Kies voor een krachtige en stijlvolle uitstraling met diepzwarte accenten. Perfect voor een moderne en strakke look.',
+        imageSrc: '/img/slide17/black.jpg',
+        alt: 'Black color scheme'
       },
-      { 
-        key: 'kleur',
+      {
+        key: 'Kleur',
         text: 'Kleur',
-        dbValue: 'Kleur',
-        nextSlide: 'slide18',
-        imageSrc: '/img/slide17/color.jpg'
+        description: 'Voeg dynamiek toe met een volledig kleurenpalnet dat je ontwerp levendiger en opvallender maakt.',
+        imageSrc: '/img/slide17/color.jpg',
+        alt: 'Color scheme'
       },
-      { 
-        key: 'wit',
+      {
+        key: 'Wit',
         text: 'Wit',
-        dbValue: 'Wit',
-        nextSlide: 'slide19',
-        imageSrc: '/img/slide17/white.jpg'
+        description: 'Kies voor een frisse en verfijnde uitstraling met zuivere witte tinten. Deze optie straalt eenvoud en rust uit.',
+        imageSrc: '/img/slide17/white.jpg',
+        alt: 'White color scheme'
       }
     ]
   },
@@ -333,14 +332,118 @@ export const stepConfigurations: Record<string, StepConfiguration> = {
       'Kleur Mannen Shampoo',
       'Kleur Haarserum'
     ]
+  },
+
+  // Color Choice configurations
+  'color-scheme': {
+    type: 'color-choice',
+    id: 'color-scheme',
+    title: 'Let op!',
+    subtitle: 'Kleurselectie voor Elegant stijl',
+    dbColumn: 'colorScheme',
+    contentType: 'warning',
+    nextSlide: 'final-color',
+    options: [
+      {
+        key: 'Zwart',
+        text: 'Zwart',
+        description: 'Kies voor een krachtige en stijlvolle uitstraling met diepzwarte accenten. Perfect voor een moderne en strakke look.',
+        imageSrc: '/img/slide6/black.jpg'
+      },
+      {
+        key: 'Kleur',
+        text: 'Kleur',
+        description: 'Voeg dynamiek toe met een volledig kleurenpalnet dat je ontwerp levendiger en opvallender maakt.',
+        imageSrc: '/img/slide6/color.jpg'
+      }
+    ]
+  },
+
+  'final-color': {
+    type: 'color-choice',
+    id: 'final-color',
+    title: 'Kleurselectie',
+    subtitle: 'Maak je finale kleurkeuze',
+    dbColumn: 'finalColorChoice',
+    contentType: 'simple',
+    nextSlide: 'color-palette',
+    options: [
+      {
+        key: 'Zwart',
+        text: 'Zwart',
+        description: 'Kies voor een krachtige en stijlvolle uitstraling met diepzwarte accenten. Perfect voor een moderne en strakke look.',
+        imageSrc: '/img/slide7/black.jpg',
+        alt: 'Black color scheme'
+      },
+      {
+        key: 'Wit',
+        text: 'Wit',
+        description: 'Kies voor een frisse en verfijnde uitstraling met zuivere witte tinten. Deze optie straalt eenvoud en rust uit.',
+        imageSrc: '/img/slide7/white.jpg',
+        alt: 'White color scheme'
+      }
+    ]
+  },
+
+  'slide16': {
+    type: 'color-choice',
+    id: 'slide16',
+    title: 'Let op!',
+    subtitle: 'Kleurselectie voor Modern stijl',
+    dbColumn: 'kleurZwartWit',
+    contentType: 'warning',
+    nextSlide: 'slide17',
+    options: [
+      {
+        key: 'Zwart',
+        text: 'Zwart',
+        description: 'Kies voor een krachtige en stijlvolle uitstraling met diepzwarte accenten. Perfect voor een moderne en strakke look.',
+        imageSrc: '/img/slide16/black.jpg'
+      },
+      {
+        key: 'Kleur',
+        text: 'Kleur',
+        description: 'Voeg dynamiek toe met een volledig kleurenpalnet dat je ontwerp levendiger en opvallender maakt.',
+        imageSrc: '/img/slide16/color.jpg'
+      }
+    ]
+  },"}]
+
+  'slide17': {
+    type: 'color-choice',
+    id: 'slide17',
+    title: 'Kleurselectie',
+    subtitle: 'Maak je finale kleurkeuze voor Modern stijl',
+    dbColumn: 'kleurZwartWit',
+    contentType: 'simple',
+    nextSlide: 'color-palette',
+    options: [
+      {
+        key: 'Zwart',
+        text: 'Zwart',
+        description: 'Kies voor een krachtige en stijlvolle uitstraling met diepzwarte accenten. Perfect voor een moderne en strakke look.',
+        imageSrc: '/img/slide17/black.jpg',
+        alt: 'Black color scheme'
+      },
+      {
+        key: 'Kleur',
+        text: 'Kleur',
+        description: 'Voeg dynamiek toe met een volledig kleurenpalnet dat je ontwerp levendiger en opvallender maakt.',
+        imageSrc: '/img/slide17/color.jpg',
+        alt: 'Color scheme'
+      },
+      {
+        key: 'Wit',
+        text: 'Wit',
+        description: 'Kies voor een frisse en verfijnde uitstraling met zuivere witte tinten. Deze optie straalt eenvoud en rust uit.',
+        imageSrc: '/img/slide17/white.jpg',
+        alt: 'White color scheme'
+      }
+    ]
   }
 }
 
-// Feature flag for gradual migration
-export const isMigrationEnabled = (slideId: string): boolean => {
-  const enabledSlides = process.env.NEXT_PUBLIC_MIGRATED_SLIDES?.split(',') || []
-  return enabledSlides.includes(slideId) || enabledSlides.includes('*')
-}
+// Feature flag for gradual migration (removed duplicate, using the more comprehensive version below)
 
 // Get configuration for a specific slide
 export function getStepConfig(slideId: string): StepConfiguration | null {
@@ -350,7 +453,9 @@ export function getStepConfig(slideId: string): StepConfiguration | null {
 // Alias mapping for backward compatibility
 const slideAliases: Record<string, string> = {
   'slide9': 'icon-choice',
-  'slide10': 'icon-selection'
+  'slide10': 'icon-selection',
+  'slide6': 'color-scheme',
+  'slide7': 'final-color'
 }
 
 // Get configuration with alias support

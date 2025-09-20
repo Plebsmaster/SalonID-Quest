@@ -1,0 +1,133 @@
+"use client"
+
+import React from "react"
+import { useWizard } from "@/lib/form/wizard-context"
+import { SlideContainer } from "@/components/ui/slide-container"
+import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
+import { getTypographyClasses } from "@/lib/typography"
+import type { StepProps } from "@/lib/form/steps"
+import type { ColorChoiceConfig } from "@/lib/form/step-config"
+
+interface ColorChoiceStepProps extends StepProps {
+  config: ColorChoiceConfig
+}
+
+export default function ColorChoiceStep({
+  onNext,
+  config
+}: ColorChoiceStepProps) {
+  const { formData, updateFormData, goToStep } = useWizard()
+
+  const handleChooseColor = (colorChoice: string) => {
+    // Update form data with the choice based on configuration
+    const updates: any = {}
+    
+    if (config.dbColumn === 'colorScheme') {
+      updates.colorScheme = colorChoice
+    } else if (config.dbColumn === 'finalColorChoice') {
+      updates.finalColorChoice = colorChoice
+    } else if (config.dbColumn === 'kleurZwartWit') {
+      updates.kleurZwartWit = colorChoice
+    }
+    
+    updateFormData(updates)
+    
+    // Navigate to the configured next slide
+    setTimeout(() => {
+      goToStep(config.nextSlide)
+    }, 50) // Small delay to ensure state is committed
+  }
+
+  // Get the current selection based on the field
+  const getCurrentSelection = () => {
+    if (config.dbColumn === 'colorScheme') {
+      return formData.colorScheme
+    } else if (config.dbColumn === 'finalColorChoice') {
+      return formData.finalColorChoice
+    } else if (config.dbColumn === 'kleurZwartWit') {
+      return formData.kleurZwartWit
+    }
+    return null
+  }
+
+  // Convert config options to carousel format
+  const carouselOptions = config.options.map(option => ({
+    key: option.key,
+    label: option.text,
+    imageSrc: option.imageSrc,
+    alt: option.alt || `${option.text} color scheme`
+  }))
+
+  return (
+    <SlideContainer width="extraWide">
+      <section>
+        <h2 className={getTypographyClasses("title", { alignment: "left" })}>
+          {config.title}
+        </h2>
+
+        <div className="max-w-[760px] space-y-4">
+          {config.contentType === 'warning' && (
+            <>
+              <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
+                Vanaf dit punt gebruiken we een representatieve afbeelding die kan afwijken van je uiteindelijke ontwerp. Om
+                alle ontwerpen te bekijken bezoek je deze pagina{" "}
+                <a href="#" className="text-black underline">
+                  [Ontwerpen Bekijken]
+                </a>
+                .
+              </p>
+
+              <div className="mb-4">
+                <h3 className={getTypographyClasses("subtitle", { alignment: "left" })}>
+                  Wat is een representatieve afbeelding?
+                </h3>
+                <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
+                  Dit is een visual die een indruk geeft van hoe het eindproduct eruit zou kunnen zien, maar het is niet het
+                  definitieve ontwerp. De afbeelding ondersteunt je bij het visualiseren van je designkeuzes en maakt het
+                  selectieproces eenvoudiger.
+                </p>
+              </div>
+
+              <div className="mb-6">
+                <h3 className={getTypographyClasses("subtitle", { alignment: "left" })}>
+                  Kleurselectie
+                </h3>
+                <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
+                  Maak je ontwerp persoonlijk door te kiezen tussen een zwart schema of levendige kleuren.
+                </p>
+              </div>
+            </>
+          )}
+
+          {config.contentType === 'simple' && (
+            <>
+              <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
+                Maak je ontwerp persoonlijk door te kiezen tussen{" "}
+                {config.options.length === 2 
+                  ? `${config.options[0].text.toLowerCase()} of ${config.options[1].text.toLowerCase()} schema.`
+                  : `${config.options.slice(0, -1).map(o => o.text.toLowerCase()).join(', ')} of ${config.options[config.options.length - 1].text.toLowerCase()} schema.`
+                }
+              </p>
+            </>
+          )}
+
+          {/* Color descriptions */}
+          <div className="space-y-2">
+            {config.options.map(option => (
+              <div key={option.key} className={getTypographyClasses("paragraph", { alignment: "left" })}>
+                <strong>{option.text}:</strong> {option.description}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <ResponsiveCarousel
+          items={carouselOptions}
+          selectedItem={getCurrentSelection()}
+          onItemClick={handleChooseColor}
+          columns={config.options.length === 3 ? 3 : 2}
+        />
+      </section>
+    </SlideContainer>
+  )
+}

@@ -311,7 +311,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'colorScheme',
     title: 'Kleur Selectie',
     schema: colorSchemeSchema,
-    componentFile: 'Slide6.tsx',
+    componentFile: 'ConsolidatedSlide6.tsx', // Use consolidated version
     showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => 'final-color',
@@ -322,7 +322,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'finalColor',
     title: 'Finale Kleur',
     schema: finalColorSchema,
-    componentFile: 'Slide7.tsx',
+    componentFile: 'ConsolidatedSlide7.tsx', // Use consolidated version
     showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => 'color-palette',
@@ -379,7 +379,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide16Color',
     title: 'Kleur Selectie',
     schema: slide16ColorSchema,
-    componentFile: 'Slide16.tsx',
+    componentFile: 'ConsolidatedSlide16.tsx', // Use consolidated version
     showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
@@ -397,7 +397,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide17Color',
     title: 'Kleurselectie',
     schema: slide16ColorSchema, // Reuse same schema as it uses kleurZwartWit field
-    componentFile: 'Slide17.tsx',
+    componentFile: 'ConsolidatedSlide17.tsx', // Use consolidated version
     showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
