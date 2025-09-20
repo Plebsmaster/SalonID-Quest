@@ -92,7 +92,7 @@ export const iconSelectionSchema = z.object({
 
 // Step 14: Modern Style Selection
 export const modernStyleSchema = z.object({
-  modernStyle: z.enum(['modern1', 'modern2', 'modern3', 'modern6'], {
+  modernStyle: z.enum(['modern1', 'modern2', 'modern3', 'modern4', 'modern5', 'modern6'], {
     required_error: 'Kies een moderne stijl',
   }).optional(),
 })

@@ -246,6 +246,8 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
       if (formData.modernStyle === 'modern1') return 'modern1-variant'
       if (formData.modernStyle === 'modern2') return 'modern2-variant'
       if (formData.modernStyle === 'modern3') return 'modern3-variant'
+      if (formData.modernStyle === 'modern4') return 'modern4-variant'
+      if (formData.modernStyle === 'modern5') return 'modern5-variant'
       if (formData.modernStyle === 'modern6') return 'modern6-variant'
       return 'modern1-variant' // default
     },
@@ -291,6 +293,34 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
       canEnter: (formData: Partial<FormData>) => formData.style === 'modern',
     },
     nextStep: (formData: Partial<FormData>): string => 'color-scheme',
+  }],
+  
+  ['modern4-variant', {
+    id: 'modern4-variant',
+    key: 'styleVariant',
+    title: 'Modern 4 Variant',
+    schema: styleVariantSchema,
+    componentFile: 'Slide12.tsx',
+    showGlobalNext: false,
+    showGlobalPrev: true,
+    guards: {
+      canEnter: (formData: Partial<FormData>) => formData.style === 'modern',
+    },
+    nextStep: (formData: Partial<FormData>): string => 'slide16',
+  }],
+  
+  ['modern5-variant', {
+    id: 'modern5-variant',
+    key: 'styleVariant',
+    title: 'Modern 5 Variant',
+    schema: styleVariantSchema,
+    componentFile: 'Slide13.tsx',
+    showGlobalNext: false,
+    showGlobalPrev: true,
+    guards: {
+      canEnter: (formData: Partial<FormData>) => formData.style === 'modern',
+    },
+    nextStep: (formData: Partial<FormData>): string => 'slide16',
   }],
   ['modern6-variant', {
     id: 'modern6-variant',

@@ -22,6 +22,8 @@ export default function Slide11({ onBack, onNext, updateFormData, formData, sele
       { key: "modern1", label: "Modern 1", imageSrc: "/img/slide11/e1.jpg" },
       { key: "modern2", label: "Modern 2", imageSrc: "/img/slide11/e2.jpg" },
       { key: "modern3", label: "Modern 3", imageSrc: "/img/slide11/e3.jpg" },
+      { key: "modern4", label: "Modern 4", imageSrc: "/img/slide11/e1.jpg" },
+      { key: "modern5", label: "Modern 5", imageSrc: "/img/slide11/e2.jpg" },
       { key: "modern6", label: "Modern 6", imageSrc: "/img/slide11/variant1.jpg" },
     ],
     [],
@@ -32,7 +34,7 @@ export default function Slide11({ onBack, onNext, updateFormData, formData, sele
     onSelectionChange?.(key)
 
     // Update form data with the selected modern style
-    updateFormData({ modernStyle: key as 'modern1' | 'modern2' | 'modern3' | 'modern6' })
+    updateFormData({ modernStyle: key as 'modern1' | 'modern2' | 'modern3' | 'modern4' | 'modern5' | 'modern6' })
 
     try {
       localStorage.setItem("salonid:styleChoice", key)

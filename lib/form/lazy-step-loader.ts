@@ -77,6 +77,8 @@ const stepComponents: Record<string, LazyStepComponent> = {
   'slide13': () => import('@/components/steps/Slide13'),
   'modern3-variant': () => import('@/components/steps/Slide14'),
   'slide14': () => import('@/components/steps/Slide14'),
+  'modern4-variant': () => import('@/components/steps/Slide12'),
+  'modern5-variant': () => import('@/components/steps/Slide13'),
   'modern6-variant': () => import('@/components/steps/Slide15'),
   'slide15': () => import('@/components/steps/Slide15'),
   
