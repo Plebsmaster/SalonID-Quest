@@ -25,9 +25,14 @@ export default function IconYesNoStep({
     const option = choice === 'yes' ? config.yesOption : config.noOption
     
     // Update form data with the choice
-    // Use type assertion since icoonJaNee field exists in schema
-    const updates = {
-      icoonJaNee: option.dbValue as 'met-icoon' | 'zonder-icoon'
+    // Use proper field mapping based on configuration
+    const updates: any = {}
+    
+    if (config.dbColumn === 'iconChoice') {
+      updates.iconChoice = option.dbValue
+      updates.selectedIcon = option.dbValue === 'with-icon'  // Original logic from Slide9
+    } else if (config.dbColumn === 'Icoon ja/nee') {
+      updates.icoonJaNee = option.dbValue
     }
     
     updateFormData(updates as any)

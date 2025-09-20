@@ -348,10 +348,10 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
-      // Handle navigation based on icon choice
-      if (formData.icoonJaNee === 'met-icoon') {
+      // Handle navigation based on icon choice (using original field name)
+      if (formData.iconChoice === 'with-icon') {
         return 'icon-selection'
-      } else if (formData.icoonJaNee === 'zonder-icoon') {
+      } else if (formData.iconChoice === 'without-icon') {
         return 'slide21'  // According to doc, should go to slide21
       }
       // Fallback to next logical step

@@ -83,15 +83,15 @@ export const stepConfigurations: Record<string, StepConfiguration> = {
     id: 'icon-choice',
     title: 'Wil je een icoon toevoegen?',
     subtitle: 'Kies of je een icoon wilt gebruiken voor je producten',
-    dbColumn: 'Icoon ja/nee',
+    dbColumn: 'iconChoice',  // Match original Slide9 field name
     yesOption: {
       text: 'Met icoon',
-      dbValue: 'met-icoon',  // Match existing schema
+      dbValue: 'with-icon',  // Match original Slide9 value
       nextSlide: 'icon-selection'  // Use correct step ID
     },
     noOption: {
       text: 'Zonder icoon',
-      dbValue: 'zonder-icoon',  // Match existing schema
+      dbValue: 'without-icon',  // Match original Slide9 value
       nextSlide: 'slide21'  // According to doc, should go to slide21 after icon choice
     }
   },
