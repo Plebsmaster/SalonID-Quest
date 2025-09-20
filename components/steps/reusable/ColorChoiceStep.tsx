@@ -51,10 +51,10 @@ export default function ColorChoiceStep({
     
     updateFormData(updates)
     
-    // Smart navigation: Template 3 logic handled by step configuration
+    // Smart navigation: Dynamic routing based on style
     const getNextSlide = () => {
-      // Use the configured next slide (step configuration handles Template 3 routing)
-      return config.nextSlide
+      // Route to appropriate Pantone palette based on selected style
+      return formData.elegantStyle ? 'slide8' : 'slide18'
     }
     
     // Navigate to the determined next slide

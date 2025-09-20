@@ -355,7 +355,7 @@ const slideAliases: Record<string, string> = {
   'slide10': 'icon-selection',
   'slide6': 'color-scheme',
   'slide7': 'color-scheme',
-  'slide16': 'color-scheme', 
+  'slide16': 'color-scheme',
   'slide17': 'color-scheme'
 }
 
