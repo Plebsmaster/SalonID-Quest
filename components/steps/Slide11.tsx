@@ -12,8 +12,8 @@ type Props = StepProps & {
   onSelectionChange?: (style: string | null) => void
 }
 
-export default function Slide11({ onBack, onNext, updateFormData, formData, selectedStyle: globalSelectedStyle, onSelectionChange }: Props) {
-  const { goToStep } = useWizard()
+export default function Slide11({ onBack, onNext, updateFormData: propsUpdateFormData, formData, selectedStyle: globalSelectedStyle, onSelectionChange }: Props) {
+  const { goToStep, updateFormData } = useWizard()
   const [localSelectedStyle, setLocalSelectedStyle] = useState<string | null>(formData.modernStyle || globalSelectedStyle || null)
   
   const selectedStyle = globalSelectedStyle !== undefined ? globalSelectedStyle : localSelectedStyle
@@ -35,8 +35,10 @@ export default function Slide11({ onBack, onNext, updateFormData, formData, sele
     setLocalSelectedStyle(key)
     onSelectionChange?.(key)
 
-    // Update form data with the selected modern style
+    // Update form data with the selected modern style in wizard context
     updateFormData({ modernStyle: key as 'modern1' | 'modern2' | 'modern3' | 'modern4' | 'modern5' | 'modern6' })
+    // Also update via props for backwards compatibility
+    propsUpdateFormData({ modernStyle: key as 'modern1' | 'modern2' | 'modern3' | 'modern4' | 'modern5' | 'modern6' })
 
     try {
       localStorage.setItem("salonid:styleChoice", key)

@@ -5,13 +5,15 @@ import { SlideContainer } from "@/components/ui/slide-container"
 import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
+import { useWizard } from "@/lib/form/wizard-context"
 
 type Props = StepProps & {
   selectedStyle?: string | null
   onSelectionChange?: (style: string | null) => void
 }
 
-export default function Slide3({ onBack, onNext, updateFormData, formData, selectedStyle: globalSelectedStyle, onSelectionChange }: Props) {
+export default function Slide3({ onBack, onNext, updateFormData: propsUpdateFormData, formData, selectedStyle: globalSelectedStyle, onSelectionChange }: Props) {
+  const { goToStep, updateFormData } = useWizard()
   const [localSelectedStyle, setLocalSelectedStyle] = useState<string | null>(formData.elegantStyle || globalSelectedStyle || null)
   const selectedStyle = globalSelectedStyle !== undefined ? globalSelectedStyle : localSelectedStyle
 
@@ -32,18 +34,39 @@ export default function Slide3({ onBack, onNext, updateFormData, formData, selec
     setLocalSelectedStyle(key)
     onSelectionChange?.(key)
 
-    // Update form data with the selected elegant style
+    // Update form data with the selected elegant style in wizard context
     updateFormData({ elegantStyle: key })
+    // Also update via props for backwards compatibility
+    propsUpdateFormData({ elegantStyle: key })
 
     try {
       localStorage.setItem("salonid:styleChoice", key)
       localStorage.setItem("salonid:dateISO", new Date().toISOString())
     } catch {}
 
-    // Auto-progress with delay to allow state machine to process the update
-    setTimeout(() => {
-      onNext()
-    }, 100)
+    // Navigate deterministically based on the selected elegant style
+    if (key === 'elegant3' || key === 'elegant4' || key === 'elegant5') {
+      // Template 3, 4, 5 go directly to color-scheme
+      setTimeout(() => {
+        goToStep('color-scheme')
+      }, 100)
+    } else {
+      // elegant1, elegant2 go to variant selection
+      const targetMap: Record<string, string> = {
+        'elegant1': 'elegant-variant1',
+        'elegant2': 'elegant-variant2'
+      }
+      const target = targetMap[key]
+      if (target) {
+        setTimeout(() => {
+          goToStep(target)
+        }, 100)
+      } else {
+        setTimeout(() => {
+          onNext()
+        }, 100)
+      }
+    }
   }
 
   return (

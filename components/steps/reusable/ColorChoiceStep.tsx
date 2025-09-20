@@ -27,7 +27,7 @@ export default function ColorChoiceStep({
   // Get options based on template (3 options for Template 3, otherwise filter to 2)
   const getOptionsForTemplate = () => {
     if (isTemplate3) {
-      // For Template 3: Show all 3 options from config
+      // For Template 3: Show all 3 options from config (including white)
       return config.options
     } else {
       // For other templates: Show only first 2 options (Zwart, Kleur)
