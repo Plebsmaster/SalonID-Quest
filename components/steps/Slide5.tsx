@@ -11,12 +11,16 @@ type Props = {
 }
 
 export default function Slide5({ onBack, onNext }: Props) {
-  const { formData, updateFormData } = useWizard()
+  const { formData, updateFormData, goToStep } = useWizard()
 
   const handleChooseVariant = (variantNumber: string) => {
     const finalStyle = `${formData.style}${variantNumber}`
     updateFormData({ styleVariant: finalStyle })
-    onNext()
+    
+    // Navigate directly to color-scheme as per step registry
+    setTimeout(() => {
+      goToStep('color-scheme')
+    }, 100)
   }
 
   const variants = [

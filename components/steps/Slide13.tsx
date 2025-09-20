@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useWizard } from "@/lib/form/wizard-context"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
@@ -15,6 +16,7 @@ type Props = {
 }
 
 export default function Slide13({ formData, updateFormData, onBack, onNext, selectedVariant: globalSelectedVariant, onSelectionChange }: Props) {
+  const { goToStep } = useWizard()
   const [selectedStyle, setSelectedStyle] = useState<string>("")
   const [localSelectedVariant, setLocalSelectedVariant] = useState<string | null>(formData.styleVariant || globalSelectedVariant || null)
   
@@ -58,9 +60,10 @@ export default function Slide13({ formData, updateFormData, onBack, onNext, sele
       // Could not save variant to localStorage, continue silently
     }
     
-    queueMicrotask(() => {
-      onNext()
-    })
+    // Navigate directly to color-scheme as per step registry
+    setTimeout(() => {
+      goToStep('color-scheme')
+    }, 100)
   }
 
 

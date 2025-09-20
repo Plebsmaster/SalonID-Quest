@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useMemo } from "react"
+import { useWizard } from "@/lib/form/wizard-context"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
@@ -13,13 +14,14 @@ type Props = {
 }
 
 export default function Slide4({ onBack, onNext, selectedVariant: globalSelectedVariant, onSelectionChange }: Props) {
+  const { goToStep, formData, updateFormData } = useWizard()
   const [localSelectedVariant, setLocalSelectedVariant] = useState<string | null>(globalSelectedVariant || null)
   const selectedVariant = globalSelectedVariant !== undefined ? globalSelectedVariant : localSelectedVariant
 
   const items = useMemo(
     () => [
-      { key: "Variant 1", label: "Uitlijning links", imageSrc: "/img/slide4/variant1.jpg" },
-      { key: "Variant 2", label: "Uitlijning midden", imageSrc: "/img/slide4/variant2.jpg" },
+      { key: "1", label: "Uitlijning links", imageSrc: "/img/slide4/variant1.jpg" },
+      { key: "2", label: "Uitlijning midden", imageSrc: "/img/slide4/variant2.jpg" },
     ],
     [],
   )
@@ -27,10 +29,22 @@ export default function Slide4({ onBack, onNext, selectedVariant: globalSelected
   const handleChoose = (key: string) => {
     setLocalSelectedVariant(key)
     onSelectionChange?.(key)
+    
+    // Persist the variant selection like other variant slides
+    const finalStyle = `${formData.elegantStyle}${key}`
+    updateFormData({ styleVariant: finalStyle })
+    
+    try {
+      localStorage.setItem("salonid:styleVariant", finalStyle)
+      localStorage.setItem("salonid:dateISO", new Date().toISOString())
+    } catch (error) {
+      // Could not save variant to localStorage, continue silently
+    }
 
-    queueMicrotask(() => {
-      onNext(key)
-    })
+    // Navigate directly to color-scheme as per step registry
+    setTimeout(() => {
+      goToStep('color-scheme')
+    }, 100)
   }
 
   return (
