@@ -26,8 +26,8 @@ export default function ColorChoiceStep({
   
   // Get options based on template (3 options for Template 3, otherwise use config)
   const getOptionsForTemplate = () => {
-    // If this is slide16 and it's Template 3, show all 3 options
-    if (config.id === 'slide16' && isTemplate3) {
+    // If this is ANY color selection step and it's Template 3, show all 3 options
+    if (isTemplate3) {
       return [
         {
           key: 'Zwart',
@@ -69,13 +69,9 @@ export default function ColorChoiceStep({
     
     updateFormData(updates)
     
-    // Smart navigation: Skip slide17 for Template 3 when on slide16
+    // Smart navigation: Template 3 logic handled by step configuration
     const getNextSlide = () => {
-      if (config.id === 'slide16' && isTemplate3) {
-        // For Template 3, go directly to color-palette, skipping slide17
-        return 'color-palette'
-      }
-      // Otherwise use the configured next slide
+      // Use the configured next slide (step configuration handles Template 3 routing)
       return config.nextSlide
     }
     

@@ -9,12 +9,10 @@ import {
   elegantStyleSchema,
   styleVariantSchema,
   colorSchemeSchema,
-  finalColorSchema,
   colorPaletteSchema,
   textColorSchema,
   iconSelectionSchema,
   modernStyleSchema,
-  slide16ColorSchema,
   slide19IconSchema,
   iconChoiceSchema,
   productNamingChoiceSchema,
@@ -314,22 +312,20 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'colorScheme',
     title: 'Kleur Selectie',
     schema: colorSchemeSchema,
-    componentFile: 'ConsolidatedSlide6.tsx', // Use consolidated version
+    componentFile: 'ConsolidatedSlide6.tsx', // Use consolidated version - now handles ALL color selection with Template 3 logic
     showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
-    nextStep: (formData: Partial<FormData>): string => 'final-color',
+    nextStep: (formData: Partial<FormData>): string => {
+      // Conditional navigation based on color choice (like original slide16/17 logic)
+      if (formData.colorScheme === 'Kleur') {
+        return 'color-palette' // Show palette for color selection
+      } else {
+        return 'icon-choice' // Skip palette for black/white, go directly to icons
+      }
+    },
   }],
   
-  ['final-color', {
-    id: 'final-color',
-    key: 'finalColor',
-    title: 'Finale Kleur',
-    schema: finalColorSchema,
-    componentFile: 'ConsolidatedSlide7.tsx', // Use consolidated version
-    showGlobalNext: false, // Auto-continue
-    showGlobalPrev: true,
-    nextStep: (formData: Partial<FormData>): string => 'color-palette',
-  }],
+  // DEPRECATED: final-color step removed - consolidated into color-scheme
   
   ['color-palette', {
     id: 'color-palette',
@@ -376,44 +372,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     },
   }],
   
-  // Additional Slides
-  ['slide16', {
-    id: 'slide16',
-    key: 'slide16Color',
-    title: 'Kleur Selectie',
-    schema: slide16ColorSchema,
-    componentFile: 'ConsolidatedSlide16.tsx', // Use consolidated version
-    showGlobalNext: false, // Auto-continue
-    showGlobalPrev: true,
-    nextStep: (formData: Partial<FormData>): string => {
-      if (formData.kleurZwartWit === 'Zwart') {
-        return 'slide19'
-      } else if (formData.kleurZwartWit === 'Kleur') {
-        return 'slide18'
-      }
-      return 'ingredients' // fallback
-    },
-  }],
-
-  ['slide17', {
-    id: 'slide17',
-    key: 'slide17Color',
-    title: 'Kleurselectie',
-    schema: slide16ColorSchema, // Reuse same schema as it uses kleurZwartWit field
-    componentFile: 'ConsolidatedSlide17.tsx', // Use consolidated version
-    showGlobalNext: false, // Auto-continue
-    showGlobalPrev: true,
-    nextStep: (formData: Partial<FormData>): string => {
-      if (formData.kleurZwartWit === 'Zwart') {
-        return 'slide19'
-      } else if (formData.kleurZwartWit === 'Kleur') {
-        return 'slide18'
-      } else if (formData.kleurZwartWit === 'Wit') {
-        return 'slide19'
-      }
-      return 'ingredients' // fallback
-    },
-  }],
+  // DEPRECATED: slide16 and slide17 removed - consolidated into unified color-scheme step
 
   ['slide18', {
     id: 'slide18',
