@@ -33,15 +33,15 @@ export default function Slide14({ formData, updateFormData, onBack, onNext, sele
   const variants = [
     {
       key: "1",
-      label: "Uitlijning links",
+      label: "Vlak ronding",
       imageSrc: "/img/slide14/black.jpg",
-      alt: "Modern 3 Variant 1 - Left alignment",
+      alt: "Modern 3 Variant 1 - Vlak ronding",
     },
     {
-      key: "2",
-      label: "Uitlijning midden",
+      key: "2", 
+      label: "Vlak vierkant",
       imageSrc: "/img/slide14/color.jpg",
-      alt: "Modern 3 Variant 2 - Center alignment",
+      alt: "Modern 3 Variant 2 - Vlak vierkant",
     },
   ]
 

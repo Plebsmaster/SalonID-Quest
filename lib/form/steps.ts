@@ -196,6 +196,9 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
       // Based on selection, go to appropriate variant
       if (formData.elegantStyle === 'elegant1') return 'elegant-variant1'
       if (formData.elegantStyle === 'elegant2') return 'elegant-variant2'
+      if (formData.elegantStyle === 'elegant3') return 'color-scheme' // Template 3 skips variant selection
+      if (formData.elegantStyle === 'elegant4') return 'color-scheme' // Template 4 skips variant selection  
+      if (formData.elegantStyle === 'elegant5') return 'color-scheme' // Template 5 skips variant selection
       return 'elegant-variant1' // default
     },
   }],
