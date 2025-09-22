@@ -137,7 +137,6 @@ const stepComponents: Record<string, LazyStepComponent> = {
   'slide51': () => import('@/components/steps/Slide51'),
   'slide52': () => import('@/components/steps/Slide52'),
   'slide53': () => import('@/components/steps/Slide53'),
-  'slide54': () => import('@/components/steps/Slide54'),
   'slide55': () => import('@/components/steps/Slide55'),
   
   // Dashboard Steps
@@ -157,7 +156,7 @@ function createFallbackLoader(stepId: string): LazyStepComponent | null {
   if (match) {
     const slideNumber = match[1]
     // List of slides that have been removed or consolidated
-    const removedSlides = ['4', '5', '6', '7', '9', '10', '12', '13', '14', '15', '16', '17', '18', '19', '20', '30', '31', '32', '33', '34', '35', '36', '39', '40', '41', '42', '43', '44', '45']
+    const removedSlides = ['4', '5', '6', '7', '9', '10', '12', '13', '14', '15', '16', '17', '18', '19', '20', '30', '31', '32', '33', '34', '35', '36', '39', '40', '41', '42', '43', '44', '45', '54']
     
     // Don't create fallback loaders for removed slides
     if (removedSlides.includes(slideNumber)) {
