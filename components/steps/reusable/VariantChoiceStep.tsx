@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
+import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
 import { useWizard } from "@/lib/form/wizard-context"
 import { 
@@ -26,7 +27,9 @@ export default function VariantChoiceStep({
   const [isLoading, setIsLoading] = useState(false)
   
   // Get the currently selected style (elegant or modern)
-  const selectedStyle = formData.elegantStyle || formData.modernStyle
+  // Fix: Determine which style is currently active based on step context
+  // Check which style was selected most recently or determine from route context
+  const selectedStyle = formData.modernStyle || formData.elegantStyle
   
   // Get route configuration for this style
   const route = selectedStyle ? getStyleRoute(selectedStyle) : null
@@ -75,99 +78,39 @@ export default function VariantChoiceStep({
   }
   
   // Determine the style type for display purposes
-  const styleType = formData.elegantStyle ? 'Elegant' : 'Modern'
+  // Fix: Base this on the actual selected style, not just formData precedence
+  const isModern = selectedStyle?.startsWith('modern') || false
+  const styleType = isModern ? 'Modern' : 'Elegant'
   const styleNumber = selectedStyle?.replace(/elegant|modern/g, '') || ''
   
+  // Convert variants to ResponsiveCarousel format
+  const carouselItems = variants.map(variant => ({
+    key: variant.key,
+    label: variant.text,
+    imageSrc: variant.imageSrc,
+    alt: variant.alt || variant.text
+  }))
+
   return (
-    <SlideContainer width="wide">
+    <SlideContainer width="extraWide">
       <section>
-        <div className="text-center mb-12">
-          <h2 className={getTypographyClasses("title", { alignment: "center" })}>
-            Kies je {styleType} {styleNumber} variant
-          </h2>
-          <p className={getTypographyClasses("subtitle", { alignment: "center" })}>
-            Selecteer de variant die het beste past bij jouw stijl
-          </p>
+        <div className="mb-8">
+          <h2 className={getTypographyClasses("title", { alignment: "left" })}>Selecteer jouw specifieke variant</h2>
+          <div className="max-w-2xl space-y-4">
+            <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
+              Je hebt gekozen voor een {styleType.toLowerCase()} ontwerp met meerdere varianten. Selecteer nu de optie die het beste aansluit bij
+              jouw visie. Elke variant heeft zijn eigen unieke kenmerken, waardoor jij de stijl kunt kiezen die perfect
+              past bij jouw merk.
+            </p>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {variants.map((variant) => {
-            const isSelected = selectedVariant === variant.key
-            
-            return (
-              <button
-                key={variant.key}
-                type="button"
-                disabled={isLoading}
-                className={`
-                  group relative overflow-hidden rounded-xl border-2 transition-all duration-300
-                  ${isSelected 
-                    ? 'border-black ring-2 ring-black ring-offset-2 scale-105' 
-                    : 'border-gray-200 hover:border-gray-400 hover:shadow-lg hover:scale-[1.02]'
-                  }
-                  ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
-                `}
-                onClick={() => handleVariantSelect(variant.key)}
-              >
-                {/* Variant Image */}
-                <div className="aspect-[4/3] bg-gray-100 overflow-hidden">
-                  <img
-                    src={variant.imageSrc}
-                    alt={variant.alt || variant.text}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    onError={(e) => {
-                      // Fallback for missing images
-                      const target = e.target as HTMLImageElement
-                      target.style.display = 'none'
-                    }}
-                  />
-                  
-                  {/* Fallback content if image fails to load */}
-                  <div className="w-full h-full flex items-center justify-center bg-gray-100 text-gray-500">
-                    <div className="text-center">
-                      <div className="text-4xl font-bold mb-2">{styleNumber}.{variant.key.slice(-1)}</div>
-                      <div className="text-sm">{variant.text}</div>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Variant Label */}
-                <div className="p-4 bg-white">
-                  <h3 className="font-semibold text-center text-gray-900 mb-1">
-                    {variant.text}
-                  </h3>
-                  
-                  {/* Selection Indicator */}
-                  {isSelected && (
-                    <div className="flex items-center justify-center mt-2">
-                      <div className="w-2 h-2 rounded-full bg-black"></div>
-                    </div>
-                  )}
-                </div>
-                
-                {/* Loading Overlay */}
-                {isLoading && isSelected && (
-                  <div className="absolute inset-0 bg-white bg-opacity-50 flex items-center justify-center">
-                    <div className="w-8 h-8 border-2 border-black border-t-transparent rounded-full animate-spin"></div>
-                  </div>
-                )}
-              </button>
-            )
-          })}
-        </div>
-        
-        {/* Debug Info in Development */}
-        {process.env.NODE_ENV === 'development' && (
-          <div className="mt-8 p-4 bg-gray-100 rounded-lg text-xs text-gray-600">
-            <strong>Debug Info:</strong><br/>
-            Selected Style: {selectedStyle}<br/>
-            Route: {route.nextSlide}<br/>
-            Variants Available: {variants.length}<br/>
-            Current Selection: {selectedVariant}<br/>
-            Form Data Variant: {formData.styleVariant}<br/>
-            Form Data Image: {(formData as any).selectedStyleImage}
-          </div>
-        )}
+        <ResponsiveCarousel
+          items={carouselItems}
+          selectedItem={selectedVariant}
+          onItemClick={handleVariantSelect}
+          columns={2}
+        />
       </section>
     </SlideContainer>
   )
