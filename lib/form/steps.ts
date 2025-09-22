@@ -191,13 +191,15 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
       canEnter: (formData: Partial<FormData>) => formData.style === 'elegant',
     },
     nextStep: (formData: Partial<FormData>): string => {
-      // Based on selection, go to appropriate variant
-      if (formData.elegantStyle === 'elegant1') return 'elegant-variant1'
-      if (formData.elegantStyle === 'elegant2') return 'elegant-variant2'
-      if (formData.elegantStyle === 'elegant3') return 'color-scheme' // Template 3 skips variant selection
-      if (formData.elegantStyle === 'elegant4') return 'color-scheme' // Template 4 skips variant selection  
-      if (formData.elegantStyle === 'elegant5') return 'color-scheme' // Template 5 skips variant selection
-      return 'elegant-variant1' // default
+      // Use route table to determine if variant selection is needed
+      if (!formData.elegantStyle) return 'color-scheme'
+      const { requiresVariantSelection, getNextSlideForStyle } = require('@/lib/form/style-routing')
+      
+      if (requiresVariantSelection(formData.elegantStyle)) {
+        return 'style-variant' // Use consolidated variant selection
+      } else {
+        return getNextSlideForStyle(formData) // Direct navigation for templates that skip variants
+      }
     },
   }],
   
@@ -229,6 +231,32 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     nextStep: (formData: Partial<FormData>): string => 'color-scheme',
   }],
   
+  // === CONSOLIDATED STYLE-VARIANT STEP ===
+  // Unified variant selection that works for both elegant and modern styles
+  ['style-variant', {
+    id: 'style-variant',
+    key: 'styleVariant',
+    title: 'Stijl Variant Keuze',
+    schema: styleVariantSchema,
+    componentFile: 'reusable/VariantChoiceStep.tsx',
+    showGlobalNext: false, // Auto-continue
+    showGlobalPrev: true,
+    guards: {
+      canEnter: (formData: Partial<FormData>) => {
+        const selectedStyle = formData.elegantStyle || formData.modernStyle
+        if (!selectedStyle) return false
+        // Import route checking function at runtime
+        const { requiresVariantSelection } = require('@/lib/form/style-routing')
+        return requiresVariantSelection(selectedStyle)
+      },
+    },
+    nextStep: (formData: Partial<FormData>): string => {
+      // Use route table to determine next step
+      const { getNextSlideForStyle } = require('@/lib/form/style-routing')
+      return getNextSlideForStyle(formData)
+    },
+  }],
+  
   // Modern Style Flow
   ['modern-styles', {
     id: 'modern-styles',
@@ -242,14 +270,16 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
       canEnter: (formData: Partial<FormData>) => formData.style === 'modern',
     },
     nextStep: (formData: Partial<FormData>): string => {
-      // Based on selection, go to appropriate modern variant
-      if (formData.modernStyle === 'modern1') return 'modern1-variant'
-      if (formData.modernStyle === 'modern2') return 'modern2-variant'
-      if (formData.modernStyle === 'modern3') return 'modern3-variant'
-      if (formData.modernStyle === 'modern4') return 'modern4-variant'
-      if (formData.modernStyle === 'modern5') return 'modern5-variant'
-      if (formData.modernStyle === 'modern6') return 'modern6-variant'
-      return 'modern1-variant' // default
+      // Use route table to determine if variant selection is needed
+      if (!formData.modernStyle) return 'color-scheme'
+      const { requiresVariantSelection, getNextSlideForStyle } = require('@/lib/form/style-routing')
+      
+      if (requiresVariantSelection(formData.modernStyle)) {
+        return 'style-variant' // Use consolidated variant selection
+      } else {
+        // Direct navigation for Modern 4,5 that skip variants (go to slide8)
+        return getNextSlideForStyle(formData) 
+      }
     },
   }],
   

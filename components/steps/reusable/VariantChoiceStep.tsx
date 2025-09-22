@@ -56,12 +56,12 @@ export default function VariantChoiceStep({
     
     try {
       // Update form data with variant selection and associated image
-      const updates: Partial<FormData> = {
+      const updates = {
         styleVariant: variant.dbValue,
         selectedStyleImage: variant.imageSrc
       }
       
-      await updateFormData(updates as any)
+      await updateFormData(updates)
       
       // Navigate to next step after brief delay for visual feedback
       setTimeout(() => {
@@ -165,7 +165,7 @@ export default function VariantChoiceStep({
             Variants Available: {variants.length}<br/>
             Current Selection: {selectedVariant}<br/>
             Form Data Variant: {formData.styleVariant}<br/>
-            Form Data Image: {formData.selectedStyleImage}
+            Form Data Image: {(formData as any).selectedStyleImage}
           </div>
         )}
       </section>

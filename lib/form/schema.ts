@@ -59,6 +59,7 @@ export const elegantStyleSchema = z.object({
 export const styleVariantSchema = z.object({
   styleVariant: z.string().min(1, 'Kies een variant'),
   variantNumber: z.string().optional(),
+  selectedStyleImage: z.string().optional(),
 })
 
 // Step 9: Color Scheme Selection
@@ -386,6 +387,7 @@ export const FormDataSchema = z.object({
   modernStyle: z.enum(['modern1', 'modern2', 'modern3', 'modern4', 'modern5', 'modern6']).nullable().default(null),
   styleVariant: z.string().default(''),
   variantNumber: z.string().default(''),
+  selectedStyleImage: z.string().default(''),
   
   // Color Configuration
   textColor: z.enum(['black', 'white', '']).default(''),
@@ -668,6 +670,7 @@ export const getDefaultFormData = (): FormData => {
     modernStyle: null,
     styleVariant: '',
     variantNumber: '',
+    selectedStyleImage: '',
     textColor: '',
     colorScheme: '',
     finalColorChoice: '',
