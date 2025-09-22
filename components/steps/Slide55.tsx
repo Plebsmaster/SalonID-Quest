@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
+import { Info, Globe, AlertTriangle, CheckCircle } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
 
 function validateDomain(input: string): boolean {
@@ -39,56 +40,153 @@ export default function Slide55({ updateFormData, formData, onNext, onBack }: St
 
   return (
     <SlideContainer width="wide">
-      <section>
-        <h2 className={getTypographyClasses("title", { alignment: "left" })}>QR-Code Website</h2>
+      <section className="w-full max-w-4xl mx-auto">
+        <h2 className={getTypographyClasses("title", { alignment: "left" })}>
+          QR-Code Website
+        </h2>
 
-        <div className="max-w-[760px] space-y-4 mb-8">
-          <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-            Je hebt gekozen voor een QR-Code op de achterkant van de fles. Hiervoor hebben wij de link van
-            jouw website nodig. Vul deze in zonder het eerste deel 'www.'.
-          </p>
-          <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-            Dat ziet er als volgt uit: <span className="font-semibold">salonid.com</span> wordt www.salonid.com
-          </p>
-        </div>
-
-        <div className="mb-6">
-          <h3 className="text-xl font-bold text-gray-900 text-left mb-4">Voeg hier je website toe:</h3>
-        </div>
-
-        <div className="max-w-[500px] space-y-4">
-          <div>
-            <input
-              type="text"
-              value={website}
-              onChange={(e) => setWebsite(e.target.value)}
-              placeholder="salonid.com"
-              className={`w-full p-4 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-20 transition-all ${
-                !isValidUrl ? "border-red-500 focus:border-red-500" : "border-gray-300 focus:border-black"
-              }`}
-            />
-            {!isValidUrl && (
-              <p className="text-sm text-red-600 mt-2">
-                Vul een geldige website URL in (bijvoorbeeld: salonid.com)
+        {/* Information Box with Icon */}
+        <div className="bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl p-6 mb-8 border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
+          <div className="flex gap-4">
+            <div className="flex-shrink-0">
+              <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center">
+                <Info className="w-5 h-5 text-white" strokeWidth={2.5} />
+              </div>
+            </div>
+            <div className="space-y-3">
+              <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
+                Je hebt gekozen voor een QR-Code op de achterkant van de fles. Hiervoor hebben wij de link van
+                jouw website nodig. Vul deze in zonder het eerste deel 'www.'.
               </p>
+              <div className="flex items-center gap-2 bg-white rounded-lg px-4 py-2 border border-gray-200 inline-flex">
+                <span className="text-gray-600">Voorbeeld:</span>
+                <span className="font-semibold text-gray-900">salonid.com</span>
+                <span className="text-gray-500">→</span>
+                <span className="font-medium text-gray-700">www.salonid.com</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Main Content Card */}
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-8 hover:shadow-xl transition-shadow duration-200">
+          <div className="mb-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center">
+                <Globe className="w-6 h-6 text-white" strokeWidth={2} />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900">Voeg hier je website toe</h3>
+            </div>
+            
+            <p className="text-gray-600 text-sm">
+              Vul je domein in zonder 'www.' of 'https://'
+            </p>
+          </div>
+
+          {/* Input Field */}
+          <div className="space-y-4">
+            <div>
+              <input
+                type="text"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                placeholder="salonid.com"
+                className={`
+                  w-full px-5 py-4 text-lg border-2 rounded-xl
+                  transition-all duration-200
+                  ${!isValidUrl 
+                    ? "border-red-400 bg-red-50 focus:border-red-500 focus:bg-red-50" 
+                    : "border-gray-200 bg-white hover:border-gray-300 focus:border-gray-900 focus:bg-gray-50"
+                  }
+                  focus:outline-none focus:ring-4 focus:ring-opacity-10
+                  ${!isValidUrl ? "focus:ring-red-500" : "focus:ring-gray-900"}
+                `}
+              />
+              
+              {/* Error Message */}
+              {!isValidUrl && website && (
+                <div className="flex items-start gap-2 mt-3">
+                  <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+                  <p className="text-sm text-red-600 font-medium">
+                    Vul een geldige website URL in (bijvoorbeeld: salonid.com)
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Preview Box */}
+            {website && isValidUrl && (
+              <div className="bg-gradient-to-r from-green-50 to-green-100 rounded-xl p-4 border border-green-200">
+                <div className="flex items-center gap-3">
+                  <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-green-800 mb-1">Website preview:</p>
+                    <p className="text-base font-mono text-gray-900 bg-white px-3 py-2 rounded-lg border border-green-200">
+                      {formatWebsiteDisplay(website)}
+                    </p>
+                  </div>
+                </div>
+              </div>
             )}
           </div>
 
-          {website && isValidUrl && (
-            <div className="p-3 bg-gray-50 rounded-lg">
-              <p className="text-sm text-gray-700">
-                <span className="font-medium">Preview:</span> {formatWebsiteDisplay(website)}
-              </p>
+          {/* Warning Box */}
+          <div className="mt-8 bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl p-5 border border-amber-200">
+            <div className="flex gap-3">
+              <div className="flex-shrink-0">
+                <div className="w-8 h-8 rounded-full bg-amber-600 flex items-center justify-center">
+                  <AlertTriangle className="w-5 h-5 text-white" strokeWidth={2.5} />
+                </div>
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-amber-900 mb-1">
+                  Belangrijk
+                </p>
+                <p className="text-sm text-amber-800 leading-relaxed">
+                  SalonID is niet verantwoordelijk voor het plaatsen van foutieve links. 
+                  Controleer je website URL zorgvuldig voordat je doorgaat.
+                </p>
+              </div>
             </div>
-          )}
+          </div>
         </div>
 
-        <div className="max-w-[500px] mt-8">
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-            <p className="text-sm text-yellow-800">
-              <span className="font-semibold">Let op:</span> SalonID is niet verantwoordelijk voor het plaatsen van
-              foutieve links.
-            </p>
+        {/* Optional: Statistics or Benefits */}
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 border border-gray-200 hover:shadow-md transition-all duration-200">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
+                <span className="text-lg font-bold text-gray-700">1</span>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-900">Directe Link</p>
+                <p className="text-xs text-gray-600">Klanten naar je website</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 border border-gray-200 hover:shadow-md transition-all duration-200">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
+                <span className="text-lg font-bold text-gray-700">2</span>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-900">QR-Code</p>
+                <p className="text-xs text-gray-600">Scanbaar op fles</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 border border-gray-200 hover:shadow-md transition-all duration-200">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
+                <span className="text-lg font-bold text-gray-700">3</span>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-900">Marketing</p>
+                <p className="text-xs text-gray-600">Verhoog je bereik</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
