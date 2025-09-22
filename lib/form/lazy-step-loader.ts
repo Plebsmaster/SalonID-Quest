@@ -298,7 +298,7 @@ export function getStepsToPreload(currentStepId: string, formData: any): string[
       
     case 'color-scheme':
     case 'slide6':
-      stepsToPreload.push('final-color', 'slide7')
+      stepsToPreload.push('color-palette', 'slide8', 'icon-choice-unified')
       break
       
     case 'final-color':
@@ -308,12 +308,15 @@ export function getStepsToPreload(currentStepId: string, formData: any): string[
       
     case 'color-palette':
     case 'slide8':
-      stepsToPreload.push('icon-choice', 'slide9')
+      stepsToPreload.push('icon-choice-unified')
       break
       
-    case 'icon-choice':
-    case 'slide9':
-      stepsToPreload.push('icon-selection', 'slide10')
+    case 'icon-choice-unified':
+      stepsToPreload.push('icon-selection-unified', 'slide21')
+      break
+      
+    case 'icon-selection-unified':
+      stepsToPreload.push('slide21')
       break
       
     case 'icon-selection':
