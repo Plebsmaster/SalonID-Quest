@@ -685,6 +685,37 @@ export const getDefaultFormData = (): FormData => {
     icoonJaNee: '',
     iconChoice: '',
     productNamingChoice: null,
+    
+    // Country Selection (Slide 46)
+    verkoopland: 'NL',
+    
+    // Quote/Slogan Input (Slide 49)
+    quote: '',
+    
+    // QR-Code Choice (Slide 50)
+    qrCodeChoice: undefined,
+    
+    // Logo/Merknaam Choice (Slide 51)
+    logoOfMerknaam: null,
+    
+    // Merknaam Input (Slide 52)
+    merknaam: '',
+    
+    // Logo Upload (Slide 53)
+    naamLogo: '',
+    afbeeldingsURL: '',
+    
+    // QR-Code Website Input (Slide 55)
+    qrCode: '',
+    
+    // Process Completion (Slide 56)
+    processCompleted: false,
+    processCompletedAt: '',
+    
+    // Ingredient Choice (Slide 29)
+    ingredientChoice: undefined,
+    
+    // Product Names - Auto-fillable fields
     naamNoYellowShampoo: '',
     naamNoYellowConditioner: '',
     naamRepairShampoo: '',
@@ -711,27 +742,97 @@ export const getDefaultFormData = (): FormData => {
     naamCreamPaste: '',
     naamMannenShampoo: '',
     naamHaarserum: '',
+    
+    // Ingredients
     ingredients: [],
+    
+    // No Yellow Ingredients
     noYellowIngredients: { shampoo: '', conditioner: '' },
     marketingIngredientenNoYellowShampoo: '',
     marketingIngredientenNoYellowConditioner: '',
+    
+    // Repair Ingredients
     repairIngredients: { shampoo: '', conditioner: '', mask: '' },
     marketingIngredientenRepairShampoo: '',
     marketingIngredientenRepairConditioner: '',
     marketingIngredientenRepairMask: '',
+    
+    // Color Ingredients
     colorIngredients: { shampoo: '', conditioner: '', mask: '' },
     marketingIngredientenColorShampoo: '',
     marketingIngredientenColorConditioner: '',
     marketingIngredientenColorMask: '',
+    
+    // Mannen Shampoo Ingredient
     mannenShampooIngredient: '',
     marketingIngredientenMannenShampoo: '',
+    
+    // Haarserum Ingredient
     haarserumIngredient: '',
     marketingIngredientenHaarserum: '',
-    noYellowClaims: { shampoo: '', conditioner: '' },
-    mannenClaims: { shampoo: '' },
-    haarseurumClaims: { serum: '' },
-    stylingClaims: { haarlak: '', mousse: '', droogshampoo: '' },
+    
+    // Styling Products Ingredients
+    stylingProductsIngredients: { 
+      haarlak: 'UV Filter', 
+      mousse: 'Vitamine B5', 
+      droogshampoo: 'Arganolie', 
+      gel: 'Vitamine B5', 
+      clayPaste: 'Vitamine E', 
+      fiberPaste: 'Vitamine E' 
+    },
+    marketingIngredientenHaarlak: 'UV Filter',
+    marketingIngredientenMousse: 'Vitamine B5',
+    marketingIngredientenDroogshampoo: 'Arganolie',
+    marketingIngredientenGel: 'Vitamine B5',
+    marketingIngredientenClayPaste: 'Vitamine E',
+    marketingIngredientenFiberPaste: 'Vitamine E',
+    
+    // Met/Zonder Claim Selection
     metZonderClaim: null,
+    
+    // Claim Choice (Step 38)
+    claimChoice: null,
+    
+    // 16 Standard Claim fields (auto-filled when SalonID is chosen)
+    standaardClaimNoYellowShampoo: '',
+    standaardClaimNoYellowConditioner: '',
+    standaardClaimRepairShampoo: '',
+    standaardClaimRepairConditioner: '',
+    standaardClaimRepairMask: '',
+    standaardClaimColorShampoo: '',
+    standaardClaimColorConditioner: '',
+    standaardClaimColorMask: '',
+    standaardClaimCurlyGirlShampoo: '',
+    standaardClaimCurlyGirlConditioner: '',
+    standaardClaimCurlyGirlMask: '',
+    standaardClaimMannenShampoo: '',
+    standaardClaimHaarserum: '',
+    standaardClaimHaarlak: '',
+    standaardClaimMousse: '',
+    standaardClaimDroogShampoo: '',
+    
+    // No Yellow Claims Selection (custom claims when user chooses 'self')
+    noYellowClaims: { shampoo: '', conditioner: '' },
+
+    // Repair Claims Selection (custom claims when user chooses 'self')
+    repairClaims: { shampoo: '', conditioner: '', mask: '' },
+
+    // Color Claims Selection (custom claims when user chooses 'self')
+    colorClaims: { shampoo: '', conditioner: '', mask: '' },
+
+    // Curly Girl Claims Selection (custom claims when user chooses 'self')
+    curlyGirlClaims: { shampoo: '', conditioner: '', mask: '' },
+
+    // Men's Shampoo Claims Selection (custom claims when user chooses 'self')
+    mannenClaims: { shampoo: '' },
+
+    // Hair Serum Claims Selection (custom claims when user chooses 'self')
+    haarseurumClaims: { serum: '' },
+    
+    // Styling Products Claims Selection (custom claims when user chooses 'self')
+    stylingClaims: { haarlak: '', mousse: '', droogshampoo: '' },
+    
+    // Agreements
     agreeTerms: false,
     subscribeNewsletter: false,
   }
