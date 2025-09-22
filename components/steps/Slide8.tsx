@@ -66,6 +66,11 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
   
   // === TEMPLATE 3 STATE ===
   const [textColorChoice, setTextColorChoice] = useState<'white' | 'black' | null>(null)
+  
+  // 🚀 PHASE 3: Enhanced Validation & UX State  
+  const isStep1Complete = isTemplate3 ? textColorChoice !== null : true
+  const isStep2Complete = selectedPalette !== null
+  const canProceedToNext = !isTemplate3 || (isStep1Complete && isStep2Complete)
 
   const { formData, updateFormData } = useWizard()
   
@@ -428,6 +433,28 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
   ]
 
   // === HELPER FUNCTIES ===
+  
+  // 🚀 PHASE 1: Automatic Text Color Inference
+  const inferTextColorFromPalette = (paletteId: string): 'white' | 'black' => {
+    // White text palettes (dark backgrounds)
+    const whiteTextPalettes = ['signature-intense', 'dynamic-deep', 'earthen-rich', 'prestige-dark']
+    // Black text palettes (light backgrounds) 
+    const blackTextPalettes = ['classic-light', 'vibrant-pop', 'natural-soft', 'luxe-glow']
+    
+    if (whiteTextPalettes.includes(paletteId)) {
+      return 'white'
+    } else if (blackTextPalettes.includes(paletteId)) {
+      return 'black'
+    }
+    // Fallback (shouldn't happen with valid palettes)
+    return 'white'
+  }
+  
+  const isPaletteCompatibleWithTextColor = (paletteId: string, textColor: 'white' | 'black'): boolean => {
+    const inferredColor = inferTextColorFromPalette(paletteId)
+    return inferredColor === textColor
+  }
+
   const getProductColor = (productId: string): Color | null => {
     const colorCode = productColors[productId]
     if (!colorCode) return null
@@ -453,6 +480,13 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
   const handlePaletteSelect = (paletteId: string) => {
     setSelectedPalette(paletteId)
     setExpandedProduct(null)
+
+    // 🚀 PHASE 1: Auto-infer text color for Template 3 if not selected
+    if (isTemplate3 && !textColorChoice) {
+      const inferredTextColor = inferTextColorFromPalette(paletteId)
+      setTextColorChoice(inferredTextColor)
+      console.log(`[Smart UX] Auto-inferred text color: ${inferredTextColor} for palette: ${paletteId}`)
+    }
 
     const mappingKey = paletteMapping[paletteId as keyof typeof paletteMapping]
     if (!mappingKey) {
@@ -537,16 +571,26 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
   const handleTextColorChoice = (choice: 'white' | 'black') => {
     setTextColorChoice(choice)
     
-    // Clear previous palette selection when switching text color to avoid inconsistent state
+    // 🚀 PHASE 2: Smart State Preservation - Only clear incompatible selections
     if (selectedPalette) {
-      setSelectedPalette(null)
-      setProductColors({})
-      setVariationColors({})
-      updateFormData({ 
-        colorPalette: undefined,
-        productColors: {}
-      })
+      const isCompatible = isPaletteCompatibleWithTextColor(selectedPalette, choice)
+      
+      if (isCompatible) {
+        // ✅ Current palette is compatible with new text color - PRESERVE all selections
+        console.log(`[Smart UX] Preserving compatible palette: ${selectedPalette} with text color: ${choice}`)
+      } else {
+        // ❌ Current palette is incompatible - only clear palette-related state
+        console.log(`[Smart UX] Clearing incompatible palette: ${selectedPalette} for text color: ${choice}`)
+        setSelectedPalette(null)
+        setProductColors({})
+        setVariationColors({})
+        updateFormData({ 
+          colorPalette: undefined,
+          productColors: {}
+        })
+      }
     }
+    // If no palette selected, just update text choice - no clearing needed
     
     // Note: textColorChoice is stored locally for Template 3 flow
     // The actual palette selection will be saved to form data as usual
@@ -559,7 +603,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
     
     // For Template 3: Show all palettes initially, then filter after text color choice
     if (!textColorChoice) {
-      return {} // Show all 8 palettes initially for Template 3
+      return allColorPalettes  // Show all 8 palettes initially for Template 3
     }
     
     // For Template 3, show only 4 palettes based on text color choice
@@ -645,10 +689,28 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
         {isTemplate3 && (
           <div className="mb-8">
             <div className="flex items-center gap-2 mb-6">
-              <span className="bg-gray-900 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">
-                1
+              <span className={`rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold transition-all ${
+                isStep1Complete 
+                  ? 'bg-green-600 text-white' 
+                  : 'bg-gray-900 text-white'
+              }`}>
+                {isStep1Complete ? '✓' : '1'}
               </span>
-              <h2 className="font-semibold text-xl">Kies jouw tekstkleur</h2>
+              <h2 className={`font-semibold text-xl transition-colors ${
+                isStep1Complete ? 'text-green-700' : 'text-gray-900'
+              }`}>
+                Kies jouw tekstkleur
+                {isStep1Complete && (
+                  <span className="ml-2 text-sm font-normal text-green-600">
+                    ✓ Voltooid
+                  </span>
+                )}
+                {!isStep1Complete && (
+                  <span className="ml-2 text-sm font-normal text-red-600">
+                    ⚠ Verplicht
+                  </span>
+                )}
+              </h2>
             </div>
             <div className="max-w-2xl mb-8">
               <p className="text-gray-600 leading-relaxed">
@@ -708,17 +770,58 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
           </div>
         )}
         
+        {/* === TEMPLATE 3 VALIDATION ALERT === */}
+        {isTemplate3 && !canProceedToNext && (isStep1Complete || isStep2Complete) && (
+          <div className="mb-8 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="w-5 h-5 text-amber-600">
+                <svg fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <h3 className="text-amber-800 font-semibold">Voltooi beide stappen</h3>
+            </div>
+            <p className="text-amber-700 text-sm">
+              {!isStep1Complete && !isStep2Complete && "Selecteer eerst een tekstkleur (stap 1) en daarna een kleurenpalet (stap 2) om door te gaan."}
+              {!isStep1Complete && isStep2Complete && "Selecteer een tekstkleur (stap 1) om door te gaan."}
+              {isStep1Complete && !isStep2Complete && "Selecteer een kleurenpalet (stap 2) om door te gaan."}
+            </p>
+          </div>
+        )}
+        
         {/* === PALETTE SELECTION === */}
         <div className="mb-8">
             <div className="flex items-center gap-2 mb-4">
-              <span className="bg-gray-900 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">
-                {isTemplate3 ? '2' : '1'}
+              <span className={`rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold transition-all ${
+                isStep2Complete 
+                  ? 'bg-green-600 text-white' 
+                  : (isTemplate3 && !isStep1Complete) 
+                    ? 'bg-gray-400 text-white' 
+                    : 'bg-gray-900 text-white'
+              }`}>
+                {isStep2Complete ? '✓' : (isTemplate3 ? '2' : '1')}
               </span>
-              <h2 className="font-semibold text-base leading-tight mb-1">
+              <h2 className={`font-semibold text-base leading-tight mb-1 transition-colors ${
+                isStep2Complete 
+                  ? 'text-green-700' 
+                  : (isTemplate3 && !isStep1Complete) 
+                    ? 'text-gray-400' 
+                    : 'text-gray-900'
+              }`}>
                 {isTemplate3 ? 'Kies een Kleurenpalet' : 'Kies een Kleurenpalet'}
-                {isTemplate3 && textColorChoice && (
+                {isStep2Complete && (
+                  <span className="ml-2 text-sm font-normal text-green-600">
+                    ✓ Voltooid
+                  </span>
+                )}
+                {isTemplate3 && textColorChoice && !isStep2Complete && (
                   <span className="ml-2 text-sm font-normal text-gray-600">
                     ({textColorChoice === 'white' ? 'Witte tekst' : 'Zwarte tekst'} gekozen)
+                  </span>
+                )}
+                {isTemplate3 && !isStep1Complete && (
+                  <span className="ml-2 text-sm font-normal text-gray-400">
+                    (Voltooi eerst stap 1)
                   </span>
                 )}
               </h2>
