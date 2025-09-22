@@ -299,18 +299,11 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     id: 'icon-choice-unified',
     key: 'iconChoiceUnified',
     title: 'Icoon Keuze',
-    componentFile: 'IconChoiceStep.tsx', // New consolidated component
+    componentFile: 'UnifiedIconChoice.tsx', // Unified component using configuration system
     showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
-      // Navigation logic handled by component itself
-      // Component sets __nextSlide for auto-navigation
-      if ((formData as any).__nextSlide) {
-        const next = (formData as any).__nextSlide
-        delete (formData as any).__nextSlide
-        return next
-      }
-      // Fallback logic - should not be reached if component works correctly
+      // Fallback logic in case component navigation fails
       const isElegant = formData.style === 'elegant'
       const hasIcon = isElegant ? formData.iconChoice === 'with-icon' : formData.icoonJaNee === 'met-icoon'
       
