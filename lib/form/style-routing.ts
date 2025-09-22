@@ -209,7 +209,7 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
   // FIX: Modern 4,5 should skip variants and go to slide8
   'modern4': {
     requiresVariant: false,
-    nextSlide: 'slide8',  // Direct to slide8 per requirement
+    nextSlide: 'color-scheme',  // Direct to slide8 per requirement
     dbFields: {
       styleField: 'modernStyle'
     },
@@ -221,7 +221,7 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
   
   'modern5': {
     requiresVariant: false,
-    nextSlide: 'slide8',  // Direct to slide8 per requirement
+    nextSlide: 'color-scheme',  // Direct to slide8 per requirement
     dbFields: {
       styleField: 'modernStyle'
     },

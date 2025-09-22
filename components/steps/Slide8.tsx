@@ -545,18 +545,15 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
               block: 'start' 
             })
           } else {
-            // Desktop: Gentle scroll with breathing room
+            // Desktop: Always provide gentle guidance to Step 2
             const rect = step2Ref.current.getBoundingClientRect()
             const currentScrollY = window.scrollY || document.documentElement.scrollTop
+            const targetPosition = currentScrollY + rect.top - 80 // 80px breathing room
             
-            // Only scroll if Step 2 is not already well-positioned
-            if (rect.top > window.innerHeight * 0.8 || rect.top < 80) {
-              const targetPosition = currentScrollY + rect.top - 80
-              window.scrollTo({
-                top: Math.max(0, targetPosition),
-                behavior: 'smooth'
-              })
-            }
+            window.scrollTo({
+              top: Math.max(0, targetPosition),
+              behavior: 'smooth'
+            })
           }
         }
       }, 100) // Short delay for state updates
