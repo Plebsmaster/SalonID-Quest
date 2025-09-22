@@ -10,7 +10,6 @@ import type { FormData } from "@/lib/form/schema"
 import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
 import Image from "next/image"
-import { FluidBackground } from "@/components/ui/fluid-background"
 
 // Button label constants - outside component to prevent re-renders
 const BUTTON_LABELS = ["Start je eigen merk", "Inloggen op dashboard"]
@@ -152,16 +151,8 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
   }
 
   return (
-    <div className="min-h-[calc(100vh-12rem)] flex items-center justify-center py-6 sm:py-8 relative">
-      {/* Fluid animation background */}
-      <FluidBackground 
-        className="z-0" 
-        style={{ 
-          opacity: 0.15,
-          filter: 'blur(2px)'
-        }} 
-      />
-      <div className="space-y-6 sm:space-y-8 w-full max-w-2xl mx-auto px-4 sm:px-6 relative z-10">
+    <div className="min-h-[calc(100vh-12rem)] flex items-center justify-center py-6 sm:py-8">
+      <div className="space-y-6 sm:space-y-8 w-full max-w-2xl mx-auto px-4 sm:px-6">
         <div className="text-center mb-6 sm:mb-8">
           {/* Logo - responsive size */}
           <div className="flex justify-center mb-4 sm:mb-6">
