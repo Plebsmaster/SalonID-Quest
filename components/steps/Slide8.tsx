@@ -532,6 +532,19 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
         productColors: {},
       })
     }
+    
+    // 🚀 AUTO-SCROLL: Scroll to Step 2 products section on mobile after palette selection
+    if (isMobile) {
+      console.log(`[Auto-scroll] Palette selected: ${paletteId}, scrolling to Step 2`)
+      setTimeout(() => {
+        if (step2Ref.current) {
+          step2Ref.current.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'start' 
+          })
+        }
+      }, 300) // Small delay for DOM updates
+    }
   }
 
   const handleColorModeChange = (mode: ColorMode) => {
@@ -554,7 +567,30 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
   const handleProductClick = (productId: string) => {
     const isLocked = colorMode === "uniform" && pairings.hasOwnProperty(productId)
     if (isLocked) return
+    
+    const wasExpanded = expandedProduct === productId
     setExpandedProduct((current) => (current === productId ? null : productId))
+    
+    // 🚀 AUTO-SCROLL: Scroll to inline color picker on mobile when product is selected
+    if (!wasExpanded && isMobile) {
+      console.log(`[Auto-scroll] Product selected: ${productId}, scrolling to inline color picker`)
+      setTimeout(() => {
+        // Find the inline color picker for this specific product
+        const productElement = document.querySelector(`[data-product-id="${productId}"]`)
+        if (productElement) {
+          const pickerElement = productElement.parentElement?.querySelector('[data-mobile-picker="true"]')
+          if (pickerElement) {
+            pickerElement.scrollIntoView({ 
+              behavior: 'smooth', 
+              block: 'start',
+              inline: 'nearest'
+            })
+          } else {
+            console.log(`[Auto-scroll] Mobile picker not found for product: ${productId}`)
+          }
+        }
+      }, 100) // Small delay for DOM updates
+    }
   }
 
   const handleColorChange = (productId: string, colorCode: string) => {
@@ -1018,7 +1054,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
 
                     return (
                       <React.Fragment key={product.id}>
-                        <div className="relative">
+                        <div className="relative" data-product-id={product.id}>
                           <div
                             onClick={() => handleProductClick(product.id)}
                             className={`min-h-[180px] w-full rounded-xl flex items-center justify-center p-5 shadow-lg transition-all transform relative ${
@@ -1069,7 +1105,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
                         
                         {/* 🚀 MOBILE: Inline ColorPicker after selected product */}
                         {isMobile && expandedProduct === product.id && (
-                          <div className="col-span-2 sm:col-span-3 md:col-span-4 mt-4">
+                          <div className="col-span-2 sm:col-span-3 md:col-span-4 mt-4" data-mobile-picker="true">
                             <ColorPicker productId={product.id} />
                           </div>
                         )}
