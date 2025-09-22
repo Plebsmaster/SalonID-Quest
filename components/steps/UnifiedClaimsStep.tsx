@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
 import { claimsConfig } from "@/lib/claims-config"
+import { useWizard } from "@/lib/form/wizard-context"
 import type { StepProps } from "@/lib/form/steps"
 
 /**
@@ -17,15 +18,15 @@ import type { StepProps } from "@/lib/form/steps"
  * determining the current slide from form data and loading the corresponding configuration.
  */
 export default function UnifiedClaimsStep({ updateFormData, formData }: StepProps) {
+  // Get the current step ID from the wizard context
+  const { currentStepId } = useWizard()
+  
   // Determine which claims slide we're on
-  const currentStepFromDebug = formData.__debugCurrentStep
   let stepKey = 'slide39' // Default fallback
   
-  if (currentStepFromDebug) {
-    const claimsSlides = ['slide39', 'slide40', 'slide41', 'slide42', 'slide43', 'slide44', 'slide45']
-    if (claimsSlides.includes(currentStepFromDebug)) {
-      stepKey = currentStepFromDebug
-    }
+  const claimsSlides = ['slide39', 'slide40', 'slide41', 'slide42', 'slide43', 'slide44', 'slide45']
+  if (claimsSlides.includes(currentStepId)) {
+    stepKey = currentStepId
   }
   
   // Get the configuration for this specific slide

@@ -21,23 +21,17 @@ const IngredientSelectionStep = dynamic(() => import('./IngredientSelectionStep'
  */
 export default function UnifiedIngredientStep(props: StepProps) {
   // Get the current step ID from the wizard context
-  const { formData } = useWizard()
-  
-  // Determine the stepKey based on the wizard's internal tracking
-  // The __debugCurrentStep is used for debugging but we can also derive from formData progress
-  const currentStepFromDebug = formData.__debugCurrentStep
+  const { currentStepId } = useWizard()
   
   // Map the step ID to the appropriate slide key
   // When navigating to 'ingredients', it should be 'slide30'
   // When navigating to 'slide31' through 'slide36', use those directly
   let effectiveStepKey = 'slide30' // Default to slide30
   
-  if (currentStepFromDebug) {
-    if (currentStepFromDebug === 'ingredients') {
-      effectiveStepKey = 'slide30'
-    } else if (currentStepFromDebug.startsWith('slide3') && ['slide31', 'slide32', 'slide33', 'slide34', 'slide35', 'slide36'].includes(currentStepFromDebug)) {
-      effectiveStepKey = currentStepFromDebug
-    }
+  if (currentStepId === 'ingredients') {
+    effectiveStepKey = 'slide30'
+  } else if (currentStepId.startsWith('slide3') && ['slide31', 'slide32', 'slide33', 'slide34', 'slide35', 'slide36'].includes(currentStepId)) {
+    effectiveStepKey = currentStepId
   }
   
   // Pass the stepKey to IngredientSelectionStep which will use it to load the correct config

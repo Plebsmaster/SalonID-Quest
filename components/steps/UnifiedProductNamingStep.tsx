@@ -16,21 +16,16 @@ import ProductNamingStep from "./ProductNamingStep"
  */
 export default function UnifiedProductNamingStep(props: StepProps) {
   // Get the current step ID from the wizard context
-  const { formData } = useWizard()
-  
-  // Determine the stepKey based on the wizard's internal tracking
-  const currentStepFromDebug = formData.__debugCurrentStep
+  const { currentStepId } = useWizard()
   
   // Map the step ID to the appropriate slide key
   // Default to slide22 if no specific mapping found
   let effectiveStepKey = 'slide22'
   
-  if (currentStepFromDebug) {
-    // Check if it's one of the product naming slides
-    const productNamingSlides = ['slide22', 'slide23', 'slide24', 'slide25', 'slide26', 'slide27', 'slide28']
-    if (productNamingSlides.includes(currentStepFromDebug)) {
-      effectiveStepKey = currentStepFromDebug
-    }
+  // Check if it's one of the product naming slides
+  const productNamingSlides = ['slide22', 'slide23', 'slide24', 'slide25', 'slide26', 'slide27', 'slide28']
+  if (productNamingSlides.includes(currentStepId)) {
+    effectiveStepKey = currentStepId
   }
   
   // Pass the stepKey to ProductNamingStep which will use it to load the correct config
