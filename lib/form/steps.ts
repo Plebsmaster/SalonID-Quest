@@ -273,9 +273,8 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
         // Slide8 now handles Template 3 logic with advanced conditional flow
         return 'color-palette'
       }
-      // For black or white, route to appropriate icon selection
-      // Elegant uses icon-choice (slide9), Modern uses slide19
-      return formData.style === 'elegant' ? 'icon-choice' : 'slide19'
+      // For black or white, route to unified icon selection
+      return 'icon-choice-unified'
     },
   }],
   
@@ -290,29 +289,36 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     showGlobalNext: true,  // Manual continue - SPECIAL CASE: Slide8 requires manual continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
-      // Route to appropriate icon selection based on style
-      // Elegant uses icon-choice (slide9), Modern uses slide19
-      return formData.style === 'elegant' ? 'icon-choice' : 'slide19'
+      // Route to unified icon selection
+      return 'icon-choice-unified'
     },
   }],
   
-  // Icon Flow
-  ['icon-choice', {
-    id: 'icon-choice',
-    key: 'iconChoice',
+  // Unified Icon Choice Flow (handles both Elegant and Modern styles)
+  ['icon-choice-unified', {
+    id: 'icon-choice-unified',
+    key: 'iconChoiceUnified',
     title: 'Icoon Keuze',
-    componentFile: 'ConsolidatedSlide9.tsx', // Use consolidated version
+    componentFile: 'IconChoiceStep.tsx', // New consolidated component
     showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
-      // Handle navigation based on icon choice (using original field name)
-      if (formData.iconChoice === 'with-icon') {
-        return 'icon-selection'
-      } else if (formData.iconChoice === 'without-icon') {
-        return 'slide21'  // According to doc, should go to slide21
+      // Navigation logic handled by component itself
+      // Component sets __nextSlide for auto-navigation
+      if ((formData as any).__nextSlide) {
+        const next = (formData as any).__nextSlide
+        delete (formData as any).__nextSlide
+        return next
       }
-      // Fallback to next logical step
-      return 'icon-selection'
+      // Fallback logic - should not be reached if component works correctly
+      const isElegant = formData.style === 'elegant'
+      const hasIcon = isElegant ? formData.iconChoice === 'with-icon' : formData.icoonJaNee === 'met-icoon'
+      
+      if (hasIcon) {
+        return isElegant ? 'icon-selection' : 'slide20'
+      } else {
+        return 'slide21'
+      }
     },
   }],
   
@@ -344,30 +350,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   //   nextStep: (formData: Partial<FormData>): string => 'slide19',
   // }],
 
-  ['slide19', {
-    id: 'slide19',
-    key: 'slide19Icon',
-    title: 'Icoon Keuze (Slide 19)',
-    schema: slide19IconSchema,
-    componentFile: 'ConsolidatedSlide19.tsx', // Use consolidated version
-    showGlobalNext: false, // Auto-continue
-    showGlobalPrev: true,
-    nextStep: (formData: Partial<FormData>): string => {
-      // Check if dynamic navigation was set by migrated component
-      if ((formData as any).__nextSlide) {
-        const next = (formData as any).__nextSlide
-        delete (formData as any).__nextSlide
-        return next
-      }
-      // Legacy navigation logic
-      if (formData.icoonJaNee === 'met-icoon') {
-        return 'slide20'
-      } else if (formData.icoonJaNee === 'zonder-icoon') {
-        return 'slide21'
-      }
-      return 'ingredients' // Default fallback
-    },
-  }],
+  // REMOVED: slide19 - consolidated into icon-choice-unified
 
   ['slide20', {
     id: 'slide20',
