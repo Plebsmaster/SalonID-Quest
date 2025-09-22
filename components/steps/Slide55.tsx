@@ -11,7 +11,8 @@ function validateDomain(input: string): boolean {
   
   // Check for social media URLs
   const socialPatterns = [
-    /^(https?:\/\/)?(www\.)?(instagram\.com|facebook\.com|tiktok\.com|twitter\.com|linkedin\.com)\/.+/i,
+    /^(https?:\/\/)?(www\.)?(instagram\.com|facebook\.com|twitter\.com|linkedin\.com)\/.+/i,
+    /^(https?:\/\/)?(www\.)?tiktok\.com\/@[a-zA-Z0-9._]+/i,  // TikTok format
     /^@[a-zA-Z0-9._]+$/  // Social media handle
   ]
   
@@ -34,7 +35,12 @@ function formatWebsiteDisplay(url: string): string {
   if (url.startsWith('@')) return url
   
   // If it's already a full social media URL
-  if (/^(https?:\/\/)?(www\.)?(instagram\.com|facebook\.com|tiktok\.com|twitter\.com|linkedin\.com)\//i.test(url)) {
+  if (/^(https?:\/\/)?(www\.)?(instagram\.com|facebook\.com|twitter\.com|linkedin\.com)\//i.test(url)) {
+    return url
+  }
+  
+  // Special handling for TikTok format
+  if (/^(https?:\/\/)?(www\.)?tiktok\.com\/@/i.test(url)) {
     return url
   }
   
@@ -90,7 +96,7 @@ export default function Slide55({ updateFormData, formData, onNext, onBack }: St
                   <span className="text-gray-600">Social:</span>
                   <span className="font-medium text-gray-700">instagram.com/salonid</span>
                   <span className="text-gray-500">of</span>
-                  <span className="font-semibold text-gray-900">@salonid</span>
+                  <span className="font-semibold text-gray-900">tiktok.com/@salonid</span>
                 </div>
               </div>
             </div>
@@ -244,7 +250,7 @@ export default function Slide55({ updateFormData, formData, onNext, onBack }: St
                 facebook.com/salonpagina
               </span>
               <span className="px-3 py-1.5 bg-white rounded-lg border border-gray-300 text-sm text-gray-700 font-medium">
-                @tiktokhandle
+                tiktok.com/@salonhandle
               </span>
               <span className="px-3 py-1.5 bg-white rounded-lg border border-gray-300 text-sm text-gray-700 font-medium">
                 jouwsalon.nl
