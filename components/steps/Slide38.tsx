@@ -1,12 +1,99 @@
 "use client"
 
 import React, { useState } from "react"
-import { AlertTriangle } from "lucide-react"
+import { Plus, Minus, AlertTriangle } from "lucide-react"
 import { SlideContainer } from "@/components/ui/slide-container"
-import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
 
 type Choice = "SalonID" | "self"
+
+type ExpandableSectionProps = {
+  title: string
+  children: React.ReactNode
+  isOpen: boolean
+  onToggle: () => void
+}
+
+const ExpandableSection: React.FC<ExpandableSectionProps> = ({ title, children, isOpen, onToggle }) => {
+  const panelId = `section-${title.replace(/\s+/g, '-').toLowerCase()}`
+  
+  return (
+    <div className="border-b border-gray-200 last:border-b-0">
+      <button
+        onClick={onToggle}
+        type="button"
+        className="w-full px-0 py-3 flex items-center justify-between text-left hover:scale-[1.005] transition-all duration-200 ease-out motion-reduce:hover:scale-100 motion-reduce:transition-none"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+      >
+        <span className="font-medium text-gray-900 text-lg">{title}</span>
+        <div className="relative w-5 h-5">
+          <div className={`absolute inset-0 transition-all duration-300 ease-out motion-reduce:transition-none ${isOpen ? 'opacity-0 rotate-90 scale-75' : 'opacity-100 rotate-0 scale-100'}`}>
+            <Plus className="w-5 h-5 text-gray-600" />
+          </div>
+          <div className={`absolute inset-0 transition-all duration-300 ease-out motion-reduce:transition-none ${isOpen ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 rotate-90 scale-75'}`}>
+            <Minus className="w-5 h-5 text-gray-600" />
+          </div>
+        </div>
+      </button>
+      <div 
+        id={panelId}
+        className={`
+          overflow-hidden transition-all duration-300 ease-out motion-reduce:transition-none
+          ${isOpen ? 'max-h-[600px] opacity-100' : 'max-h-0 opacity-0'}
+        `}
+        aria-hidden={!isOpen}
+        {...(!isOpen && { inert: true })}
+      >
+        <div 
+          className="pb-3 transform transition-transform duration-300 ease-out motion-reduce:transition-none motion-reduce:transform-none" 
+          style={{
+            transform: isOpen ? 'translateY(0)' : 'translateY(-10px)'
+          }}
+        >
+          {children}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const claimsData: Record<string, Record<string, string>> = {
+  "No Yellow lijn": {
+    "Shampoo": "Reinigt, hydrateert en verheldert geblondeerd, blond en grijs haar",
+    "Conditioner": "Hydrateert, herstelt en verheldert blond, grijs en geblondeerd haar",
+  },
+  "Repair lijn": {
+    "Shampoo": "Diepe reiniging die het haar tegelijkertijd herstelt en voedt",
+    "Conditioner": "Intensieve hydratatie en diepgaand herstel van beschadigd haar",
+    "Mask": "Intensief herstellend masker voor beschadigd en verzwakt haar"
+  },
+  "Color lijn": {
+    "Shampoo": "Milde reiniging, verlengt de levensduur van haarkleuring en behoudt levendigheid",
+    "Conditioner": "Helpt bij het behouden van een levendige en langdurige haarkleur",
+    "Mask": "Intensief verzorgend masker dat de haarkleur beschermt en verlengt"
+  },
+  "Curly Girl lijn": {
+    "Shampoo": "Milde reiniging speciaal ontwikkeld voor krullend en golvend haar",
+    "Conditioner": "Intensief voedende conditioner die krullen ontwart en hydrateert",
+    "Mask": "Intensief herstellend masker dat krullen diep van binnenuit voedt"
+  },
+  "Mannen lijn": {
+    "Mannen Shampoo": "Verfrissende shampoo speciaal ontwikkeld voor mannenhaar",
+  },
+  "Treatment": {
+    "Haarserum": "Geeft directe glans en zachtheid",
+  },
+  "Styling": {
+    "Haarlak": "Sterk fixerende haarspray voor een natuurlijke uitstraling en langdurige hold",
+    "Mousse": "Geeft fijn futloos haar meer volume en body",
+    "Droogshampoo": "Zorgt direct voor een fris gevoel en geeft het haar extra volume en textuur",
+    "Gel": "",
+    "Clay Paste": "",
+    "Fiber Paste": "",
+    "Cream Paste": "",
+  },
+}
 
 export default function Slide38({
   onBack,
@@ -14,7 +101,12 @@ export default function Slide38({
   formData,
   goToStep,
 }: StepProps) {
+  const [openSection, setOpenSection] = useState<string | null>(null)
   const [localSelected, setLocalSelected] = useState<Choice | null>(null)
+
+  const toggleSection = (section: string) => {
+    setOpenSection(openSection === section ? null : section)
+  }
 
   const handleOptionSelect = (option: Choice) => {
     setLocalSelected(option)
@@ -144,31 +236,37 @@ export default function Slide38({
           </button>
         </div>
 
-        {/* Information section about SalonID claims */}
-        <div className="bg-gray-50 rounded-lg p-6 mb-8">
-          <h3 className={getTypographyClasses("subtitle", { alignment: "left" })}>
-            SalonID Standaard Claims
-          </h3>
-          <div className="mt-4 space-y-2">
-            <p className="text-gray-700 text-sm leading-relaxed">
-              Onze standaard claims zijn ontwikkeld door experts en gebaseerd op uitgebreid marktonderzoek.
-              Ze zijn bewezen effectief voor het aantrekken en overtuigen van klanten.
-            </p>
-            <p className="text-gray-700 text-sm leading-relaxed">
-              <strong>Voordelen van SalonID claims:</strong> Wetenschappelijk onderbouwd, klantgericht geformuleerd, 
-              en geoptimaliseerd voor conversie. Perfect afgestemd op de moderne haarmodeconsument.
-            </p>
-          </div>
-        </div>
-
-        {/* Back button only - no manual continue since auto-advance */}
-        <div className="flex justify-start pt-6">
-          <button
-            onClick={onBack}
-            className="px-6 py-3 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
-          >
-            Terug
-          </button>
+        {/* read-only recommended claims (accordion) */}
+        <div className="p-4">
+          {Object.keys(claimsData).map((line) => (
+            <ExpandableSection key={line} title={line} isOpen={openSection === line} onToggle={() => toggleSection(line)}>
+              <div className="space-y-3">
+                {Object.entries(claimsData[line]).map(([productType, claim], index) => {
+                  // Only show products that have claims
+                  if (!claim) return null
+                  
+                  return (
+                    <div 
+                      key={productType} 
+                      className="space-y-1 transform transition-all duration-300 ease-out"
+                      style={{
+                        transitionDelay: `${index * 50}ms`,
+                        opacity: openSection === line ? 1 : 0,
+                        transform: openSection === line ? 'translateX(0)' : 'translateX(-10px)'
+                      }}
+                    >
+                      <p className="font-bold text-gray-900">{productType}</p>
+                      <ul className="list-disc pl-5">
+                        <li className="text-gray-700 hover:text-gray-900 transition-colors duration-200">
+                          <span className="underline hover:no-underline transition-all duration-200">{claim}</span>
+                        </li>
+                      </ul>
+                    </div>
+                  )
+                })}
+              </div>
+            </ExpandableSection>
+          ))}
         </div>
       </section>
     </SlideContainer>
