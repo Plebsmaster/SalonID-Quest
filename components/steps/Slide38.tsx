@@ -103,6 +103,7 @@ export default function Slide38({
 }: StepProps) {
   const [openSection, setOpenSection] = useState<string | null>(null)
   const [localSelected, setLocalSelected] = useState<Choice | null>(formData.claimChoice ?? null)
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false)
   const selected = (formData.claimChoice ?? localSelected) as Choice | null
 
   const toggleSection = (section: string) => {
@@ -110,6 +111,10 @@ export default function Slide38({
   }
 
   const handleOptionSelect = (option: Choice) => {
+    if (option === "self") {
+      setShowConfirmDialog(true)
+      return
+    }
     setLocalSelected(option)
 
     // Base form data update
@@ -175,6 +180,40 @@ export default function Slide38({
     })
   }
 
+  const handleConfirmSelfChoice = () => {
+    setShowConfirmDialog(false)
+    setLocalSelected("self")
+    
+    const updates: any = {
+      claimChoice: "self",
+      standaardClaimNoYellowShampoo: '',
+      standaardClaimNoYellowConditioner: '',
+      standaardClaimRepairShampoo: '',
+      standaardClaimRepairConditioner: '',
+      standaardClaimRepairMask: '',
+      standaardClaimColorShampoo: '',
+      standaardClaimColorConditioner: '',
+      standaardClaimColorMask: '',
+      standaardClaimCurlyGirlShampoo: '',
+      standaardClaimCurlyGirlConditioner: '',
+      standaardClaimCurlyGirlMask: '',
+      standaardClaimMannenShampoo: '',
+      standaardClaimHaarserum: '',
+      standaardClaimHaarlak: '',
+      standaardClaimMousse: '',
+      standaardClaimDroogShampoo: ''
+    }
+    
+    updateFormData(updates)
+    
+    try {
+      localStorage.setItem("salonid:claimChoice", "self")
+      localStorage.setItem("salonid:dateISO", new Date().toISOString())
+    } catch {}
+    
+    queueMicrotask(() => goToStep('slide39'))
+  }
+
   return (
     <SlideContainer width="wide">
       <section>
@@ -205,11 +244,6 @@ export default function Slide38({
             }`}
             onClick={() => handleOptionSelect("SalonID")}
           >
-            <div className="flex items-center justify-center mb-4">
-              <div className="w-24 h-16 bg-gray-100 rounded-lg flex items-center justify-center">
-                <span className="text-2xl font-bold text-gray-600">Q&</span>
-              </div>
-            </div>
             <div className="bg-black text-white text-center py-3 rounded-lg">
               <span className="font-semibold">Keuze door SalonID</span>
             </div>
@@ -228,11 +262,6 @@ export default function Slide38({
             }`}
             onClick={() => handleOptionSelect("self")}
           >
-            <div className="flex items-center justify-center mb-4">
-              <div className="w-24 h-16 bg-gray-100 rounded-lg flex items-center justify-center">
-                <AlertTriangle className="w-8 h-8 text-gray-400" />
-              </div>
-            </div>
             <div className="bg-gray-800 text-white text-center py-3 rounded-lg">
               <span className="font-semibold">Ik bepaal zelf</span>
             </div>
@@ -243,6 +272,34 @@ export default function Slide38({
             )}
           </button>
         </div>
+
+        {/* Confirmation Dialog */}
+        {showConfirmDialog && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+            <div className="bg-white rounded-xl p-6 max-w-md mx-4 shadow-xl">
+              <h3 className="text-xl font-semibold mb-4">Weet je het zeker?</h3>
+              <p className="text-gray-700 mb-6">
+                SalonID heeft de meest gekozen keuzes geselecteerd. Weet je zeker dat je verder wilt gaan?
+              </p>
+              <div className="flex gap-3 justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmDialog(false)}
+                  className="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors"
+                >
+                  Keuze door SalonID
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmSelfChoice}
+                  className="px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 transition-colors"
+                >
+                  Ja ik bepaal zelf
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* read-only recommended claims (accordion) */}
         <div className="p-4">
