@@ -43,6 +43,7 @@
     "@sendgrid/mail": "^8.1.5",
     "@supabase/ssr": "latest",
     "@supabase/supabase-js": "latest",
+    "@types/three": "^0.180.0",
     "@vercel/analytics": "latest",
     "@xstate/react": "^6.0.0",
     "autoprefixer": "^10.4.20",
@@ -69,8 +70,10 @@
     "sonner": "^1.7.4",
     "tailwind-merge": "^2.5.5",
     "tailwindcss-animate": "^1.0.7",
+    "three": "^0.180.0",
     "twilio": "5.9.0",
     "vaul": "^0.9.9",
+    "webgl-fluid": "^0.3.9",
     "xstate": "^5.21.0",
     "zod": "3.25.67"
   },
