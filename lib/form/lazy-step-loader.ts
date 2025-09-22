@@ -63,24 +63,24 @@ const stepComponents: Record<string, LazyStepComponent> = {
   // Elegant Style Flow (with semantic IDs)
   'elegant-styles': () => import('@/components/steps/Slide3'),
   'slide3': () => import('@/components/steps/Slide3'),
-  'elegant-variant1': () => import('@/components/steps/Slide4'),
-  'slide4': () => import('@/components/steps/Slide4'),
-  'elegant-variant2': () => import('@/components/steps/Slide5'),
-  'slide5': () => import('@/components/steps/Slide5'),
+  'elegant-variant1': () => import('@/components/steps/reusable/VariantChoiceStep'),
+  'slide4': () => import('@/components/steps/reusable/VariantChoiceStep'),
+  'elegant-variant2': () => import('@/components/steps/reusable/VariantChoiceStep'),
+  'slide5': () => import('@/components/steps/reusable/VariantChoiceStep'),
   
   // Modern Style Flow (with semantic IDs)
   'modern-styles': () => import('@/components/steps/Slide11'),
   'slide11': () => import('@/components/steps/Slide11'),
-  'modern1-variant': () => import('@/components/steps/Slide12'),
-  'slide12': () => import('@/components/steps/Slide12'),
-  'modern2-variant': () => import('@/components/steps/Slide13'),
-  'slide13': () => import('@/components/steps/Slide13'),
-  'modern3-variant': () => import('@/components/steps/Slide14'),
-  'slide14': () => import('@/components/steps/Slide14'),
-  'modern4-variant': () => import('@/components/steps/Slide12'),
-  'modern5-variant': () => import('@/components/steps/Slide13'),
-  'modern6-variant': () => import('@/components/steps/Slide15'),
-  'slide15': () => import('@/components/steps/Slide15'),
+  'modern1-variant': () => import('@/components/steps/reusable/VariantChoiceStep'),
+  'slide12': () => import('@/components/steps/reusable/VariantChoiceStep'),
+  'modern2-variant': () => import('@/components/steps/reusable/VariantChoiceStep'),
+  'slide13': () => import('@/components/steps/reusable/VariantChoiceStep'),
+  'modern3-variant': () => import('@/components/steps/reusable/VariantChoiceStep'),
+  'slide14': () => import('@/components/steps/reusable/VariantChoiceStep'),
+  'modern4-variant': () => import('@/components/steps/reusable/VariantChoiceStep'),
+  'modern5-variant': () => import('@/components/steps/reusable/VariantChoiceStep'),
+  'modern6-variant': () => import('@/components/steps/reusable/VariantChoiceStep'),
+  'slide15': () => import('@/components/steps/reusable/VariantChoiceStep'),
   
   // Color Configuration Flow (with semantic IDs) - Using consolidated components
   'color-scheme': () => import('@/components/steps/ConsolidatedSlide6'),
@@ -141,11 +141,20 @@ const lazyComponentCache = new Map<string, ReturnType<typeof lazy>>()
 /**
  * Fallback loader for numeric slides (slide1, slide2, etc.)
  * Dynamically imports components/steps/SlideN for slideN pattern
+ * Only works for slides that actually exist
  */
 function createFallbackLoader(stepId: string): LazyStepComponent | null {
   const match = stepId.match(/^slide(\d+)$/)
   if (match) {
     const slideNumber = match[1]
+    // List of slides that have been removed or consolidated
+    const removedSlides = ['4', '5', '6', '7', '9', '10', '12', '13', '14', '15', '16', '17', '18', '19', '20', '30', '31', '32', '33', '34', '35', '36']
+    
+    // Don't create fallback loaders for removed slides
+    if (removedSlides.includes(slideNumber)) {
+      return null
+    }
+    
     return () => import(`@/components/steps/Slide${slideNumber}`)
   }
   return null
