@@ -157,6 +157,33 @@ export const FIELD_MAPPINGS: FieldMappings = {
     defaultValue: null,
     transform: toNullableString,
   },
+  
+  // Style Selections
+  elegantStyle: {
+    dbField: 'elegant_style',
+    defaultValue: null,
+    transform: toNullableString,
+  },
+  modernStyle: {
+    dbField: 'modern_style',
+    defaultValue: null,
+    transform: toNullableString,
+  },
+  
+  // Style Variant Selection  
+  styleVariant: {
+    dbField: 'style_variant',
+    defaultValue: null,
+    transform: toNullableString,
+  },
+  
+  // Selected Style Image Path
+  selectedStyleImage: {
+    dbField: 'selected_style_image',
+    defaultValue: null,
+    transform: toNullableString,
+  },
+  
   textColor: {
     dbField: 'text_color',
     defaultValue: null,
@@ -677,8 +704,8 @@ export function transformFormToDatabase<T = Partial<FormData>>(
 export function createDesignData(formData: Partial<FormData>): DatabaseRecord {
   // Exclude email from design data as it's passed separately to RPC
   return transformFormToDatabase(formData, FIELD_MAPPINGS, [
-    'firstName', 'lastName', 'phone', 'style', 'textColor', 
-    'colorPalette', 'colorMode', 'kleurZwartWit', 'icoonJaNee', 'iconChoice', 'ingredients', 'productColors', 
+    'firstName', 'lastName', 'phone', 'style', 'elegantStyle', 'modernStyle', 'styleVariant', 'selectedStyleImage', 
+    'textColor', 'colorPalette', 'colorMode', 'kleurZwartWit', 'icoonJaNee', 'iconChoice', 'ingredients', 'productColors', 
     'agreeTerms', 'subscribeNewsletter'
   ])
 }
