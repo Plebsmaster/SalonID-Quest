@@ -185,39 +185,47 @@ export default function Slide29({
           {/* SalonID Choice */}
           <button
             type="button"
-            className={`border-2 rounded-xl p-6 transition-all duration-300 ease-out hover:shadow-xl hover:scale-105 hover:-translate-y-1 ${
+            className={`relative border-2 rounded-xl p-6 transition-all duration-300 ease-out hover:shadow-xl hover:scale-105 hover:-translate-y-1 ${
               selected === "salonid" ? "border-black shadow-xl scale-105 -translate-y-1" : "border-gray-200 hover:border-gray-400"
             }`}
             onClick={() => handleOptionSelect("salonid")}
           >
             <div className="flex items-center justify-center mb-4">
-              <div className="w-24 h-16 bg-gray-100 rounded-lg flex items-center justify-center relative">
+              <div className="w-24 h-16 bg-gray-100 rounded-lg flex items-center justify-center">
                 <span className="text-2xl font-bold text-gray-600">🧪</span>
-                {selected === "salonid" && <div className="absolute top-2 right-2 w-3 h-3 bg-black rounded-full" />}
               </div>
             </div>
             <div className="bg-black text-white text-center py-3 rounded-lg">
               <span className="font-semibold">Keuze door SalonID</span>
             </div>
+            {selected === "salonid" && (
+              <div className="absolute top-4 right-4 z-10 flex items-center justify-center w-8 h-8 bg-white rounded-full shadow-lg pointer-events-none">
+                <div className="w-4 h-4 bg-gray-900 rounded-full"></div>
+              </div>
+            )}
           </button>
 
           {/* Self Choice */}
           <button
             type="button"
-            className={`border-2 rounded-xl p-6 transition-all duration-300 ease-out hover:shadow-xl hover:scale-105 hover:-translate-y-1 ${
+            className={`relative border-2 rounded-xl p-6 transition-all duration-300 ease-out hover:shadow-xl hover:scale-105 hover:-translate-y-1 ${
               selected === "self" ? "border-black shadow-xl scale-105 -translate-y-1" : "border-gray-200 hover:border-gray-400"
             }`}
             onClick={() => handleOptionSelect("self")}
           >
             <div className="flex items-center justify-center mb-4">
-              <div className="w-24 h-16 bg-gray-100 rounded-lg flex items-center justify-center relative">
+              <div className="w-24 h-16 bg-gray-100 rounded-lg flex items-center justify-center">
                 <AlertTriangle className="w-8 h-8 text-gray-400" />
-                {selected === "self" && <div className="absolute top-2 right-2 w-3 h-3 bg-black rounded-full" />}
               </div>
             </div>
             <div className="bg-gray-800 text-white text-center py-3 rounded-lg">
               <span className="font-semibold">Ik bepaal zelf</span>
             </div>
+            {selected === "self" && (
+              <div className="absolute top-4 right-4 z-10 flex items-center justify-center w-8 h-8 bg-white rounded-full shadow-lg pointer-events-none">
+                <div className="w-4 h-4 bg-gray-900 rounded-full"></div>
+              </div>
+            )}
           </button>
         </div>
 
