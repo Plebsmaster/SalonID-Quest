@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useRef } from "react"
+import React, { useState, useRef, useEffect } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { useWizard } from "@/lib/form/wizard-context"
 
@@ -63,8 +63,24 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
   const [expandedProduct, setExpandedProduct] = useState<string | null>(null)
   const [colorMode, setColorMode] = useState<ColorMode>("variation")
   const pickerRef = useRef<HTMLDivElement | null>(null)
+  
+  // === TEMPLATE 3 STATE ===
+  const [textColorChoice, setTextColorChoice] = useState<'white' | 'black' | null>(null)
+  const [currentStep, setCurrentStep] = useState<'text-choice' | 'palette-selection'>('text-choice')
 
   const { formData, updateFormData } = useWizard()
+  
+  // === TEMPLATE 3 DETECTION ===
+  const isTemplate3 = formData.elegantStyle === 'elegant3' || formData.modernStyle === 'modern3'
+  
+  // Initialize current step based on Template 3 detection
+  useEffect(() => {
+    if (isTemplate3) {
+      setCurrentStep('text-choice')
+    } else {
+      setCurrentStep('palette-selection')
+    }
+  }, [isTemplate3])
 
   // === DATA DEFINITIONS ===
   const whiteTextPalettes = {
@@ -527,6 +543,35 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
     setExpandedProduct(null)
   }
 
+  // === TEMPLATE 3 HANDLERS ===
+  const handleTextColorChoice = (choice: 'white' | 'black') => {
+    setTextColorChoice(choice)
+    setCurrentStep('palette-selection')
+    
+    // Note: textColorChoice is stored locally for Template 3 flow
+    // The actual palette selection will be saved to form data as usual
+  }
+
+  const getFilteredPalettes = () => {
+    if (!isTemplate3 || !textColorChoice) {
+      return allColorPalettes // Show all palettes for regular flow
+    }
+    
+    // For Template 3, show only 4 palettes based on text color choice
+    const paletteKeys = textColorChoice === 'white' 
+      ? ['signature-intense', 'dynamic-deep', 'earthen-rich', 'prestige-dark'] // Dark palettes for white text
+      : ['classic-light', 'vibrant-pop', 'natural-soft', 'luxe-glow'] // Light palettes for black text
+    
+    const filtered: Record<string, typeof allColorPalettes[keyof typeof allColorPalettes]> = {}
+    paletteKeys.forEach(key => {
+      if (allColorPalettes[key]) {
+        filtered[key] = allColorPalettes[key]
+      }
+    })
+    
+    return filtered
+  }
+
   // === RENDER FUNCTIES ===
   const ColorPicker = ({ productId }: { productId: string }) => {
     if (!selectedPalette) return null
@@ -591,16 +636,69 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
   return (
     <SlideContainer width="ultraWide">
       <section>
-        {/* --- STAP 1: KIES EEN KLEURENPALET --- */}
-        <div className="mb-8">
-          <div className="flex items-center gap-2 mb-4">
-            <span className="bg-gray-900 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">
-              1
-            </span>
-            <h2 className="font-semibold text-base leading-tight mb-1">Kies een Kleurenpalet</h2>
+        {/* === TEMPLATE 3 TEXT COLOR CHOICE STEP === */}
+        {isTemplate3 && currentStep === 'text-choice' && (
+          <div className="mb-8">
+            <div className="flex items-center gap-2 mb-6">
+              <span className="bg-gray-900 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">
+                1
+              </span>
+              <h2 className="font-semibold text-xl">Kies jouw tekstkleur</h2>
+            </div>
+            <div className="max-w-2xl mb-8">
+              <p className="text-gray-600 leading-relaxed">
+                Omdat je template een gekleurde achtergrond heeft, is het belangrijk om de juiste tekstkleur te kiezen 
+                voor optimale leesbaarheid. Kies tussen zwarte of witte tekst.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl">
+              <button
+                onClick={() => handleTextColorChoice('black')}
+                className="group relative overflow-hidden rounded-2xl p-8 bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 hover:border-gray-900 hover:shadow-lg transition-all duration-300"
+              >
+                <div className="text-center">
+                  <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-white border-2 border-gray-900 flex items-center justify-center">
+                    <span className="text-2xl font-bold text-gray-900">Aa</span>
+                  </div>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Zwarte tekst</h3>
+                  <p className="text-sm text-gray-600">Voor lichte achtergronden</p>
+                </div>
+              </button>
+              
+              <button
+                onClick={() => handleTextColorChoice('white')}
+                className="group relative overflow-hidden rounded-2xl p-8 bg-gradient-to-br from-gray-800 to-gray-900 border-2 border-gray-700 hover:border-gray-500 hover:shadow-lg transition-all duration-300"
+              >
+                <div className="text-center">
+                  <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gray-900 border-2 border-white flex items-center justify-center">
+                    <span className="text-2xl font-bold text-white">Aa</span>
+                  </div>
+                  <h3 className="text-lg font-semibold text-white mb-2">Witte tekst</h3>
+                  <p className="text-sm text-gray-300">Voor donkere achtergronden</p>
+                </div>
+              </button>
+            </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {Object.entries(allColorPalettes).map(([paletteId, palette]) => {
+        )}
+        
+        {/* === PALETTE SELECTION STEP === */}
+        {((!isTemplate3) || (isTemplate3 && currentStep === 'palette-selection')) && (
+          <div className="mb-8">
+            <div className="flex items-center gap-2 mb-4">
+              <span className="bg-gray-900 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">
+                {isTemplate3 ? '2' : '1'}
+              </span>
+              <h2 className="font-semibold text-base leading-tight mb-1">
+                {isTemplate3 ? 'Kies een Kleurenpalet' : 'Kies een Kleurenpalet'}
+                {isTemplate3 && textColorChoice && (
+                  <span className="ml-2 text-sm font-normal text-gray-600">
+                    ({textColorChoice === 'white' ? 'Witte tekst' : 'Zwarte tekst'} gekozen)
+                  </span>
+                )}
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {Object.entries(getFilteredPalettes()).map(([paletteId, palette]) => {
               const isSelected = selectedPalette === paletteId
               const isLightPalette = ["classic-light", "vibrant-pop", "natural-soft", "luxe-glow"].includes(paletteId)
               return (
@@ -641,6 +739,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
             })}
           </div>
         </div>
+        )}
 
         {/* --- STAP 2: PAS PRODUCTEN AAN --- */}
         {selectedPalette && (

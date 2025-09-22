@@ -348,8 +348,9 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     nextStep: (formData: Partial<FormData>): string => {
       // Conditional navigation based on color choice and style
       if (formData.colorScheme === 'Kleur') {
-        // Route to appropriate Pantone palette based on style
-        return formData.style === 'elegant' ? 'slide8' : 'slide18'
+        // CONSOLIDATED: Always route to color-palette (slide8) for both elegant and modern
+        // Slide8 now handles Template 3 logic with advanced conditional flow
+        return 'color-palette'
       }
       // For black or white, route to appropriate icon selection
       // Elegant uses icon-choice (slide9), Modern uses slide19
@@ -367,7 +368,11 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     componentFile: 'Slide8.tsx',
     showGlobalNext: true,  // Manual continue - SPECIAL CASE: Slide8 requires manual continue
     showGlobalPrev: true,
-    nextStep: (formData: Partial<FormData>): string => 'icon-choice',
+    nextStep: (formData: Partial<FormData>): string => {
+      // Route to appropriate icon selection based on style
+      // Elegant uses icon-choice (slide9), Modern uses slide19
+      return formData.style === 'elegant' ? 'icon-choice' : 'slide19'
+    },
   }],
   
   // Icon Flow
@@ -406,16 +411,17 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   
   // DEPRECATED: slide16 and slide17 removed - consolidated into unified color-scheme step
 
-  ['slide18', {
-    id: 'slide18',
-    key: 'colorPalette',
-    title: 'Kleur Palet (Slide 18)',
-    schema: colorPaletteSchema,
-    componentFile: 'Slide18.tsx',
-    showGlobalNext: true,  // Manual continue - SPECIAL CASE: Slide18 requires manual continue like Slide8
-    showGlobalPrev: true,
-    nextStep: (formData: Partial<FormData>): string => 'slide19',
-  }],
+  // DISABLED: slide18 removed - consolidated with slide8 using advanced conditional logic
+  // ['slide18', {
+  //   id: 'slide18',
+  //   key: 'colorPalette',
+  //   title: 'Kleur Palet (Slide 18)',
+  //   schema: colorPaletteSchema,
+  //   componentFile: 'Slide18.tsx',
+  //   showGlobalNext: true,  // Manual continue - SPECIAL CASE: Slide18 requires manual continue like Slide8
+  //   showGlobalPrev: true,
+  //   nextStep: (formData: Partial<FormData>): string => 'slide19',
+  // }],
 
   ['slide19', {
     id: 'slide19',
