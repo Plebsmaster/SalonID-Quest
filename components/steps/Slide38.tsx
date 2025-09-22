@@ -281,18 +281,21 @@ export default function Slide38({
               <p className="text-gray-700 mb-6">
                 SalonID heeft de meest gekozen keuzes geselecteerd. Weet je zeker dat je verder wilt gaan?
               </p>
-              <div className="flex gap-3 justify-end">
+              <div className="flex gap-4 justify-between">
                 <button
                   type="button"
-                  onClick={() => setShowConfirmDialog(false)}
-                  className="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors"
+                  onClick={() => {
+                    setShowConfirmDialog(false)
+                    handleOptionSelect("SalonID")
+                  }}
+                  className="flex-1 px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors font-semibold text-center"
                 >
                   Keuze door SalonID
                 </button>
                 <button
                   type="button"
                   onClick={handleConfirmSelfChoice}
-                  className="px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 transition-colors"
+                  className="flex-1 px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 transition-colors font-semibold text-center"
                 >
                   Ja ik bepaal zelf
                 </button>
