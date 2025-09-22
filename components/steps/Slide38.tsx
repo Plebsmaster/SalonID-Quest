@@ -44,7 +44,7 @@ export default function Slide38({
       updates.standaardClaimDroogShampoo = "1. Zorgt direct voor een fris gevoel en geeft het haar extra volume en textuur"
     } else if (option === "self") {
       // Clear all claim fields when "Ik bepaal zelf" is selected
-      updates.claimChoice = null
+      updates.claimChoice = "self"
       updates.standaardClaimNoYellowShampoo = ''
       updates.standaardClaimNoYellowConditioner = ''
       updates.standaardClaimRepairShampoo = ''
