@@ -66,21 +66,11 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
   
   // === TEMPLATE 3 STATE ===
   const [textColorChoice, setTextColorChoice] = useState<'white' | 'black' | null>(null)
-  const [currentStep, setCurrentStep] = useState<'text-choice' | 'palette-selection'>('text-choice')
 
   const { formData, updateFormData } = useWizard()
   
   // === TEMPLATE 3 DETECTION ===
   const isTemplate3 = formData.elegantStyle === 'elegant3' || formData.modernStyle === 'modern3'
-  
-  // Initialize current step based on Template 3 detection
-  useEffect(() => {
-    if (isTemplate3) {
-      setCurrentStep('text-choice')
-    } else {
-      setCurrentStep('palette-selection')
-    }
-  }, [isTemplate3])
 
   // === DATA DEFINITIONS ===
   const whiteTextPalettes = {
@@ -546,7 +536,17 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
   // === TEMPLATE 3 HANDLERS ===
   const handleTextColorChoice = (choice: 'white' | 'black') => {
     setTextColorChoice(choice)
-    setCurrentStep('palette-selection')
+    
+    // Clear previous palette selection when switching text color to avoid inconsistent state
+    if (selectedPalette) {
+      setSelectedPalette(null)
+      setProductColors({})
+      setVariationColors({})
+      updateFormData({ 
+        colorPalette: undefined,
+        productColors: {}
+      })
+    }
     
     // Note: textColorChoice is stored locally for Template 3 flow
     // The actual palette selection will be saved to form data as usual
@@ -636,8 +636,8 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
   return (
     <SlideContainer width="ultraWide">
       <section>
-        {/* === TEMPLATE 3 TEXT COLOR CHOICE STEP === */}
-        {isTemplate3 && currentStep === 'text-choice' && (
+        {/* === TEMPLATE 3 TEXT COLOR CHOICE === */}
+        {isTemplate3 && (
           <div className="mb-8">
             <div className="flex items-center gap-2 mb-6">
               <span className="bg-gray-900 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">
@@ -651,10 +651,14 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
                 voor optimale leesbaarheid. Kies tussen zwarte of witte tekst.
               </p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mb-12">
               <button
                 onClick={() => handleTextColorChoice('black')}
-                className="group relative overflow-hidden rounded-2xl p-8 bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 hover:border-gray-900 hover:shadow-lg transition-all duration-300"
+                className={`group relative overflow-hidden rounded-2xl p-8 bg-gradient-to-br from-gray-50 to-white border-2 transition-all duration-300 ${
+                  textColorChoice === 'black' 
+                    ? 'border-gray-900 ring-2 ring-gray-900 ring-offset-2' 
+                    : 'border-gray-200 hover:border-gray-900 hover:shadow-lg'
+                }`}
               >
                 <div className="text-center">
                   <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-white border-2 border-gray-900 flex items-center justify-center">
@@ -663,11 +667,22 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
                   <h3 className="text-lg font-semibold text-gray-900 mb-2">Zwarte tekst</h3>
                   <p className="text-sm text-gray-600">Voor lichte achtergronden</p>
                 </div>
+                {textColorChoice === 'black' && (
+                  <div className="absolute top-3 right-3">
+                    <div className="flex items-center justify-center w-6 h-6 rounded-full border-2 border-gray-900">
+                      <div className="w-3 h-3 rounded-full bg-gray-900"></div>
+                    </div>
+                  </div>
+                )}
               </button>
               
               <button
                 onClick={() => handleTextColorChoice('white')}
-                className="group relative overflow-hidden rounded-2xl p-8 bg-gradient-to-br from-gray-800 to-gray-900 border-2 border-gray-700 hover:border-gray-500 hover:shadow-lg transition-all duration-300"
+                className={`group relative overflow-hidden rounded-2xl p-8 bg-gradient-to-br from-gray-800 to-gray-900 border-2 transition-all duration-300 ${
+                  textColorChoice === 'white' 
+                    ? 'border-white ring-2 ring-white ring-offset-2' 
+                    : 'border-gray-700 hover:border-gray-500 hover:shadow-lg'
+                }`}
               >
                 <div className="text-center">
                   <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gray-900 border-2 border-white flex items-center justify-center">
@@ -676,13 +691,20 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
                   <h3 className="text-lg font-semibold text-white mb-2">Witte tekst</h3>
                   <p className="text-sm text-gray-300">Voor donkere achtergronden</p>
                 </div>
+                {textColorChoice === 'white' && (
+                  <div className="absolute top-3 right-3">
+                    <div className="flex items-center justify-center w-6 h-6 rounded-full border-2 border-white">
+                      <div className="w-3 h-3 rounded-full bg-white"></div>
+                    </div>
+                  </div>
+                )}
               </button>
             </div>
           </div>
         )}
         
-        {/* === PALETTE SELECTION STEP === */}
-        {((!isTemplate3) || (isTemplate3 && currentStep === 'palette-selection')) && (
+        {/* === PALETTE SELECTION === */}
+        {(!isTemplate3 || (isTemplate3 && !!textColorChoice)) && (
           <div className="mb-8">
             <div className="flex items-center gap-2 mb-4">
               <span className="bg-gray-900 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">
