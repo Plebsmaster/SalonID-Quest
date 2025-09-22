@@ -536,23 +536,25 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
     // 🚀 AUTO-SCROLL: Scroll to Step 2 products section after palette selection
     setTimeout(() => {
       if (step2Ref.current) {
-        if (isMobile) {
-          // Mobile: Center the products section
-          step2Ref.current.scrollIntoView({ 
-            behavior: 'smooth', 
-            block: 'start' 
-          })
-        } else {
-          // Desktop: Subtle scroll with breathing room
-          step2Ref.current.scrollIntoView({ 
-            behavior: 'smooth', 
-            block: 'start',
-            inline: 'nearest'
-          })
-          // Add small offset for breathing room at the top
-          setTimeout(() => {
-            window.scrollBy(0, -60)
-          }, 50)
+        const rect = step2Ref.current.getBoundingClientRect()
+        const isInView = rect.top >= 0 && rect.top <= window.innerHeight
+        
+        // Only scroll if the element isn't already in view
+        if (!isInView) {
+          if (isMobile) {
+            // Mobile: Clear scroll to start
+            step2Ref.current.scrollIntoView({ 
+              behavior: 'smooth', 
+              block: 'start' 
+            })
+          } else {
+            // Desktop: Gentle scroll with custom positioning
+            const targetPosition = window.scrollY + rect.top - 80 // 80px from top for breathing room
+            window.scrollTo({
+              top: targetPosition,
+              behavior: 'smooth'
+            })
+          }
         }
       }
     }, 300) // Small delay for DOM updates
@@ -635,16 +637,13 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
             inline: 'nearest'
           })
         } else {
-          // Desktop: Gentle scroll with subtle positioning
-          productElement.scrollIntoView({ 
-            behavior: 'smooth', 
-            block: 'nearest',
-            inline: 'nearest'
+          // Desktop: Calculate gentle scroll position with breathing room
+          const rect = productElement.getBoundingClientRect()
+          const targetPosition = window.scrollY + rect.top - 100 // 100px from top for comfortable viewing
+          window.scrollTo({
+            top: Math.max(0, targetPosition), // Ensure we don't scroll above page top
+            behavior: 'smooth'
           })
-          // Add small offset for comfortable viewing without being too aggressive
-          setTimeout(() => {
-            window.scrollBy(0, -40)
-          }, 50)
         }
       }
     }, 100) // Small delay for DOM updates and color changes to reflect
