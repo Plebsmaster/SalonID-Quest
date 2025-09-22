@@ -49,6 +49,7 @@ export default function UnifiedClaimsStep({ updateFormData, formData, ...props }
       // Check if formData already has selections for this slide
       // Use any type to access dynamic keys on formData
       const existingData = (formData as any)[config.formDataKey] as Record<string, string> | undefined
+      // Always default to the first claim if no selection exists
       selections[section.key] = existingData?.[section.key] || formatClaimWithNumber(section.claims[0], 0)
     })
     return selections
@@ -56,27 +57,37 @@ export default function UnifiedClaimsStep({ updateFormData, formData, ...props }
 
   const [selectedClaims, setSelectedClaims] = useState<Record<string, string>>(getInitialSelections)
 
-  // Smart persistence - only apply defaults if fields are missing
+  // Smart persistence - ensure defaults are always set on mount
   useEffect(() => {
     // Use any type to access dynamic keys on formData
     const existingData = (formData as any)[config.formDataKey] as Record<string, string> | undefined
-    const needsDefaults = config.sections.some(section => !existingData?.[section.key])
+    const defaults: Record<string, string> = {}
+    const updates: Record<string, any> = {}
+    let needsUpdate = false
     
-    if (needsDefaults) {
-      const defaults: Record<string, string> = {}
-      const updates: Record<string, any> = {}
+    config.sections.forEach(section => {
+      const existingValue = existingData?.[section.key]
+      const defaultValue = formatClaimWithNumber(section.claims[0], 0)
       
-      config.sections.forEach(section => {
-        defaults[section.key] = existingData?.[section.key] || formatClaimWithNumber(section.claims[0], 0)
-        updates[section.fieldName] = (formData as any)[section.fieldName] || defaults[section.key]
-      })
+      // Use existing value if available, otherwise use default
+      defaults[section.key] = existingValue || defaultValue
       
-      updates[config.formDataKey] = defaults
-      
+      // Check if we need to update formData
+      if (!existingValue || existingValue === '') {
+        updates[section.fieldName] = defaultValue
+        needsUpdate = true
+      } else {
+        updates[section.fieldName] = existingValue
+      }
+    })
+    
+    // Always update the grouped key
+    updates[config.formDataKey] = defaults
+    
+    if (needsUpdate) {
       updateFormData(updates)
-      setSelectedClaims(defaults)
     }
-  }, [config, updateFormData, formData])
+  }, [config.formDataKey, stepKey]) // Only re-run when the step changes, not on every formData update
 
   // Check if all products have selections
   const isComplete = useMemo(() => {

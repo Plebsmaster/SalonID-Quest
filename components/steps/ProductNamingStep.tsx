@@ -48,45 +48,38 @@ export default function ProductNamingStep({ stepKey, updateFormData, formData, o
     const updates: any = {}
     const localStorageUpdates: Array<{key: string, value: string}> = []
     
-    let hasUpdates = false
-    
-    // Check each field individually and only set defaults for missing ones
+    // Always ensure defaults are set on initial mount
     config.sections.forEach(section => {
       const currentValue = (formData as any)[section.formField]
-      if (!currentValue) {
-        const defaultOption = section.options[0].value
+      const defaultOption = section.options[0].value
+      
+      // Always set the default if the field is empty or undefined
+      if (!currentValue || currentValue === '') {
         updates[section.formField] = defaultOption
         localStorageUpdates.push({
           key: `salonid:${section.storageKey}`,
           value: defaultOption
         })
-        hasUpdates = true
       }
     })
     
-    // Only update if there are actual changes needed
-    if (hasUpdates) {
+    // Update formData if we have any updates
+    if (Object.keys(updates).length > 0) {
       updateFormData(updates)
       
-      // Only set localStorage keys for fields that were updated
+      // Set localStorage keys for fields that were updated
       try {
         localStorageUpdates.forEach(({key, value}) => {
           localStorage.setItem(key, value)
         })
-        localStorage.setItem("salonid:dateISO", new Date().toISOString())
+        if (localStorageUpdates.length > 0) {
+          localStorage.setItem("salonid:dateISO", new Date().toISOString())
+        }
       } catch (error) {
         // localStorage not available, continue silently
       }
-      
-      // Sync selectedChoices state with final values (existing + applied defaults)
-      const finalSelections: Selections = {}
-      config.sections.forEach(section => {
-        const finalValue = (formData as any)[section.formField] || section.options[0].value
-        finalSelections[section.key] = finalValue
-      })
-      setSelectedChoices(finalSelections)
     }
-  }, [config, updateFormData, formData])
+  }, [config.sections, stepKey]) // Only re-run when the step changes, not on every formData update
 
   // Check if all required products have selections
   const isComplete = useMemo(() => {
