@@ -3,11 +3,22 @@
 import { useState, useEffect, useMemo } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
-import { Info, Globe, AlertTriangle, CheckCircle } from "lucide-react"
+import { Info, Globe, AlertTriangle, CheckCircle, Link, Instagram, Facebook } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
 
 function validateDomain(input: string): boolean {
   if (!input) return true // optional field
+  
+  // Check for social media URLs
+  const socialPatterns = [
+    /^(https?:\/\/)?(www\.)?(instagram\.com|facebook\.com|tiktok\.com|twitter\.com|linkedin\.com)\/.+/i,
+    /^@[a-zA-Z0-9._]+$/  // Social media handle
+  ]
+  
+  for (const pattern of socialPatterns) {
+    if (pattern.test(input)) return true
+  }
+  
   // strip a leading "www." for validation purposes
   const urlWithoutWww = input.replace(/^www\./i, "")
   // basic domain pattern
@@ -18,6 +29,16 @@ function validateDomain(input: string): boolean {
 
 function formatWebsiteDisplay(url: string): string {
   if (!url) return ""
+  
+  // If it's a social media handle
+  if (url.startsWith('@')) return url
+  
+  // If it's already a full social media URL
+  if (/^(https?:\/\/)?(www\.)?(instagram\.com|facebook\.com|tiktok\.com|twitter\.com|linkedin\.com)\//i.test(url)) {
+    return url
+  }
+  
+  // For regular domains
   const hasWWW = /^www\./i.test(url)
   const hasHTTP = /^https?:\/\//i.test(url)
   if (hasHTTP || hasWWW) return url
@@ -42,7 +63,7 @@ export default function Slide55({ updateFormData, formData, onNext, onBack }: St
     <SlideContainer width="wide">
       <section className="w-full max-w-4xl mx-auto">
         <h2 className={getTypographyClasses("title", { alignment: "left" })}>
-          QR-Code Website
+          QR-Code Link
         </h2>
 
         {/* Information Box with Icon */}
@@ -55,14 +76,22 @@ export default function Slide55({ updateFormData, formData, onNext, onBack }: St
             </div>
             <div className="space-y-3">
               <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-                Je hebt gekozen voor een QR-Code op de achterkant van de fles. Hiervoor hebben wij de link van
-                jouw website nodig. Vul deze in zonder het eerste deel 'www.'.
+                Je hebt gekozen voor een QR-Code op de achterkant van de fles. Hiervoor kunnen wij de link van
+                jouw website of social media pagina toevoegen.
               </p>
-              <div className="flex items-center gap-2 bg-white rounded-lg px-4 py-2 border border-gray-200 inline-flex">
-                <span className="text-gray-600">Voorbeeld:</span>
-                <span className="font-semibold text-gray-900">salonid.com</span>
-                <span className="text-gray-500">→</span>
-                <span className="font-medium text-gray-700">www.salonid.com</span>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 bg-white rounded-lg px-4 py-2 border border-gray-200 inline-flex">
+                  <span className="text-gray-600">Website:</span>
+                  <span className="font-medium text-gray-700">www.salonid.com</span>
+                  <span className="text-gray-500">→</span>
+                  <span className="font-semibold text-gray-900">salonid.com</span>
+                </div>
+                <div className="flex items-center gap-2 bg-white rounded-lg px-4 py-2 border border-gray-200 inline-flex">
+                  <span className="text-gray-600">Social:</span>
+                  <span className="font-medium text-gray-700">instagram.com/salonid</span>
+                  <span className="text-gray-500">of</span>
+                  <span className="font-semibold text-gray-900">@salonid</span>
+                </div>
               </div>
             </div>
           </div>
@@ -73,13 +102,13 @@ export default function Slide55({ updateFormData, formData, onNext, onBack }: St
           <div className="mb-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center">
-                <Globe className="w-6 h-6 text-white" strokeWidth={2} />
+                <Link className="w-6 h-6 text-white" strokeWidth={2} />
               </div>
-              <h3 className="text-xl font-bold text-gray-900">Voeg hier je website toe</h3>
+              <h3 className="text-xl font-bold text-gray-900">Voeg je link toe</h3>
             </div>
             
             <p className="text-gray-600 text-sm">
-              Vul je domein in zonder 'www.' of 'https://'
+              Website domein, Instagram, Facebook, TikTok of andere social media link
             </p>
           </div>
 
@@ -90,7 +119,7 @@ export default function Slide55({ updateFormData, formData, onNext, onBack }: St
                 type="text"
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
-                placeholder="salonid.com"
+                placeholder="salonid.com of @salonid"
                 className={`
                   w-full px-5 py-4 text-lg border-2 rounded-xl
                   transition-all duration-200
@@ -108,7 +137,7 @@ export default function Slide55({ updateFormData, formData, onNext, onBack }: St
                 <div className="flex items-start gap-2 mt-3">
                   <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
                   <p className="text-sm text-red-600 font-medium">
-                    Vul een geldige website URL in (bijvoorbeeld: salonid.com)
+                    Vul een geldige website URL of social media link in
                   </p>
                 </div>
               )}
@@ -120,7 +149,7 @@ export default function Slide55({ updateFormData, formData, onNext, onBack }: St
                 <div className="flex items-center gap-3">
                   <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-green-800 mb-1">Website preview:</p>
+                    <p className="text-sm font-medium text-green-800 mb-1">QR-code zal linken naar:</p>
                     <p className="text-base font-mono text-gray-900 bg-white px-3 py-2 rounded-lg border border-green-200">
                       {formatWebsiteDisplay(website)}
                     </p>
@@ -144,48 +173,82 @@ export default function Slide55({ updateFormData, formData, onNext, onBack }: St
                 </p>
                 <p className="text-sm text-amber-800 leading-relaxed">
                   SalonID is niet verantwoordelijk voor het plaatsen van foutieve links. 
-                  Controleer je website URL zorgvuldig voordat je doorgaat.
+                  Controleer je link zorgvuldig voordat je doorgaat.
                 </p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Optional: Statistics or Benefits */}
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 border border-gray-200 hover:shadow-md transition-all duration-200">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
-                <span className="text-lg font-bold text-gray-700">1</span>
+        {/* Enhanced Benefits Section with Social Media */}
+        <div className="mt-8">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Waarom een QR-code?</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-gradient-to-br from-blue-50 via-blue-50 to-blue-100 rounded-xl p-5 border border-blue-200 hover:shadow-lg transition-all duration-200 hover:scale-105">
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center">
+                    <Globe className="w-7 h-7 text-white" strokeWidth={2} />
+                  </div>
+                </div>
+                <div>
+                  <p className="text-base font-semibold text-blue-900 mb-1">Website Verkeer</p>
+                  <p className="text-sm text-blue-700 leading-relaxed">
+                    Leid klanten direct naar je website voor boekingen en informatie
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-sm font-medium text-gray-900">Directe Link</p>
-                <p className="text-xs text-gray-600">Klanten naar je website</p>
+            </div>
+
+            <div className="bg-gradient-to-br from-pink-50 via-purple-50 to-pink-100 rounded-xl p-5 border border-pink-200 hover:shadow-lg transition-all duration-200 hover:scale-105">
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center">
+                    <Instagram className="w-7 h-7 text-white" strokeWidth={2} />
+                  </div>
+                </div>
+                <div>
+                  <p className="text-base font-semibold text-purple-900 mb-1">Social Media</p>
+                  <p className="text-sm text-purple-700 leading-relaxed">
+                    Vergroot je Instagram, Facebook of TikTok volgers met elke fles
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-br from-green-50 via-green-50 to-emerald-100 rounded-xl p-5 border border-green-200 hover:shadow-lg transition-all duration-200 hover:scale-105">
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-green-600 flex items-center justify-center">
+                    <div className="text-white font-bold text-xl">#</div>
+                  </div>
+                </div>
+                <div>
+                  <p className="text-base font-semibold text-green-900 mb-1">Marketing Boost</p>
+                  <p className="text-sm text-green-700 leading-relaxed">
+                    Elke fles wordt een marketing tool voor je salon
+                  </p>
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 border border-gray-200 hover:shadow-md transition-all duration-200">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
-                <span className="text-lg font-bold text-gray-700">2</span>
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-900">QR-Code</p>
-                <p className="text-xs text-gray-600">Scanbaar op fles</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 border border-gray-200 hover:shadow-md transition-all duration-200">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
-                <span className="text-lg font-bold text-gray-700">3</span>
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-900">Marketing</p>
-                <p className="text-xs text-gray-600">Verhoog je bereik</p>
-              </div>
+          {/* Example Social Links */}
+          <div className="mt-6 bg-gray-50 rounded-xl p-5 border border-gray-200">
+            <p className="text-sm font-semibold text-gray-700 mb-3">Populaire opties:</p>
+            <div className="flex flex-wrap gap-3">
+              <span className="px-3 py-1.5 bg-white rounded-lg border border-gray-300 text-sm text-gray-700 font-medium">
+                instagram.com/jouwsalon
+              </span>
+              <span className="px-3 py-1.5 bg-white rounded-lg border border-gray-300 text-sm text-gray-700 font-medium">
+                facebook.com/salonpagina
+              </span>
+              <span className="px-3 py-1.5 bg-white rounded-lg border border-gray-300 text-sm text-gray-700 font-medium">
+                @tiktokhandle
+              </span>
+              <span className="px-3 py-1.5 bg-white rounded-lg border border-gray-300 text-sm text-gray-700 font-medium">
+                jouwsalon.nl
+              </span>
             </div>
           </div>
         </div>
