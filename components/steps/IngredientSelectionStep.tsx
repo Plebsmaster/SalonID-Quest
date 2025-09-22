@@ -53,6 +53,15 @@ export default function IngredientSelectionStep({ stepKey, updateFormData, formD
 
   const [selectedChoices, setSelectedChoices] = useState<Selections>(initialSelections)
 
+  // Reset selections when stepKey changes to ensure correct defaults for each slide
+  useEffect(() => {
+    const newSelections: Selections = {}
+    config.products.forEach(product => {
+      newSelections[product.key] = getCurrentSelection(product)
+    })
+    setSelectedChoices(newSelections)
+  }, [stepKey, config]) // Reset when step or config changes
+
   // Persist default selections on mount to ensure they're saved even without user interaction
   useEffect(() => {
     const updates: any = {}
@@ -116,7 +125,7 @@ export default function IngredientSelectionStep({ stepKey, updateFormData, formD
       })
       setSelectedChoices(finalSelections)
     }
-  }, [config, updateFormData, formData])
+  }, [stepKey, config]) // Run when step or config changes to set defaults
 
   // Check if all required products have selections
   const isComplete = useMemo(() => {
