@@ -357,7 +357,7 @@ export const slide53LogoUploadSchema = z.object({
 
 // Step 55: QR-Code Website Input
 export const slide55QRCodeSchema = z.object({
-  qrCode: z.string().optional(),
+  qrCode: z.string().min(1, 'Voer een website of social media link in'),
 })
 
 // Step 17: Terms and Newsletter
