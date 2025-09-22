@@ -244,7 +244,7 @@ export default function Slide29({
 
         {/* Confirmation Dialog */}
         {showConfirmDialog && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-white/10">
             <div className="bg-white rounded-xl p-6 max-w-md mx-4 shadow-xl">
               <h3 className="text-xl font-semibold mb-4">Weet je het zeker?</h3>
               <p className="text-gray-700 mb-6">
