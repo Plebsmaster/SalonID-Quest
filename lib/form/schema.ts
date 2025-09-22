@@ -334,7 +334,7 @@ export const slide46CountrySelectionSchema = z.object({
 
 // Step 49: Quote/Slogan Input
 export const slide49QuoteSchema = z.object({
-  quote: z.string().max(100, 'Quote mag maximaal 100 karakters bevatten').optional(),
+  quote: z.string().min(1, 'Voer een slogan in').max(100, 'Quote mag maximaal 100 karakters bevatten'),
 })
 
 // Step 51: Logo vs Merknaam Selection
