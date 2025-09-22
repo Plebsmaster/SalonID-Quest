@@ -103,14 +103,14 @@ const stepComponents: Record<string, LazyStepComponent> = {
   'ingredients': () => import('@/components/steps/Slide30'),
   'slide30': () => import('@/components/steps/Slide30'),
   
-  // Explicit mappings for critical slides (will be supplemented by fallback)
-  'slide22': () => import('@/components/steps/ProductNamingStep'),
-  'slide23': () => import('@/components/steps/ProductNamingStep'),
-  'slide24': () => import('@/components/steps/ProductNamingStep'),
-  'slide25': () => import('@/components/steps/ProductNamingStep'),
-  'slide26': () => import('@/components/steps/ProductNamingStep'),
-  'slide27': () => import('@/components/steps/ProductNamingStep'),
-  'slide28': () => import('@/components/steps/ProductNamingStep'),
+  // Consolidated Product Naming Steps (using wrapper components that inject stepKey)
+  'slide22': () => import('@/components/steps/ConsolidatedSlide22'),
+  'slide23': () => import('@/components/steps/ConsolidatedSlide23'),
+  'slide24': () => import('@/components/steps/ConsolidatedSlide24'),
+  'slide25': () => import('@/components/steps/ConsolidatedSlide25'),
+  'slide26': () => import('@/components/steps/ConsolidatedSlide26'),
+  'slide27': () => import('@/components/steps/ConsolidatedSlide27'),
+  'slide28': () => import('@/components/steps/ConsolidatedSlide28'),
   
   // New Slides (46-55) - Country Selection, Slogan and QR-Code Flow
   'slide46': () => import('@/components/steps/Slide46'),
