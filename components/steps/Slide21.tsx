@@ -22,7 +22,7 @@ const ExpandableSection: React.FC<ExpandableSectionProps> = ({ title, children, 
       <button
         onClick={onToggle}
         type="button"
-        className="w-full px-0 py-3 flex items-center justify-between text-left hover:bg-gray-50 hover:scale-[1.005] transition-all duration-200 ease-out motion-reduce:hover:scale-100 motion-reduce:transition-none"
+        className="w-full px-0 py-3 flex items-center justify-between text-left hover:scale-[1.005] transition-all duration-200 ease-out motion-reduce:hover:scale-100 motion-reduce:transition-none"
         aria-expanded={isOpen}
         aria-controls={panelId}
       >
