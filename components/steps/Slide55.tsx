@@ -125,7 +125,7 @@ export default function Slide55({ updateFormData, formData, onNext, onBack }: St
                 type="text"
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
-                placeholder="salonid.com of @salonid"
+                placeholder="salonid.com of tiktok.com/@salonid"
                 className={`
                   w-full px-5 py-4 text-lg border-2 rounded-xl
                   transition-all duration-200
