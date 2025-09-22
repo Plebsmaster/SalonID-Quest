@@ -522,7 +522,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     id: 'slide22',
     key: 'slide22',
     title: 'No Yellow Product Namen',
-    componentFile: 'Slide22.tsx',
+    componentFile: 'ProductNamingStep.tsx',
     showGlobalNext: true, // Manual continue - user needs to select custom names
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => 'slide23',
@@ -533,7 +533,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     id: 'slide23',
     key: 'slide23',
     title: 'Repair Product Namen',
-    componentFile: 'Slide23.tsx',
+    componentFile: 'ProductNamingStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => 'slide24',
@@ -544,7 +544,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     id: 'slide24',
     key: 'slide24',
     title: 'Color - Kies de benaming',
-    componentFile: 'Slide24.tsx',
+    componentFile: 'ProductNamingStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => 'slide25',
@@ -555,7 +555,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     id: 'slide25',
     key: 'slide25',
     title: 'Curly Girl Product Namen',
-    componentFile: 'Slide25.tsx',
+    componentFile: 'ProductNamingStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => 'slide26',
@@ -566,7 +566,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     id: 'slide26',
     key: 'slide26',
     title: 'Mannen Shampoo - Kies de benaming',
-    componentFile: 'Slide26.tsx',
+    componentFile: 'ProductNamingStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => 'slide27',
@@ -578,7 +578,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide27Haarserum',
     title: 'Haarserum - Kies de benaming',
     schema: slide27HaarserumSchema,
-    componentFile: 'Slide27.tsx',
+    componentFile: 'ProductNamingStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => 'slide28',
@@ -590,7 +590,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide28StylingProducts',
     title: 'Styling Producten - Kies de benaming',
     schema: slide28StylingProductsSchema,
-    componentFile: 'Slide28.tsx',
+    componentFile: 'ProductNamingStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => 'slide29',

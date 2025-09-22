@@ -104,7 +104,13 @@ const stepComponents: Record<string, LazyStepComponent> = {
   'slide30': () => import('@/components/steps/Slide30'),
   
   // Explicit mappings for critical slides (will be supplemented by fallback)
-  'slide22': () => import('@/components/steps/Slide22'),
+  'slide22': () => import('@/components/steps/ProductNamingStep'),
+  'slide23': () => import('@/components/steps/ProductNamingStep'),
+  'slide24': () => import('@/components/steps/ProductNamingStep'),
+  'slide25': () => import('@/components/steps/ProductNamingStep'),
+  'slide26': () => import('@/components/steps/ProductNamingStep'),
+  'slide27': () => import('@/components/steps/ProductNamingStep'),
+  'slide28': () => import('@/components/steps/ProductNamingStep'),
   
   // New Slides (46-55) - Country Selection, Slogan and QR-Code Flow
   'slide46': () => import('@/components/steps/Slide46'),
