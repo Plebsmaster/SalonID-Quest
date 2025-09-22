@@ -1,0 +1,358 @@
+/**
+ * Configuration for claims selection slides (39-45)
+ * Each slide allows users to select custom claims for their products
+ */
+
+export interface ClaimSection {
+  key: string
+  title: string
+  claims: string[]
+  fieldName: string
+}
+
+export interface ClaimSlideConfig {
+  id: string
+  title: string
+  description: string
+  instructions?: string
+  sections: ClaimSection[]
+  formDataKey: string // Key for storing the selections in formData
+  nextSlide: string
+}
+
+// Configuration for all claim slides
+export const claimsConfig: Record<string, ClaimSlideConfig> = {
+  'slide39': {
+    id: 'slide39',
+    title: 'No Yellow - Kies de claims',
+    description: 'Kies de claims voor je No Yellow producten. Deze claims beschrijven de specifieke voordelen en werking van elk product.',
+    instructions: 'Selecteer één claim voor elk product. Klik op "Doorgaan" wanneer je beide claims hebt gekozen.',
+    formDataKey: 'noYellowClaims',
+    nextSlide: 'slide40',
+    sections: [
+      {
+        key: 'shampoo',
+        title: 'No Yellow Shampoo',
+        fieldName: 'standaardClaimNoYellowShampoo',
+        claims: [
+          'Reinigt, hydrateert en verheldert geblondeerd, blond en grijs haar',
+          'Verhelderende en neutraliserende shampoo speciaal voor blond en grijs haar',
+          'Toningshampoo voor grijs, blond en geblondeerd haar',
+          'Milde reiniging en verheldering van blonde en grijze tinten',
+          'Reinigt en hydrateert het haar, terwijl het warme tinten in blond en grijs haar elimineert',
+          'Reinigt het haar en verwijdert onmiddellijk gele tinten uit blond en grijs haar',
+          'Vermindert de warme, gele tinten in blond haar en biedt milde reiniging',
+          'Reinigt, verbetert de elasticiteit en behoudt de koele tint en glans van blond en grijs haar',
+          'Reinigt het haar, beschermt tegen externe schade en behoudt de koele tint',
+          'Biedt een langdurige, stralende kleur zonder gele ondertonen'
+        ]
+      },
+      {
+        key: 'conditioner',
+        title: 'No Yellow Conditioner',
+        fieldName: 'standaardClaimNoYellowConditioner',
+        claims: [
+          'Hydrateert, herstelt en verheldert blond, grijs en geblondeerd haar',
+          'Neutraliserende en verhelderende conditioner voor blond en grijs haar',
+          'Toningsconditioner voor grijs, blond en geblondeerd haar',
+          'Verzacht het haar en verheldert blonde en grijze tinten',
+          'Hydrateert het haar en elimineert gele tinten in blond en grijs haar',
+          'Biedt zachte verzorging en vermindert warme gele tonen in blond haar',
+          'Zorgt voor een langdurige, stralende kleur zonder gele ondertonen',
+          'Conditioneert en verbetert de elasticiteit, terwijl het de koele tint en glans behoudt',
+          'Verzorgt het haar, beschermt tegen externe schade en behoudt de koele tint',
+          'Behoudt de kleurdiepte en voorkomt verkleuring voor langdurig mooie resultaten'
+        ]
+      }
+    ]
+  },
+
+  'slide40': {
+    id: 'slide40',
+    title: 'Repair - Kies de claims',
+    description: 'Kies de claims voor je Repair producten. Deze claims benadrukken het herstellende karakter van deze lijn.',
+    instructions: 'Selecteer één claim voor elk product. Klik op "Doorgaan" wanneer je alle claims hebt gekozen.',
+    formDataKey: 'repairClaims',
+    nextSlide: 'slide41',
+    sections: [
+      {
+        key: 'shampoo',
+        title: 'Repair Shampoo',
+        fieldName: 'standaardClaimRepairShampoo',
+        claims: [
+          'Diepe reiniging die het haar tegelijkertijd herstelt en voedt',
+          'Versterkt zwak haar en voorkomt haarbreuk',
+          'Reinigt en herstelt beschadigd haar van wortel tot punt',
+          'Verbetert de algehele gezondheid en uitstraling van het haar',
+          'Herstelt de natuurlijke glans en zachtheid van het haar',
+          'Bevordert een gezonde hoofdhuid voor sterkere haargroei',
+          'Beschermt tegen toekomstige schade en gespleten haarpunten',
+          'Hydrateert en herstelt droog en broos haar',
+          'Verbetert de handelbaarheid en elasticiteit van het haar',
+          'Zorgt voor gezond en vitaal haar, ideaal voor dagelijks gebruik'
+        ]
+      },
+      {
+        key: 'conditioner',
+        title: 'Repair Conditioner',
+        fieldName: 'standaardClaimRepairConditioner',
+        claims: [
+          'Intensieve hydratatie en diepgaand herstel van beschadigd haar',
+          'Voedt en versterkt het haar voor verbeterde veerkracht',
+          'Herstelt schade veroorzaakt door hitte en chemische behandelingen',
+          'Verbetert de algehele gezondheid en uitstraling van het haar',
+          'Herstelt de natuurlijke glans en zachtheid van het haar',
+          'Bevordert langdurige reparatie en bescherming voor sterker haar',
+          'Beschermt tegen toekomstige schade en gespleten haarpunten',
+          'Hydrateert en herstelt droog en broos haar',
+          'Verbetert de handelbaarheid en elasticiteit van het haar',
+          'Zorgt voor gezond en vitaal haar, ideaal voor dagelijks gebruik'
+        ]
+      },
+      {
+        key: 'mask',
+        title: 'Repair Mask',
+        fieldName: 'standaardClaimRepairMask',
+        claims: [
+          'Intensief herstellend masker voor beschadigd en verzwakt haar',
+          'Krachtige formule die de haarvezel van binnenuit versterkt',
+          'Diepgaand herstel voor door hitte en chemisch behandeld haar',
+          'Verbetert de haarstructuur en vitaliteit met intensieve voeding',
+          'Herstelt de natuurlijke veerkracht en glans van het haar',
+          'Versterkt de haarvezels en voorkomt toekomstige beschadiging',
+          'Intensieve verzorging tegen gespleten haarpunten en broosheid',
+          'Voedt en revitaliseert extreem beschadigd haar',
+          'Verbetert de elasticiteit en stevigheid van het haar',
+          'Biedt intensieve verzorging voor direct zichtbaar gezonder en sterker haar'
+        ]
+      }
+    ]
+  },
+
+  'slide41': {
+    id: 'slide41',
+    title: 'Color - Kies de claims',
+    description: 'Kies de claims voor je Color producten. Deze claims benadrukken de kleurbeschermende eigenschappen.',
+    instructions: 'Selecteer één claim voor elk product. Klik op "Doorgaan" wanneer je alle claims hebt gekozen.',
+    formDataKey: 'colorClaims',
+    nextSlide: 'slide42',
+    sections: [
+      {
+        key: 'shampoo',
+        title: 'Color Shampoo',
+        fieldName: 'standaardClaimColorShampoo',
+        claims: [
+          'Zachte reiniging die de haarkleur beschermt en behoudt',
+          'Behoudt de intensiteit van de haarkleur tot 12 weken',
+          'Reinigt het haar mild zonder de kleur uit te spoelen',
+          'Verlengt de houdbaarheid van gekleurd haar met UV-bescherming',
+          'Hydrateert en voedt gekleurd haar voor optimale glans',
+          'Beschermt tegen vervaging en verkleuring door externe factoren',
+          'Behoudt de kleurdiepte en voorkomt verkleuring',
+          'Speciaal ontwikkeld voor het behoud van levendige haarkleuren',
+          'Versterkt het haar terwijl het de kleur beschermt',
+          'Zorgt voor langdurig kleurrijke en glanzende resultaten'
+        ]
+      },
+      {
+        key: 'conditioner',
+        title: 'Color Conditioner',
+        fieldName: 'standaardClaimColorConditioner',
+        claims: [
+          'Intensieve verzorging die de haarkleur fixeert en laat stralen',
+          'Sluit de haarschubben voor optimale kleurbehoud',
+          'Voedt gekleurd haar zonder de kleur te vervagen',
+          'Verlengt de kleurintensiteit met elke behandeling',
+          'Hydrateert diepgaand terwijl het de kleur beschermt',
+          'Herstelt de natuurlijke glans van gekleurd haar',
+          'Beschermt tegen kleurvervaging door UV-straling',
+          'Verzacht en ontwart gekleurd haar zonder te verzwaren',
+          'Verbetert de kleurreflectie voor stralend haar',
+          'Behoudt de kleurdiepte en voorkomt verkleuring voor langdurig mooie resultaten'
+        ]
+      },
+      {
+        key: 'mask',
+        title: 'Color Mask',
+        fieldName: 'standaardClaimColorMask',
+        claims: [
+          'Diepgaande behandeling voor intensief kleurbehoud',
+          'Herstelt en verzegelt de haarkleur voor langdurige resultaten',
+          'Voedt gekleurd haar intensief zonder kleurverlies',
+          'Beschermt de haarvezel en fixeert de kleurpigmenten',
+          'Revitaliseert dof gekleurd haar tot stralende glans',
+          'Biedt UV-bescherming tegen kleurvervaging',
+          'Intensieve voeding speciaal voor gekleurd en behandeld haar',
+          'Herstelt de elasticiteit terwijl het de kleur behoudt',
+          'Zorgt voor zijdezachte resultaten met behoud van kleurintensiteit',
+          'Wekelijkse behandeling voor optimaal kleurbehoud en glans'
+        ]
+      }
+    ]
+  },
+
+  'slide42': {
+    id: 'slide42',
+    title: 'Curly Girl - Kies de claims',
+    description: 'Kies de claims voor je Curly Girl producten. Deze claims zijn specifiek gericht op krullend haar.',
+    instructions: 'Selecteer één claim voor elk product. Klik op "Doorgaan" wanneer je alle claims hebt gekozen.',
+    formDataKey: 'curlyGirlClaims',
+    nextSlide: 'slide43',
+    sections: [
+      {
+        key: 'shampoo',
+        title: 'Curly Girl Shampoo',
+        fieldName: 'standaardClaimCurlyGirlShampoo',
+        claims: [
+          'Sulfaatvrije formule die krullen zacht reinigt zonder uit te drogen',
+          'Definieert en hydrateert natuurlijke krullen vanaf de eerste wasbeurt',
+          'Vermindert pluis en behoudt de natuurlijke krulstructuur',
+          'Milde reiniging die essentiële oliën behoudt voor gezonde krullen',
+          'Versterkt de krulpatronen en verbetert de veerkracht',
+          'Bereidt het haar voor op optimale krulvorming',
+          'Hydrateert intensief zonder te verzwaren',
+          'Beschermt tegen vocht voor pluisvrije krullen',
+          'Behoudt de natuurlijke balans van krullend haar',
+          'Creëert de perfecte basis voor gedefinieerde, bouncy krullen'
+        ]
+      },
+      {
+        key: 'conditioner',
+        title: 'Curly Girl Conditioner',
+        fieldName: 'standaardClaimCurlyGirlConditioner',
+        claims: [
+          'Rijke verzorging die krullen definieert en hydrateert',
+          'Ontwart moeiteloos zonder de krulstructuur te verstoren',
+          'Voedt elke krul voor optimale definitie en veerkracht',
+          'Verzacht en controleert pluis voor hele dag perfecte krullen',
+          'Herstelt de natuurlijke elasticiteit van krullend haar',
+          'Sluit vocht in voor langdurig gehydrateerde krullen',
+          'Verbetert de krulpatronen zonder te verzwaren',
+          'Beschermt tegen vochtigheid en externe invloeden',
+          'Maakt krullen zacht, glanzend en handelbaar',
+          'Essentiële verzorging voor de Curly Girl methode'
+        ]
+      },
+      {
+        key: 'mask',
+        title: 'Curly Girl Mask',
+        fieldName: 'standaardClaimCurlyGirlMask',
+        claims: [
+          'Intensieve vochtbehandeling voor droge, krullende haren',
+          'Herstelt en definieert krulpatronen van binnenuit',
+          'Diepe hydratatie die krullen transformeert tot perfecte spiralen',
+          'Vermindert pluis langdurig en verbetert de krulstructuur',
+          'Voedt intensief zonder de natuurlijke beweging te verliezen',
+          'Herstelt beschadigde krullen tot hun natuurlijke glorie',
+          'Wekelijkse behandeling voor optimale kruldefinitie',
+          'Beschermt tegen breuk en behoudt de elasticiteit',
+          'Creëert zachte, gedefinieerde krullen vol leven',
+          'De ultieme verzorging voor de Curly Girl methode'
+        ]
+      }
+    ]
+  },
+
+  'slide43': {
+    id: 'slide43',
+    title: 'Mannen - Kies de claims',
+    description: 'Kies de claim voor je Mannen Shampoo. Deze claim benadrukt de specifieke voordelen voor mannenhaar.',
+    instructions: 'Selecteer één claim voor dit product.',
+    formDataKey: 'mannenClaims',
+    nextSlide: 'slide44',
+    sections: [
+      {
+        key: 'shampoo',
+        title: 'Mannen Shampoo',
+        fieldName: 'standaardClaimMannenShampoo',
+        claims: [
+          'Verfrissende shampoo speciaal ontwikkeld voor mannenhaar',
+          'Geeft een energieke boost en fris gevoel',
+          'Speciaal geformuleerd voor dagelijks gebruik',
+          'Laat het haar gezond, sterk en veerkrachtig aanvoelen',
+          'Bevat voedende ingrediënten voor sterker haar vanaf de wortel',
+          'Stimuleert een gezonde haargroei door een schone hoofdhuid',
+          'Biedt de perfecte balans tussen reiniging en verzorging',
+          'Geeft een verkoelend effect voor direct fris resultaat',
+          'Makkelijk uit te spoelen formule, snel en praktisch',
+          'Krachtige reiniging en verzorging in één stap'
+        ]
+      }
+    ]
+  },
+
+  'slide44': {
+    id: 'slide44',
+    title: 'Haarserum - Kies de claims',
+    description: 'Kies de claim voor je Haarserum. Deze claim beschrijft de verzorgende en herstellende eigenschappen.',
+    instructions: 'Selecteer één claim voor dit product.',
+    formDataKey: 'haarserumClaims',
+    nextSlide: 'slide45',
+    sections: [
+      {
+        key: 'serum',
+        title: 'Haarserum',
+        fieldName: 'standaardClaimHaarserum',
+        claims: [
+          'Lichtgewicht serum dat het haar intensief voedt zonder te verzwaren',
+          'Herstelt beschadigd haar en voorkomt gespleten haarpunten',
+          'Geeft direct zijdezachte glans en een luxueuze uitstraling',
+          'Beschermt tegen hitte tot 230°C bij styling',
+          'Verzacht pluis en maakt het haar handelbaar',
+          'Voedt het haar diepgaand met essentiële oliën',
+          'Creëert een beschermende laag tegen vocht en vervuiling',
+          'Versterkt de haarvezel voor gezonder en sterker haar',
+          'Absorbeert snel zonder vettige residu achter te laten',
+          'De ultieme finishing touch voor elk haartype'
+        ]
+      }
+    ]
+  },
+
+  'slide45': {
+    id: 'slide45',
+    title: 'Styling - Kies de claims',
+    description: 'Kies de claims voor je styling producten. Deze claims benadrukken de unieke eigenschappen van elk product.',
+    instructions: 'Selecteer één claim voor elk product. Klik op "Doorgaan" wanneer je alle claims hebt gekozen.',
+    formDataKey: 'stylingClaims',
+    nextSlide: 'slide46',
+    sections: [
+      {
+        key: 'haarlak',
+        title: 'Haarlak (Hair Spray)',
+        fieldName: 'standaardClaimHaarlak',
+        claims: [
+          'Sterk fixerende haarspray voor een natuurlijke uitstraling en langdurige hold',
+          'Biedt langdurige, flexibele fixatie zonder het haar hard te maken',
+          'Laat geen witte resten achter en is gemakkelijk uit te borstelen',
+          'Droogt snel voor een onmiddellijke sterke fixatie',
+          'Houdt het haar de hele dag perfect in model'
+        ]
+      },
+      {
+        key: 'mousse',
+        title: 'Mousse',
+        fieldName: 'standaardClaimMousse',
+        claims: [
+          'Geeft fijn en futloos haar meer volume en body',
+          'Creëer moeiteloos volle en gedefinieerde kapsels met volume en controle',
+          'Versterkt en definieert krullen zonder ze te verzwaren',
+          'Luchtige, gewichtloze formule die volume geeft zonder het haar te verzwaren',
+          'Verbetert de textuur en beheersbaarheid van het haar'
+        ]
+      },
+      {
+        key: 'droogshampoo',
+        title: 'Droogshampoo (Dry Shampoo)',
+        fieldName: 'standaardClaimDroogShampoo',
+        claims: [
+          'Zorgt direct voor een fris gevoel en geeft het haar extra volume en textuur',
+          'Verfrist het haar onmiddellijk en absorbeert overtollige olie',
+          'Frist je haar op en zorgt voor een levendige look',
+          'Revitaliseert en geeft het haar een schone, frisse uitstraling',
+          'Verrijkt met een frisse en subtiele geur'
+        ]
+      }
+    ]
+  }
+}

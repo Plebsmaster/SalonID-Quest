@@ -120,6 +120,15 @@ const stepComponents: Record<string, LazyStepComponent> = {
   'slide27': () => import('@/components/steps/UnifiedProductNamingStep'),
   'slide28': () => import('@/components/steps/UnifiedProductNamingStep'),
   
+  // Claims Steps - Using unified claims component
+  'slide39': () => import('@/components/steps/UnifiedClaimsStep'),
+  'slide40': () => import('@/components/steps/UnifiedClaimsStep'),
+  'slide41': () => import('@/components/steps/UnifiedClaimsStep'),
+  'slide42': () => import('@/components/steps/UnifiedClaimsStep'),
+  'slide43': () => import('@/components/steps/UnifiedClaimsStep'),
+  'slide44': () => import('@/components/steps/UnifiedClaimsStep'),
+  'slide45': () => import('@/components/steps/UnifiedClaimsStep'),
+  
   // New Slides (46-55) - Country Selection, Slogan and QR-Code Flow
   'slide46': () => import('@/components/steps/Slide46'),
   'slide48': () => import('@/components/steps/Slide48'),
@@ -148,7 +157,7 @@ function createFallbackLoader(stepId: string): LazyStepComponent | null {
   if (match) {
     const slideNumber = match[1]
     // List of slides that have been removed or consolidated
-    const removedSlides = ['4', '5', '6', '7', '9', '10', '12', '13', '14', '15', '16', '17', '18', '19', '20', '30', '31', '32', '33', '34', '35', '36']
+    const removedSlides = ['4', '5', '6', '7', '9', '10', '12', '13', '14', '15', '16', '17', '18', '19', '20', '30', '31', '32', '33', '34', '35', '36', '39', '40', '41', '42', '43', '44', '45']
     
     // Don't create fallback loaders for removed slides
     if (removedSlides.includes(slideNumber)) {
