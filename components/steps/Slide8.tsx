@@ -614,6 +614,21 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
     }
 
     setExpandedProduct(null)
+    
+    // 🚀 AUTO-SCROLL: Scroll back to updated product on mobile after color selection
+    if (isMobile) {
+      console.log(`[Auto-scroll] Color selected for ${productId}, scrolling back to updated product`)
+      setTimeout(() => {
+        const productElement = document.querySelector(`[data-product-id="${productId}"]`)
+        if (productElement) {
+          productElement.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'center',
+            inline: 'nearest'
+          })
+        }
+      }, 100) // Small delay for DOM updates and color changes to reflect
+    }
   }
 
   // 🚀 RESET TO DEFAULTS FUNCTIONALITY
