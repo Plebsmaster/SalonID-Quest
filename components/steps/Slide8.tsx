@@ -534,30 +534,33 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
     }
     
     // 🚀 AUTO-SCROLL: Scroll to Step 2 products section after palette selection
-    setTimeout(() => {
-      if (step2Ref.current) {
-        const rect = step2Ref.current.getBoundingClientRect()
-        const isInView = rect.top >= 0 && rect.top <= window.innerHeight
-        
-        // Only scroll if the element isn't already in view
-        if (!isInView) {
+    // Use requestAnimationFrame to ensure DOM is fully updated
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        if (step2Ref.current) {
           if (isMobile) {
-            // Mobile: Clear scroll to start
+            // Mobile: Direct scroll to start
             step2Ref.current.scrollIntoView({ 
               behavior: 'smooth', 
               block: 'start' 
             })
           } else {
-            // Desktop: Gentle scroll with custom positioning
-            const targetPosition = window.scrollY + rect.top - 80 // 80px from top for breathing room
-            window.scrollTo({
-              top: targetPosition,
-              behavior: 'smooth'
-            })
+            // Desktop: Gentle scroll with breathing room
+            const rect = step2Ref.current.getBoundingClientRect()
+            const currentScrollY = window.scrollY || document.documentElement.scrollTop
+            
+            // Only scroll if Step 2 is not already well-positioned
+            if (rect.top > window.innerHeight * 0.8 || rect.top < 80) {
+              const targetPosition = currentScrollY + rect.top - 80
+              window.scrollTo({
+                top: Math.max(0, targetPosition),
+                behavior: 'smooth'
+              })
+            }
           }
         }
-      }
-    }, 300) // Small delay for DOM updates
+      }, 100) // Short delay for state updates
+    })
   }
 
   const handleColorModeChange = (mode: ColorMode) => {
