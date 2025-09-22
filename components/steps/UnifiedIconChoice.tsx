@@ -25,7 +25,7 @@ export default function UnifiedIconChoice(props: StepProps) {
     yesOption: {
       text: 'Met icoon',
       dbValue: 'with-icon',
-      nextSlide: 'icon-selection'  // Elegant goes to slide10
+      nextSlide: 'icon-selection-unified'  // Unified icon selection for both styles
     },
     noOption: {
       text: 'Zonder icoon',
@@ -41,7 +41,7 @@ export default function UnifiedIconChoice(props: StepProps) {
     yesOption: {
       text: 'Met icoon',
       dbValue: 'met-icoon',
-      nextSlide: 'slide20'  // Modern goes to slide20
+      nextSlide: 'icon-selection-unified'  // Unified icon selection for both styles
     },
     noOption: {
       text: 'Zonder icoon',
