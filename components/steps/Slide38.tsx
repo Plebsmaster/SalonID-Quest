@@ -184,15 +184,13 @@ export default function Slide38({
 
           <div className="max-w-[760px] space-y-4">
             <p className="text-gray-700 text-left leading-relaxed">
-              Nu gaan we de claims voor jouw producten bepalen! Op basis van grondig onderzoek hebben
-              wij de beste claims voor jou samengesteld. <span className="underline font-semibold">We adviseren je onze keuze te volgen.</span>
+              Nu gaan we beginnen met het kiezen van de claims voor jouw producten! Op basis van grondig onderzoek hebben
+              wij de beste selecties voor jou samengesteld. <span className="underline font-semibold">We adviseren je onze keuze te volgen.</span>
             </p>
             <p className="text-gray-700 text-left leading-relaxed">
-              SalonID heeft bewezen, effectieve claims ontwikkeld die perfect aansluiten bij de behoeften van jouw klanten.
+              Hieronder kun je zien welke claims worden aanbevolen door SalonID.
             </p>
-            <p className="text-gray-700 text-left leading-relaxed">
-              Wil je liever zelf de claims bepalen? Dat kan natuurlijk ook!
-            </p>
+            <p className="text-gray-700 text-left leading-relaxed">Wil je liever zelf kiezen? Dat kan natuurlijk ook!</p>
           </div>
         </div>
 
