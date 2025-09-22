@@ -33,17 +33,17 @@ export default function Slide49({ updateFormData, formData, onNext, onBack }: St
 
   const exampleQuotes = [
     {
-      text: "Your dream, your brand - We make it happen",
+      text: "Your beauty, your style, your choice",
       icon: <Sparkles className="w-5 h-5" />,
-      category: "Inspiratie"
+      category: "Inspirational"
     },
     {
-      text: "Beauty begins the moment you decide to be yourself",
+      text: "Confidence starts with great hair",
       icon: <Quote className="w-5 h-5" />,
       category: "Empowerment"
     },
     {
-      text: "Professionele haarverzorging voor elk salon",
+      text: "Professional care for everyday beauty",
       icon: <Lightbulb className="w-5 h-5" />,
       category: "Professionaliteit"
     }
@@ -171,22 +171,6 @@ export default function Slide49({ updateFormData, formData, onNext, onBack }: St
           )}
         </div>
 
-        {/* Preview visualization */}
-        {quote && (
-          <div className="mt-8 p-6 bg-white rounded-xl border-2 border-gray-200">
-            <h4 className="text-sm font-semibold text-gray-500 mb-3">Voorvertoning op verpakking:</h4>
-            <div className="flex items-center justify-center p-8 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg">
-              <div className="transform -rotate-90 whitespace-nowrap">
-                <p className="text-gray-800 italic text-lg font-light tracking-wide">
-                  "{quote}"
-                </p>
-              </div>
-            </div>
-            <p className="text-xs text-gray-500 mt-3 text-center">
-              Zo zal jouw slogan op de zijkant van de fles verschijnen
-            </p>
-          </div>
-        )}
       </section>
     </SlideContainer>
   )
