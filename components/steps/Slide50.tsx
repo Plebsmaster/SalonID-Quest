@@ -7,10 +7,13 @@ import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
 
 export default function Slide50({ formData, updateFormData, onNext, onBack, goToStep }: StepProps) {
-  const [selectedChoice, setSelectedChoice] = useState<"met-qr" | "zonder-qr" | null>(null)
+  const [selectedChoice, setSelectedChoice] = useState<"met-qr" | "zonder-qr" | null>(
+    formData.qrCodeChoice || null
+  )
 
   const handleQRChoice = (choice: "met-qr" | "zonder-qr") => {
     setSelectedChoice(choice)
+    updateFormData({ qrCodeChoice: choice })
     
     // ATOMIC NAVIGATION: Navigate directly to correct step based on choice
     // No database storage needed for this slide

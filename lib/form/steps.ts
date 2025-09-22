@@ -693,12 +693,14 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide50',
     title: 'QR-Code Keuze',
     componentFile: 'Slide50.tsx',
-    showGlobalNext: false, // Auto-continue after selection
+    showGlobalNext: true, // Manual continue enabled for returning users
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
-      // Direct navigation - no database storage needed
-      // Navigation logic handled in component via goToStep()
-      return 'dashboard-login' // Fallback (should not be reached)
+      // Navigation based on QR code choice
+      if (formData.qrCodeChoice === 'met-qr') {
+        return 'slide55'
+      }
+      return 'slide51'
     },
   }],
   

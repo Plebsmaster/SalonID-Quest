@@ -418,6 +418,9 @@ export const FormDataSchema = z.object({
   // Quote/Slogan Input (Slide 49)
   quote: z.string().max(100, 'Quote mag maximaal 100 karakters bevatten').default(''),
   
+  // QR-Code Choice (Slide 50)
+  qrCodeChoice: z.enum(['met-qr', 'zonder-qr']).nullable().optional(),
+  
   // Logo/Merknaam Choice (Slide 51)
   logoOfMerknaam: z.enum(['logo', 'merknaam'], {
     required_error: 'Kies logo of merknaam',
