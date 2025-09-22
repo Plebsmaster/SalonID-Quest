@@ -160,7 +160,7 @@ export default function ColorChoiceStep({
           items={carouselOptions}
           selectedItem={getCurrentSelection()}
           onItemClick={handleChooseColor}
-          columns={effectiveOptions.length === 3 ? 3 : 2}
+          columns={2}
         />
       </section>
     </SlideContainer>

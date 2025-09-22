@@ -559,7 +559,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
     
     // For Template 3: Show all palettes initially, then filter after text color choice
     if (!textColorChoice) {
-      return allColorPalettes // Show all 8 palettes initially for Template 3
+      return {} // Show all 8 palettes initially for Template 3
     }
     
     // For Template 3, show only 4 palettes based on text color choice
