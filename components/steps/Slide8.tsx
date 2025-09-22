@@ -533,18 +533,29 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       })
     }
     
-    // 🚀 AUTO-SCROLL: Scroll to Step 2 products section on mobile after palette selection
-    if (isMobile) {
-      console.log(`[Auto-scroll] Palette selected: ${paletteId}, scrolling to Step 2`)
-      setTimeout(() => {
-        if (step2Ref.current) {
+    // 🚀 AUTO-SCROLL: Scroll to Step 2 products section after palette selection
+    setTimeout(() => {
+      if (step2Ref.current) {
+        if (isMobile) {
+          // Mobile: Center the products section
           step2Ref.current.scrollIntoView({ 
             behavior: 'smooth', 
             block: 'start' 
           })
+        } else {
+          // Desktop: Subtle scroll with breathing room
+          step2Ref.current.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'start',
+            inline: 'nearest'
+          })
+          // Add small offset for breathing room at the top
+          setTimeout(() => {
+            window.scrollBy(0, -60)
+          }, 50)
         }
-      }, 300) // Small delay for DOM updates
-    }
+      }
+    }, 300) // Small delay for DOM updates
   }
 
   const handleColorModeChange = (mode: ColorMode) => {
@@ -573,7 +584,6 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
     
     // 🚀 AUTO-SCROLL: Scroll to inline color picker on mobile when product is selected
     if (!wasExpanded && isMobile) {
-      console.log(`[Auto-scroll] Product selected: ${productId}, scrolling to inline color picker`)
       setTimeout(() => {
         // Find the inline color picker for this specific product
         const productElement = document.querySelector(`[data-product-id="${productId}"]`)
@@ -585,8 +595,6 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
               block: 'start',
               inline: 'nearest'
             })
-          } else {
-            console.log(`[Auto-scroll] Mobile picker not found for product: ${productId}`)
           }
         }
       }, 100) // Small delay for DOM updates
@@ -615,20 +623,31 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
 
     setExpandedProduct(null)
     
-    // 🚀 AUTO-SCROLL: Scroll back to updated product on mobile after color selection
-    if (isMobile) {
-      console.log(`[Auto-scroll] Color selected for ${productId}, scrolling back to updated product`)
-      setTimeout(() => {
-        const productElement = document.querySelector(`[data-product-id="${productId}"]`)
-        if (productElement) {
+    // 🚀 AUTO-SCROLL: Scroll back to updated product after color selection
+    setTimeout(() => {
+      const productElement = document.querySelector(`[data-product-id="${productId}"]`)
+      if (productElement) {
+        if (isMobile) {
+          // Mobile: Center the updated product for clear focus
           productElement.scrollIntoView({ 
             behavior: 'smooth', 
             block: 'center',
             inline: 'nearest'
           })
+        } else {
+          // Desktop: Gentle scroll with subtle positioning
+          productElement.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'nearest',
+            inline: 'nearest'
+          })
+          // Add small offset for comfortable viewing without being too aggressive
+          setTimeout(() => {
+            window.scrollBy(0, -40)
+          }, 50)
         }
-      }, 100) // Small delay for DOM updates and color changes to reflect
-    }
+      }
+    }, 100) // Small delay for DOM updates and color changes to reflect
   }
 
   // 🚀 RESET TO DEFAULTS FUNCTIONALITY
@@ -690,16 +709,13 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
     
     // 🚀 NEW: Auto-scroll to step 2 on mobile after text color choice
     if (isMobile) {
-      console.log(`[Auto-scroll] Mobile detected, attempting scroll. step2Ref.current:`, step2Ref.current)
       setTimeout(() => {
         if (step2Ref.current) {
-          console.log(`[Auto-scroll] Scrolling to step 2`)
           step2Ref.current.scrollIntoView({ 
             behavior: 'smooth', 
             block: 'start' 
           })
         } else {
-          console.log(`[Auto-scroll] Step2Ref not available yet, scrolling to palette section`)
           // If step2 isn't rendered yet (no palette selected), scroll to palette section
           const paletteSection = document.querySelector('[data-section="palette-selection"]')
           if (paletteSection) {
