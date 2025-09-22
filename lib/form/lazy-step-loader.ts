@@ -92,6 +92,7 @@ const stepComponents: Record<string, LazyStepComponent> = {
   
   // Icon Flow (with semantic IDs)
   'icon-choice': () => import('@/components/steps/Slide9'),
+  'icon-choice-unified': () => import('@/components/steps/UnifiedIconChoice'),
   'slide9': () => import('@/components/steps/Slide9'),
   'icon-selection': () => import('@/components/steps/Slide10'),
   'slide10': () => import('@/components/steps/Slide10'),
@@ -158,8 +159,9 @@ export function getLazyComponent(stepId: string) {
   
   // Try fallback for numeric slides if not found in explicit mapping
   if (!loader) {
-    loader = createFallbackLoader(stepId)
-    if (loader) {
+    const fallback = createFallbackLoader(stepId)
+    if (fallback) {
+      loader = fallback
       // Cache the fallback loader for future use
       stepComponents[stepId] = loader
     } else {
@@ -196,8 +198,9 @@ export async function preloadStep(stepId: string) {
   
   // Try fallback for numeric slides if not found in explicit mapping
   if (!loader) {
-    loader = createFallbackLoader(stepId)
-    if (loader) {
+    const fallback = createFallbackLoader(stepId)
+    if (fallback) {
+      loader = fallback
       // Cache the fallback loader for future use
       stepComponents[stepId] = loader
     } else {
