@@ -96,6 +96,9 @@ const stepComponents: Record<string, LazyStepComponent> = {
   'icon-selection': () => import('@/components/steps/Slide10'),
   'slide10': () => import('@/components/steps/Slide10'),
   
+  // Consolidated Steps
+  'style-variant': () => import('@/components/steps/reusable/VariantChoiceStep'),
+  
   // Final Steps (with semantic IDs)
   'ingredients': () => import('@/components/steps/Slide30'),
   'slide30': () => import('@/components/steps/Slide30'),

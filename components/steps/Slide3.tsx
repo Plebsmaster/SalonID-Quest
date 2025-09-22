@@ -6,6 +6,7 @@ import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
 import { useWizard } from "@/lib/form/wizard-context"
+import { requiresVariantSelection, getNextSlideForStyle } from "@/lib/form/style-routing"
 
 type Props = StepProps & {
   selectedStyle?: string | null
@@ -44,29 +45,16 @@ export default function Slide3({ onBack, onNext, updateFormData: propsUpdateForm
       localStorage.setItem("salonid:dateISO", new Date().toISOString())
     } catch {}
 
-    // Navigate deterministically based on the selected elegant style
-    if (key === 'elegant3' || key === 'elegant4' || key === 'elegant5') {
-      // Template 3, 4, 5 go directly to color-scheme
-      setTimeout(() => {
-        goToStep('color-scheme')
-      }, 100)
-    } else {
-      // elegant1, elegant2 go to variant selection
-      const targetMap: Record<string, string> = {
-        'elegant1': 'elegant-variant1',
-        'elegant2': 'elegant-variant2'
-      }
-      const target = targetMap[key]
-      if (target) {
-        setTimeout(() => {
-          goToStep(target)
-        }, 100)
-      } else {
-        setTimeout(() => {
-          onNext()
-        }, 100)
-      }
+    // Apply default values for styles that skip variants
+    const { requiresVariantSelection, applyDefaultValuesForStyle } = require('@/lib/form/style-routing')
+    if (!requiresVariantSelection(key)) {
+      applyDefaultValuesForStyle(key, updateFormData)
     }
+
+    // Use route table to determine navigation - let step registry handle routing logic
+    setTimeout(() => {
+      onNext() // Let the step registry nextStep function handle routing via route table
+    }, 100)
   }
 
   return (

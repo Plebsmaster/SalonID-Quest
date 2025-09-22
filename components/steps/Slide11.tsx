@@ -6,6 +6,7 @@ import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
 import { useWizard } from "@/lib/form/wizard-context"
+import { requiresVariantSelection, getNextSlideForStyle } from "@/lib/form/style-routing"
 
 type Props = StepProps & {
   selectedStyle?: string | null
@@ -45,25 +46,16 @@ export default function Slide11({ onBack, onNext, updateFormData: propsUpdateFor
       localStorage.setItem("salonid:dateISO", new Date().toISOString())
     } catch {}
 
-    // Navigate directly to the correct variant to avoid race condition
-    const targetMap: Record<string, string> = {
-      'modern1': 'modern1-variant',
-      'modern2': 'modern2-variant',
-      'modern3': 'modern3-variant',
-      'modern4': 'modern4-variant',
-      'modern5': 'modern5-variant',
-      'modern6': 'modern6-variant'
+    // Apply default values for styles that skip variants
+    const { requiresVariantSelection, applyDefaultValuesForStyle } = require('@/lib/form/style-routing')
+    if (!requiresVariantSelection(key)) {
+      applyDefaultValuesForStyle(key, updateFormData)
     }
-    
-    // Use goToStep for deterministic navigation
-    const target = targetMap[key]
-    if (target) {
-      setTimeout(() => {
-        goToStep(target)
-      }, 100)
-    } else {
-      onNext()
-    }
+
+    // Use route table to determine navigation - let step registry handle routing logic
+    setTimeout(() => {
+      onNext() // Let the step registry nextStep function handle routing via route table
+    }, 100)
   }
 
 

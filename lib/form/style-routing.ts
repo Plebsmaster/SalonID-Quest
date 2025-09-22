@@ -51,22 +51,15 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
         key: 'elegant1-1',
         text: 'Elegant 1.1',
         dbValue: 'elegant1-1',
-        imageSrc: '/img/slide4/elegant1-1.jpg',
+        imageSrc: '/img/slide4/variant1.jpg',
         alt: 'Elegant Style 1 Variant 1'
       },
       {
         key: 'elegant1-2', 
         text: 'Elegant 1.2',
         dbValue: 'elegant1-2',
-        imageSrc: '/img/slide4/elegant1-2.jpg',
+        imageSrc: '/img/slide4/variant2.jpg',
         alt: 'Elegant Style 1 Variant 2'
-      },
-      {
-        key: 'elegant1-3',
-        text: 'Elegant 1.3', 
-        dbValue: 'elegant1-3',
-        imageSrc: '/img/slide4/elegant1-3.jpg',
-        alt: 'Elegant Style 1 Variant 3'
       }
     ]
   },
@@ -84,22 +77,15 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
         key: 'elegant2-1',
         text: 'Elegant 2.1',
         dbValue: 'elegant2-1',
-        imageSrc: '/img/slide5/elegant2-1.jpg',
+        imageSrc: '/img/slide5/variant1.jpg',
         alt: 'Elegant Style 2 Variant 1'
       },
       {
         key: 'elegant2-2',
         text: 'Elegant 2.2',
         dbValue: 'elegant2-2', 
-        imageSrc: '/img/slide5/elegant2-2.jpg',
+        imageSrc: '/img/slide5/variant2.jpg',
         alt: 'Elegant Style 2 Variant 2'
-      },
-      {
-        key: 'elegant2-3',
-        text: 'Elegant 2.3',
-        dbValue: 'elegant2-3',
-        imageSrc: '/img/slide5/elegant2-3.jpg',
-        alt: 'Elegant Style 2 Variant 3'
       }
     ]
   },
@@ -113,7 +99,7 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
     },
     defaultValues: {
       variant: 'elegant3-default',
-      image: '/img/slide3/elegant3.jpg'
+      image: '/img/slide3/e3.jpg'
     }
   },
   
@@ -125,7 +111,7 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
     },
     defaultValues: {
       variant: 'elegant4-default',
-      image: '/img/slide3/elegant4.jpg'
+      image: '/img/slide3/e4.jpg'
     }
   },
   
@@ -137,7 +123,7 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
     },
     defaultValues: {
       variant: 'elegant5-default',
-      image: '/img/slide3/elegant5.jpg'
+      image: '/img/slide3/e5.jpg'
     }
   },
   
@@ -155,22 +141,15 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
         key: 'modern1-1',
         text: 'Modern 1.1',
         dbValue: 'modern1-1',
-        imageSrc: '/img/slide12/modern1-1.jpg',
+        imageSrc: '/img/slide12/variant1.jpg',
         alt: 'Modern Style 1 Variant 1'
       },
       {
         key: 'modern1-2',
         text: 'Modern 1.2',
         dbValue: 'modern1-2',
-        imageSrc: '/img/slide12/modern1-2.jpg',
+        imageSrc: '/img/slide12/variant2.jpg',
         alt: 'Modern Style 1 Variant 2'
-      },
-      {
-        key: 'modern1-3',
-        text: 'Modern 1.3',
-        dbValue: 'modern1-3',
-        imageSrc: '/img/slide12/modern1-3.jpg',
-        alt: 'Modern Style 1 Variant 3'
       }
     ]
   },
@@ -188,22 +167,15 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
         key: 'modern2-1',
         text: 'Modern 2.1',
         dbValue: 'modern2-1',
-        imageSrc: '/img/slide13/modern2-1.jpg',
+        imageSrc: '/img/slide13/variant1.jpg',
         alt: 'Modern Style 2 Variant 1'
       },
       {
         key: 'modern2-2',
         text: 'Modern 2.2',
         dbValue: 'modern2-2',
-        imageSrc: '/img/slide13/modern2-2.jpg', 
+        imageSrc: '/img/slide13/variant2.jpg', 
         alt: 'Modern Style 2 Variant 2'
-      },
-      {
-        key: 'modern2-3',
-        text: 'Modern 2.3',
-        dbValue: 'modern2-3',
-        imageSrc: '/img/slide13/modern2-3.jpg',
-        alt: 'Modern Style 2 Variant 3'
       }
     ]
   },
@@ -221,22 +193,15 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
         key: 'modern3-1',
         text: 'Modern 3.1',
         dbValue: 'modern3-1',
-        imageSrc: '/img/slide14/modern3-1.jpg',
+        imageSrc: '/img/slide14/color.jpg',
         alt: 'Modern Style 3 Variant 1'
       },
       {
         key: 'modern3-2',
         text: 'Modern 3.2',
         dbValue: 'modern3-2',
-        imageSrc: '/img/slide14/modern3-2.jpg',
+        imageSrc: '/img/slide14/black.jpg',
         alt: 'Modern Style 3 Variant 2'
-      },
-      {
-        key: 'modern3-3',
-        text: 'Modern 3.3',
-        dbValue: 'modern3-3',
-        imageSrc: '/img/slide14/modern3-3.jpg',
-        alt: 'Modern Style 3 Variant 3'
       }
     ]
   },
@@ -250,7 +215,7 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
     },
     defaultValues: {
       variant: 'modern4-default',
-      image: '/img/slide11/modern4.jpg'
+      image: '/img/slide11/e1.jpg'
     }
   },
   
@@ -262,7 +227,7 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
     },
     defaultValues: {
       variant: 'modern5-default',
-      image: '/img/slide11/modern5.jpg'
+      image: '/img/slide11/e2.jpg'
     }
   },
   
@@ -279,22 +244,15 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
         key: 'modern6-1',
         text: 'Modern 6.1',
         dbValue: 'modern6-1',
-        imageSrc: '/img/slide15/modern6-1.jpg',
+        imageSrc: '/img/slide15/variant1.jpg',
         alt: 'Modern Style 6 Variant 1'
       },
       {
         key: 'modern6-2',
         text: 'Modern 6.2',
         dbValue: 'modern6-2',
-        imageSrc: '/img/slide15/modern6-2.jpg',
+        imageSrc: '/img/slide15/variant2.jpg',
         alt: 'Modern Style 6 Variant 2'
-      },
-      {
-        key: 'modern6-3',
-        text: 'Modern 6.3',
-        dbValue: 'modern6-3',
-        imageSrc: '/img/slide15/modern6-3.jpg',
-        alt: 'Modern Style 6 Variant 3'
       }
     ]
   }
@@ -326,4 +284,24 @@ export function getVariantsForStyle(styleKey: string): VariantOption[] {
 export function getDefaultValuesForStyle(styleKey: string) {
   const route = getStyleRoute(styleKey)
   return route ? route.defaultValues : {}
+}
+
+export function applyDefaultValuesForStyle(styleKey: string, updateFormData: (data: any) => void) {
+  const route = getStyleRoute(styleKey)
+  if (route && !route.requiresVariant && route.defaultValues) {
+    // Apply default values for styles that skip variants
+    const updates: any = {}
+    
+    if (route.defaultValues.variant) {
+      updates.styleVariant = route.defaultValues.variant
+    }
+    
+    if (route.defaultValues.image) {
+      updates.selectedStyleImage = route.defaultValues.image
+    }
+    
+    if (Object.keys(updates).length > 0) {
+      updateFormData(updates)
+    }
+  }
 }
