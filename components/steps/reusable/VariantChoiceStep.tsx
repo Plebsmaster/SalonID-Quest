@@ -10,6 +10,7 @@ import {
   getVariantsForStyle, 
   getDefaultValuesForStyle 
 } from "@/lib/form/style-routing"
+import { emitDebugSelection } from "@/lib/debug/debug-emitter"
 import type { StepProps } from "@/lib/form/steps"
 import type { FormData } from "@/lib/form/schema"
 
@@ -65,6 +66,14 @@ export default function VariantChoiceStep({
       }
       
       await updateFormData(updates)
+      
+      // Emit debug information
+      emitDebugSelection(
+        `${styleType} ${styleNumber} - ${variant.text}`,
+        'style_variant',
+        variant.dbValue,
+        variant.imageSrc
+      )
       
       // Navigate to next step after brief delay for visual feedback
       setTimeout(() => {

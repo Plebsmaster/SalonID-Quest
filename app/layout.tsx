@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { Analytics } from "@vercel/analytics/next"
 import { ErrorBoundary } from "@/components/ui/error-boundary"
 import { ConnectionStatus } from "@/components/ui/connection-status"
+import { GlobalDebugOverlay, GlobalDebugToggle } from "@/components/debug/GlobalDebugOverlay"
 import { Suspense } from "react"
 import "./globals.css"
 
@@ -24,6 +25,8 @@ export default function RootLayout({
           <Suspense fallback={<div>Loading...</div>}>
             <ConnectionStatus />
             {children}
+            <GlobalDebugOverlay />
+            <GlobalDebugToggle />
           </Suspense>
         </ErrorBoundary>
         <Analytics />

@@ -7,6 +7,7 @@ import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
 import { useWizard } from "@/lib/form/wizard-context"
 import { requiresVariantSelection, getNextSlideForStyle } from "@/lib/form/style-routing"
+import { emitDebugSelection } from "@/lib/debug/debug-emitter"
 
 type Props = StepProps & {
   selectedStyle?: string | null
@@ -44,6 +45,14 @@ export default function Slide3({ onBack, onNext, updateFormData: propsUpdateForm
       localStorage.setItem("salonid:styleChoice", key)
       localStorage.setItem("salonid:dateISO", new Date().toISOString())
     } catch {}
+
+    // Emit debug information
+    emitDebugSelection(
+      item.label,
+      'elegant_style',
+      key,
+      item.imageSrc
+    )
 
     // Apply default values for styles that skip variants
     const { requiresVariantSelection, applyDefaultValuesForStyle } = require('@/lib/form/style-routing')
