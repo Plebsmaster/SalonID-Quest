@@ -638,12 +638,26 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
     // If no palette selected, just update text choice - no clearing needed
     
     // 🚀 NEW: Auto-scroll to step 2 on mobile after text color choice
-    if (isMobile && step2Ref.current) {
+    if (isMobile) {
+      console.log(`[Auto-scroll] Mobile detected, attempting scroll. step2Ref.current:`, step2Ref.current)
       setTimeout(() => {
-        step2Ref.current?.scrollIntoView({ 
-          behavior: 'smooth', 
-          block: 'start' 
-        })
+        if (step2Ref.current) {
+          console.log(`[Auto-scroll] Scrolling to step 2`)
+          step2Ref.current.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'start' 
+          })
+        } else {
+          console.log(`[Auto-scroll] Step2Ref not available yet, scrolling to palette section`)
+          // If step2 isn't rendered yet (no palette selected), scroll to palette section
+          const paletteSection = document.querySelector('[data-section="palette-selection"]')
+          if (paletteSection) {
+            paletteSection.scrollIntoView({ 
+              behavior: 'smooth', 
+              block: 'start' 
+            })
+          }
+        }
       }, 300) // Small delay for state updates and palette filtering
     }
     
@@ -845,7 +859,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
         )}
         
         {/* === PALETTE SELECTION === */}
-        <div className="mb-8">
+        <div data-section="palette-selection" className="mb-8">
             <div className="flex items-center gap-2 mb-4">
               <span className={`rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold transition-all ${
                 isStep2Complete 
