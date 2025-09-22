@@ -102,7 +102,8 @@ export default function Slide38({
   goToStep,
 }: StepProps) {
   const [openSection, setOpenSection] = useState<string | null>(null)
-  const [localSelected, setLocalSelected] = useState<Choice | null>(null)
+  const [localSelected, setLocalSelected] = useState<Choice | null>(formData.claimChoice ?? null)
+  const selected = (formData.claimChoice ?? localSelected) as Choice | null
 
   const toggleSection = (section: string) => {
     setOpenSection(openSection === section ? null : section)
@@ -200,14 +201,14 @@ export default function Slide38({
           <button
             type="button"
             className={`border-2 rounded-xl p-6 transition-all duration-300 ease-out hover:shadow-xl hover:scale-105 hover:-translate-y-1 ${
-              localSelected === "SalonID" ? "border-black shadow-xl scale-105 -translate-y-1" : "border-gray-200 hover:border-gray-400"
+              selected === "SalonID" ? "border-black shadow-xl scale-105 -translate-y-1" : "border-gray-200 hover:border-gray-400"
             }`}
             onClick={() => handleOptionSelect("SalonID")}
           >
             <div className="flex items-center justify-center mb-4">
               <div className="w-24 h-16 bg-gray-100 rounded-lg flex items-center justify-center relative">
                 <span className="text-2xl font-bold text-gray-600">Q&</span>
-                <div className="absolute top-2 right-2 w-3 h-3 bg-black rounded-full" />
+                {selected === "SalonID" && <div className="absolute top-2 right-2 w-3 h-3 bg-black rounded-full" />}
               </div>
             </div>
             <div className="bg-black text-white text-center py-3 rounded-lg">
@@ -219,13 +220,14 @@ export default function Slide38({
           <button
             type="button"
             className={`border-2 rounded-xl p-6 transition-all duration-300 ease-out hover:shadow-xl hover:scale-105 hover:-translate-y-1 ${
-              localSelected === "self" ? "border-black shadow-xl scale-105 -translate-y-1" : "border-gray-200 hover:border-gray-400"
+              selected === "self" ? "border-black shadow-xl scale-105 -translate-y-1" : "border-gray-200 hover:border-gray-400"
             }`}
             onClick={() => handleOptionSelect("self")}
           >
             <div className="flex items-center justify-center mb-4">
-              <div className="w-24 h-16 bg-gray-100 rounded-lg flex items-center justify-center">
+              <div className="w-24 h-16 bg-gray-100 rounded-lg flex items-center justify-center relative">
                 <AlertTriangle className="w-8 h-8 text-gray-400" />
+                {selected === "self" && <div className="absolute top-2 right-2 w-3 h-3 bg-black rounded-full" />}
               </div>
             </div>
             <div className="bg-gray-800 text-white text-center py-3 rounded-lg">

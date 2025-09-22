@@ -108,8 +108,8 @@ export default function Slide29({
   selectedOption: externalSelected,
 }: Props) {
   const [openSection, setOpenSection] = useState<string | null>(null)
-  const [localSelected, setLocalSelected] = useState<Choice | null>(externalSelected ?? null)
-  const selected = (externalSelected ?? localSelected) as Choice | null
+  const [localSelected, setLocalSelected] = useState<Choice | null>(externalSelected ?? formData.ingredientChoice ?? null)
+  const selected = (externalSelected ?? formData.ingredientChoice ?? localSelected) as Choice | null
 
   const toggleSection = (section: string) => {
     setOpenSection(openSection === section ? null : section)
@@ -193,7 +193,7 @@ export default function Slide29({
             <div className="flex items-center justify-center mb-4">
               <div className="w-24 h-16 bg-gray-100 rounded-lg flex items-center justify-center relative">
                 <span className="text-2xl font-bold text-gray-600">🧪</span>
-                <div className="absolute top-2 right-2 w-3 h-3 bg-black rounded-full" />
+                {selected === "salonid" && <div className="absolute top-2 right-2 w-3 h-3 bg-black rounded-full" />}
               </div>
             </div>
             <div className="bg-black text-white text-center py-3 rounded-lg">
@@ -210,8 +210,9 @@ export default function Slide29({
             onClick={() => handleOptionSelect("self")}
           >
             <div className="flex items-center justify-center mb-4">
-              <div className="w-24 h-16 bg-gray-100 rounded-lg flex items-center justify-center">
+              <div className="w-24 h-16 bg-gray-100 rounded-lg flex items-center justify-center relative">
                 <AlertTriangle className="w-8 h-8 text-gray-400" />
+                {selected === "self" && <div className="absolute top-2 right-2 w-3 h-3 bg-black rounded-full" />}
               </div>
             </div>
             <div className="bg-gray-800 text-white text-center py-3 rounded-lg">
