@@ -66,16 +66,16 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
   
   // === TEMPLATE 3 STATE ===
   const [textColorChoice, setTextColorChoice] = useState<'white' | 'black' | null>(null)
-  
-  // 🚀 PHASE 3: Enhanced Validation & UX State  
-  const isStep1Complete = isTemplate3 ? textColorChoice !== null : true
-  const isStep2Complete = selectedPalette !== null
-  const canProceedToNext = !isTemplate3 || (isStep1Complete && isStep2Complete)
 
   const { formData, updateFormData } = useWizard()
   
   // === TEMPLATE 3 DETECTION ===
   const isTemplate3 = formData.elegantStyle === 'elegant3' || formData.modernStyle === 'modern3'
+  
+  // 🚀 PHASE 3: Enhanced Validation & UX State  
+  const isStep1Complete = isTemplate3 ? textColorChoice !== null : true
+  const isStep2Complete = selectedPalette !== null
+  const canProceedToNext = !isTemplate3 || (isStep1Complete && isStep2Complete)
 
   // === DATA DEFINITIONS ===
   const whiteTextPalettes = {
@@ -830,11 +830,18 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
               {Object.entries(getFilteredPalettes()).map(([paletteId, palette]) => {
               const isSelected = selectedPalette === paletteId
               const isLightPalette = ["classic-light", "vibrant-pop", "natural-soft", "luxe-glow"].includes(paletteId)
+              const isPaletteDisabled = isTemplate3 && !isStep1Complete
               return (
                 <div
                   key={paletteId}
-                  onClick={() => handlePaletteSelect(paletteId)}
-                  className={`relative p-6 rounded-xl border cursor-pointer transition-all ${isSelected ? (isLightPalette ? "bg-white border-gray-900 ring-2 ring-gray-900" : "bg-gray-900 border-gray-900 text-white") : "bg-white border-gray-200 text-gray-800 hover:border-gray-400"}`}
+                  onClick={isPaletteDisabled ? undefined : () => handlePaletteSelect(paletteId)}
+                  className={`relative p-6 rounded-xl border transition-all ${
+                    isPaletteDisabled 
+                      ? "bg-gray-50 border-gray-200 text-gray-400 cursor-not-allowed opacity-60"
+                      : isSelected 
+                        ? (isLightPalette ? "bg-white border-gray-900 ring-2 ring-gray-900 text-gray-800 cursor-pointer" : "bg-gray-900 border-gray-900 text-white cursor-pointer") 
+                        : "bg-white border-gray-200 text-gray-800 hover:border-gray-400 cursor-pointer"
+                  }`}
                 >
                   <div className="flex justify-between items-center mb-6">
                     <h3 className="font-semibold text-base leading-tight mb-1">{palette.name}</h3>
