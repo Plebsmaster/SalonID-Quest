@@ -20,12 +20,23 @@ const ExpandableSection: React.FC<ExpandableSectionProps> = ({ title, children, 
       <button
         onClick={onToggle}
         type="button"
-        className="w-full px-0 py-3 flex items-center justify-between text-left hover:bg-gray-50 transition-colors"
+        className="w-full px-0 py-3 flex items-center justify-between text-left hover:bg-gray-50 hover:scale-[1.005] transition-all duration-200 ease-out"
       >
         <span className="font-medium text-gray-900 text-lg">{title}</span>
-        {isOpen ? <Minus className="w-5 h-5 text-gray-600" /> : <Plus className="w-5 h-5 text-gray-600" />}
+        <div className={`transition-transform duration-300 ease-out ${isOpen ? 'rotate-45' : 'rotate-0'}`}>
+          <Plus className="w-5 h-5 text-gray-600" />
+        </div>
       </button>
-      {isOpen && <div className="pb-3">{children}</div>}
+      <div className={`
+        overflow-hidden transition-all duration-300 ease-out
+        ${isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}
+      `}>
+        <div className="pb-3 transform transition-transform duration-300 ease-out" style={{
+          transform: isOpen ? 'translateY(0)' : 'translateY(-10px)'
+        }}>
+          {children}
+        </div>
+      </div>
     </div>
   )
 }
@@ -157,8 +168,8 @@ export default function Slide21({
           {/* SalonID Choice */}
           <button
             type="button"
-            className={`border-2 rounded-xl p-6 transition-all hover:shadow-lg hover:scale-105 ${
-              selected === "salonid" ? "border-black shadow-lg scale-105" : "border-gray-200 hover:border-gray-300"
+            className={`border-2 rounded-xl p-6 transition-all duration-300 ease-out hover:shadow-xl hover:scale-105 hover:-translate-y-1 ${
+              selected === "salonid" ? "border-black shadow-xl scale-105 -translate-y-1" : "border-gray-200 hover:border-gray-400"
             }`}
             onClick={() => handleOptionSelect("salonid")}
           >
@@ -176,8 +187,8 @@ export default function Slide21({
           {/* Self Choice */}
           <button
             type="button"
-            className={`border-2 rounded-xl p-6 transition-all hover:shadow-lg hover:scale-105 ${
-              selected === "self" ? "border-black shadow-lg scale-105" : "border-gray-200 hover:border-gray-300"
+            className={`border-2 rounded-xl p-6 transition-all duration-300 ease-out hover:shadow-xl hover:scale-105 hover:-translate-y-1 ${
+              selected === "self" ? "border-black shadow-xl scale-105 -translate-y-1" : "border-gray-200 hover:border-gray-400"
             }`}
             onClick={() => handleOptionSelect("self")}
           >
@@ -197,12 +208,20 @@ export default function Slide21({
           {productLines.map((line) => (
             <ExpandableSection key={line} title={line} isOpen={openSection === line} onToggle={() => toggleSection(line)}>
               <div className="space-y-3">
-                {Object.entries(productsData[line]).map(([productType, productName]) => (
-                  <div key={productType} className="space-y-1">
+                {Object.entries(productsData[line]).map(([productType, productName], index) => (
+                  <div 
+                    key={productType} 
+                    className="space-y-1 transform transition-all duration-300 ease-out"
+                    style={{
+                      transitionDelay: `${index * 50}ms`,
+                      opacity: openSection === line ? 1 : 0,
+                      transform: openSection === line ? 'translateX(0)' : 'translateX(-10px)'
+                    }}
+                  >
                     <p className="font-bold text-gray-900">{productType}</p>
                     <ul className="list-disc pl-5">
-                      <li className="text-gray-700">
-                        <span className="underline">{productName}</span>
+                      <li className="text-gray-700 hover:text-gray-900 transition-colors duration-200">
+                        <span className="underline hover:no-underline transition-all duration-200">{productName}</span>
                       </li>
                     </ul>
                   </div>
