@@ -203,33 +203,6 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     },
   }],
   
-  ['elegant-variant1', {
-    id: 'elegant-variant1',
-    key: 'styleVariant',
-    title: 'Elegante Variant 1',
-    schema: styleVariantSchema,
-    componentFile: 'Slide4.tsx',
-    showGlobalNext: false, // Auto-continue
-    showGlobalPrev: true,
-    guards: {
-      canEnter: (formData: Partial<FormData>) => formData.style === 'elegant',
-    },
-    nextStep: (formData: Partial<FormData>): string => 'color-scheme',
-  }],
-  
-  ['elegant-variant2', {
-    id: 'elegant-variant2',
-    key: 'styleVariant',
-    title: 'Elegante Variant 2',
-    schema: styleVariantSchema,
-    componentFile: 'Slide5.tsx',
-    showGlobalNext: false, // Auto-continue
-    showGlobalPrev: true,
-    guards: {
-      canEnter: (formData: Partial<FormData>) => formData.style === 'elegant',
-    },
-    nextStep: (formData: Partial<FormData>): string => 'color-scheme',
-  }],
   
   // === CONSOLIDATED STYLE-VARIANT STEP ===
   // Unified variant selection that works for both elegant and modern styles
@@ -283,88 +256,6 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     },
   }],
   
-  ['modern1-variant', {
-    id: 'modern1-variant',
-    key: 'styleVariant',
-    title: 'Modern 1 Variant',
-    schema: styleVariantSchema,
-    componentFile: 'Slide12.tsx',
-    showGlobalNext: false, // Auto-continue
-    showGlobalPrev: true,
-    guards: {
-      canEnter: (formData: Partial<FormData>) => formData.style === 'modern',
-    },
-    nextStep: (formData: Partial<FormData>): string => 'color-scheme',
-  }],
-  
-  ['modern2-variant', {
-    id: 'modern2-variant',
-    key: 'styleVariant',
-    title: 'Modern 2 Variant',
-    schema: styleVariantSchema,
-    componentFile: 'Slide13.tsx',
-    showGlobalNext: false, // Auto-continue
-    showGlobalPrev: true,
-    guards: {
-      canEnter: (formData: Partial<FormData>) => formData.style === 'modern',
-    },
-    nextStep: (formData: Partial<FormData>): string => 'color-scheme',
-  }],
-  
-  ['modern3-variant', {
-    id: 'modern3-variant',
-    key: 'styleVariant',
-    title: 'Modern 3 Variant',
-    schema: styleVariantSchema,
-    componentFile: 'Slide14.tsx',
-    showGlobalNext: false, // Auto-continue
-    showGlobalPrev: true,
-    guards: {
-      canEnter: (formData: Partial<FormData>) => formData.style === 'modern',
-    },
-    nextStep: (formData: Partial<FormData>): string => 'color-scheme',
-  }],
-  
-  ['modern4-variant', {
-    id: 'modern4-variant',
-    key: 'styleVariant',
-    title: 'Modern 4 Variant',
-    schema: styleVariantSchema,
-    componentFile: 'Slide12.tsx',
-    showGlobalNext: false,
-    showGlobalPrev: true,
-    guards: {
-      canEnter: (formData: Partial<FormData>) => formData.style === 'modern',
-    },
-    nextStep: (formData: Partial<FormData>): string => 'color-scheme',
-  }],
-  
-  ['modern5-variant', {
-    id: 'modern5-variant',
-    key: 'styleVariant',
-    title: 'Modern 5 Variant',
-    schema: styleVariantSchema,
-    componentFile: 'Slide13.tsx',
-    showGlobalNext: false,
-    showGlobalPrev: true,
-    guards: {
-      canEnter: (formData: Partial<FormData>) => formData.style === 'modern',
-    },
-    nextStep: (formData: Partial<FormData>): string => 'color-scheme',
-  }],
-  ['modern6-variant', {
-    id: 'modern6-variant',
-    key: 'styleVariant',
-    title: 'Modern 6 Variant',
-    schema: styleVariantSchema,
-    componentFile: 'Slide15.tsx',
-    showGlobalNext: false, // Auto-continue
-    showGlobalPrev: true,
-    guards: {
-      canEnter: (formData: Partial<FormData>) => formData.style === 'modern',
-    },
-    nextStep: (formData: Partial<FormData>): string => 'color-scheme',
-  }],
   
   // Color Configuration Flow
   ['color-scheme', {
