@@ -617,7 +617,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide30',
     title: 'No Yellow - Ingrediënten',
     schema: slide30NoYellowIngredientsSchema,
-    componentFile: 'IngredientSelectionStep.tsx',
+    componentFile: 'ConsolidatedSlide30.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (): string => 'slide31',
@@ -628,7 +628,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide31',
     title: 'Repair - Ingrediënten',
     schema: slide31RepairIngredientsSchema,
-    componentFile: 'IngredientSelectionStep.tsx',
+    componentFile: 'ConsolidatedSlide31.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (): string => 'slide32',
@@ -639,7 +639,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide32',
     title: 'Color - Ingrediënten',
     schema: slide32ColorIngredientsSchema,
-    componentFile: 'IngredientSelectionStep.tsx',
+    componentFile: 'ConsolidatedSlide32.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (): string => 'slide33',
@@ -650,7 +650,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide33',
     title: 'Curly Girl - Kies de ingrediënten',
     schema: slide33CurlyGirlIngredientsSchema,
-    componentFile: 'IngredientSelectionStep.tsx',
+    componentFile: 'ConsolidatedSlide33.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (): string => 'slide34',
@@ -661,7 +661,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide34',
     title: 'Mannen - Kies de ingrediënten',
     schema: slide34MannenShampooIngredientsSchema,
-    componentFile: 'IngredientSelectionStep.tsx',
+    componentFile: 'ConsolidatedSlide34.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (): string => 'slide35',
@@ -672,7 +672,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide35',
     title: 'Haarserum - Kies de ingrediënten',
     schema: slide35HaarserumIngredientsSchema,
-    componentFile: 'IngredientSelectionStep.tsx',
+    componentFile: 'ConsolidatedSlide35.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (): string => 'slide36',
@@ -683,7 +683,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide36',
     title: 'Styling Products - Kies de ingrediënten',
     schema: slide36StylingProductsIngredientsSchema,
-    componentFile: 'IngredientSelectionStep.tsx',
+    componentFile: 'ConsolidatedSlide36.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (): string => 'slide37',
