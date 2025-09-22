@@ -1,12 +1,42 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
-import { CheckCircle, Clock, Phone, Package, Send, Info, Mail } from "lucide-react"
+import { CheckCircle, Clock, Phone, Package, Send, Info, Mail, ChevronLeft, ChevronRight } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
 
+const timelineSteps = [
+  {
+    number: 1,
+    icon: Clock,
+    title: "2-3 werkdagen",
+    description: "Je ontwerp wordt door onze designer klaargemaakt"
+  },
+  {
+    number: 2,
+    icon: Phone,
+    title: "Contact",
+    description: "We nemen contact op voor vragen of goedkeuring"
+  },
+  {
+    number: 3,
+    icon: Package,
+    title: "Productie",
+    description: "Na goedkeuring starten we met de productie"
+  },
+  {
+    number: 4,
+    icon: Send,
+    title: "Verzending",
+    description: "Je bestelling wordt zo snel mogelijk verzonden"
+  }
+]
+
 export default function Slide56({ updateFormData }: StepProps) {
+  const [currentStep, setCurrentStep] = useState(0)
+  const [isPaused, setIsPaused] = useState(false)
+
   useEffect(() => {
     const ts = new Date().toISOString()
 
@@ -22,6 +52,39 @@ export default function Slide56({ updateFormData }: StepProps) {
       localStorage.setItem("salonid:dateISO", ts)
     } catch {}
   }, [updateFormData])
+
+  // Auto-rotate steps
+  useEffect(() => {
+    if (isPaused) return
+
+    const interval = setInterval(() => {
+      setCurrentStep((prev) => (prev + 1) % timelineSteps.length)
+    }, 3000) // Change step every 3 seconds
+
+    return () => clearInterval(interval)
+  }, [isPaused])
+
+  const goToStep = (index: number) => {
+    setCurrentStep(index)
+    setIsPaused(true)
+    // Resume auto-rotation after 5 seconds
+    setTimeout(() => setIsPaused(false), 5000)
+  }
+
+  const nextStep = () => {
+    setCurrentStep((prev) => (prev + 1) % timelineSteps.length)
+    setIsPaused(true)
+    setTimeout(() => setIsPaused(false), 5000)
+  }
+
+  const prevStep = () => {
+    setCurrentStep((prev) => (prev - 1 + timelineSteps.length) % timelineSteps.length)
+    setIsPaused(true)
+    setTimeout(() => setIsPaused(false), 5000)
+  }
+
+  const currentStepData = timelineSteps[currentStep]
+  const Icon = currentStepData.icon
 
   return (
     <SlideContainer width="wide">
@@ -69,81 +132,83 @@ export default function Slide56({ updateFormData }: StepProps) {
           </div>
         </div>
 
-        {/* Timeline - Monochrome and Corporate */}
+        {/* Automated Timeline Slider */}
         <div className="mb-10">
           <h3 className="text-lg font-semibold text-gray-900 mb-6">Wat gebeurt er nu?</h3>
           
-          <div className="space-y-4">
-            {/* Step 1 */}
-            <div className="flex gap-4 bg-white rounded-lg border border-gray-200 p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
-              <div className="flex-shrink-0">
-                <div className="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center">
-                  <span className="text-white font-bold">1</span>
+          {/* Slider Container */}
+          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-8">
+            {/* Progress Dots */}
+            <div className="flex justify-center gap-2 mb-6">
+              {timelineSteps.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => goToStep(index)}
+                  className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                    index === currentStep 
+                      ? 'w-8 bg-gray-900' 
+                      : 'bg-gray-300 hover:bg-gray-400'
+                  }`}
+                  aria-label={`Go to step ${index + 1}`}
+                />
+              ))}
+            </div>
+
+            {/* Step Content with Animation */}
+            <div className="relative h-32 overflow-hidden">
+              <div className="flex items-center justify-between absolute inset-0">
+                {/* Previous Button */}
+                <button
+                  onClick={prevStep}
+                  className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors duration-200 z-10"
+                  aria-label="Previous step"
+                >
+                  <ChevronLeft className="w-5 h-5 text-gray-700" />
+                </button>
+
+                {/* Step Display */}
+                <div className="flex-1 px-8">
+                  <div 
+                    key={currentStep}
+                    className="animate-fadeIn text-center"
+                  >
+                    {/* Step Number and Icon */}
+                    <div className="flex justify-center items-center gap-4 mb-4">
+                      <div className="w-12 h-12 rounded-full bg-gray-900 flex items-center justify-center">
+                        <span className="text-white font-bold text-lg">{currentStepData.number}</span>
+                      </div>
+                      <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
+                        <Icon className="w-5 h-5 text-gray-700" />
+                      </div>
+                    </div>
+                    
+                    {/* Step Text */}
+                    <h4 className="font-semibold text-gray-900 text-lg mb-2">
+                      {currentStepData.title}
+                    </h4>
+                    <p className="text-gray-600">
+                      {currentStepData.description}
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <Clock className="w-4 h-4 text-gray-600" />
-                  <span className="font-semibold text-gray-900">2-3 werkdagen</span>
-                </div>
-                <p className="text-gray-600">
-                  Je ontwerp wordt door onze designer klaargemaakt
-                </p>
+
+                {/* Next Button */}
+                <button
+                  onClick={nextStep}
+                  className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors duration-200 z-10"
+                  aria-label="Next step"
+                >
+                  <ChevronRight className="w-5 h-5 text-gray-700" />
+                </button>
               </div>
             </div>
 
-            {/* Step 2 */}
-            <div className="flex gap-4 bg-white rounded-lg border border-gray-200 p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
-              <div className="flex-shrink-0">
-                <div className="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center">
-                  <span className="text-white font-bold">2</span>
-                </div>
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <Phone className="w-4 h-4 text-gray-600" />
-                  <span className="font-semibold text-gray-900">Contact</span>
-                </div>
-                <p className="text-gray-600">
-                  We nemen contact op voor vragen of goedkeuring
-                </p>
-              </div>
-            </div>
-
-            {/* Step 3 */}
-            <div className="flex gap-4 bg-white rounded-lg border border-gray-200 p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
-              <div className="flex-shrink-0">
-                <div className="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center">
-                  <span className="text-white font-bold">3</span>
-                </div>
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <Package className="w-4 h-4 text-gray-600" />
-                  <span className="font-semibold text-gray-900">Productie</span>
-                </div>
-                <p className="text-gray-600">
-                  Na goedkeuring starten we met de productie
-                </p>
-              </div>
-            </div>
-
-            {/* Step 4 */}
-            <div className="flex gap-4 bg-white rounded-lg border border-gray-200 p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
-              <div className="flex-shrink-0">
-                <div className="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center">
-                  <span className="text-white font-bold">4</span>
-                </div>
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <Send className="w-4 h-4 text-gray-600" />
-                  <span className="font-semibold text-gray-900">Verzending</span>
-                </div>
-                <p className="text-gray-600">
-                  Je bestelling wordt zo snel mogelijk verzonden
-                </p>
-              </div>
+            {/* Progress Bar */}
+            <div className="mt-6 h-1 bg-gray-200 rounded-full overflow-hidden">
+              <div 
+                className="h-full bg-gray-900 transition-all duration-300"
+                style={{ width: `${((currentStep + 1) / timelineSteps.length) * 100}%` }}
+              />
             </div>
           </div>
         </div>
@@ -180,6 +245,24 @@ export default function Slide56({ updateFormData }: StepProps) {
             <span>Je formulier is succesvol verzonden</span>
           </div>
         </div>
+
+        {/* Add fade animation styles */}
+        <style jsx>{`
+          @keyframes fadeIn {
+            from {
+              opacity: 0;
+              transform: translateY(10px);
+            }
+            to {
+              opacity: 1;
+              transform: translateY(0);
+            }
+          }
+          
+          .animate-fadeIn {
+            animation: fadeIn 0.5s ease-in-out;
+          }
+        `}</style>
       </section>
     </SlideContainer>
   )
