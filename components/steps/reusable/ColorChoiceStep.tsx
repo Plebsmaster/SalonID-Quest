@@ -58,9 +58,9 @@ export default function ColorChoiceStep({
         // CONSOLIDATED: Always route to color-palette - let step registry handle template-specific logic
         return 'color-palette'
       }
-      // For Zwart (black) or Wit (white), route to appropriate icon selection
-      // Elegant uses icon-choice (slide9), Modern uses slide19
-      return formData.style === 'elegant' ? 'icon-choice' : 'slide19'
+      // For Zwart (black) or Wit (white), route to unified icon selection
+      // Both elegant and modern now use the same unified component
+      return 'icon-choice-unified'
     }
     
     // Navigate to the determined next slide
