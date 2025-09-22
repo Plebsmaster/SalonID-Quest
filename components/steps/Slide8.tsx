@@ -929,7 +929,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
 
         {/* --- STAP 2: PAS PRODUCTEN AAN --- */}
         {selectedPalette && (
-          <div className="mt-16 pt-8 border-t border-gray-100">
+          <div ref={step2Ref} className="mt-16 pt-8 border-t border-gray-100">
             <div className="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
               <div className="flex items-center gap-2">
                 <span className="bg-gray-900 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">
@@ -1003,59 +1003,69 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
                     const lockCircleColorClass = isWhiteTextPalette ? "bg-white" : "bg-black"
 
                     return (
-                      <div key={product.id} className="relative">
-                        <div
-                          onClick={() => handleProductClick(product.id)}
-                          className={`min-h-[180px] w-full rounded-xl flex items-center justify-center p-5 shadow-lg transition-all transform relative ${
-                            isLocked ? "cursor-not-allowed opacity-80" : "cursor-pointer hover:scale-105"
-                          }`}
-                          style={{ backgroundColor: color?.hex || "#e5e7eb" }}
-                        >
-                          <div className="absolute top-3 right-3">
-                            {isLocked ? (
-                              <div className={`p-1.5 rounded-full ${lockCircleColorClass}`}>
-                                <svg
-                                  className={`w-4 h-4 ${lockIconColorClass}`}
-                                  fill="currentColor"
-                                  viewBox="0 0 20 20"
-                                >
-                                  <path
-                                    fillRule="evenodd"
-                                    d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
-                                    clipRule="evenodd"
-                                  />
-                                </svg>
-                              </div>
-                            ) : (
-                              <div className={`p-1.5 rounded-full ${gearCircleColorClass}`}>
-                                <svg
-                                  className={`w-4 h-4 ${gearIconColorClass}`}
-                                  fill="currentColor"
-                                  viewBox="0 0 20 20"
-                                >
-                                  <path
-                                    fillRule="evenodd"
-                                    d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372-.836 2.942.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z"
-                                    clipRule="evenodd"
-                                  />
-                                </svg>
-                              </div>
-                            )}
-                          </div>
+                      <React.Fragment key={product.id}>
+                        <div className="relative">
+                          <div
+                            onClick={() => handleProductClick(product.id)}
+                            className={`min-h-[180px] w-full rounded-xl flex items-center justify-center p-5 shadow-lg transition-all transform relative ${
+                              isLocked ? "cursor-not-allowed opacity-80" : "cursor-pointer hover:scale-105"
+                            }`}
+                            style={{ backgroundColor: color?.hex || "#e5e7eb" }}
+                          >
+                            <div className="absolute top-3 right-3">
+                              {isLocked ? (
+                                <div className={`p-1.5 rounded-full ${lockCircleColorClass}`}>
+                                  <svg
+                                    className={`w-4 h-4 ${lockIconColorClass}`}
+                                    fill="currentColor"
+                                    viewBox="0 0 20 20"
+                                  >
+                                    <path
+                                      fillRule="evenodd"
+                                      d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
+                                      clipRule="evenodd"
+                                    />
+                                  </svg>
+                                </div>
+                              ) : (
+                                <div className={`p-1.5 rounded-full ${gearCircleColorClass}`}>
+                                  <svg
+                                    className={`w-4 h-4 ${gearIconColorClass}`}
+                                    fill="currentColor"
+                                    viewBox="0 0 20 20"
+                                  >
+                                    <path
+                                      fillRule="evenodd"
+                                      d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372-.836 2.942.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z"
+                                      clipRule="evenodd"
+                                    />
+                                  </svg>
+                                </div>
+                              )}
+                            </div>
 
-                          <div className="text-center">
-                            <h4 className={`font-semibold text-base leading-tight mb-1 ${textColorClass}`}>
-                              {product.name}
-                            </h4>
-                            <p className={`text-sm leading-tight ${textColorClass}`}>{color?.name || "Geen kleur"}</p>
+                            <div className="text-center">
+                              <h4 className={`font-semibold text-base leading-tight mb-1 ${textColorClass}`}>
+                                {product.name}
+                              </h4>
+                              <p className={`text-sm leading-tight ${textColorClass}`}>{color?.name || "Geen kleur"}</p>
+                            </div>
                           </div>
                         </div>
-                      </div>
+                        
+                        {/* 🚀 MOBILE: Inline ColorPicker after selected product */}
+                        {isMobile && expandedProduct === product.id && (
+                          <div className="col-span-2 sm:col-span-3 md:col-span-4 mt-4">
+                            <ColorPicker productId={product.id} />
+                          </div>
+                        )}
+                      </React.Fragment>
                     )
                   })}
                 </div>
 
-                {expandedProduct && category.products.some((p) => p.id === expandedProduct) && (
+                {/* 🚀 DESKTOP: ColorPicker after entire category (original behavior) */}
+                {!isMobile && expandedProduct && category.products.some((p) => p.id === expandedProduct) && (
                   <div className="mt-6 col-span-full" ref={pickerRef}>
                     <ColorPicker productId={expandedProduct} />
                   </div>
