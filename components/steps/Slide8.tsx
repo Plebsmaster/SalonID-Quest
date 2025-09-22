@@ -585,7 +585,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
         setProductColors({})
         setVariationColors({})
         updateFormData({ 
-          colorPalette: undefined,
+          colorPalette: null,
           productColors: {}
         })
       }
@@ -830,18 +830,12 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
               {Object.entries(getFilteredPalettes()).map(([paletteId, palette]) => {
               const isSelected = selectedPalette === paletteId
               const isLightPalette = ["classic-light", "vibrant-pop", "natural-soft", "luxe-glow"].includes(paletteId)
-              const isPaletteDisabled = isTemplate3 && !isStep1Complete
+              // Keep palette-first auto-inference UX - no disabling needed
               return (
                 <div
                   key={paletteId}
-                  onClick={isPaletteDisabled ? undefined : () => handlePaletteSelect(paletteId)}
-                  className={`relative p-6 rounded-xl border transition-all ${
-                    isPaletteDisabled 
-                      ? "bg-gray-50 border-gray-200 text-gray-400 cursor-not-allowed opacity-60"
-                      : isSelected 
-                        ? (isLightPalette ? "bg-white border-gray-900 ring-2 ring-gray-900 text-gray-800 cursor-pointer" : "bg-gray-900 border-gray-900 text-white cursor-pointer") 
-                        : "bg-white border-gray-200 text-gray-800 hover:border-gray-400 cursor-pointer"
-                  }`}
+                  onClick={() => handlePaletteSelect(paletteId)}
+                  className={`relative p-6 rounded-xl border cursor-pointer transition-all ${isSelected ? (isLightPalette ? "bg-white border-gray-900 ring-2 ring-gray-900" : "bg-gray-900 border-gray-900 text-white") : "bg-white border-gray-200 text-gray-800 hover:border-gray-400"}`}
                 >
                   <div className="flex justify-between items-center mb-6">
                     <h3 className="font-semibold text-base leading-tight mb-1">{palette.name}</h3>
