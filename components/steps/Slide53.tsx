@@ -9,10 +9,10 @@ type LogoMeta = {
   name: string
   sizeBytes: number
   dataURL: string
-  ext: ".pdf" | ".ai" | ".eps" | ".jpg" | ".jpeg" | ".png"
+  ext: ".pdf" | ".ai" | ".eps"
 }
 
-const ACCEPT_EXTS = [".pdf", ".ai", ".eps", ".jpg", ".jpeg", ".png"] as const
+const ACCEPT_EXTS = [".pdf", ".ai", ".eps"] as const
 const ACCEPT_STRING = ACCEPT_EXTS.join(",")
 const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB (safe for localStorage)
 
@@ -71,7 +71,7 @@ export default function Slide53({ updateFormData, formData, onNext, onBack }: St
     
     // Validate file type
     if (!isValidFileType(file)) {
-      setError("Alleen AI, EPS, PDF, JPG en PNG bestanden zijn toegestaan.")
+      setError("Alleen vectorbestanden (AI, EPS, PDF) zijn toegestaan voor professionele drukkwaliteit.")
       return
     }
 
@@ -150,12 +150,12 @@ export default function Slide53({ updateFormData, formData, onNext, onBack }: St
 
           <div className="max-w-[760px] space-y-4">
             <p className="text-gray-700 text-left leading-relaxed">
-              Je logo is het gezicht van jouw merk. Upload hier een hoge kwaliteit versie van je logo 
+              Je logo is het gezicht van jouw merk. Upload hier een vectorbestand van je logo 
               voor professionele resultaten op al jouw producten.
             </p>
             <p className="text-gray-700 text-left leading-relaxed">
-              <span className="font-semibold">Voor de beste drukkwaliteit</span> raden we vectorbestanden aan 
-              (AI, EPS, PDF), maar hoge resolutie afbeeldingen (JPG, PNG) zijn ook geschikt.
+              <span className="font-semibold">Alleen vectorbestanden</span> (AI, EPS, PDF) worden geaccepteerd 
+              om de hoogste drukkwaliteit te garanderen op alle verpakkingsformaten.
             </p>
           </div>
         </div>
@@ -175,7 +175,7 @@ export default function Slide53({ updateFormData, formData, onNext, onBack }: St
             onDragLeave={onDragLeave}
             onClick={onClickPicker}
             role="button"
-            aria-label="Upload je logo (AI, EPS, PDF, JPG, PNG)"
+            aria-label="Upload je logo (AI, EPS, PDF)"
             tabIndex={0}
             onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onClickPicker()}
           >
@@ -270,15 +270,15 @@ export default function Slide53({ updateFormData, formData, onNext, onBack }: St
           <ul className="space-y-2 text-sm text-gray-700">
             <li className="flex items-start">
               <span className="mr-2 mt-0.5">•</span>
-              <span><strong>Vectorbestanden (AI, EPS, PDF)</strong> geven de scherpste resultaten op elke verpakkingsgrootte</span>
+              <span><strong>Vectorbestanden</strong> zijn vereist voor scherpe resultaten op elke verpakkingsgrootte</span>
             </li>
             <li className="flex items-start">
               <span className="mr-2 mt-0.5">•</span>
-              <span><strong>Afbeeldingen (JPG, PNG)</strong> moeten minimaal 300 DPI resolutie hebben voor drukkwaliteit</span>
+              <span>Zorg dat je logo in <strong>CMYK kleurmodus</strong> is voor accurate kleuren bij het drukken</span>
             </li>
             <li className="flex items-start">
               <span className="mr-2 mt-0.5">•</span>
-              <span>Gebruik een <strong>transparante achtergrond</strong> (PNG) als je logo geen rechthoekige vorm heeft</span>
+              <span>Bewaar je logo met een <strong>transparante achtergrond</strong> als het geen rechthoekige vorm heeft</span>
             </li>
             <li className="flex items-start">
               <span className="mr-2 mt-0.5">•</span>

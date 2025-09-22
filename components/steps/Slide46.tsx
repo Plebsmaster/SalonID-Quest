@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
+import { Info } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
 
 export default function Slide46({ formData, updateFormData, onNext, onBack }: StepProps) {
@@ -127,7 +128,9 @@ export default function Slide46({ formData, updateFormData, onNext, onBack }: St
         {/* Information box */}
         <div className="mt-12 bg-gradient-to-r from-gray-50 to-gray-100 p-6 rounded-xl border border-gray-200">
           <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
-            <span className="mr-2">ℹ️</span>
+            <div className="w-8 h-8 bg-black rounded-full flex items-center justify-center mr-3">
+              <Info className="w-5 h-5 text-white" />
+            </div>
             Waarom is dit belangrijk?
           </h3>
           <p className="text-gray-700 text-sm leading-relaxed">
