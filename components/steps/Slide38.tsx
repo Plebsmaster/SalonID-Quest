@@ -109,8 +109,8 @@ export default function Slide38({
           {/* SalonID Choice - Auto-fill 16 claims */}
           <button
             type="button"
-            className={`border-2 rounded-xl p-6 transition-all hover:shadow-lg hover:scale-105 ${
-              localSelected === "SalonID" ? "border-black shadow-lg scale-105" : "border-gray-200 hover:border-gray-300"
+            className={`border-2 rounded-xl p-6 transition-all duration-300 ease-out hover:shadow-xl hover:scale-105 hover:-translate-y-1 ${
+              localSelected === "SalonID" ? "border-black shadow-xl scale-105 -translate-y-1" : "border-gray-200 hover:border-gray-400"
             }`}
             onClick={() => handleOptionSelect("SalonID")}
           >
@@ -128,8 +128,8 @@ export default function Slide38({
           {/* Self Choice - Manual claim selection */}
           <button
             type="button"
-            className={`border-2 rounded-xl p-6 transition-all hover:shadow-lg hover:scale-105 ${
-              localSelected === "self" ? "border-black shadow-lg scale-105" : "border-gray-200 hover:border-gray-300"
+            className={`border-2 rounded-xl p-6 transition-all duration-300 ease-out hover:shadow-xl hover:scale-105 hover:-translate-y-1 ${
+              localSelected === "self" ? "border-black shadow-xl scale-105 -translate-y-1" : "border-gray-200 hover:border-gray-400"
             }`}
             onClick={() => handleOptionSelect("self")}
           >
