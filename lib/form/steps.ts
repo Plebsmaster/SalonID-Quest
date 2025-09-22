@@ -580,7 +580,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide39NoYellowClaims',
     title: 'No Yellow Claims Selectie',
     schema: slide39NoYellowClaimsSchema,
-    componentFile: 'Slide39.tsx',
+    componentFile: 'UnifiedClaimsStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (): string => 'slide40',
@@ -591,7 +591,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide40RepairClaims',
     title: 'Repair Claims Selectie',
     schema: slide40RepairClaimsSchema,
-    componentFile: 'Slide40.tsx',
+    componentFile: 'UnifiedClaimsStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (): string => 'slide41',
@@ -602,7 +602,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide41ColorClaims',
     title: 'Color - Kies de claims',
     schema: slide41ColorClaimsSchema,
-    componentFile: 'Slide41.tsx',
+    componentFile: 'UnifiedClaimsStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (): string => 'slide42',
@@ -613,7 +613,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide42CurlyGirlClaims',
     title: 'Curly Girl - Kies de claims',
     schema: slide42CurlyGirlClaimsSchema,
-    componentFile: 'Slide42.tsx',
+    componentFile: 'UnifiedClaimsStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (): string => 'slide43',
@@ -624,7 +624,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide43MannenClaims',
     title: 'Mannen - Kies de claims',
     schema: slide43MannenClaimsSchema,
-    componentFile: 'Slide43.tsx',
+    componentFile: 'UnifiedClaimsStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (): string => 'slide44',
@@ -635,7 +635,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide44HaarseurumClaims',
     title: 'Haarserum - Kies de claims',
     schema: slide44HaarseurumClaimsSchema,
-    componentFile: 'Slide44.tsx',
+    componentFile: 'UnifiedClaimsStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (): string => 'slide45',
@@ -646,7 +646,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'slide45',
     title: 'Styling - Kies de claims',
     schema: slide45StylingClaimsSchema,
-    componentFile: 'Slide45.tsx',
+    componentFile: 'UnifiedClaimsStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (): string => 'slide46',
