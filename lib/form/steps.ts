@@ -308,23 +308,24 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
       const hasIcon = isElegant ? formData.iconChoice === 'with-icon' : formData.icoonJaNee === 'met-icoon'
       
       if (hasIcon) {
-        return isElegant ? 'icon-selection' : 'slide20'
+        return 'icon-selection-unified'  // Unified icon selection for both styles
       } else {
         return 'slide21'
       }
     },
   }],
   
-  ['icon-selection', {
-    id: 'icon-selection',
-    key: 'iconSelection',
+  // Unified Icon Selection (handles both icon-selection and slide20)
+  ['icon-selection-unified', {
+    id: 'icon-selection-unified',
+    key: 'iconSelectionUnified',
     title: 'Icoon Selectie',
     schema: iconSelectionSchema,
-    componentFile: 'ConsolidatedSlide10.tsx', // Use consolidated version
+    componentFile: 'UnifiedIconSelection.tsx', // Unified component for both styles
     showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
-      // After icon selection, always go to slide21 according to doc
+      // After icon selection, always go to slide21
       return 'slide21'
     },
   }],
@@ -345,25 +346,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
 
   // REMOVED: slide19 - consolidated into icon-choice-unified
 
-  ['slide20', {
-    id: 'slide20',
-    key: 'iconChoice',
-    title: 'Icoon Selectie (Slide 20)',
-    schema: iconChoiceSchema,
-    componentFile: 'ConsolidatedSlide20.tsx', // Use consolidated version
-    showGlobalNext: false, // Auto-continue
-    showGlobalPrev: true,
-    nextStep: (formData: Partial<FormData>): string => {
-      // Check if dynamic navigation was set by migrated component
-      if ((formData as any).__nextSlide) {
-        const next = (formData as any).__nextSlide
-        delete (formData as any).__nextSlide
-        return next
-      }
-      // Legacy navigation
-      return 'slide21'
-    },
-  }],
+  // REMOVED: slide20 - consolidated into icon-selection-unified
 
   ['slide21', {
     id: 'slide21',
