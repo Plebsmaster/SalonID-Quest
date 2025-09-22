@@ -57,6 +57,18 @@ export default function UnifiedClaimsStep({ updateFormData, formData, ...props }
 
   const [selectedClaims, setSelectedClaims] = useState<Record<string, string>>(getInitialSelections)
 
+  // Reset selections when stepKey changes to ensure correct defaults for each slide
+  useEffect(() => {
+    const newSelections: Record<string, string> = {}
+    config.sections.forEach(section => {
+      // Check if formData already has selections for this slide
+      const existingData = (formData as any)[config.formDataKey] as Record<string, string> | undefined
+      // Always default to the first claim if no selection exists
+      newSelections[section.key] = existingData?.[section.key] || formatClaimWithNumber(section.claims[0], 0)
+    })
+    setSelectedClaims(newSelections)
+  }, [stepKey, config]) // Reset when step or config changes
+
   // Smart persistence - ensure defaults are always set on mount
   useEffect(() => {
     // Use any type to access dynamic keys on formData
@@ -87,7 +99,7 @@ export default function UnifiedClaimsStep({ updateFormData, formData, ...props }
     if (needsUpdate) {
       updateFormData(updates)
     }
-  }, [config.formDataKey, stepKey]) // Only re-run when the step changes, not on every formData update
+  }, [stepKey, config]) // Run when step or config changes to set defaults
 
   // Check if all products have selections
   const isComplete = useMemo(() => {

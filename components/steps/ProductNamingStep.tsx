@@ -43,6 +43,17 @@ export default function ProductNamingStep({ stepKey, updateFormData, formData, o
 
   const [selectedChoices, setSelectedChoices] = useState<Selections>(initialSelections)
 
+  // Reset selections when stepKey changes to ensure correct defaults for each slide
+  useEffect(() => {
+    const newSelections: Selections = {}
+    config.sections.forEach(section => {
+      // Get current value from formData or default to first option
+      const currentValue = (formData as any)[section.formField] || section.options[0].value
+      newSelections[section.key] = currentValue
+    })
+    setSelectedChoices(newSelections)
+  }, [stepKey, config]) // Reset when step or config changes
+
   // Persist default selections on mount to ensure they're saved even without user interaction
   useEffect(() => {
     const updates: any = {}
@@ -79,7 +90,7 @@ export default function ProductNamingStep({ stepKey, updateFormData, formData, o
         // localStorage not available, continue silently
       }
     }
-  }, [config.sections, stepKey]) // Only re-run when the step changes, not on every formData update
+  }, [stepKey, config]) // Run when step or config changes to set defaults
 
   // Check if all required products have selections
   const isComplete = useMemo(() => {
