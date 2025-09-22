@@ -90,13 +90,13 @@ const stepComponents: Record<string, LazyStepComponent> = {
   'color-palette': () => import('@/components/steps/Slide8'),
   'slide8': () => import('@/components/steps/Slide8'),
   
-  // Icon Flow (with semantic IDs)
-  'icon-choice': () => import('@/components/steps/Slide9'),
+  // Icon Flow (with semantic IDs) - Using unified components only
+  'icon-choice': () => import('@/components/steps/UnifiedIconChoice'),
   'icon-choice-unified': () => import('@/components/steps/UnifiedIconChoice'),
   'icon-selection-unified': () => import('@/components/steps/UnifiedIconSelection'),
-  'slide9': () => import('@/components/steps/Slide9'),
-  'icon-selection': () => import('@/components/steps/Slide10'),
-  'slide10': () => import('@/components/steps/Slide10'),
+  'slide9': () => import('@/components/steps/UnifiedIconChoice'),
+  'icon-selection': () => import('@/components/steps/UnifiedIconSelection'),
+  'slide10': () => import('@/components/steps/UnifiedIconSelection'),
   
   // Consolidated Steps
   'style-variant': () => import('@/components/steps/reusable/VariantChoiceStep'),
