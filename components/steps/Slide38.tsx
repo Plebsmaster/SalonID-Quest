@@ -263,12 +263,10 @@ export default function Slide38({
                         transform: openSection === line ? 'translateX(0)' : 'translateX(-10px)'
                       }}
                     >
-                      <p className="font-bold text-gray-900">{productType}</p>
-                      <ul className="list-disc pl-5">
-                        <li className="text-gray-700 hover:text-gray-900 transition-colors duration-200">
-                          <span className="underline hover:no-underline transition-all duration-200">{claim}</span>
-                        </li>
-                      </ul>
+                      <div className="space-y-1">
+                        <p className="font-bold text-gray-900">{productType}</p>
+                        <p className="text-gray-700 hover:text-gray-900 transition-colors duration-200 ml-4">{claim}</p>
+                      </div>
                     </div>
                   )
                 })}

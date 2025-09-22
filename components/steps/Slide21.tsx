@@ -65,38 +65,38 @@ type Props = StepProps & {
 
 const productsData: Record<string, Record<string, string>> = {
   "No Yellow lijn": {
-    Shampoo: "1. No Yellow Shampoo",
-    Conditioner: "1. No Yellow Conditioner",
+    Shampoo: "No Yellow Shampoo",
+    Conditioner: "No Yellow Conditioner",
   },
   "Repair lijn": {
-    Shampoo: "1. Repair Shampoo",
-    Conditioner: "1. Repair Conditioner",
-    Mask: "1. Repair Mask",
+    Shampoo: "Repair Shampoo",
+    Conditioner: "Repair Conditioner",
+    Mask: "Repair Mask",
   },
   "Color lijn": {
-    Shampoo: "1. Color Shampoo",
-    Conditioner: "1. Color Conditioner",
-    Mask: "1. Color Mask",
+    Shampoo: "Color Shampoo",
+    Conditioner: "Color Conditioner",
+    Mask: "Color Mask",
   },
   "Curly Girl lijn": {
-    Shampoo: "1. Curly Girl Shampoo",
-    Conditioner: "1. Curly Girl Conditioner",
-    Mask: "1. Curly Girl Mask",
+    Shampoo: "Curly Girl Shampoo",
+    Conditioner: "Curly Girl Conditioner",
+    Mask: "Curly Girl Mask",
   },
   "Mannen lijn": {
-    "Mannen Shampoo": "1. Strong Men Shampoo",
+    "Mannen Shampoo": "Strong Men Shampoo",
   },
   Treatment: {
-    Haarserum: "1. Keratin Haarserum",
+    Haarserum: "Keratin Haarserum",
   },
   Styling: {
-    Haarlak: "1. Strong Hairspray",
-    Mousse: "1. Volume Mousse",
-    Droogshampoo: "1. Dry Shampoo",
-    Gel: "1. Volume Gel",
-    "Clay Paste": "1. Matte Texture Paste",
-    "Fiber Paste": "1. Shaping Fiber",
-    "Cream Paste": "1. Styling Cream",
+    Haarlak: "Strong Hairspray",
+    Mousse: "Volume Mousse",
+    Droogshampoo: "Dry Shampoo",
+    Gel: "Volume Gel",
+    "Clay Paste": "Matte Texture Paste",
+    "Fiber Paste": "Shaping Fiber",
+    "Cream Paste": "Styling Cream",
   },
 }
 
@@ -244,12 +244,10 @@ export default function Slide21({
                       transform: openSection === line ? 'translateX(0)' : 'translateX(-10px)'
                     }}
                   >
-                    <p className="font-bold text-gray-900">{productType}</p>
-                    <ul className="list-disc pl-5">
-                      <li className="text-gray-700 hover:text-gray-900 transition-colors duration-200">
-                        <span className="underline hover:no-underline transition-all duration-200">{productName}</span>
-                      </li>
-                    </ul>
+                    <div className="space-y-1">
+                      <p className="font-bold text-gray-900">{productType}</p>
+                      <p className="text-gray-700 hover:text-gray-900 transition-colors duration-200 ml-4">{productName}</p>
+                    </div>
                   </div>
                 ))}
               </div>

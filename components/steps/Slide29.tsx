@@ -65,38 +65,38 @@ type Props = StepProps & {
 
 const ingredientsData: Record<string, Record<string, string>> = {
   "No Yellow lijn": {
-    Shampoo: "Hyaluronzuur",
-    Conditioner: "Jojoba-olie",
+    Shampoo: "Hyaluronzuur - Houdt vocht vast voor verbeterde hydratatie en veerkrachten minder haarbreuk.",
+    Conditioner: "Jojoba-olie - Voedt het haar intensief, verbetert de elasticiteit en vermindert pluizig.",
   },
   "Repair lijn": {
-    Shampoo: "Gehydrolyseerd Tarweproteïne",
-    Conditioner: "Vitamine E",
-    Mask: "Vitamine B5",
+    Shampoo: "Gehydrolyseerd Tarweproteïne - Versterkt en verbetert de elasticiteit en herstelt het haar.",
+    Conditioner: "Vitamine E - Helpt bij herstellen van schade en verbetert de gezondheid van hoofdhuid en haar.",
+    Mask: "Vitamine B5 - Behoudt vocht in het haar en biedt bescherming tegen haarbreuk voor gezond en sterk haar.",
   },
   "Color lijn": {
-    Shampoo: "Vitamine C",
-    Conditioner: "Arganolie",
-    Mask: "Vitamine E",
+    Shampoo: "Vitamine C - Beschermt het haar tegen UV en houdt de haarkleur levendig en glanzend.",
+    Conditioner: "Arganolie - Diepe hydratatie en voeding, voor betere gezondheid, glans en kleurhoud.",
+    Mask: "Vitamine E - Helpt bij herstellen van schade en verbetert de gezondheid van hoofdhuid en haar.",
   },
   "Curly Girl lijn": {
-    Shampoo: "Hyaluronzuur",
-    Conditioner: "Hyaluronzuur",
-    Mask: "Hyaluronzuur",
+    Shampoo: "Hyaluronzuur - Zorgt voor een intensieve hydratatieboost, waardoor het haar luxueus zacht en soepel aanvoelt.",
+    Conditioner: "Hyaluronzuur - Zorgt voor een intensieve hydratatieboost, waardoor het haar luxueus zacht en soepel aanvoelt.",
+    Mask: "Hyaluronzuur - Zorgt voor een intensieve hydratatieboost, waardoor het haar luxueus zacht en soepel aanvoelt.",
   },
   "Mannen lijn": {
-    "Mannen Shampoo": "Vitamine B5",
+    "Mannen Shampoo": "Vitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
   },
   Treatment: {
-    Haarserum: "Vitamine B5",
+    Haarserum: "Vitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
   },
   Styling: {
-    Haarlak: "UV Filter",
-    Mousse: "Vitamine B5",
-    Droogshampoo: "Arganolie",
-    Gel: "Vitamine B5",
-    "Clay Paste": "Vitamine E",
-    "Fiber Paste": "Vitamine E",
-    "Cream Paste": "Vitamine E",
+    Haarlak: "UV Filter - Biedt essentiële bescherming tegen ultraviolette straling, behoudt haarkleur en textuurintegriteit.",
+    Mousse: "Vitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
+    Droogshampoo: "Arganolie - Een rijke bron van voedende vetzuren, ideaal voor diepe hydratatie en revitalisering van levenloos haar.\nVitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
+    Gel: "Vitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
+    "Clay Paste": "Vitamine E - Helpt bij herstellen van schade en verbetert de gezondheid van hoofdhuid en haar.",
+    "Fiber Paste": "Vitamine E - Helpt bij herstellen van schade en verbetert de gezondheid van hoofdhuid en haar.",
+    "Cream Paste": "Vitamine E - Helpt bij herstellen van schade en verbetert de gezondheid van hoofdhuid en haar.",
   },
 }
 
@@ -244,12 +244,10 @@ export default function Slide29({
                       transform: openSection === line ? 'translateX(0)' : 'translateX(-10px)'
                     }}
                   >
-                    <p className="font-bold text-gray-900">{productType}</p>
-                    <ul className="list-disc pl-5">
-                      <li className="text-gray-700 hover:text-gray-900 transition-colors duration-200">
-                        <span className="underline hover:no-underline transition-all duration-200">{ingredient}</span>
-                      </li>
-                    </ul>
+                    <div className="space-y-1">
+                      <p className="font-bold text-gray-900">{productType}</p>
+                      <p className="text-gray-700 hover:text-gray-900 transition-colors duration-200 ml-4 whitespace-pre-line">{ingredient}</p>
+                    </div>
                   </div>
                 ))}
               </div>
