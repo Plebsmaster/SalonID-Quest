@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
-import { getTypographyClasses } from "@/lib/typography"
+import { Upload, CheckCircle, AlertCircle, Info, FileImage } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
 
 type LogoMeta = {
@@ -143,28 +143,32 @@ export default function Slide53({ updateFormData, formData, onNext, onBack }: St
   return (
     <SlideContainer width="wide">
       <section>
-        <h2 className={getTypographyClasses("title", { alignment: "left" })}>Logo Upload</h2>
+        <div className="mb-8">
+          <h2 className="text-3xl font-bold text-gray-900 text-left mb-6">
+            Upload jouw logo voor de verpakking
+          </h2>
 
-        <div className="max-w-[760px] space-y-4 mb-8">
-          <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-            Upload je logo hier. Voor de beste resultaten met onze druktechnieken accepteren wij 
-            de volgende bestandsformaten: <strong>AI, EPS, PDF</strong> (vectorformaten) en 
-            <strong>JPG, PNG</strong> (hoge resolutie afbeeldingen).
-          </p>
-          <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-            Zorg ervoor dat je logo een hoge kwaliteit heeft en geschikt is voor productie. 
-            Maximale bestandsgrootte is 5MB.
-          </p>
+          <div className="max-w-[760px] space-y-4">
+            <p className="text-gray-700 text-left leading-relaxed">
+              Je logo is het gezicht van jouw merk. Upload hier een hoge kwaliteit versie van je logo 
+              voor professionele resultaten op al jouw producten.
+            </p>
+            <p className="text-gray-700 text-left leading-relaxed">
+              <span className="font-semibold">Voor de beste drukkwaliteit</span> raden we vectorbestanden aan 
+              (AI, EPS, PDF), maar hoge resolutie afbeeldingen (JPG, PNG) zijn ook geschikt.
+            </p>
+          </div>
         </div>
 
-        <div className="max-w-[600px] mb-8">
+        {/* Upload area */}
+        <div className="mb-8">
           <div
-            className={`border-2 border-dashed rounded-xl p-12 text-center cursor-pointer transition-all ${
+            className={`border-3 border-dashed rounded-2xl p-16 text-center cursor-pointer transition-all duration-300 ${
               isDragOver
-                ? "border-black bg-gray-50"
+                ? "border-black bg-gradient-to-r from-gray-50 to-gray-100 scale-105 shadow-xl"
                 : uploadedFile
-                ? "border-green-500 bg-green-50"
-                : "border-gray-300 hover:border-gray-400 hover:bg-gray-50"
+                ? "border-green-500 bg-gradient-to-r from-green-50 to-green-100"
+                : "border-gray-300 hover:border-gray-500 hover:bg-gradient-to-r hover:from-gray-50 hover:to-gray-100 hover:shadow-lg"
             }`}
             onDrop={onDrop}
             onDragOver={onDragOver}
@@ -184,60 +188,103 @@ export default function Slide53({ updateFormData, formData, onNext, onBack }: St
             />
 
             {isUploading ? (
-              <div className="space-y-3">
-                <div className="w-16 h-16 mx-auto bg-blue-100 rounded-full flex items-center justify-center">
-                  <svg className="w-8 h-8 text-blue-600 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                  </svg>
+              <div className="space-y-4">
+                <div className="w-20 h-20 mx-auto bg-black rounded-full flex items-center justify-center animate-pulse">
+                  <Upload className="w-10 h-10 text-white animate-bounce" />
                 </div>
-                <p className="font-semibold text-gray-900">Bestand wordt geüpload...</p>
+                <p className="text-lg font-semibold text-gray-900">Bestand wordt geüpload...</p>
+                <div className="w-48 h-2 bg-gray-200 rounded-full mx-auto overflow-hidden">
+                  <div className="h-full bg-black rounded-full animate-pulse" style={{ width: '70%' }} />
+                </div>
               </div>
             ) : uploadedFile ? (
-              <div className="space-y-3">
-                <div className="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center">
-                  <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
+              <div className="space-y-4">
+                <div className="w-20 h-20 mx-auto bg-green-600 rounded-full flex items-center justify-center">
+                  <CheckCircle className="w-12 h-12 text-white" />
                 </div>
                 <div>
-                  <p className="font-semibold text-gray-900">{uploadedFile.name}</p>
+                  <p className="text-xl font-bold text-gray-900 mb-2">{uploadedFile.name}</p>
                   <p className="text-sm text-gray-600">
-                    {(uploadedFile.sizeBytes / 1024 / 1024).toFixed(2)} MB
+                    Bestandsgrootte: {(uploadedFile.sizeBytes / 1024 / 1024).toFixed(2)} MB
                   </p>
                 </div>
-                <p className="text-sm text-green-600">Logo succesvol geüpload!</p>
+                <div className="flex items-center justify-center space-x-1 text-green-600">
+                  <span className="text-2xl">✓</span>
+                  <p className="font-semibold">Logo succesvol geüpload!</p>
+                </div>
                 <button
                   onClick={(e) => {
                     e.stopPropagation()
                     removeFile()
                   }}
-                  className="text-sm text-red-600 hover:text-red-800 underline"
+                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-semibold"
                 >
                   Verwijder bestand
                 </button>
               </div>
             ) : (
-              <div className="space-y-3">
-                <div className="w-16 h-16 mx-auto bg-gray-100 rounded-full flex items-center justify-center">
-                  <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                  </svg>
+              <div className="space-y-4">
+                <div className="w-20 h-20 mx-auto bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center">
+                  <FileImage className="w-10 h-10 text-gray-600" />
                 </div>
                 <div>
-                  <p className="font-semibold text-gray-900 mb-2">
-                    Klik hier, of sleep je logo hierheen om te uploaden.
+                  <p className="text-xl font-bold text-gray-900 mb-3">
+                    Sleep je logo hierheen
                   </p>
-                  <p className="text-sm text-gray-600">AI, EPS, PDF, JPG, PNG (Max. 5MB)</p>
+                  <p className="text-gray-600 mb-4">of</p>
+                  <button className="px-6 py-3 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors font-semibold">
+                    Kies bestand van je computer
+                  </button>
+                </div>
+                <div className="pt-4 border-t border-gray-200">
+                  <p className="text-sm text-gray-500 font-medium">Ondersteunde formaten:</p>
+                  <div className="flex flex-wrap justify-center gap-2 mt-2">
+                    {ACCEPT_EXTS.map(ext => (
+                      <span key={ext} className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs font-semibold uppercase">
+                        {ext.slice(1)}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="text-xs text-gray-500 mt-2">Maximale bestandsgrootte: 5MB</p>
                 </div>
               </div>
             )}
           </div>
           
           {error && (
-            <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div className="mt-4 p-4 bg-red-50 border-2 border-red-200 rounded-xl flex items-start">
+              <AlertCircle className="w-5 h-5 text-red-600 mt-0.5 mr-3 flex-shrink-0" />
               <p className="text-sm text-red-600">{error}</p>
             </div>
           )}
+        </div>
+
+        {/* Information box */}
+        <div className="bg-gradient-to-r from-gray-50 to-gray-100 p-6 rounded-xl border border-gray-200">
+          <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
+            <div className="w-8 h-8 bg-black rounded-full flex items-center justify-center mr-3">
+              <Info className="w-5 h-5 text-white" />
+            </div>
+            Tips voor het beste resultaat
+          </h3>
+          <ul className="space-y-2 text-sm text-gray-700">
+            <li className="flex items-start">
+              <span className="mr-2 mt-0.5">•</span>
+              <span><strong>Vectorbestanden (AI, EPS, PDF)</strong> geven de scherpste resultaten op elke verpakkingsgrootte</span>
+            </li>
+            <li className="flex items-start">
+              <span className="mr-2 mt-0.5">•</span>
+              <span><strong>Afbeeldingen (JPG, PNG)</strong> moeten minimaal 300 DPI resolutie hebben voor drukkwaliteit</span>
+            </li>
+            <li className="flex items-start">
+              <span className="mr-2 mt-0.5">•</span>
+              <span>Gebruik een <strong>transparante achtergrond</strong> (PNG) als je logo geen rechthoekige vorm heeft</span>
+            </li>
+            <li className="flex items-start">
+              <span className="mr-2 mt-0.5">•</span>
+              <span>Zorg dat alle <strong>fonts zijn omgezet naar outlines</strong> in vectorbestanden</span>
+            </li>
+          </ul>
         </div>
       </section>
     </SlideContainer>
