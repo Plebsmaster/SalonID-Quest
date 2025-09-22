@@ -1,9 +1,10 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback, useRef } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
 import { CheckCircle, Clock, Phone, Package, Send, Info, Mail, ChevronLeft, ChevronRight } from "lucide-react"
+import ReactCanvasConfetti from "react-canvas-confetti"
 import type { StepProps } from "@/lib/form/steps"
 
 const timelineSteps = [
@@ -36,6 +37,47 @@ const timelineSteps = [
 export default function Slide56({ updateFormData }: StepProps) {
   const [currentStep, setCurrentStep] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
+  const refAnimationInstance = useRef<any>(null)
+
+  // Make confetti shot
+  const makeShot = useCallback((particleRatio: number, opts: any) => {
+    refAnimationInstance.current &&
+      refAnimationInstance.current({
+        ...opts,
+        origin: { y: 0.7 },
+        particleCount: Math.floor(200 * particleRatio)
+      })
+  }, [])
+
+  // Fire confetti with multiple shots for a celebration effect
+  const fire = useCallback(() => {
+    makeShot(0.25, {
+      spread: 26,
+      startVelocity: 55
+    })
+
+    makeShot(0.2, {
+      spread: 60
+    })
+
+    makeShot(0.35, {
+      spread: 100,
+      decay: 0.91,
+      scalar: 0.8
+    })
+
+    makeShot(0.1, {
+      spread: 120,
+      startVelocity: 25,
+      decay: 0.92,
+      scalar: 1.2
+    })
+
+    makeShot(0.1, {
+      spread: 120,
+      startVelocity: 45
+    })
+  }, [makeShot])
 
   useEffect(() => {
     const ts = new Date().toISOString()
@@ -51,7 +93,14 @@ export default function Slide56({ updateFormData }: StepProps) {
       localStorage.setItem("salonid:processCompleted", "true")
       localStorage.setItem("salonid:dateISO", ts)
     } catch {}
-  }, [updateFormData])
+
+    // Fire confetti when page loads
+    const timer = setTimeout(() => {
+      fire()
+    }, 500) // Small delay for better effect
+
+    return () => clearTimeout(timer)
+  }, [updateFormData, fire])
 
   // Auto-rotate steps
   useEffect(() => {
@@ -88,6 +137,22 @@ export default function Slide56({ updateFormData }: StepProps) {
 
   return (
     <SlideContainer width="wide">
+      {/* Confetti Canvas */}
+      <ReactCanvasConfetti
+        onInit={({ confetti }) => {
+          refAnimationInstance.current = confetti
+        }}
+        style={{
+          position: "fixed",
+          pointerEvents: "none",
+          width: "100%",
+          height: "100%",
+          top: 0,
+          left: 0,
+          zIndex: 100
+        }}
+      />
+
       <section className="w-full max-w-4xl mx-auto">
         {/* Success Header - Minimal and Corporate */}
         <div className="text-center mb-12">
@@ -244,6 +309,14 @@ export default function Slide56({ updateFormData }: StepProps) {
             <div className="w-2 h-2 rounded-full bg-green-600"></div>
             <span>Je formulier is succesvol verzonden</span>
           </div>
+
+          {/* Celebrate Button - Optional */}
+          <button
+            onClick={fire}
+            className="mt-4 px-4 py-2 text-xs bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors duration-200"
+          >
+            🎉 Celebrate Again
+          </button>
         </div>
 
         {/* Add fade animation styles */}
