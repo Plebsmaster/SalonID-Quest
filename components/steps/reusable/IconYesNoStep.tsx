@@ -1,8 +1,8 @@
 "use client"
 
-import React from "react"
-import { CheckCircle, XCircle } from "lucide-react"
+import React, { useState } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
+import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
 import { useWizard } from "@/lib/form/wizard-context"
 import type { StepProps } from "@/lib/form/steps"
@@ -21,7 +21,22 @@ export default function IconYesNoStep({
 }: IconYesNoStepProps) {
   const { goToStep } = useWizard()
   
+  // Get current selection based on config dbColumn
+  const getCurrentSelection = () => {
+    if (config.dbColumn === 'iconChoice') {
+      const iconChoice = formData.iconChoice
+      return iconChoice === 'with-icon' ? 'yes' : iconChoice === 'without-icon' ? 'no' : null
+    } else if (config.dbColumn === 'Icoon ja/nee') {
+      const icoonJaNee = formData.icoonJaNee
+      return icoonJaNee === 'met-icoon' ? 'yes' : icoonJaNee === 'zonder-icoon' ? 'no' : null
+    }
+    return null
+  }
+  
+  const [selectedChoice, setSelectedChoice] = useState<'yes' | 'no' | null>(getCurrentSelection())
+
   const handleChoice = (choice: 'yes' | 'no') => {
+    setSelectedChoice(choice)
     const option = choice === 'yes' ? config.yesOption : config.noOption
     
     // Update form data with the choice
@@ -43,73 +58,57 @@ export default function IconYesNoStep({
       goToStep(option.nextSlide)
     }, 50) // Small delay to ensure state is committed
   }
-  
+
+  // Prepare carousel items with placeholder images (to be replaced by user)
+  const carouselItems = [
+    {
+      key: "yes",
+      label: config.yesOption.text,
+      imageSrc: "/img/icon-choice/with-icon-placeholder.jpg", // User will add actual image
+      alt: `${config.yesOption.text} option`
+    },
+    {
+      key: "no", 
+      label: config.noOption.text,
+      imageSrc: "/img/icon-choice/without-icon-placeholder.jpg", // User will add actual image
+      alt: `${config.noOption.text} option`
+    }
+  ]
+
   return (
-    <SlideContainer width="standard">
+    <SlideContainer width="wide">
       <section>
-        <div className="text-center mb-12">
-          <h2 className={getTypographyClasses("title", { alignment: "center" })}>
+        <div className="mb-8">
+          <h2 className={getTypographyClasses("title", { alignment: "left" })}>
             {config.title}
           </h2>
-          {config.subtitle && (
-            <p className={getTypographyClasses("subtitle", { alignment: "center" })}>
-              {config.subtitle}
+          <div className="max-w-2xl space-y-4">
+            {config.subtitle && (
+              <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
+                {config.subtitle}
+              </p>
+            )}
+            <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
+              <strong>Met icoon:</strong> Voeg een icoon toe aan je producten voor extra herkenning en visuele impact.
             </p>
-          )}
+            <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
+              <strong>Zonder icoon:</strong> Houd het minimalistisch en laat de tekst voor zich spreken.
+            </p>
+            <p className={getTypographyClasses("cardDescription", { alignment: "left" })}>
+              Klik op <strong>Met icoon</strong> of <strong>Zonder icoon</strong> om je keuze te maken.
+            </p>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          {/* Met icoon option */}
-          <button
-            type="button"
-            className="group relative overflow-hidden rounded-xl border-2 border-gray-200 hover:border-black transition-all duration-300 hover:shadow-lg hover:scale-105 p-8"
-            onClick={() => handleChoice('yes')}
-          >
-            <div className="flex flex-col items-center space-y-4">
-              <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center">
-                <CheckCircle className="w-12 h-12 text-green-600" />
-              </div>
-              
-              <div className="space-y-2 text-center">
-                <h3 className="text-xl font-bold text-gray-900">
-                  {config.yesOption.text}
-                </h3>
-                <p className="text-gray-600">
-                  Voeg een icoon toe aan je producten voor extra herkenning
-                </p>
-              </div>
-            </div>
-            
-            <div className="absolute inset-x-0 bottom-0 h-1 bg-green-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
-          </button>
-
-          {/* Zonder icoon option */}
-          <button
-            type="button"
-            className="group relative overflow-hidden rounded-xl border-2 border-gray-200 hover:border-black transition-all duration-300 hover:shadow-lg hover:scale-105 p-8"
-            onClick={() => handleChoice('no')}
-          >
-            <div className="flex flex-col items-center space-y-4">
-              <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center">
-                <XCircle className="w-12 h-12 text-gray-600" />
-              </div>
-              
-              <div className="space-y-2 text-center">
-                <h3 className="text-xl font-bold text-gray-900">
-                  {config.noOption.text}
-                </h3>
-                <p className="text-gray-600">
-                  Houd het minimalistisch zonder icoon
-                </p>
-              </div>
-            </div>
-            
-            <div className="absolute inset-x-0 bottom-0 h-1 bg-gray-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
-          </button>
-        </div>
+        <ResponsiveCarousel
+          items={carouselItems}
+          selectedItem={selectedChoice}
+          onItemClick={(choice) => handleChoice(choice as 'yes' | 'no')}
+          columns={2}
+        />
         
         {config.description && (
-          <div className="mt-12 max-w-2xl mx-auto">
+          <div className="mt-8 max-w-2xl mx-auto">
             <p className={getTypographyClasses("paragraph", { alignment: "center" })}>
               {config.description}
             </p>
