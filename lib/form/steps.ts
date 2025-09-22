@@ -724,7 +724,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     componentFile: 'Slide52.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
-    nextStep: (): string => 'slide54',
+    nextStep: (): string => 'slide56',
   }],
   
   ['slide54', {
@@ -745,7 +745,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     componentFile: 'Slide53.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
-    nextStep: (): string => 'slide54',
+    nextStep: (): string => 'slide56',
   }],
   
   ['slide55', {
@@ -757,6 +757,16 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (): string => 'slide51',
+  }],
+  
+  ['slide56', {
+    id: 'slide56',
+    key: 'slide56',
+    title: 'Nieuwe Slide',
+    componentFile: 'Slide56.tsx',
+    showGlobalNext: true,
+    showGlobalPrev: true,
+    nextStep: (): string => 'dashboard-login',
   }],
   
   ['dashboard-login', {
