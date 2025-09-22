@@ -62,7 +62,9 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
   const [variationColors, setVariationColors] = useState<ProductColorMap>({})
   const [expandedProduct, setExpandedProduct] = useState<string | null>(null)
   const [colorMode, setColorMode] = useState<ColorMode>("variation")
+  const [isMobile, setIsMobile] = useState(false)
   const pickerRef = useRef<HTMLDivElement | null>(null)
+  const step2Ref = useRef<HTMLDivElement | null>(null)
   
   // === TEMPLATE 3 STATE ===
   const [textColorChoice, setTextColorChoice] = useState<'white' | 'black' | null>(null)
@@ -71,6 +73,17 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
   
   // === TEMPLATE 3 DETECTION ===
   const isTemplate3 = formData.elegantStyle === 'elegant3' || formData.modernStyle === 'modern3'
+  
+  // === MOBILE DETECTION ===
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768) // md breakpoint
+    }
+    
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
   
   // 🚀 PHASE 3: Enhanced Validation & UX State  
   const isStep1Complete = isTemplate3 ? textColorChoice !== null : true
@@ -623,6 +636,16 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       }
     }
     // If no palette selected, just update text choice - no clearing needed
+    
+    // 🚀 NEW: Auto-scroll to step 2 on mobile after text color choice
+    if (isMobile && step2Ref.current) {
+      setTimeout(() => {
+        step2Ref.current?.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'start' 
+        })
+      }, 300) // Small delay for state updates and palette filtering
+    }
     
     // Note: textColorChoice is stored locally for Template 3 flow
     // The actual palette selection will be saved to form data as usual
