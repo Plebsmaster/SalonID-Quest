@@ -585,7 +585,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
         setProductColors({})
         setVariationColors({})
         updateFormData({ 
-          colorPalette: null,
+          colorPalette: undefined,
           productColors: {}
         })
       }
