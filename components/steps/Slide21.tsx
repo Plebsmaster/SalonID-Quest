@@ -15,25 +15,42 @@ type ExpandableSectionProps = {
 }
 
 const ExpandableSection: React.FC<ExpandableSectionProps> = ({ title, children, isOpen, onToggle }) => {
+  const panelId = `section-${title.replace(/\s+/g, '-').toLowerCase()}`
+  
   return (
     <div className="border-b border-gray-200 last:border-b-0">
       <button
         onClick={onToggle}
         type="button"
-        className="w-full px-0 py-3 flex items-center justify-between text-left hover:bg-gray-50 hover:scale-[1.005] transition-all duration-200 ease-out"
+        className="w-full px-0 py-3 flex items-center justify-between text-left hover:bg-gray-50 hover:scale-[1.005] transition-all duration-200 ease-out motion-reduce:hover:scale-100 motion-reduce:transition-none"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
       >
         <span className="font-medium text-gray-900 text-lg">{title}</span>
-        <div className={`transition-transform duration-300 ease-out ${isOpen ? 'rotate-45' : 'rotate-0'}`}>
-          <Plus className="w-5 h-5 text-gray-600" />
+        <div className="relative w-5 h-5">
+          <div className={`absolute inset-0 transition-all duration-300 ease-out motion-reduce:transition-none ${isOpen ? 'opacity-0 rotate-90 scale-75' : 'opacity-100 rotate-0 scale-100'}`}>
+            <Plus className="w-5 h-5 text-gray-600" />
+          </div>
+          <div className={`absolute inset-0 transition-all duration-300 ease-out motion-reduce:transition-none ${isOpen ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 rotate-90 scale-75'}`}>
+            <Minus className="w-5 h-5 text-gray-600" />
+          </div>
         </div>
       </button>
-      <div className={`
-        overflow-hidden transition-all duration-300 ease-out
-        ${isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}
-      `}>
-        <div className="pb-3 transform transition-transform duration-300 ease-out" style={{
-          transform: isOpen ? 'translateY(0)' : 'translateY(-10px)'
-        }}>
+      <div 
+        id={panelId}
+        className={`
+          overflow-hidden transition-all duration-300 ease-out motion-reduce:transition-none
+          ${isOpen ? 'max-h-[600px] opacity-100' : 'max-h-0 opacity-0'}
+        `}
+        aria-hidden={!isOpen}
+        {...(!isOpen && { inert: true })}
+      >
+        <div 
+          className="pb-3 transform transition-transform duration-300 ease-out motion-reduce:transition-none motion-reduce:transform-none" 
+          style={{
+            transform: isOpen ? 'translateY(0)' : 'translateY(-10px)'
+          }}
+        >
           {children}
         </div>
       </div>
