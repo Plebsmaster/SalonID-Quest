@@ -71,9 +71,6 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
   
   // === TEMPLATE 3 DETECTION ===
   const isTemplate3 = formData.elegantStyle === 'elegant3' || formData.modernStyle === 'modern3'
-  
-  // DEBUG: Log Template 3 detection
-  console.log('🔥 SLIDE8 LOADED - Template3:', isTemplate3, 'elegantStyle:', formData.elegantStyle, 'modernStyle:', formData.modernStyle)
 
   // === DATA DEFINITIONS ===
   const whiteTextPalettes = {
@@ -556,8 +553,13 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
   }
 
   const getFilteredPalettes = () => {
-    if (!isTemplate3 || !textColorChoice) {
+    if (!isTemplate3) {
       return allColorPalettes // Show all palettes for regular flow
+    }
+    
+    // For Template 3: Show all palettes initially, then filter after text color choice
+    if (!textColorChoice) {
+      return allColorPalettes // Show all 8 palettes initially for Template 3
     }
     
     // For Template 3, show only 4 palettes based on text color choice
@@ -707,8 +709,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
         )}
         
         {/* === PALETTE SELECTION === */}
-        {(!isTemplate3 || (isTemplate3 && !!textColorChoice)) && (
-          <div className="mb-8">
+        <div className="mb-8">
             <div className="flex items-center gap-2 mb-4">
               <span className="bg-gray-900 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">
                 {isTemplate3 ? '2' : '1'}
@@ -764,7 +765,6 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
             })}
           </div>
         </div>
-        )}
 
         {/* --- STAP 2: PAS PRODUCTEN AAN --- */}
         {selectedPalette && (
