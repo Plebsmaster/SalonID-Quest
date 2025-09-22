@@ -82,11 +82,11 @@ const stepComponents: Record<string, LazyStepComponent> = {
   'modern6-variant': () => import('@/components/steps/reusable/VariantChoiceStep'),
   'slide15': () => import('@/components/steps/reusable/VariantChoiceStep'),
   
-  // Color Configuration Flow (with semantic IDs) - Using consolidated components
-  'color-scheme': () => import('@/components/steps/ConsolidatedSlide6'),
-  'slide6': () => import('@/components/steps/ConsolidatedSlide6'),
-  'final-color': () => import('@/components/steps/ConsolidatedSlide7'),
-  'slide7': () => import('@/components/steps/ConsolidatedSlide7'),
+  // Color Configuration Flow (with semantic IDs) - Using unified color choice component
+  'color-scheme': () => import('@/components/steps/UnifiedColorChoiceStep'),
+  'slide6': () => import('@/components/steps/UnifiedColorChoiceStep'),
+  'final-color': () => import('@/components/steps/UnifiedColorChoiceStep'),
+  'slide7': () => import('@/components/steps/UnifiedColorChoiceStep'),
   'color-palette': () => import('@/components/steps/Slide8'),
   'slide8': () => import('@/components/steps/Slide8'),
   
@@ -111,14 +111,14 @@ const stepComponents: Record<string, LazyStepComponent> = {
   'slide35': () => import('@/components/steps/UnifiedIngredientStep'),
   'slide36': () => import('@/components/steps/UnifiedIngredientStep'),
   
-  // Consolidated Product Naming Steps (using wrapper components that inject stepKey)
-  'slide22': () => import('@/components/steps/ConsolidatedSlide22'),
-  'slide23': () => import('@/components/steps/ConsolidatedSlide23'),
-  'slide24': () => import('@/components/steps/ConsolidatedSlide24'),
-  'slide25': () => import('@/components/steps/ConsolidatedSlide25'),
-  'slide26': () => import('@/components/steps/ConsolidatedSlide26'),
-  'slide27': () => import('@/components/steps/ConsolidatedSlide27'),
-  'slide28': () => import('@/components/steps/ConsolidatedSlide28'),
+  // Product Naming Steps - Using unified product naming component
+  'slide22': () => import('@/components/steps/UnifiedProductNamingStep'),
+  'slide23': () => import('@/components/steps/UnifiedProductNamingStep'),
+  'slide24': () => import('@/components/steps/UnifiedProductNamingStep'),
+  'slide25': () => import('@/components/steps/UnifiedProductNamingStep'),
+  'slide26': () => import('@/components/steps/UnifiedProductNamingStep'),
+  'slide27': () => import('@/components/steps/UnifiedProductNamingStep'),
+  'slide28': () => import('@/components/steps/UnifiedProductNamingStep'),
   
   // New Slides (46-55) - Country Selection, Slogan and QR-Code Flow
   'slide46': () => import('@/components/steps/Slide46'),
