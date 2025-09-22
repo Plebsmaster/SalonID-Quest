@@ -658,7 +658,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     title: 'Land Selectie',
     schema: slide46CountrySelectionSchema,
     componentFile: 'Slide46.tsx',
-    showGlobalNext: false, // Auto-progress after selection
+    showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
     nextStep: (): string => 'slide48',
   }],

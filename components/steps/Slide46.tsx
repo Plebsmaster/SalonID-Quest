@@ -34,10 +34,7 @@ export default function Slide46({ formData, updateFormData, onNext, onBack }: St
       // localStorage not available, continue silently
     }
     
-    // Auto-advance with 500ms delay as required
-    setTimeout(() => {
-      onNext()
-    }, 500)
+    // Remove auto-advance - let user use global continue button
   }
 
   const countryOptions = [
