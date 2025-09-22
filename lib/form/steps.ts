@@ -193,13 +193,11 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     nextStep: (formData: Partial<FormData>): string => {
       // Use route table to determine if variant selection is needed
       if (!formData.elegantStyle) return 'color-scheme'
-      const { requiresVariantSelection, getNextSlideForStyle, applyDefaultValuesForStyle } = require('@/lib/form/style-routing')
+      const { requiresVariantSelection, getNextSlideForStyle } = require('@/lib/form/style-routing')
       
       if (requiresVariantSelection(formData.elegantStyle)) {
         return 'style-variant' // Use consolidated variant selection
       } else {
-        // Apply default values for styles that skip variants
-        // Note: We'll apply these values in the step's onEnter hook since we can't access updateFormData here
         return getNextSlideForStyle(formData) // Direct navigation for templates that skip variants
       }
     },
