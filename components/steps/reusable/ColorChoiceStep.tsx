@@ -24,6 +24,9 @@ export default function ColorChoiceStep({
     formData.modernStyle === 'modern3'
   )
   
+  // DEBUG: Log Template 3 detection in ColorChoiceStep
+  console.log('🟡 COLOR-SCHEME STEP - Template3:', isTemplate3, 'elegantStyle:', formData.elegantStyle, 'modernStyle:', formData.modernStyle)
+  
   // Get options based on template (3 options for Template 3, otherwise filter to 2)
   const getOptionsForTemplate = () => {
     if (isTemplate3) {
@@ -53,6 +56,11 @@ export default function ColorChoiceStep({
     
     // Smart navigation: Dynamic routing based on style and color choice
     const getNextSlide = () => {
+      // TEMPLATE 3 SPECIAL CASE: Always go to color-palette for single-page flow
+      if (isTemplate3) {
+        return 'color-palette'
+      }
+      
       // If user selected 'Kleur' (color), go to color-palette (which uses slide8 for both elegant and modern)
       if (colorChoice === 'Kleur') {
         // CONSOLIDATED: Always route to color-palette - let step registry handle template-specific logic

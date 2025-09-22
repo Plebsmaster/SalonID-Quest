@@ -71,6 +71,9 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
   
   // === TEMPLATE 3 DETECTION ===
   const isTemplate3 = formData.elegantStyle === 'elegant3' || formData.modernStyle === 'modern3'
+  
+  // DEBUG: Log Template 3 detection
+  console.log('🔥 SLIDE8 LOADED - Template3:', isTemplate3, 'elegantStyle:', formData.elegantStyle, 'modernStyle:', formData.modernStyle)
 
   // === DATA DEFINITIONS ===
   const whiteTextPalettes = {
