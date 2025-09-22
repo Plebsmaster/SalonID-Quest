@@ -567,6 +567,38 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
     setExpandedProduct(null)
   }
 
+  // 🚀 RESET TO DEFAULTS FUNCTIONALITY
+  const handleResetToDefaults = () => {
+    if (!selectedPalette) return
+
+    const mappingKey = paletteMapping[selectedPalette as keyof typeof paletteMapping]
+    if (!mappingKey) return
+
+    const isLightPalette = ["classic-light", "vibrant-pop", "natural-soft", "luxe-glow"].includes(selectedPalette)
+    const defaults = isLightPalette
+      ? blackTextDefaults[mappingKey as keyof typeof blackTextDefaults]
+      : whiteTextDefaults[mappingKey as keyof typeof whiteTextDefaults]
+
+    if (defaults) {
+      // Convert to ProductColorMap to ensure type compatibility
+      let resetDefaults: ProductColorMap = { ...defaults }
+      
+      if (colorMode === "uniform") {
+        resetDefaults = syncUniformColors(resetDefaults)
+      }
+
+      // Reset both states to the palette's defaults
+      setProductColors(resetDefaults)
+      setVariationColors({ ...defaults }) // Store the clean, original variation
+
+      updateFormData({
+        productColors: resetDefaults,
+      })
+
+      console.log(`[Reset] Restored default colors for palette: ${selectedPalette}, mode: ${colorMode}`)
+    }
+  }
+
   // === TEMPLATE 3 HANDLERS ===
   const handleTextColorChoice = (choice: 'white' | 'black') => {
     setTextColorChoice(choice)
@@ -858,11 +890,13 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
                         />
                       ))}
                     </div>
-                    <div
-                      className={`py-1 px-3 rounded-full text-sm leading-tight ${isLightPalette ? "bg-gray-100 text-gray-800" : "bg-white text-gray-800"}`}
-                    >
-                      {isLightPalette ? "Zwarte tekst" : "Witte tekst"}
-                    </div>
+                    {isTemplate3 && (
+                      <div
+                        className={`py-1 px-3 rounded-full text-sm leading-tight ${isLightPalette ? "bg-gray-100 text-gray-800" : "bg-white text-gray-800"}`}
+                      >
+                        {isLightPalette ? "Zwarte tekst" : "Witte tekst"}
+                      </div>
+                    )}
                   </div>
                 </div>
               )
@@ -880,18 +914,27 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
                 </span>
                 <h2 className="font-semibold text-base leading-tight mb-1">Pas Producten aan (Optioneel)</h2>
               </div>
-              <div className="flex items-center bg-gray-100 rounded-full p-1 shadow-inner">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center bg-gray-100 rounded-full p-1 shadow-inner">
+                  <button
+                    onClick={() => handleColorModeChange("variation")}
+                    className={`px-4 py-1.5 text-sm leading-tight rounded-full ${colorMode === "variation" ? "bg-white text-black shadow" : "text-gray-500"}`}
+                  >
+                    Variatie
+                  </button>
+                  <button
+                    onClick={() => handleColorModeChange("uniform")}
+                    className={`px-4 py-1.5 text-sm leading-tight rounded-full ${colorMode === "uniform" ? "bg-white text-black shadow" : "text-gray-500"}`}
+                  >
+                    Uniform
+                  </button>
+                </div>
                 <button
-                  onClick={() => handleColorModeChange("variation")}
-                  className={`px-4 py-1.5 text-sm leading-tight rounded-full ${colorMode === "variation" ? "bg-white text-black shadow" : "text-gray-500"}`}
+                  onClick={handleResetToDefaults}
+                  className="px-4 py-1.5 text-sm leading-tight rounded-full bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 hover:border-blue-300 transition-colors"
+                  title="Herstel standaard kleuren voor dit palet"
                 >
-                  Variatie
-                </button>
-                <button
-                  onClick={() => handleColorModeChange("uniform")}
-                  className={`px-4 py-1.5 text-sm leading-tight rounded-full ${colorMode === "uniform" ? "bg-white text-black shadow" : "text-gray-500"}`}
-                >
-                  Uniform
+                  Reset
                 </button>
               </div>
             </div>
