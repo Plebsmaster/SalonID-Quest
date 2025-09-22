@@ -2,8 +2,6 @@
 
 import { useState, useEffect } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
-import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
-import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
 
 export default function Slide46({ formData, updateFormData, onNext, onBack }: StepProps) {
@@ -44,70 +42,100 @@ export default function Slide46({ formData, updateFormData, onNext, onBack }: St
   const countryOptions = [
     {
       key: "NL",
+      flag: "🇳🇱",
       label: "Nederland",
-      imageSrc: "/img/slide19/icon-with.png", // Reusing existing image - can be updated with flag images
-      alt: "Nederland - NL",
+      description: "EU cosmetica regelgeving & NVWA voorschriften"
     },
     {
       key: "DE", 
+      flag: "🇩🇪",
       label: "Duitsland",
-      imageSrc: "/img/slide19/icon-with.png", // Reusing existing image - can be updated with flag images
-      alt: "Duitsland - DE",
+      description: "EU cosmetica regelgeving & BVL voorschriften"
     },
     {
       key: "BE",
+      flag: "🇧🇪",
       label: "België", 
-      imageSrc: "/img/slide19/icon-with.png", // Reusing existing image - can be updated with flag images
-      alt: "België - BE",
+      description: "EU cosmetica regelgeving & FOD voorschriften"
     },
   ]
 
   return (
     <SlideContainer width="wide">
       <section>
-        <h2 className={getTypographyClasses("title", { alignment: "left" })}>
-          In welk land worden de producten verkocht?
-        </h2>
+        <div className="mb-8">
+          <h2 className="text-3xl font-bold text-gray-900 text-left mb-6">
+            Selecteer het verkoopland voor jouw producten
+          </h2>
 
-        <div className="max-w-[760px] space-y-4">
-          <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-            De keuze van het verkoopland is belangrijk voor de juiste naleving van lokale regelgeving 
-            en productvoorschriften. Elk land heeft specifieke eisen voor cosmetische producten.
-          </p>
-          
-          <div className="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400">
-            <h3 className={getTypographyClasses("cardTitle", { alignment: "left" })}>
-              Regels en Voorschriften
-            </h3>
-            <ul className="list-disc list-inside space-y-2 mt-2">
-              <li className={getTypographyClasses("cardDescription", { alignment: "left" })}>
-                <strong>Nederland (NL):</strong> Volgt EU cosmetica regelgeving en Nederlandse NVWA voorschriften
-              </li>
-              <li className={getTypographyClasses("cardDescription", { alignment: "left" })}>
-                <strong>Duitsland (DE):</strong> Volgt EU cosmetica regelgeving en Duitse BVL voorschriften  
-              </li>
-              <li className={getTypographyClasses("cardDescription", { alignment: "left" })}>
-                <strong>België (BE):</strong> Volgt EU cosmetica regelgeving en Belgische FOD voorschriften
-              </li>
-            </ul>
-          </div>
-
-          <div className="mt-6">
-            <h3 className={getTypographyClasses("cardTitle", { alignment: "left" })}>
-              Maak hier je keuze
-            </h3>
-            <p className={getTypographyClasses("cardDescription", { alignment: "left" })}>
-              Klik op het gewenste land om automatisch door te gaan. Standaard selectie: <strong>Nederland</strong>.
+          <div className="max-w-[760px] space-y-4">
+            <p className="text-gray-700 text-left leading-relaxed">
+              Waar ga je jouw producten verkopen? Deze keuze bepaalt welke regelgeving en productvoorschriften 
+              van toepassing zijn. Elk land heeft specifieke eisen voor cosmetische producten.
+            </p>
+            <p className="text-gray-700 text-left leading-relaxed">
+              <span className="font-semibold">Nederland</span> is standaard geselecteerd. 
+              Kies het land waar je primair jouw producten gaat verkopen.
             </p>
           </div>
         </div>
 
-        <ResponsiveCarousel
-          items={countryOptions}
-          selectedItem={selectedCountry}
-          onItemClick={handleCountrySelect}
-          columns={3}
-        />
+        {/* Country selection cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+          {countryOptions.map((country) => (
+            <button
+              key={country.key}
+              type="button"
+              className={`relative border-2 rounded-xl p-6 transition-all duration-300 ease-out hover:shadow-xl hover:scale-105 hover:-translate-y-1 ${
+                selectedCountry === country.key 
+                  ? "border-black shadow-xl scale-105 -translate-y-1" 
+                  : "border-gray-200 hover:border-gray-400"
+              }`}
+              onClick={() => handleCountrySelect(country.key)}
+            >
+              {/* Flag and country name */}
+              <div className="text-center mb-4">
+                <div className="text-5xl mb-3">{country.flag}</div>
+                <h3 className="text-xl font-bold text-gray-900">{country.label}</h3>
+                <p className="text-sm text-gray-500 mt-1">{country.key}</p>
+              </div>
+
+              {/* Country button styling matching other slides */}
+              <div className={`${
+                selectedCountry === country.key ? "bg-black" : "bg-gray-800"
+              } text-white text-center py-3 rounded-lg mb-3 transition-colors`}>
+                <span className="font-semibold">
+                  {selectedCountry === country.key ? "Geselecteerd" : "Selecteer"}
+                </span>
+              </div>
+
+              {/* Regulation description */}
+              <p className="text-xs text-gray-600 text-center leading-relaxed">
+                {country.description}
+              </p>
+
+              {/* Selection indicator */}
+              {selectedCountry === country.key && (
+                <div className="absolute top-4 right-4 z-10 flex items-center justify-center w-8 h-8 bg-white rounded-full shadow-lg pointer-events-none">
+                  <div className="w-4 h-4 bg-gray-900 rounded-full"></div>
+                </div>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {/* Information box */}
+        <div className="mt-12 bg-gradient-to-r from-gray-50 to-gray-100 p-6 rounded-xl border border-gray-200">
+          <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
+            <span className="mr-2">ℹ️</span>
+            Waarom is dit belangrijk?
+          </h3>
+          <p className="text-gray-700 text-sm leading-relaxed">
+            De keuze van het verkoopland zorgt ervoor dat jouw producten voldoen aan alle lokale wet- en regelgeving. 
+            Dit omvat etikettering, ingrediëntenlijsten, veiligheidseisen en registratieverplichtingen. 
+            SalonID zorgt ervoor dat jouw producten volledig compliant zijn voor het gekozen land.
+          </p>
+        </div>
       </section>
     </SlideContainer>
   )

@@ -724,7 +724,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     componentFile: 'Slide52.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
-    nextStep: (): string => 'slide54',
+    nextStep: (): string => 'slide56',
   }],
   
   ['slide54', {
