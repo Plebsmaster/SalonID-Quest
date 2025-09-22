@@ -99,9 +99,15 @@ const stepComponents: Record<string, LazyStepComponent> = {
   // Consolidated Steps
   'style-variant': () => import('@/components/steps/reusable/VariantChoiceStep'),
   
-  // Final Steps (with semantic IDs)
-  'ingredients': () => import('@/components/steps/Slide30'),
-  'slide30': () => import('@/components/steps/Slide30'),
+  // Final Steps (with semantic IDs) - Using consolidated ingredient selection components
+  'ingredients': () => import('@/components/steps/ConsolidatedSlide30'),
+  'slide30': () => import('@/components/steps/ConsolidatedSlide30'),
+  'slide31': () => import('@/components/steps/ConsolidatedSlide31'),
+  'slide32': () => import('@/components/steps/ConsolidatedSlide32'),
+  'slide33': () => import('@/components/steps/ConsolidatedSlide33'),
+  'slide34': () => import('@/components/steps/ConsolidatedSlide34'),
+  'slide35': () => import('@/components/steps/ConsolidatedSlide35'),
+  'slide36': () => import('@/components/steps/ConsolidatedSlide36'),
   
   // Consolidated Product Naming Steps (using wrapper components that inject stepKey)
   'slide22': () => import('@/components/steps/ConsolidatedSlide22'),
