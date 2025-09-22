@@ -98,23 +98,9 @@ export const stepConfigurations: Record<string, StepConfiguration> = {
     }
   },
   
-  'slide19': {
-    type: 'icon-yes-no',
-    id: 'slide19',
-    title: 'Wil je een icoon toevoegen?',
-    subtitle: 'Kies of je een icoon wilt gebruiken voor je producten',
-    dbColumn: 'Icoon ja/nee',
-    yesOption: {
-      text: 'Met icoon',
-      dbValue: 'met-icoon',  // Match existing schema
-      nextSlide: 'slide20'  // slide20 is the correct ID for Modern path
-    },
-    noOption: {
-      text: 'Zonder icoon',
-      dbValue: 'zonder-icoon',  // Match existing schema
-      nextSlide: 'slide21'
-    }
-  },
+  // REMOVED: slide19 - consolidated into icon-choice-unified
+  // Old config kept commented for reference
+  // 'slide19': { ... },
 
   // Icon Grid configurations (context-dependent)
   // Note: icon-selection is the registered step ID for Slide10 in Elegant path
@@ -137,31 +123,9 @@ export const stepConfigurations: Record<string, StepConfiguration> = {
     ]
   },
 
-  'slide20': {
-    type: 'icon-grid',
-    id: 'slide20',
-    title: 'Kies je icoon',
-    subtitle: 'Selecteer een icoon voor de Modern stijl',
-    dbColumn: 'Icoon',
-    nextSlide: 'slide21',
-    icons: [
-      { key: 'icon1', text: 'Icoon 1', dbValue: 'Icoon 1' },
-      { key: 'icon2', text: 'Icoon 2', dbValue: 'Icoon 2' },
-      { key: 'icon3', text: 'Icoon 3', dbValue: 'Icoon 3' },
-      { key: 'icon4', text: 'Icoon 4', dbValue: 'Icoon 4' },
-      { key: 'icon5', text: 'Icoon 5', dbValue: 'Icoon 5' },
-      { key: 'icon6', text: 'Icoon 6', dbValue: 'Icoon 6' },
-      { key: 'icon7', text: 'Icoon 7', dbValue: 'Icoon 7' },
-      { key: 'icon8', text: 'Icoon 8', dbValue: 'Icoon 8' },
-      { key: 'icon9', text: 'Icoon 9', dbValue: 'Icoon 9' },
-      { key: 'icon10', text: 'Icoon 10', dbValue: 'Icoon 10' },
-      { key: 'icon11', text: 'Icoon 11', dbValue: 'Icoon 11' },
-      { key: 'icon12', text: 'Icoon 12', dbValue: 'Icoon 12' },
-      { key: 'icon13', text: 'Icoon 13', dbValue: 'Icoon 13' },
-      { key: 'icon14', text: 'Icoon 14', dbValue: 'Icoon 14' },
-      { key: 'icon15', text: 'Icoon 15', dbValue: 'Icoon 15' }
-    ]
-  },
+  // REMOVED: slide20 - consolidated into icon-selection-unified
+  // Old config kept commented for reference
+  // 'slide20': { ... },
 
   // Color Choice configurations - using step registry IDs
   'color-scheme': {
@@ -220,62 +184,13 @@ export const stepConfigurations: Record<string, StepConfiguration> = {
     ]
   },
 
-  'slide16': {
-    type: 'color-choice',
-    id: 'slide16',
-    title: 'Let op!',
-    subtitle: 'Kleurselectie voor Modern stijl (smart Template 3 detection)',
-    dbColumn: 'kleurZwartWit',
-    contentType: 'warning',
-    nextSlide: 'color-palette',  // Smart navigation: skip slide17 for Template 3
-    options: [
-      {
-        key: 'Zwart',
-        text: 'Zwart',
-        description: 'Kies voor een krachtige en stijlvolle uitstraling met diepzwarte accenten. Perfect voor een moderne en strakke look.',
-        imageSrc: '/img/slide16/black.jpg'
-      },
-      {
-        key: 'Kleur',
-        text: 'Kleur',
-        description: 'Voeg dynamiek toe met een volledig kleurenpalnet dat je ontwerp levendiger en opvallender maakt.',
-        imageSrc: '/img/slide16/color.jpg'
-      }
-    ]
-  },
+  // REMOVED: slide16 - consolidated into color-scheme
+  // Old config kept commented for reference
+  // 'slide16': { ... },
 
-  'slide17': {
-    type: 'color-choice',
-    id: 'slide17',
-    title: 'Kleurselectie',
-    subtitle: 'Maak je finale kleurkeuze voor Modern stijl',
-    dbColumn: 'kleurZwartWit',
-    contentType: 'simple',
-    nextSlide: 'color-palette',
-    options: [
-      {
-        key: 'Zwart',
-        text: 'Zwart',
-        description: 'Kies voor een krachtige en stijlvolle uitstraling met diepzwarte accenten. Perfect voor een moderne en strakke look.',
-        imageSrc: '/img/slide17/black.jpg',
-        alt: 'Black color scheme'
-      },
-      {
-        key: 'Kleur',
-        text: 'Kleur',
-        description: 'Voeg dynamiek toe met een volledig kleurenpalnet dat je ontwerp levendiger en opvallender maakt.',
-        imageSrc: '/img/slide17/color.jpg',
-        alt: 'Color scheme'
-      },
-      {
-        key: 'Wit',
-        text: 'Wit',
-        description: 'Kies voor een frisse en verfijnde uitstraling met zuivere witte tinten. Deze optie straalt eenvoud en rust uit.',
-        imageSrc: '/img/slide17/white.jpg',
-        alt: 'White color scheme'
-      }
-    ]
-  },
+  // REMOVED: slide17 - consolidated into color-scheme
+  // Old config kept commented for reference
+  // 'slide17': { ... },
 
   // Pantone Palette configurations (preserve existing design)
   'slide8': {
@@ -309,36 +224,9 @@ export const stepConfigurations: Record<string, StepConfiguration> = {
     ]
   },
 
-  'slide18': {
-    type: 'pantone-palette',
-    id: 'slide18',
-    title: 'Kies je kleurenpalet',
-    subtitle: 'Selecteer Pantone kleuren voor je producten',
-    styleContext: 'modern',
-    nextSlide: 'slide19',
-    productColumns: [
-      'Kleur no Yellow shampoo',
-      'Kleur Repair shampoo',
-      'Kleur Repair conditioner',
-      'Kleur Color shampoo',
-      'Kleur Color conditioner',
-      'Kleur Haarlak',
-      'Kleur Mousse',
-      'Kleur Droogshampoo',
-      'Kleur No Yellow Conditioner',
-      'Kleur Repair Mask',
-      'Kleur Color Mask',
-      'Kleur Curly Girl Shampoo',
-      'Kleur Curly Girl Conditioner',
-      'Kleur Curly Girl Mask',
-      'Kleur Gel',
-      'Kleur Clay Paste',
-      'Kleur Fiber Paste',
-      'Kleur Cream Paste',
-      'Kleur Mannen Shampoo',
-      'Kleur Haarserum'
-    ]
-  },
+  // REMOVED: slide18 - consolidated into color-palette (slide8)
+  // Old config kept commented for reference
+  // 'slide18': { ... },
 
 }
 

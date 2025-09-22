@@ -13,8 +13,6 @@ import {
   textColorSchema,
   iconSelectionSchema,
   modernStyleSchema,
-  slide19IconSchema,
-  iconChoiceSchema,
   productNamingChoiceSchema,
   slide27HaarserumSchema,
   slide28StylingProductsSchema,
