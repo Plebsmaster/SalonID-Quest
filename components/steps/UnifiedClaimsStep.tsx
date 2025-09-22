@@ -4,7 +4,6 @@ import { useState, useEffect, useMemo } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
 import { claimsConfig } from "@/lib/claims-config"
-import { useWizard } from "@/lib/form/wizard-context"
 import type { StepProps } from "@/lib/form/steps"
 
 /**
@@ -17,16 +16,17 @@ import type { StepProps } from "@/lib/form/steps"
  * The component follows the same pattern as UnifiedIngredientStep and ProductNamingStep,
  * determining the current slide from form data and loading the corresponding configuration.
  */
-export default function UnifiedClaimsStep({ updateFormData, formData }: StepProps) {
-  // Get the current step ID from the wizard context
-  const { currentStepId } = useWizard()
+export default function UnifiedClaimsStep({ updateFormData, formData, ...props }: StepProps & { stepId?: string }) {
+  // Use the stepId prop passed from StepRenderer (which is the displayedStepId)
+  // This ensures content doesn't change until fade animation completes
+  const stepIdFromProps = props.stepId
   
   // Determine which claims slide we're on
   let stepKey = 'slide39' // Default fallback
   
   const claimsSlides = ['slide39', 'slide40', 'slide41', 'slide42', 'slide43', 'slide44', 'slide45']
-  if (claimsSlides.includes(currentStepId)) {
-    stepKey = currentStepId
+  if (stepIdFromProps && claimsSlides.includes(stepIdFromProps)) {
+    stepKey = stepIdFromProps
   }
   
   // Get the configuration for this specific slide

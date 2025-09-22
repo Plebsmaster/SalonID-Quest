@@ -18,11 +18,13 @@ const ColorChoiceStep = dynamic(() => import("./reusable/ColorChoiceStep"), {
  * 
  * This replaces ConsolidatedSlide6 and ConsolidatedSlide7.
  */
-export default function UnifiedColorChoiceStep(props: StepProps) {
-  // Try both slide6 and slide7 aliases to find the configuration
-  // Since both map to color-scheme in the aliases, we'll get the same config
-  const config = getStepConfigWithAlias('slide6') || 
-                 getStepConfigWithAlias('slide7') || 
+export default function UnifiedColorChoiceStep(props: StepProps & { stepId?: string }) {
+  // Use the stepId prop to determine which configuration to load
+  // This ensures content doesn't change until fade animation completes
+  const stepIdToUse = props.stepId || 'slide6'
+  
+  // Try to get the configuration based on the step ID
+  const config = getStepConfigWithAlias(stepIdToUse) || 
                  getStepConfigWithAlias('color-scheme')
   
   // Use ColorChoiceStep with the configuration

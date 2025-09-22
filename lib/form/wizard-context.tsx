@@ -309,6 +309,7 @@ export function StepRenderer() {
           onVerified={handleOtpVerified}
           verifyOtp={verifyOtp}
           sendOtp={sendOtp}
+          stepId={displayedStepId}
         />
       </Suspense>
     </div>

@@ -1,6 +1,5 @@
 "use client"
 
-import { useWizard } from "@/lib/form/wizard-context"
 import type { StepProps } from "@/lib/form/steps"
 import ProductNamingStep from "./ProductNamingStep"
 
@@ -14,9 +13,10 @@ import ProductNamingStep from "./ProductNamingStep"
  * 
  * This eliminates the need for 7 separate ConsolidatedSlide wrapper components.
  */
-export default function UnifiedProductNamingStep(props: StepProps) {
-  // Get the current step ID from the wizard context
-  const { currentStepId } = useWizard()
+export default function UnifiedProductNamingStep(props: StepProps & { stepId?: string }) {
+  // Use the stepId prop passed from StepRenderer (which is the displayedStepId)
+  // This ensures content doesn't change until fade animation completes
+  const stepIdFromProps = props.stepId
   
   // Map the step ID to the appropriate slide key
   // Default to slide22 if no specific mapping found
@@ -24,8 +24,8 @@ export default function UnifiedProductNamingStep(props: StepProps) {
   
   // Check if it's one of the product naming slides
   const productNamingSlides = ['slide22', 'slide23', 'slide24', 'slide25', 'slide26', 'slide27', 'slide28']
-  if (productNamingSlides.includes(currentStepId)) {
-    effectiveStepKey = currentStepId
+  if (stepIdFromProps && productNamingSlides.includes(stepIdFromProps)) {
+    effectiveStepKey = stepIdFromProps
   }
   
   // Pass the stepKey to ProductNamingStep which will use it to load the correct config

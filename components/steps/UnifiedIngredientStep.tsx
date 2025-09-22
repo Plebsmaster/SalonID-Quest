@@ -1,7 +1,6 @@
 "use client"
 
 import dynamic from "next/dynamic"
-import { useWizard } from "@/lib/form/wizard-context"
 import type { StepProps } from "@/lib/form/steps"
 
 // Dynamically import the IngredientSelectionStep component
@@ -19,19 +18,20 @@ const IngredientSelectionStep = dynamic(() => import('./IngredientSelectionStep'
  * 
  * This eliminates the need for 7 separate ConsolidatedSlide wrapper components.
  */
-export default function UnifiedIngredientStep(props: StepProps) {
-  // Get the current step ID from the wizard context
-  const { currentStepId } = useWizard()
+export default function UnifiedIngredientStep(props: StepProps & { stepId?: string }) {
+  // Use the stepId prop passed from StepRenderer (which is the displayedStepId)
+  // This ensures content doesn't change until fade animation completes
+  const stepIdFromProps = props.stepId
   
   // Map the step ID to the appropriate slide key
   // When navigating to 'ingredients', it should be 'slide30'
   // When navigating to 'slide31' through 'slide36', use those directly
   let effectiveStepKey = 'slide30' // Default to slide30
   
-  if (currentStepId === 'ingredients') {
+  if (stepIdFromProps === 'ingredients') {
     effectiveStepKey = 'slide30'
-  } else if (currentStepId.startsWith('slide3') && ['slide31', 'slide32', 'slide33', 'slide34', 'slide35', 'slide36'].includes(currentStepId)) {
-    effectiveStepKey = currentStepId
+  } else if (stepIdFromProps && stepIdFromProps.startsWith('slide3') && ['slide31', 'slide32', 'slide33', 'slide34', 'slide35', 'slide36'].includes(stepIdFromProps)) {
+    effectiveStepKey = stepIdFromProps
   }
   
   // Pass the stepKey to IngredientSelectionStep which will use it to load the correct config
