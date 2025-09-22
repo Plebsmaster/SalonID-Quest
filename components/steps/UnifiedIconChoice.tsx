@@ -1,0 +1,55 @@
+"use client"
+
+import dynamic from "next/dynamic"
+import type { StepProps } from "@/lib/form/steps"
+import type { IconYesNoConfig } from "@/lib/form/step-config"
+
+// Dynamically import the reusable component
+const IconYesNoStep = dynamic(() => import("./reusable/IconYesNoStep"), {
+  ssr: false
+})
+
+export default function UnifiedIconChoice(props: StepProps) {
+  const { formData } = props
+  
+  // Determine configuration based on style context
+  const isElegant = formData.style === 'elegant'
+  
+  // Create the appropriate configuration dynamically
+  const config: IconYesNoConfig = isElegant ? {
+    type: 'icon-yes-no',
+    id: 'icon-choice-unified',
+    title: 'Wil je een icoon toevoegen?',
+    subtitle: 'Kies of je een icoon wilt gebruiken voor je producten',
+    dbColumn: 'iconChoice',  // Elegant field
+    yesOption: {
+      text: 'Met icoon',
+      dbValue: 'with-icon',
+      nextSlide: 'icon-selection'  // Elegant goes to slide10
+    },
+    noOption: {
+      text: 'Zonder icoon',
+      dbValue: 'without-icon',
+      nextSlide: 'slide21'
+    }
+  } : {
+    type: 'icon-yes-no',
+    id: 'icon-choice-unified',
+    title: 'Wil je een icoon toevoegen?',
+    subtitle: 'Kies of je een icoon wilt gebruiken voor je producten',
+    dbColumn: 'Icoon ja/nee',  // Modern field
+    yesOption: {
+      text: 'Met icoon',
+      dbValue: 'met-icoon',
+      nextSlide: 'slide20'  // Modern goes to slide20
+    },
+    noOption: {
+      text: 'Zonder icoon',
+      dbValue: 'zonder-icoon',
+      nextSlide: 'slide21'
+    }
+  }
+  
+  // Use the reusable component with the appropriate configuration
+  return <IconYesNoStep {...props} config={config} />
+}
