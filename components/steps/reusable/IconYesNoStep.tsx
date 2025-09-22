@@ -48,29 +48,27 @@ export default function IconYesNoStep({
       updates.selectedIcon = option.dbValue === 'with-icon'  // Original logic from Slide9
     } else if (config.dbColumn === 'Icoon ja/nee') {
       updates.icoonJaNee = option.dbValue
+      updates.selectedIcon = choice === 'yes'  // Fix: Set selectedIcon for modern branch too
     }
     
     updateFormData(updates as any)
     
-    // Navigate directly to avoid race condition with state updates
-    // Use goToStep to ensure deterministic navigation based on config
-    setTimeout(() => {
-      goToStep(option.nextSlide)
-    }, 50) // Small delay to ensure state is committed
+    // Navigate immediately like Slide2 pattern - no setTimeout needed
+    goToStep(option.nextSlide)
   }
 
-  // Prepare carousel items with placeholder images (to be replaced by user)
+  // Use existing images from slide19 directory 
   const carouselItems = [
     {
       key: "yes",
       label: config.yesOption.text,
-      imageSrc: "/img/icon-choice/with-icon-placeholder.jpg", // User will add actual image
+      imageSrc: "/img/slide19/icon-with.png", // Existing image
       alt: `${config.yesOption.text} option`
     },
     {
       key: "no", 
       label: config.noOption.text,
-      imageSrc: "/img/icon-choice/without-icon-placeholder.jpg", // User will add actual image
+      imageSrc: "/img/slide19/icon-without.png", // Existing image
       alt: `${config.noOption.text} option`
     }
   ]
