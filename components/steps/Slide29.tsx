@@ -15,17 +15,45 @@ type ExpandableSectionProps = {
 }
 
 const ExpandableSection: React.FC<ExpandableSectionProps> = ({ title, children, isOpen, onToggle }) => {
+  const panelId = `section-${title.replace(/\s+/g, '-').toLowerCase()}`
+  
   return (
     <div className="border-b border-gray-200 last:border-b-0">
       <button
         onClick={onToggle}
         type="button"
-        className="w-full px-0 py-3 flex items-center justify-between text-left hover:bg-gray-50 transition-colors"
+        className="w-full px-0 py-3 flex items-center justify-between text-left hover:scale-[1.005] transition-all duration-200 ease-out motion-reduce:hover:scale-100 motion-reduce:transition-none"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
       >
         <span className="font-medium text-gray-900 text-lg">{title}</span>
-        {isOpen ? <Minus className="w-5 h-5 text-gray-600" /> : <Plus className="w-5 h-5 text-gray-600" />}
+        <div className="relative w-5 h-5">
+          <div className={`absolute inset-0 transition-all duration-300 ease-out motion-reduce:transition-none ${isOpen ? 'opacity-0 rotate-90 scale-75' : 'opacity-100 rotate-0 scale-100'}`}>
+            <Plus className="w-5 h-5 text-gray-600" />
+          </div>
+          <div className={`absolute inset-0 transition-all duration-300 ease-out motion-reduce:transition-none ${isOpen ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 rotate-90 scale-75'}`}>
+            <Minus className="w-5 h-5 text-gray-600" />
+          </div>
+        </div>
       </button>
-      {isOpen && <div className="pb-3">{children}</div>}
+      <div 
+        id={panelId}
+        className={`
+          overflow-hidden transition-all duration-300 ease-out motion-reduce:transition-none
+          ${isOpen ? 'max-h-[600px] opacity-100' : 'max-h-0 opacity-0'}
+        `}
+        aria-hidden={!isOpen}
+        {...(!isOpen && { inert: true })}
+      >
+        <div 
+          className="pb-3 transform transition-transform duration-300 ease-out motion-reduce:transition-none motion-reduce:transform-none" 
+          style={{
+            transform: isOpen ? 'translateY(0)' : 'translateY(-10px)'
+          }}
+        >
+          {children}
+        </div>
+      </div>
     </div>
   )
 }
@@ -157,8 +185,8 @@ export default function Slide29({
           {/* SalonID Choice */}
           <button
             type="button"
-            className={`border-2 rounded-xl p-6 transition-all hover:shadow-lg hover:scale-105 ${
-              selected === "salonid" ? "border-black shadow-lg scale-105" : "border-gray-200 hover:border-gray-300"
+            className={`border-2 rounded-xl p-6 transition-all duration-300 ease-out hover:shadow-xl hover:scale-105 hover:-translate-y-1 ${
+              selected === "salonid" ? "border-black shadow-xl scale-105 -translate-y-1" : "border-gray-200 hover:border-gray-400"
             }`}
             onClick={() => handleOptionSelect("salonid")}
           >
@@ -176,8 +204,8 @@ export default function Slide29({
           {/* Self Choice */}
           <button
             type="button"
-            className={`border-2 rounded-xl p-6 transition-all hover:shadow-lg hover:scale-105 ${
-              selected === "self" ? "border-black shadow-lg scale-105" : "border-gray-200 hover:border-gray-300"
+            className={`border-2 rounded-xl p-6 transition-all duration-300 ease-out hover:shadow-xl hover:scale-105 hover:-translate-y-1 ${
+              selected === "self" ? "border-black shadow-xl scale-105 -translate-y-1" : "border-gray-200 hover:border-gray-400"
             }`}
             onClick={() => handleOptionSelect("self")}
           >
@@ -197,12 +225,20 @@ export default function Slide29({
           {productLines.map((line) => (
             <ExpandableSection key={line} title={line} isOpen={openSection === line} onToggle={() => toggleSection(line)}>
               <div className="space-y-3">
-                {Object.entries(ingredientsData[line]).map(([productType, ingredient]) => (
-                  <div key={productType} className="space-y-1">
+                {Object.entries(ingredientsData[line]).map(([productType, ingredient], index) => (
+                  <div 
+                    key={productType} 
+                    className="space-y-1 transform transition-all duration-300 ease-out"
+                    style={{
+                      transitionDelay: `${index * 50}ms`,
+                      opacity: openSection === line ? 1 : 0,
+                      transform: openSection === line ? 'translateX(0)' : 'translateX(-10px)'
+                    }}
+                  >
                     <p className="font-bold text-gray-900">{productType}</p>
                     <ul className="list-disc pl-5">
-                      <li className="text-gray-700">
-                        <span className="underline">{ingredient}</span>
+                      <li className="text-gray-700 hover:text-gray-900 transition-colors duration-200">
+                        <span className="underline hover:no-underline transition-all duration-200">{ingredient}</span>
                       </li>
                     </ul>
                   </div>
