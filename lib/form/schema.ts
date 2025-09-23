@@ -436,6 +436,37 @@ export const FormDataSchema = z.object({
   // QR-Code Website Input (Slide 55)
   qrCode: z.string().default(''),
   
+  // Shopify Registration (Slide 57)
+  shopifyRegistration: z.object({
+    email: z.string().email('Voer een geldig e-mailadres in').default(''),
+    password: z.string().default(''),
+    firstName: z.string().default(''),
+    lastName: z.string().default(''),
+    company: z.string().optional().default(''),
+    address1: z.string().optional().default(''),
+    zip: z.string().optional().default(''),
+    city: z.string().optional().default(''),
+    country: z.string().default('NL'),
+    kvknummertekst: z.string().optional().default(''),
+    tax_id: z.string().optional().default(''),
+    tax_exempt: z.boolean().default(false),
+    acceptsMarketing: z.boolean().default(false),
+  }).optional().default({
+    email: '',
+    password: '',
+    firstName: '',
+    lastName: '',
+    company: '',
+    address1: '',
+    zip: '',
+    city: '',
+    country: 'NL',
+    kvknummertekst: '',
+    tax_id: '',
+    tax_exempt: false,
+    acceptsMarketing: false,
+  }),
+  
   // Process Completion (Slide 56)
   processCompleted: z.boolean().optional().default(false),
   processCompletedAt: z.string().optional().default(''),
@@ -707,6 +738,23 @@ export const getDefaultFormData = (): FormData => {
     
     // QR-Code Website Input (Slide 55)
     qrCode: '',
+    
+    // Shopify Registration (Slide 57)
+    shopifyRegistration: {
+      email: '',
+      password: '',
+      firstName: '',
+      lastName: '',
+      company: '',
+      address1: '',
+      zip: '',
+      city: '',
+      country: 'NL',
+      kvknummertekst: '',
+      tax_id: '',
+      tax_exempt: false,
+      acceptsMarketing: false,
+    },
     
     // Process Completion (Slide 56)
     processCompleted: false,

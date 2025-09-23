@@ -11,13 +11,13 @@ interface RegistrationData {
   password: string
   firstName: string
   lastName: string
-  company?: string
-  address1?: string
-  zip?: string
-  city?: string
+  company: string
+  address1: string
+  zip: string
+  city: string
   country: string
-  kvknummertekst?: string
-  tax_id?: string
+  kvknummertekst: string
+  tax_id: string
   tax_exempt: boolean
   acceptsMarketing: boolean
 }
