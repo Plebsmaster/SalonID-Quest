@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    console.log('[KVK API] Fetching basisprofiel for:', kvkNumber)
+    console.log('[KVK API] Fetching basisprofielen for:', kvkNumber)
 
     const headers = {
       'apikey': KVK_API_KEY,
@@ -113,39 +113,53 @@ export async function POST(request: NextRequest) {
     let data: any = null
 
     try {
-      // Try the correct basisprofiel endpoint with retry logic
-      const url = `${KVK_BASE_URL}/basisprofiel/${kvkNumber}`
-      data = await fetchWithRetry(url, headers)
-      console.log('[KVK API] Successfully fetched data')
-    } catch (error: any) {
-      console.error('[KVK API] Network error:', error.message)
+      // Try primary endpoint first (the working one from before)
+      const primaryUrl = `${KVK_BASE_URL}/basisprofielen/${kvkNumber}`
+      data = await fetchWithRetry(primaryUrl, headers)
+      console.log('[KVK API] Successfully fetched from basisprofielen endpoint')
+    } catch (primaryError: any) {
+      console.log('[KVK API] Primary endpoint failed, trying search endpoint')
       
-      // Return appropriate error messages based on error type
-      if (error.message.includes('timeout') || error.message.includes('ECONNRESET')) {
-        return NextResponse.json(
-          { success: false, error: 'Verbindingsprobleem met KVK API. Probeer het later opnieuw.' },
-          { status: 503 }
-        )
-      } else if (error.message.includes('HTTP 401')) {
-        return NextResponse.json(
-          { success: false, error: 'KVK API authenticatie mislukt' },
-          { status: 401 }
-        )
-      } else if (error.message.includes('HTTP 404')) {
-        return NextResponse.json(
-          { success: false, error: 'Geen bedrijf gevonden met dit KVK-nummer' },
-          { status: 404 }
-        )
-      } else if (error.message.includes('HTTP 429')) {
-        return NextResponse.json(
-          { success: false, error: 'Te veel verzoeken, probeer later opnieuw' },
-          { status: 429 }
-        )
-      } else {
-        return NextResponse.json(
-          { success: false, error: 'Er ging iets mis bij het opzoeken van de KVK gegevens' },
-          { status: 500 }
-        )
+      try {
+        // If primary endpoint fails, try search endpoint (also working before)
+        const searchUrl = `${KVK_BASE_URL}/zoeken?kvkNummer=${kvkNumber}`
+        const searchData = await fetchWithRetry(searchUrl, headers)
+        
+        // Extract first result from search
+        if (searchData.resultaten && searchData.resultaten.length > 0) {
+          data = searchData.resultaten[0]
+          console.log('[KVK API] Successfully fetched from search endpoint')
+        }
+      } catch (searchError: any) {
+        console.error('[KVK API] Both endpoints failed:', searchError.message)
+        
+        // Return appropriate error messages based on error type
+        if (searchError.message.includes('timeout') || searchError.message.includes('ECONNRESET')) {
+          return NextResponse.json(
+            { success: false, error: 'Verbindingsprobleem met KVK API. Probeer het later opnieuw.' },
+            { status: 503 }
+          )
+        } else if (searchError.message.includes('HTTP 401')) {
+          return NextResponse.json(
+            { success: false, error: 'KVK API authenticatie mislukt' },
+            { status: 401 }
+          )
+        } else if (searchError.message.includes('HTTP 404')) {
+          return NextResponse.json(
+            { success: false, error: 'Geen bedrijf gevonden met dit KVK-nummer' },
+            { status: 404 }
+          )
+        } else if (searchError.message.includes('HTTP 429')) {
+          return NextResponse.json(
+            { success: false, error: 'Te veel verzoeken, probeer later opnieuw' },
+            { status: 429 }
+          )
+        } else {
+          return NextResponse.json(
+            { success: false, error: 'Er ging iets mis bij het opzoeken van de KVK gegevens' },
+            { status: 500 }
+          )
+        }
       }
     }
 
@@ -156,69 +170,93 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    console.log('[KVK API] Raw response received (first 500 chars):', JSON.stringify(data, null, 2).substring(0, 500))
+    console.log('[KVK API] Raw response keys:', Object.keys(data))
+    if (data.materieleRegistratie) {
+      console.log('[KVK API] MaterialeRegistratie keys:', Object.keys(data.materieleRegistratie))
+    }
+    if (data._embedded) {
+      console.log('[KVK API] _embedded keys:', Object.keys(data._embedded))
+    }
 
     // Extract company data using correct response structure
     let companyData: KVKCompanyData
 
-    // Extract company name
-    const companyName = data.handelsnaam || data.statutaireNaam || data.eigenaar?.naam || ''
-    
-    // Extract address from materieleRegistratie.adressen array
-    let address = ''
-    let postalCode = ''
-    let city = ''
-    
-    if (data.materieleRegistratie?.adressen && Array.isArray(data.materieleRegistratie.adressen)) {
-      // Look for bezoekadres first, fallback to first address
-      const bezoekAdres = data.materieleRegistratie.adressen.find((addr: any) => addr.type === 'bezoekadres')
-      const addressData = bezoekAdres || data.materieleRegistratie.adressen[0]
+    // Handle different response structures
+    if (data.kvkNummer) {
+      // Primary endpoint response structure - check multiple possible address locations
+      let address = ''
+      let postalCode = ''
+      let city = ''
       
-      if (addressData) {
-        // Build address string
-        const straatnaam = addressData.straatnaam || ''
-        const huisnummer = addressData.huisnummer || ''
-        const huisnummerToevoeging = addressData.huisnummerToevoeging || ''
-        
-        address = `${straatnaam} ${huisnummer}${huisnummerToevoeging}`.trim()
-        postalCode = addressData.postcode || ''
-        city = addressData.plaats || ''
-        
-        console.log('[KVK API] Extracted address data:', { address, postalCode, city })
-      }
-    }
-    
-    // Fallback: try direct properties if materieleRegistratie structure doesn't exist
-    if (!address && !postalCode && !city) {
-      console.log('[KVK API] Using fallback address extraction')
-      
-      // Try alternative structure paths
-      if (data.adressen && Array.isArray(data.adressen)) {
-        const firstAddress = data.adressen[0]
-        if (firstAddress) {
-          const straatnaam = firstAddress.straatnaam || ''
-          const huisnummer = firstAddress.huisnummer || ''
-          const huisnummerToevoeging = firstAddress.huisnummerToevoeging || ''
-          
-          address = `${straatnaam} ${huisnummer}${huisnummerToevoeging}`.trim()
-          postalCode = firstAddress.postcode || ''
-          city = firstAddress.plaats || ''
+      // Try to find address in different possible locations
+      if (data.adressen && Array.isArray(data.adressen) && data.adressen.length > 0) {
+        const addr = data.adressen[0]
+        address = `${addr.straatnaam || ''} ${addr.huisnummer || ''}${addr.huisnummerToevoeging || ''}`.trim()
+        postalCode = addr.postcode || ''
+        city = addr.plaats || ''
+        console.log('[KVK API] Address found in data.adressen:', { address, postalCode, city })
+      } else if (data.materieleRegistratie?.adressen && Array.isArray(data.materieleRegistratie.adressen)) {
+        const addr = data.materieleRegistratie.adressen[0]
+        address = `${addr.straatnaam || ''} ${addr.huisnummer || ''}${addr.huisnummerToevoeging || ''}`.trim()
+        postalCode = addr.postcode || ''
+        city = addr.plaats || ''
+        console.log('[KVK API] Address found in materieleRegistratie.adressen:', { address, postalCode, city })
+      } else if (data.vestigingen && Array.isArray(data.vestigingen) && data.vestigingen.length > 0) {
+        const vestiging = data.vestigingen[0]
+        if (vestiging.adressen && vestiging.adressen.length > 0) {
+          const addr = vestiging.adressen[0]
+          address = `${addr.straatnaam || ''} ${addr.huisnummer || ''}${addr.huisnummerToevoeging || ''}`.trim()
+          postalCode = addr.postcode || ''
+          city = addr.plaats || ''
+          console.log('[KVK API] Address found in vestigingen[0].adressen:', { address, postalCode, city })
         }
+      } else if (data._embedded?.vestigingen && Array.isArray(data._embedded.vestigingen) && data._embedded.vestigingen.length > 0) {
+        const vestiging = data._embedded.vestigingen[0]
+        if (vestiging.adressen && Array.isArray(vestiging.adressen) && vestiging.adressen.length > 0) {
+          const addr = vestiging.adressen[0]
+          address = `${addr.straatnaam || ''} ${addr.huisnummer || ''}${addr.huisnummerToevoeging || ''}`.trim()
+          postalCode = addr.postcode || ''
+          city = addr.plaats || ''
+          console.log('[KVK API] Address found in _embedded.vestigingen[0].adressen:', { address, postalCode, city })
+        }
+      } else if (data._embedded?.hoofdvestiging?.adressen && Array.isArray(data._embedded.hoofdvestiging.adressen)) {
+        const addr = data._embedded.hoofdvestiging.adressen[0]
+        address = `${addr.straatnaam || ''} ${addr.huisnummer || ''}${addr.huisnummerToevoeging || ''}`.trim()
+        postalCode = addr.postcode || ''
+        city = addr.plaats || ''
+        console.log('[KVK API] Address found in _embedded.hoofdvestiging.adressen:', { address, postalCode, city })
       } else {
-        // Final fallback to direct properties
-        address = data.adres || ''
-        postalCode = data.postcode || ''
-        city = data.plaats || data.woonplaats || ''
+        console.log('[KVK API] No address data found in expected locations')
       }
-    }
-
-    companyData = {
-      kvkNumber: kvkNumber,
-      name: companyName,
-      address: address,
-      postalCode: postalCode,
-      city: city,
-      country: 'Nederland'
+      
+      companyData = {
+        kvkNumber: data.kvkNummer,
+        name: data.naam || data.handelsnaam || '',
+        address: address,
+        postalCode: postalCode,
+        city: city,
+        country: 'Nederland'
+      }
+    } else if (data.vestigingsnummer) {
+      // Search endpoint response structure
+      companyData = {
+        kvkNumber: data.kvkNummer || kvkNumber,
+        name: data.handelsnaam || data.naam || '',
+        address: `${data.straatnaam || ''} ${data.huisnummer || ''}`.trim(),
+        postalCode: data.postcode || '',
+        city: data.plaats || '',
+        country: 'Nederland'
+      }
+    } else {
+      // Fallback structure
+      companyData = {
+        kvkNumber: kvkNumber,
+        name: data.naam || data.handelsnaam || '',
+        address: data.adres || '',
+        postalCode: data.postcode || '',
+        city: data.plaats || data.woonplaats || '',
+        country: 'Nederland'
+      }
     }
 
     console.log('[KVK API] Successfully found company:', companyData.name)
