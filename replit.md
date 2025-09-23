@@ -60,6 +60,17 @@ The application uses several database tables (SQL scripts available in `/scripts
 - **Start**: `npm start -p $PORT -H 0.0.0.0` (Cloud-compatible)
 
 ## Recent Changes (September 23, 2025)
+- **COMPLETED: Restructured Slide Flow - Slide56 as Final Checkpoint Before Email**
+  - Slide56 is now always the last slide before the email screen
+  - Registration (Slide57/58) now happens BEFORE reaching Slide56
+  - Updated navigation logic: questionnaire tail steps (Slide52/53) route to registration if needed
+  - New user flow: Questionnaire → Slide57/58 (registration) → Slide56 (success) → Email
+  - Existing Shopify customer flow: Questionnaire → Slide56 (success) → Email  
+  - Added guards to Slide56: can only enter if user is Shopify customer OR has completed registration
+  - Fixed all direct email fallbacks to ensure Slide56 is never bypassed
+  - Debug navigation now shows slides in correct sequential order using computeSequentialFlow()
+
+## Recent Changes (September 23, 2025)
 - **COMPLETED: Enhanced Registration Flow with Global Navigation Integration**
   - Fixed duplicate API submission issue causing 422 "email already taken" errors
   - Removed embedded navigation from Slide57, now using global navigation system

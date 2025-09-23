@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { useWizard } from '@/lib/form/wizard-context'
-import { getAllSteps } from '@/lib/form/steps'
+import { getAllSteps, computeSequentialFlow } from '@/lib/form/steps'
 import { ChevronDown, ChevronUp, Bug, Database, CheckCircle, XCircle, Loader } from 'lucide-react'
 import { debugSubmitToDatabase, validateFormDataForSubmission } from '@/lib/debug/database-submission'
 
@@ -22,9 +22,13 @@ export function DebugNavigation() {
     return null
   }
   
-  // Get all slide steps (exclude registration steps)
+  // Get the sequential flow of steps based on current form data
+  // This shows the actual path the user would take
+  const sequentialSteps = computeSequentialFlow(formData)
+  
+  // For display purposes, filter to show slide steps
   const registrationSteps = ['email', 'name-phone', 'otp-verification', 'dashboard-login']
-  const slideSteps = getAllSteps().filter(step => !registrationSteps.includes(step.id))
+  const slideSteps = sequentialSteps.filter(step => !registrationSteps.includes(step.id))
   
   // Handle debug database submission
   const handleDebugSubmission = React.useCallback(async () => {

@@ -553,7 +553,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
       } else if (formData.metZonderClaim === 'zonder-claim') {
         return 'slide46'
       }
-      return 'email' // Default fallback
+      return 'slide46' // Default fallback to continue questionnaire
     },
   }],
   
@@ -572,7 +572,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
       } else if (formData.claimChoice === 'self') {
         return 'slide39'
       }
-      return 'email' // Default fallback
+      return 'slide46' // Default fallback to continue questionnaire
     },
   }],
   
@@ -674,7 +674,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     nextStep: (formData: Partial<FormData>): string => {
       // Direct navigation - no database storage needed
       // Navigation logic handled in component via goToStep()
-      return 'email' // Fallback (should not be reached)
+      return 'slide50' // Fallback to continue questionnaire
     },
   }],
   
@@ -727,7 +727,10 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     componentFile: 'Slide52.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
-    nextStep: (): string => 'slide56',
+    nextStep: (formData: Partial<FormData>): string => {
+      // Check if registration is needed before going to success screen
+      return shouldRegister(formData) ? 'slide57' : 'slide56'
+    },
   }],
   
   ['slide53', {
@@ -738,7 +741,10 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     componentFile: 'Slide53.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
-    nextStep: (): string => 'slide56',
+    nextStep: (formData: Partial<FormData>): string => {
+      // Check if registration is needed before going to success screen
+      return shouldRegister(formData) ? 'slide57' : 'slide56'
+    },
   }],
   
   ['slide55', {
@@ -759,14 +765,13 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     componentFile: 'Slide56.tsx',
     showGlobalNext: true,
     showGlobalPrev: true,
-    nextStep: (formData: Partial<FormData>): string => {
-      // If user is already a Shopify customer, skip registration and redirect to email
-      if (formData.isShopifyCustomer) {
-        return 'email'
-      }
-      // Otherwise, proceed to registration
-      return 'slide57'
+    guards: {
+      // Can only enter slide56 if user is a Shopify customer OR has completed registration
+      canEnter: (formData: Partial<FormData>) => {
+        return formData.isShopifyCustomer === true || formData.shopifyRegistrationComplete === true
+      },
     },
+    nextStep: (): string => 'email', // Slide56 always leads to email screen
   }],
   
   ['slide57', {
@@ -777,6 +782,11 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     componentFile: 'Slide57.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
+    guards: {
+      // Only enter registration if user needs it
+      canEnter: (formData: Partial<FormData>) => shouldRegister(formData),
+    },
+    skipIf: (formData: Partial<FormData>) => !shouldRegister(formData), // Skip if already registered
     nextStep: (): string => 'slide58',
   }],
   
@@ -787,12 +797,24 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     componentFile: 'Slide58.tsx',
     showGlobalNext: false, // Auto-advance after success
     showGlobalPrev: true,
-    nextStep: (): string => 'email', // After registration, redirect back to email
+    guards: {
+      // Can only enter if registration data exists
+      canEnter: (formData: Partial<FormData>) => !!formData.shopifyRegistration,
+    },
+    nextStep: (): string => 'slide56', // After registration, go to success screen
   }],
   
 ])
 
 // ===== Helper Functions =====
+
+/**
+ * Determine if user needs registration
+ */
+function shouldRegister(formData: Partial<FormData>): boolean {
+  // User needs registration if they're not a Shopify customer AND haven't completed registration
+  return !formData.isShopifyCustomer && !formData.shopifyRegistrationComplete
+}
 
 /**
  * Get step definition by ID
@@ -806,6 +828,55 @@ export function getStep(stepId: string): StepDefinition | undefined {
  */
 export function getAllSteps(): StepDefinition[] {
   return Array.from(stepRegistry.values())
+}
+
+/**
+ * Compute the sequential flow of steps based on current form data
+ * This shows the actual path a user would take through the wizard
+ */
+export function computeSequentialFlow(formData: Partial<FormData>): StepDefinition[] {
+  const flow: StepDefinition[] = []
+  const visited = new Set<string>()
+  
+  // Start with the first step (email or welcome depending on the flow)
+  let currentStepId = 'email' // Starting point
+  
+  // Define the logical order for the questionnaire
+  const questionnaireOrder = [
+    'email', 'name-phone', 'otp-verification', 'welcome', 'style-selection',
+    'elegant-styles', 'modern-styles', 'slide3', 'slide4', 'slide5',
+    'slide6', 'slide7', 'slide8', 'slide9', 'slide10',
+    'slide11', 'slide12', 'slide13', 'slide14', 'slide15',
+    'slide16', 'slide17', 'slide18', 'slide19', 'slide20',
+    'slide21', 'slide22', 'slide23', 'slide24', 'slide25',
+    'slide26', 'slide27', 'slide28', 'slide29', 'ingredients',
+    'slide30', 'slide31', 'slide32', 'slide33', 'slide34',
+    'slide35', 'slide36', 'slide37', 'slide38', 'slide39',
+    'slide40', 'slide41', 'slide42', 'slide43', 'slide44',
+    'slide45', 'slide46', 'slide47', 'slide48', 'slide49',
+    'slide50', 'slide51', 'slide52', 'slide53', 'slide55',
+    'slide57', 'slide58', 'slide56' // Registration before success
+  ]
+  
+  // Add steps in order, respecting guards and skip conditions
+  for (const stepId of questionnaireOrder) {
+    const step = getStep(stepId)
+    if (!step) continue
+    
+    // Check if step should be skipped
+    if (shouldSkipStep(stepId, formData)) {
+      continue
+    }
+    
+    // Check if step can be entered
+    if (!canEnterStep(stepId, formData)) {
+      continue
+    }
+    
+    flow.push(step)
+  }
+  
+  return flow
 }
 
 /**
