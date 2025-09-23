@@ -1,0 +1,271 @@
+Required Implementation
+1. Understand Current Structure
+
+We have a questionnaire system with slides
+This registration will be slide 57
+It needs to integrate with the existing slide navigation system
+The form submission happens on the next slide (slide 58)
+
+2. Backend API Service
+Create a new file services/customerFieldsService.js that handles:
+
+Creating customers in Shopify using their Admin API
+Updating CustomerFields with custom data (kvknummertekst and tax_id)
+Validation for all required fields
+
+Required fields to collect:
+
+Basic: email, password, firstName, lastName
+Address: company, address1, zip, city, country (default: NL)
+Custom (conditional based on country):
+
+kvknummertekst (KVK number - 8 digits) - ONLY show when country is NL (Netherlands)
+tax_id (VAT number) - ONLY show when country is NOT NL
+
+
+Tax Settings: tax_exempt (checkbox) - "Enable tax exemption"
+Optional: acceptsMarketing (checkbox)
+
+3. API Endpoint
+Add a new POST endpoint /api/customers to the existing Express server that:
+
+Validates the input data
+Creates customer in Shopify first
+Updates CustomerFields with custom fields
+Returns success/error response
+
+4. Slide 57 Implementation
+Create or modify slide 57 to be the registration form:
+javascript// Add to your slides configuration
+{
+  id: 57,
+  type: 'registration',
+  title: 'Create Your Account',
+  content: {
+    sections: [
+      {
+        title: 'Account Information',
+        fields: ['email', 'password']
+      },
+      {
+        title: 'Personal Information', 
+        fields: ['firstName', 'lastName']
+      },
+      {
+        title: 'Address Information',
+        fields: ['company', 'address1', 'zip', 'city', 'country']
+      },
+      {
+        title: 'Tax Information',
+        fields: ['kvknummertekst', 'tax_id', 'tax_exempt'],
+        conditional: true // Fields shown based on country selection
+      },
+      {
+        title: 'Marketing Preferences',
+        fields: ['acceptsMarketing']
+      }
+    ]
+  },
+  validation: true,
+  nextSlide: 58
+}
+5. Form Component for Slide 57
+Create a registration form component that:
+
+Fits within your existing slide framework
+Stores form data in the questionnaire state
+Validates fields according to requirements
+Shows inline validation errors
+Dynamically shows/hides tax fields based on country selection:
+
+If country === 'NL': Show kvknummertekst field, hide tax_id
+If country !== 'NL': Hide kvknummertekst field, show tax_id
+Always show tax_exempt checkbox regardless of country
+
+
+Allows navigation to next slide only when valid
+
+Example field visibility logic:
+javascript// In your form component
+const [selectedCountry, setSelectedCountry] = useState('NL');
+
+const handleCountryChange = (e) => {
+  const country = e.target.value;
+  setSelectedCountry(country);
+  
+  // Clear the field that's being hidden
+  if (country === 'NL') {
+    updateFormData('tax_id', '');
+  } else {
+    updateFormData('kvknummertekst', '');
+  }
+};
+
+// In render:
+{selectedCountry === 'NL' ? (
+  <div className="form-group">
+    <label>KVK Number</label>
+    <input 
+      type="text" 
+      name="kvknummertekst"
+      placeholder="12345678"
+      maxLength="8"
+      pattern="[0-9]{8}"
+    />
+    <small>Dutch Chamber of Commerce number (8 digits)</small>
+  </div>
+) : (
+  <div className="form-group">
+    <label>VAT/Tax ID</label>
+    <input 
+      type="text" 
+      name="tax_id"
+      placeholder="e.g., BE0123456789"
+    />
+    <small>Your country's VAT or Tax ID number</small>
+  </div>
+)}
+
+{/* Tax exempt checkbox - always visible */}
+<div className="form-group">
+  <label>
+    <input 
+      type="checkbox" 
+      name="tax_exempt"
+      onChange={(e) => updateFormData('tax_exempt', e.target.checked)}
+    />
+    Enable tax exemption
+  </label>
+  <small>Check this if you have tax-exempt status</small>
+</div>
+6. Slide 58 - Submission Handler
+On slide 58 (or wherever form submission happens):
+
+Retrieve form data from questionnaire state
+Call /api/customers endpoint
+Show loading state during submission
+Handle success/error responses
+On success, show confirmation and continue flow
+
+7. Integration Logic
+The flow should be:
+
+User reaches slide 57 in questionnaire
+User fills registration form fields
+Form data is stored in questionnaire state
+User proceeds to next slide
+On submission slide, data is sent to backend
+Backend creates customer in Shopify
+Backend updates CustomerFields
+Success confirmation shown
+
+8. Code Implementation Details
+State Management Integration:
+javascript// Add to questionnaire state
+questionnaireState = {
+  // ... existing state
+  slide57: {
+    email: '',
+    password: '',
+    firstName: '',
+    lastName: '',
+    company: '',
+    address1: '',
+    zip: '',
+    city: '',
+    country: 'NL',
+    kvknummertekst: '', // Only filled if country is NL
+    tax_id: '',         // Only filled if country is NOT NL
+    tax_exempt: false,  // Tax exemption checkbox
+    acceptsMarketing: false
+  }
+}
+Shopify Customer Creation Payload:
+javascript{
+  customer: {
+    email: data.email,
+    password: data.password,
+    first_name: data.firstName,
+    last_name: data.lastName,
+    verified_email: false,
+    send_email_welcome: true,
+    tax_exempt: data.tax_exempt, // Add tax exempt status
+    addresses: [{
+      company: data.company,
+      address1: data.address1,
+      zip: data.zip,
+      city: data.city,
+      country: data.country || 'NL',
+      first_name: data.firstName,
+      last_name: data.lastName,
+      default: true
+    }],
+    accepts_marketing: data.acceptsMarketing,
+    tags: 'registered-via-api,salon-id,questionnaire'
+  }
+}
+CustomerFields Update Payload:
+javascript// Only include the field that's relevant for the country
+const customFields = {};
+
+if (data.country === 'NL' && data.kvknummertekst) {
+  customFields.kvknummertekst = data.kvknummertekst;
+} else if (data.country !== 'NL' && data.tax_id) {
+  customFields.tax_id = data.tax_id;
+}
+
+const payload = {
+  customer_id: shopifyCustomerId,
+  fields: customFields
+};
+
+### 9. API Details
+
+**Shopify API:**
+- Endpoint: `https://nino-6238.myshopify.com/admin/api/2024-01/customers.json`
+- Method: POST
+- Header: `X-Shopify-Access-Token: {SHOPIFY_ACCESS_TOKEN}`
+
+**CustomerFields API:**
+- Endpoint: `https://api.customerfields.com/v2/customers/{customerId}`
+- Method: PUT
+- Header: `Authorization: Bearer {CUSTOMERFIELDS_API_TOKEN}`
+
+### 10. Validation Rules
+- Email: Required, valid email format
+- Password: Required, minimum 5 characters  
+- First/Last name: Required
+- KVK number: Only shown/required for NL, must be exactly 8 digits if provided
+- Tax ID: Only shown for non-NL countries, optional
+- Tax exempt: Optional checkbox
+- Other fields: Optional
+
+### 11. UI Integration Requirements
+- Match existing slide design and styling
+- Use existing form component patterns
+- Include progress indication if applicable
+- Maintain navigation flow (back/next buttons)
+- Show field-specific validation inline
+- **Dynamically update tax fields when country changes**
+- Prevent proceeding if required fields invalid
+- Clear hidden field values when country changes
+
+### 12. Error Handling
+- Show field-specific validation errors
+- Handle Shopify API errors (duplicate email, etc.)
+- Handle CustomerFields API errors
+- Allow retry on failure
+- Don't lose form data on error
+
+### 13. Success Flow
+- After successful registration, store customer ID
+- Allow continuation of questionnaire
+- Consider auto-login if applicable
+- Show success message on confirmation slide
+
+## Important Notes
+- This is NOT a standalone page, it's slide 57 in the questionnaire
+- Must integrate with existing slide navigation system
+- Form data should persist in questionnaire state
+- Submission happens on a subsequent slide, not on slide 57
+- Maintain consistency with other slides' design
