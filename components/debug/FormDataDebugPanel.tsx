@@ -30,22 +30,22 @@ const VARIABLE_LOCATIONS: Record<string, any> = {
   'email': { 
     slide: 'EmailStep', 
     file: 'components/steps/EmailStep.tsx',
-    configFile: 'lib/form/schemas.ts',
+    configFile: 'lib/form/schema.ts',
     configPath: 'emailStepSchema',
     description: 'User email input' 
   },
   'firstName': { 
     slide: 'NamePhoneStep', 
     file: 'components/steps/NamePhoneStep.tsx',
-    configFile: 'lib/form/schemas.ts',
-    configPath: 'namePhoneStepSchema.firstName',
+    configFile: 'lib/form/schema.ts',
+    configPath: 'namePhoneSchema.firstName',
     description: 'First name' 
   },
   'lastName': { 
     slide: 'NamePhoneStep', 
     file: 'components/steps/NamePhoneStep.tsx',
-    configFile: 'lib/form/schemas.ts',
-    configPath: 'namePhoneStepSchema.lastName',
+    configFile: 'lib/form/schema.ts',
+    configPath: 'namePhoneSchema.lastName',
     description: 'Last name' 
   },
   'phone': { 
@@ -60,29 +60,29 @@ const VARIABLE_LOCATIONS: Record<string, any> = {
   'style': { 
     slide: 'Slide3', 
     file: 'components/steps/Slide3.tsx',
-    configFile: 'lib/form/schemas.ts',
-    configPath: 'slide3Schema',
+    configFile: 'lib/form/schema.ts',
+    configPath: 'styleSelectionSchema',
     description: 'Main style: elegant/modern' 
   },
   'elegantStyle': { 
     slide: 'Slide4', 
     file: 'components/steps/Slide4.tsx',
-    configFile: 'components/steps/Slide4.tsx',
-    configPath: 'elegantStyles array',
+    configFile: 'lib/slide-content-config.ts',
+    configPath: 'SLIDE_CONFIGS.slide4.options',
     description: 'Elegant variant selection' 
   },
   'modernStyle': { 
     slide: 'Slide5', 
     file: 'components/steps/Slide5.tsx',
-    configFile: 'components/steps/Slide5.tsx',
-    configPath: 'modernStyles array',
+    configFile: 'lib/slide-content-config.ts',
+    configPath: 'SLIDE_CONFIGS.slide5.options',
     description: 'Modern variant selection' 
   },
   'styleVariant': { 
     slide: 'Slide11-15', 
     file: 'components/steps/Slide11-15.tsx',
-    configFile: 'components/steps/Slide11-15.tsx',
-    configPath: 'variants object',
+    configFile: 'lib/form/style-routing.ts',
+    configPath: 'STYLE_ROUTES[style].variants',
     description: 'Style variant number' 
   },
   
@@ -90,21 +90,21 @@ const VARIABLE_LOCATIONS: Record<string, any> = {
   'colorScheme': { 
     slide: 'Slide6', 
     file: 'components/steps/Slide6.tsx',
-    configFile: 'lib/form/schemas.ts',
-    configPath: 'slide6ColorSchemeSchema',
+    configFile: 'lib/form/schema.ts',
+    configPath: 'colorSchemeSchema',
     description: 'Kleur/Zwart-Wit choice' 
   },
   'colorPalette': { 
     slide: 'Slide7-8', 
     file: 'components/steps/Slide7-8.tsx',
-    configFile: 'lib/colors/palettes.ts',
-    configPath: 'PANTONE_PALETTES',
+    configFile: 'lib/slide-content-config.ts',
+    configPath: 'SLIDE_CONFIGS.slide7/slide8.palettes',
     description: 'Color palette selection' 
   },
   'productColors': { 
     slide: 'Slide7-8', 
     file: 'components/steps/Slide7.tsx',
-    configFile: 'lib/colors/palettes.ts',
+    configFile: 'lib/slide-content-config.ts',
     configPath: 'productColorAssignments',
     description: 'Individual product colors' 
   },
@@ -113,15 +113,15 @@ const VARIABLE_LOCATIONS: Record<string, any> = {
   'iconChoice': { 
     slide: 'Slide9', 
     file: 'components/steps/Slide9.tsx',
-    configFile: 'lib/form/schemas.ts',
-    configPath: 'slide9IconChoiceSchema',
+    configFile: 'lib/form/step-config.ts',
+    configPath: 'stepConfigurations["icon-choice"]',
     description: 'With/without icon' 
   },
   'icoon': { 
     slide: 'Slide10', 
     file: 'components/steps/Slide10.tsx',
-    configFile: 'components/steps/Slide10.tsx',
-    configPath: 'iconList array',
+    configFile: 'lib/form/step-config.ts',
+    configPath: 'stepConfigurations["icon-selection"].icons',
     description: 'Specific icon selection' 
   },
   
@@ -129,36 +129,36 @@ const VARIABLE_LOCATIONS: Record<string, any> = {
   'productNamingChoice': { 
     slide: 'Slide21', 
     file: 'components/steps/Slide21.tsx',
-    configFile: 'lib/form/schemas.ts',
-    configPath: 'slide21ProductNamingSchema',
+    configFile: 'lib/slide-content-config.ts',
+    configPath: 'SLIDE_CONFIGS.slide21',
     description: 'SalonID/Zelf choice' 
   },
   'naamNoYellowShampoo': { 
     slide: 'Slide22', 
     file: 'components/steps/Slide22.tsx',
-    configFile: 'lib/product-data/product-names.ts',
-    configPath: 'PRESET_PRODUCT_NAMES.noYellowShampoo',
+    configFile: 'lib/form/product-naming-config.ts',
+    configPath: 'PRODUCT_NAMING_CONFIG.slide22.sections[0]',
     description: 'No Yellow Shampoo name' 
   },
   'naamNoYellowConditioner': { 
-    slide: 'Slide23', 
-    file: 'components/steps/Slide23.tsx',
-    configFile: 'lib/product-data/product-names.ts',
-    configPath: 'PRESET_PRODUCT_NAMES.noYellowConditioner',
+    slide: 'Slide22', 
+    file: 'components/steps/Slide22.tsx',
+    configFile: 'lib/form/product-naming-config.ts',
+    configPath: 'PRODUCT_NAMING_CONFIG.slide22.sections[1]',
     description: 'No Yellow Conditioner name' 
   },
   'naamRepairShampoo': { 
-    slide: 'Slide24', 
-    file: 'components/steps/Slide24.tsx',
-    configFile: 'lib/product-data/product-names.ts',
-    configPath: 'PRESET_PRODUCT_NAMES.repairShampoo',
+    slide: 'Slide23', 
+    file: 'components/steps/Slide23.tsx',
+    configFile: 'lib/form/product-naming-config.ts',
+    configPath: 'PRODUCT_NAMING_CONFIG.slide23.sections[0]',
     description: 'Repair Shampoo name' 
   },
   'naamRepairConditioner': { 
-    slide: 'Slide25', 
-    file: 'components/steps/Slide25.tsx',
-    configFile: 'lib/product-data/product-names.ts',
-    configPath: 'PRESET_PRODUCT_NAMES.repairConditioner',
+    slide: 'Slide23', 
+    file: 'components/steps/Slide23.tsx',
+    configFile: 'lib/form/product-naming-config.ts',
+    configPath: 'PRODUCT_NAMING_CONFIG.slide23.sections[1]',
     description: 'Repair Conditioner name' 
   },
   
@@ -166,22 +166,22 @@ const VARIABLE_LOCATIONS: Record<string, any> = {
   'ingredientChoice': { 
     slide: 'Slide30', 
     file: 'components/steps/Slide30.tsx',
-    configFile: 'lib/form/schemas.ts',
-    configPath: 'slide30IngredientChoiceSchema',
+    configFile: 'lib/slide-content-config.ts',
+    configPath: 'SLIDE_CONFIGS.slide30',
     description: 'SalonID/Zelf ingredients' 
   },
   'marketingIngredientenNoYellowShampoo': { 
     slide: 'Slide31', 
     file: 'components/steps/Slide31.tsx',
-    configFile: 'lib/product-data/ingredients.ts',
-    configPath: 'PRESET_INGREDIENTS.noYellowShampoo',
+    configFile: 'lib/form/ingredient-selection-config.ts',
+    configPath: 'INGREDIENT_CONFIGS.slide31.products[0]',
     description: 'No Yellow Shampoo ingredient' 
   },
   'marketingIngredientenRepairShampoo': { 
     slide: 'Slide32', 
     file: 'components/steps/Slide32.tsx',
-    configFile: 'lib/product-data/ingredients.ts',
-    configPath: 'PRESET_INGREDIENTS.repairShampoo',
+    configFile: 'lib/form/ingredient-selection-config.ts',
+    configPath: 'INGREDIENT_CONFIGS.slide32.products[0]',
     description: 'Repair Shampoo ingredient' 
   },
   
@@ -189,22 +189,22 @@ const VARIABLE_LOCATIONS: Record<string, any> = {
   'claimChoice': { 
     slide: 'Slide38', 
     file: 'components/steps/Slide38.tsx',
-    configFile: 'lib/form/schemas.ts',
-    configPath: 'slide38ClaimChoiceSchema',
+    configFile: 'lib/slide-content-config.ts',
+    configPath: 'SLIDE_CONFIGS.slide38',
     description: 'SalonID/Zelf claim choice' 
   },
   'standaardClaimNoYellowShampoo': { 
     slide: 'Slide38', 
     file: 'components/steps/Slide38.tsx',
-    configFile: 'lib/product-data/claims.ts',
-    configPath: 'PRESET_CLAIMS.noYellowShampoo',
+    configFile: 'lib/claims-config.ts',
+    configPath: 'claimsConfig.slide39.sections[0].claims',
     description: 'No Yellow Shampoo claim' 
   },
   'standaardClaimRepairShampoo': { 
     slide: 'Slide38', 
     file: 'components/steps/Slide38.tsx',
-    configFile: 'lib/product-data/claims.ts',
-    configPath: 'PRESET_CLAIMS.repairShampoo',
+    configFile: 'lib/claims-config.ts',
+    configPath: 'claimsConfig.slide40.sections[0].claims',
     description: 'Repair Shampoo claim' 
   },
   
@@ -212,29 +212,29 @@ const VARIABLE_LOCATIONS: Record<string, any> = {
   'verkoopland': { 
     slide: 'Slide46', 
     file: 'components/steps/Slide46.tsx',
-    configFile: 'lib/form/schemas.ts',
-    configPath: 'slide46VerkooplandSchema',
+    configFile: 'lib/form/schema.ts',
+    configPath: 'verkooplandSchema',
     description: 'Sales country' 
   },
   'quote': { 
     slide: 'Slide49', 
     file: 'components/steps/Slide49.tsx',
-    configFile: 'lib/form/schemas.ts',
-    configPath: 'slide49QuoteSchema',
+    configFile: 'lib/form/schema.ts',
+    configPath: 'quoteSchema',
     description: 'Company quote/slogan' 
   },
   'merknaam': { 
     slide: 'Slide52', 
     file: 'components/steps/Slide52.tsx',
-    configFile: 'lib/form/schemas.ts',
-    configPath: 'slide52MerknaamSchema',
+    configFile: 'lib/form/schema.ts',
+    configPath: 'brandNameSchema',
     description: 'Brand name' 
   },
   'afbeeldingsURL': { 
     slide: 'Slide53', 
     file: 'components/steps/Slide53.tsx',
-    configFile: 'lib/form/schemas.ts',
-    configPath: 'slide53LogoUploadSchema',
+    configFile: 'lib/form/schema.ts',
+    configPath: 'logoUploadSchema',
     description: 'Logo URL' 
   },
 }
