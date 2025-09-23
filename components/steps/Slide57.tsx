@@ -24,7 +24,8 @@ interface RegistrationData {
 }
 
 interface CompanyData {
-  kvkNumber: string
+  kvkNumber?: string
+  vatNumber?: string
   name: string
   address: string
   postalCode: string
@@ -43,6 +44,11 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
   const [isLookingUpKvk, setIsLookingUpKvk] = useState(false)
   const [kvkLookupError, setKvkLookupError] = useState<string | null>(null)
   const [kvkVerified, setKvkVerified] = useState(false)
+  
+  // VIES Lookup states
+  const [isLookingUpVies, setIsLookingUpVies] = useState(false)
+  const [viesLookupError, setViesLookupError] = useState<string | null>(null)
+  const [viesVerified, setViesVerified] = useState(false)
   
   // Initialize registration data with email from first slide
   const [registrationData, setRegistrationData] = useState<RegistrationData>({
@@ -79,7 +85,7 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
   // Check form validity whenever registration data changes
   useEffect(() => {
     checkFormValidity()
-  }, [registrationData, kvkVerified])
+  }, [registrationData, kvkVerified, viesVerified])
 
   const checkFormValidity = () => {
     // Required fields
@@ -97,7 +103,15 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
     let hasTaxField = false
     if (registrationData.country === 'NL') {
       hasTaxField = !!registrationData.kvknummertekst && /^\d{8}$/.test(registrationData.kvknummertekst) && kvkVerified
+    } else if (isEUCountry(registrationData.country)) {
+      // For EU countries (excluding NL), require VIES verification unless tax exempt
+      if (!registrationData.tax_exempt) {
+        hasTaxField = !!registrationData.tax_id.trim() && viesVerified
+      } else {
+        hasTaxField = true
+      }
     } else {
+      // For non-EU countries, just require VAT number or tax exemption
       hasTaxField = !!registrationData.tax_id.trim() || registrationData.tax_exempt
     }
     
@@ -119,9 +133,15 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
           setShowCompanyCard(false)
           setFoundCompany(null)
           setKvkVerified(false)
+          setViesVerified(false)
+          setViesLookupError(null)
         } else {
           updated.kvknummertekst = ''
           setKvkVerified(false)
+          setShowCompanyCard(false)
+          setFoundCompany(null)
+          setViesVerified(false)
+          setKvkLookupError(null)
         }
       }
       
@@ -130,6 +150,13 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
         setShowCompanyCard(false)
         setKvkLookupError(null)
         setKvkVerified(false)
+      }
+      
+      // Reset VIES verification when VAT number changes
+      if (field === 'tax_id') {
+        setShowCompanyCard(false)
+        setViesLookupError(null)
+        setViesVerified(false)
       }
       
       return updated
@@ -213,8 +240,12 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
         }
         break
       case 'tax_id':
-        if (registrationData.country !== 'NL' && !registrationData.tax_exempt && !registrationData.tax_id.trim()) {
-          error = 'BTW-nummer is verplicht'
+        if (registrationData.country !== 'NL' && !registrationData.tax_exempt) {
+          if (!registrationData.tax_id.trim()) {
+            error = 'BTW-nummer is verplicht'
+          } else if (isEUCountry(registrationData.country) && !viesVerified) {
+            error = 'BTW-nummer moet gecontroleerd worden'
+          }
         }
         break
     }
@@ -249,6 +280,12 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
     if (registrationData.country === 'NL' && !kvkVerified) {
       isValid = false
       setErrors(prev => ({ ...prev, kvknummertekst: 'KVK-nummer moet gecontroleerd worden' }))
+    }
+    
+    // Additional check for VIES verification (only for EU countries)
+    if (isEUCountry(registrationData.country) && !registrationData.tax_exempt && !viesVerified) {
+      isValid = false
+      setErrors(prev => ({ ...prev, tax_id: 'BTW-nummer moet gecontroleerd worden' }))
     }
 
     return isValid
@@ -321,14 +358,87 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
     }
   }
 
+  const lookupViesNumber = async () => {
+    if (!registrationData.tax_id.trim() || registrationData.country === 'NL') return
+
+    setIsLookingUpVies(true)
+    setViesLookupError(null)
+    setShowCompanyCard(false)
+
+    try {
+      const response = await fetch('/api/vies-lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          vatNumber: registrationData.tax_id,
+          countryCode: registrationData.country 
+        })
+      })
+
+      const data = await response.json()
+
+      if (data.success && data.company) {
+        setFoundCompany(data.company)
+        setShowCompanyCard(true)
+        setViesVerified(true)
+        
+        // Auto-fill address fields
+        setRegistrationData(prev => ({
+          ...prev,
+          company: data.company.name,
+          address1: data.company.address,
+          zip: data.company.postalCode,
+          city: data.company.city
+        }))
+        
+        // Clear errors for auto-filled fields
+        setErrors(prev => ({
+          ...prev,
+          company: undefined,
+          address1: undefined,
+          zip: undefined,
+          city: undefined,
+          tax_id: undefined
+        }))
+        
+        // Mark fields as touched
+        setTouched(prev => ({
+          ...prev,
+          company: true,
+          address1: true,
+          zip: true,
+          city: true
+        }))
+      } else {
+        setViesLookupError(data.error || 'Geen bedrijf gevonden met dit BTW-nummer')
+        setViesVerified(false)
+      }
+    } catch (error) {
+      console.error('[VIES Lookup] Error:', error)
+      setViesLookupError('Er ging iets mis bij het opzoeken')
+      setViesVerified(false)
+    } finally {
+      setIsLookingUpVies(false)
+    }
+  }
+
   const countries = [
     { code: 'NL', name: 'Nederland' },
     { code: 'BE', name: 'België' },
     { code: 'DE', name: 'Duitsland' },
     { code: 'FR', name: 'Frankrijk' },
+    { code: 'AT', name: 'Oostenrijk' },
+    { code: 'ES', name: 'Spanje' },
+    { code: 'IT', name: 'Italië' },
+    { code: 'PL', name: 'Polen' },
     { code: 'GB', name: 'Verenigd Koninkrijk' },
     { code: 'US', name: 'Verenigde Staten' },
   ]
+  
+  // EU countries that require VIES validation (excluding NL which uses KVK)
+  const EU_COUNTRIES = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'EL', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK']
+  
+  const isEUCountry = (countryCode: string) => EU_COUNTRIES.includes(countryCode)
 
   const FieldError = ({ field }: { field: keyof RegistrationData }) => {
     if (!errors[field] || !touched[field]) return null
@@ -341,7 +451,8 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
   }
 
   // Check if address fields should be disabled
-  const isAddressDisabled = registrationData.country === 'NL' && !kvkVerified
+  const isAddressDisabled = (registrationData.country === 'NL' && !kvkVerified) || 
+                           (isEUCountry(registrationData.country) && !registrationData.tax_exempt && !viesVerified)
 
   return (
     <SlideContainer width="wide">
@@ -570,15 +681,67 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
                     value={registrationData.tax_id}
                     onChange={(e) => handleFieldChange('tax_id', e.target.value)}
                     onBlur={() => handleFieldBlur('tax_id')}
+                    disabled={registrationData.tax_exempt}
                     className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 ${
                       errors.tax_id && touched.tax_id ? 'border-red-500' : 'border-gray-300'
-                    }`}
-                    placeholder={registrationData.country === 'BE' ? 'BE0123456789' : 'BTW-nummer'}
+                    } ${registrationData.tax_exempt ? 'bg-gray-100 cursor-not-allowed' : ''}`}
+                    placeholder={registrationData.country === 'BE' ? 'BE0123456789' : registrationData.country === 'DE' ? 'DE123456789' : registrationData.country === 'FR' ? 'FR12345678901' : 'BTW-nummer'}
                   />
-                  <p className="text-xs text-gray-500 mt-1">
-                    BTW-nummer voor uw land
+                  <p className="text-xs text-gray-500 mt-1 mb-2">
+                    BTW-nummer voor {countries.find(c => c.code === registrationData.country)?.name || 'uw land'}
                   </p>
+                  
+                  {/* VIES Lookup Button - Full width and below input (only for EU countries) */}
+                  {!registrationData.tax_exempt && isEUCountry(registrationData.country) && (
+                    <button
+                      type="button"
+                      onClick={lookupViesNumber}
+                      disabled={!registrationData.tax_id.trim() || isLookingUpVies || viesVerified}
+                      className={`w-full px-4 py-3 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors ${
+                        viesVerified
+                          ? 'bg-green-600 text-white cursor-default'
+                          : registrationData.tax_id.trim() && !isLookingUpVies
+                          ? 'bg-gray-900 text-white hover:bg-gray-800'
+                          : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                      }`}
+                    >
+                      {isLookingUpVies ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          Controleren...
+                        </>
+                      ) : viesVerified ? (
+                        <>
+                          <CheckCircle className="w-4 h-4" />
+                          Gecontroleerd
+                        </>
+                      ) : (
+                        <>
+                          <Search className="w-4 h-4" />
+                          Controleren
+                        </>
+                      )}
+                    </button>
+                  )}
+                  
                   <FieldError field="tax_id" />
+
+                  {/* VIES Lookup Error */}
+                  {viesLookupError && (
+                    <div className="mt-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+                      {viesLookupError}
+                    </div>
+                  )}
+
+                  {/* Success message when verified */}
+                  {viesVerified && foundCompany && (
+                    <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-700">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4" />
+                        <span className="font-medium">Bedrijf gevonden: {foundCompany.name}</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Tax Exempt Checkbox - Only for non-NL countries */}
@@ -623,7 +786,11 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
             <h3 className="text-base sm:text-lg font-semibold text-gray-900">Adresgegevens</h3>
             {isAddressDisabled && (
               <span className="text-xs text-gray-500 ml-auto">
-                Controleer eerst het KVK-nummer
+                {registrationData.country === 'NL' 
+                  ? 'Controleer eerst het KVK-nummer'
+                  : isEUCountry(registrationData.country) 
+                    ? 'Controleer eerst het BTW-nummer'
+                    : 'Vul eerst de vereiste velden in'}
               </span>
             )}
           </div>
