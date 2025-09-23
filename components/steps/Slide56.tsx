@@ -3,9 +3,10 @@
 import { useEffect, useState, useCallback, useRef } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
-import { CheckCircle, Clock, Phone, Package, Send, Info, Mail, ChevronLeft, ChevronRight } from "lucide-react"
+import { CheckCircle, Clock, Phone, Package, Send, Info, Mail, ChevronLeft, ChevronRight, UserCheck, ArrowRight } from "lucide-react"
 import ReactCanvasConfetti from "react-canvas-confetti"
 import type { StepProps } from "@/lib/form/steps"
+import { Button } from "@/components/ui/button"
 
 const timelineSteps = [
   {
@@ -34,9 +35,10 @@ const timelineSteps = [
   }
 ]
 
-export default function Slide56({ updateFormData }: StepProps) {
+export default function Slide56({ formData, updateFormData, onNext }: StepProps) {
   const [currentStep, setCurrentStep] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
+  const [isRedirecting, setIsRedirecting] = useState(false)
   const refAnimationInstance = useRef<any>(null)
 
   // Make confetti shot
@@ -129,24 +131,40 @@ export default function Slide56({ updateFormData }: StepProps) {
       localStorage.setItem("salonid:dateISO", ts)
     } catch {}
 
-    // Fire confetti when page loads
+    // Fire confetti when page loads for everyone
     const timer = setTimeout(() => {
       fire()
     }, 500) // Small delay for better effect
+    
+    // Auto-redirect for Shopify customers after 3 seconds
+    if (formData.isShopifyCustomer) {
+      const redirectTimer = setTimeout(() => {
+        setIsRedirecting(true)
+        // Small delay before actual navigation
+        setTimeout(() => {
+          onNext()
+        }, 500)
+      }, 3000)
+      
+      return () => {
+        clearTimeout(timer)
+        clearTimeout(redirectTimer)
+      }
+    }
 
     return () => clearTimeout(timer)
-  }, [updateFormData, fire])
+  }, [updateFormData, fire, formData.isShopifyCustomer, onNext])
 
   // Auto-rotate steps
   useEffect(() => {
-    if (isPaused) return
+    if (isPaused || formData.isShopifyCustomer) return
 
     const interval = setInterval(() => {
       setCurrentStep((prev) => (prev + 1) % timelineSteps.length)
     }, 3000) // Change step every 3 seconds
 
     return () => clearInterval(interval)
-  }, [isPaused])
+  }, [isPaused, formData.isShopifyCustomer])
 
   const goToStep = (index: number) => {
     setCurrentStep(index)
@@ -167,9 +185,128 @@ export default function Slide56({ updateFormData }: StepProps) {
     setTimeout(() => setIsPaused(false), 5000)
   }
 
+  const handleContinue = () => {
+    setIsRedirecting(true)
+    setTimeout(() => {
+      onNext()
+    }, 300)
+  }
+
   const currentStepData = timelineSteps[currentStep]
   const Icon = currentStepData.icon
 
+  // Show different content for existing Shopify customers
+  if (formData.isShopifyCustomer) {
+    return (
+      <SlideContainer width="wide">
+        {/* Confetti Canvas */}
+        <ReactCanvasConfetti
+          onInit={({ confetti }) => {
+            refAnimationInstance.current = confetti
+          }}
+          style={{
+            position: "fixed",
+            pointerEvents: "none",
+            width: "100%",
+            height: "100%",
+            top: 0,
+            left: 0,
+            zIndex: 100
+          }}
+        />
+
+        <section className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-0">
+          {/* Success Header - For existing customers */}
+          <div className="text-center mb-8 sm:mb-10 lg:mb-12">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 mx-auto mb-4 sm:mb-6 bg-green-600 rounded-full flex items-center justify-center">
+              <UserCheck className="w-7 h-7 sm:w-8 sm:h-8 lg:w-9 lg:h-9 text-white" strokeWidth={1.5} />
+            </div>
+
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">
+              Welkom terug!
+            </h1>
+            
+            <p className="text-gray-600 text-sm sm:text-base lg:text-lg px-4 sm:px-0">
+              Je hebt al een account bij ons
+            </p>
+          </div>
+
+          {/* Information Section - For existing customers */}
+          <div className="bg-white rounded-lg border border-gray-200 p-4 sm:p-6 lg:p-8 mb-6 sm:mb-8 shadow-sm">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+              <div className="flex-shrink-0">
+                <div className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full bg-green-600 flex items-center justify-center">
+                  <CheckCircle className="w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-5 lg:h-5 text-white" strokeWidth={2} />
+                </div>
+              </div>
+              <div className="space-y-3 sm:space-y-4">
+                <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
+                  Bedankt voor het invullen van de questionnaire! Je gegevens zijn al bij ons bekend.
+                </p>
+                
+                <p className="text-xs sm:text-sm lg:text-base text-gray-600 leading-relaxed">
+                  We gaan direct aan de slag met je nieuwe ontwerp. Je hoeft geen nieuwe account aan te maken.
+                </p>
+                
+                <p className="text-xs sm:text-sm lg:text-base text-gray-600 leading-relaxed">
+                  Binnen 2-3 werkdagen ontvang je van ons het ontwerp ter goedkeuring.
+                </p>
+                
+                <p className="font-semibold text-sm sm:text-base text-gray-900 pt-1 sm:pt-2">
+                  Je wordt automatisch doorgestuurd naar je dashboard...
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Continue Button */}
+          <div className="flex justify-center mb-6">
+            <Button
+              onClick={handleContinue}
+              disabled={isRedirecting}
+              className={`
+                px-6 sm:px-8 py-3 sm:py-4 
+                bg-gray-900 text-white 
+                hover:bg-gray-800 
+                rounded-lg text-base font-medium 
+                transition-all duration-200 
+                ${isRedirecting ? 'opacity-50 cursor-not-allowed' : ''}
+                flex items-center gap-2
+              `}
+            >
+              {isRedirecting ? (
+                <>Doorsturen...</>
+              ) : (
+                <>
+                  Ga naar dashboard
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </Button>
+          </div>
+
+          {/* Contact Section */}
+          <div className="bg-gray-50 rounded-lg border border-gray-200 p-4 sm:p-6 lg:p-8">
+            <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">
+              Direct contact?
+            </h3>
+            
+            <div className="space-y-3 sm:space-y-4">
+              <a 
+                href="mailto:info@salonid.com"
+                className="inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-colors duration-200 font-medium text-sm sm:text-base"
+              >
+                <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
+                <span className="break-all">info@salonid.com</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      </SlideContainer>
+    )
+  }
+
+  // Original content for new customers
   return (
     <SlideContainer width="wide">
       {/* Confetti Canvas */}
