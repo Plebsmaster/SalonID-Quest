@@ -59,7 +59,8 @@ export async function POST(request: NextRequest) {
       .replace(/\/$/, '')
 
     // Check if customer exists in Shopify
-    const shopifyUrl = `https://${cleanDomain}/admin/api/2024-10/customers.json?email=${encodeURIComponent(email)}`
+    // Using stable API version 2024-07
+    const shopifyUrl = `https://${cleanDomain}/admin/api/2024-07/customers.json?email=${encodeURIComponent(email)}`
     
     console.log('[Shopify Check] Calling Shopify API...')
     

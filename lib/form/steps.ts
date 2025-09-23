@@ -759,7 +759,14 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     componentFile: 'Slide56.tsx',
     showGlobalNext: true,
     showGlobalPrev: true,
-    nextStep: (): string => 'slide57',
+    nextStep: (formData: Partial<FormData>): string => {
+      // If user is already a Shopify customer, skip registration and go back to email
+      if (formData.isShopifyCustomer) {
+        return 'email'
+      }
+      // Otherwise, proceed to registration
+      return 'slide57'
+    },
   }],
   
   ['slide57', {
