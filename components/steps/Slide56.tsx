@@ -253,7 +253,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                 </p>
                 
                 <p className="font-semibold text-sm sm:text-base text-gray-900 pt-1 sm:pt-2">
-                  Je wordt automatisch doorgestuurd naar je dashboard...
+                  Je wordt automatisch doorgestuurd naar het dashboard...
                 </p>
               </div>
             </div>

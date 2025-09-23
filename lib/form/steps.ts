@@ -156,8 +156,8 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     },
     skipIf: (formData: Partial<FormData>) => formData.isExistingUser !== true,
     nextStep: (formData: Partial<FormData>): string => {
-      // Both existing and new users go to welcome after OTP verification
-      return 'welcome'
+      // Existing users go to dashboard after OTP verification
+      return 'dashboard-login'
     },
   }],
   
@@ -760,9 +760,9 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     showGlobalNext: true,
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
-      // If user is already a Shopify customer, skip registration and go back to email
+      // If user is already a Shopify customer, skip registration and go to dashboard
       if (formData.isShopifyCustomer) {
-        return 'email'
+        return 'dashboard-login'
       }
       // Otherwise, proceed to registration
       return 'slide57'
@@ -787,7 +787,18 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     componentFile: 'Slide58.tsx',
     showGlobalNext: false, // Auto-advance after success
     showGlobalPrev: true,
-    nextStep: (): string => 'email', // After registration, go back to email
+    nextStep: (): string => 'dashboard-login', // After registration, go to dashboard
+  }],
+  
+  ['dashboard-login', {
+    id: 'dashboard-login',
+    key: 'dashboardLogin',
+    title: 'Dashboard',
+    schema: agreementsSchema,
+    componentFile: 'DashboardLoginStep.tsx',
+    showGlobalNext: false,  // End of flow
+    showGlobalPrev: true,
+    nextStep: (formData: Partial<FormData>): null => null, // End of flow
   }],
 ])
 
