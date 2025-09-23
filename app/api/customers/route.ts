@@ -135,10 +135,11 @@ export async function POST(request: NextRequest) {
     // Step 1: Create customer in Shopify
     console.log("[v0] Creating customer in Shopify...")
     
-    const shopifyPayload: ShopifyCustomerPayload = {
+    const shopifyPayload: any = {
       customer: {
         email: body.email.toLowerCase().trim(),
         password: body.password,
+        password_confirmation: body.password, // Shopify requires password confirmation
         first_name: body.firstName,
         last_name: body.lastName,
         verified_email: false,
