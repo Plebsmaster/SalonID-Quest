@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from 'react'
-import { ChevronDown, ChevronUp, FileText, Database, AlertTriangle, CheckCircle, XCircle } from 'lucide-react'
+import { ChevronDown, ChevronUp, FileText, Database, AlertTriangle, CheckCircle, XCircle, Minimize2, Maximize2, Eye, EyeOff } from 'lucide-react'
 import { useWizard } from '@/lib/form/wizard-context'
 import { FIELD_MAPPINGS } from '@/lib/database/field-mappings'
 
@@ -17,6 +17,7 @@ interface VariableLocation {
   dbField?: string
   isMapped?: boolean
   status?: 'present' | 'missing' | 'empty'
+  source?: 'config' | 'user' | 'preset'
 }
 
 // Map of where each variable gets set in the application
@@ -42,46 +43,37 @@ const VARIABLE_LOCATIONS: Record<string, any> = {
   'iconChoice': { slide: 'Slide9', file: 'components/steps/Slide9.tsx', description: 'With/without icon' },
   'icoon': { slide: 'Slide10', file: 'components/steps/Slide10.tsx', description: 'Specific icon selection' },
   
-  // Product Names (SalonID preset)
-  'productNamingChoice': { slide: 'Slide21', file: 'components/steps/Slide21.tsx', description: 'SalonID/Zelf choice' },
-  'naamNoYellowShampoo': { slide: 'Slide22', file: 'components/steps/Slide22.tsx', description: 'No Yellow Shampoo name' },
-  'naamNoYellowConditioner': { slide: 'Slide23', file: 'components/steps/Slide23.tsx', description: 'No Yellow Conditioner name' },
-  'naamRepairShampoo': { slide: 'Slide24', file: 'components/steps/Slide24.tsx', description: 'Repair Shampoo name' },
-  'naamRepairConditioner': { slide: 'Slide25', file: 'components/steps/Slide25.tsx', description: 'Repair Conditioner name' },
-  'naamColorShampoo': { slide: 'Slide26', file: 'components/steps/Slide26.tsx', description: 'Color Shampoo name' },
-  'naamColorConditioner': { slide: 'Slide27', file: 'components/steps/Slide27.tsx', description: 'Color Conditioner name' },
+  // Product Names (configured in lib/form/product-naming-config.ts)
+  'productNamingChoice': { slide: 'Slide21', file: 'lib/form/product-naming-config.ts', description: 'SalonID/Zelf choice', source: 'config' },
+  'naamNoYellowShampoo': { slide: 'Slide22', file: 'lib/form/product-naming-config.ts', description: 'No Yellow Shampoo name', source: 'config' },
+  'naamNoYellowConditioner': { slide: 'Slide22', file: 'lib/form/product-naming-config.ts', description: 'No Yellow Conditioner name', source: 'config' },
+  'naamRepairShampoo': { slide: 'Slide23', file: 'lib/form/product-naming-config.ts', description: 'Repair Shampoo name', source: 'config' },
+  'naamRepairConditioner': { slide: 'Slide23', file: 'lib/form/product-naming-config.ts', description: 'Repair Conditioner name', source: 'config' },
+  'naamColorShampoo': { slide: 'Slide24', file: 'lib/form/product-naming-config.ts', description: 'Color Shampoo name', source: 'config' },
+  'naamColorConditioner': { slide: 'Slide24', file: 'lib/form/product-naming-config.ts', description: 'Color Conditioner name', source: 'config' },
   
-  // Ingredients (SalonID preset)
-  'ingredientChoice': { slide: 'Slide30', file: 'components/steps/Slide30.tsx', description: 'SalonID/Zelf ingredients' },
-  'marketingIngredientenNoYellowShampoo': { slide: 'Slide31', file: 'components/steps/Slide31.tsx', description: 'No Yellow Shampoo ingredient' },
-  'marketingIngredientenNoYellowConditioner': { slide: 'Slide31', file: 'components/steps/Slide31.tsx', description: 'No Yellow Conditioner ingredient' },
-  'marketingIngredientenRepairShampoo': { slide: 'Slide32', file: 'components/steps/Slide32.tsx', description: 'Repair Shampoo ingredient' },
-  'marketingIngredientenRepairConditioner': { slide: 'Slide32', file: 'components/steps/Slide32.tsx', description: 'Repair Conditioner ingredient' },
-  'marketingIngredientenRepairMask': { slide: 'Slide32', file: 'components/steps/Slide32.tsx', description: 'Repair Mask ingredient' },
-  'marketingIngredientenColorShampoo': { slide: 'Slide33', file: 'components/steps/Slide33.tsx', description: 'Color Shampoo ingredient' },
-  'marketingIngredientenColorConditioner': { slide: 'Slide33', file: 'components/steps/Slide33.tsx', description: 'Color Conditioner ingredient' },
-  'marketingIngredientenColorMask': { slide: 'Slide33', file: 'components/steps/Slide33.tsx', description: 'Color Mask ingredient' },
+  // Ingredients (configured in lib/form/ingredient-selection-config.ts)
+  'ingredientChoice': { slide: 'Slide30', file: 'lib/form/ingredient-selection-config.ts', description: 'SalonID/Zelf ingredients', source: 'config' },
+  'marketingIngredientenNoYellowShampoo': { slide: 'Slide30', file: 'lib/form/ingredient-selection-config.ts', description: 'No Yellow Shampoo ingredient', source: 'config' },
+  'marketingIngredientenNoYellowConditioner': { slide: 'Slide30', file: 'lib/form/ingredient-selection-config.ts', description: 'No Yellow Conditioner ingredient', source: 'config' },
+  'marketingIngredientenRepairShampoo': { slide: 'Slide31', file: 'lib/form/ingredient-selection-config.ts', description: 'Repair Shampoo ingredient', source: 'config' },
+  'marketingIngredientenRepairConditioner': { slide: 'Slide31', file: 'lib/form/ingredient-selection-config.ts', description: 'Repair Conditioner ingredient', source: 'config' },
+  'marketingIngredientenRepairMask': { slide: 'Slide31', file: 'lib/form/ingredient-selection-config.ts', description: 'Repair Mask ingredient', source: 'config' },
+  'marketingIngredientenColorShampoo': { slide: 'Slide32', file: 'lib/form/ingredient-selection-config.ts', description: 'Color Shampoo ingredient', source: 'config' },
+  'marketingIngredientenColorConditioner': { slide: 'Slide32', file: 'lib/form/ingredient-selection-config.ts', description: 'Color Conditioner ingredient', source: 'config' },
+  'marketingIngredientenColorMask': { slide: 'Slide32', file: 'lib/form/ingredient-selection-config.ts', description: 'Color Mask ingredient', source: 'config' },
   
-  // Claims (SalonID preset)
-  'claimChoice': { slide: 'Slide38', file: 'components/steps/Slide38.tsx', description: 'SalonID/Zelf claim choice' },
-  'metZonderClaim': { slide: 'Slide19', file: 'components/steps/Slide19.tsx', description: 'With/without claim' },
-  'standaardClaimNoYellowShampoo': { slide: 'Slide38', file: 'components/steps/Slide38.tsx', description: 'No Yellow Shampoo claim' },
-  'standaardClaimNoYellowConditioner': { slide: 'Slide38', file: 'components/steps/Slide38.tsx', description: 'No Yellow Conditioner claim' },
-  'standaardClaimRepairShampoo': { slide: 'Slide38', file: 'components/steps/Slide38.tsx', description: 'Repair Shampoo claim' },
-  'standaardClaimRepairConditioner': { slide: 'Slide38', file: 'components/steps/Slide38.tsx', description: 'Repair Conditioner claim' },
-  'standaardClaimRepairMask': { slide: 'Slide38', file: 'components/steps/Slide38.tsx', description: 'Repair Mask claim' },
-  'standaardClaimColorShampoo': { slide: 'Slide38', file: 'components/steps/Slide38.tsx', description: 'Color Shampoo claim' },
-  'standaardClaimColorConditioner': { slide: 'Slide38', file: 'components/steps/Slide38.tsx', description: 'Color Conditioner claim' },
-  'standaardClaimColorMask': { slide: 'Slide38', file: 'components/steps/Slide38.tsx', description: 'Color Mask claim' },
-  
-  // Self-selected claims (when user chooses "Zelf")
-  'noYellowClaims': { slide: 'Slide39', file: 'components/steps/Slide39.tsx', description: 'Custom No Yellow claims' },
-  'repairClaims': { slide: 'Slide40', file: 'components/steps/Slide40.tsx', description: 'Custom Repair claims' },
-  'colorClaims': { slide: 'Slide41', file: 'components/steps/Slide41.tsx', description: 'Custom Color claims' },
-  'curlyGirlClaims': { slide: 'Slide42', file: 'components/steps/Slide42.tsx', description: 'Custom Curly Girl claims' },
-  'mannenClaims': { slide: 'Slide43', file: 'components/steps/Slide43.tsx', description: 'Custom Men claims' },
-  'haarseurumClaims': { slide: 'Slide44', file: 'components/steps/Slide44.tsx', description: 'Custom Hair Serum claims' },
-  'stylingClaims': { slide: 'Slide45', file: 'components/steps/Slide45.tsx', description: 'Custom Styling claims' },
+  // Claims (configured in lib/claims-config.ts)
+  'claimChoice': { slide: 'Slide38', file: 'lib/claims-config.ts', description: 'SalonID/Zelf claim choice', source: 'config' },
+  'metZonderClaim': { slide: 'Slide19', file: 'lib/claims-config.ts', description: 'With/without claim', source: 'config' },
+  'standaardClaimNoYellowShampoo': { slide: 'Slide39', file: 'lib/claims-config.ts', description: 'No Yellow Shampoo claim', source: 'config' },
+  'standaardClaimNoYellowConditioner': { slide: 'Slide39', file: 'lib/claims-config.ts', description: 'No Yellow Conditioner claim', source: 'config' },
+  'standaardClaimRepairShampoo': { slide: 'Slide40', file: 'lib/claims-config.ts', description: 'Repair Shampoo claim', source: 'config' },
+  'standaardClaimRepairConditioner': { slide: 'Slide40', file: 'lib/claims-config.ts', description: 'Repair Conditioner claim', source: 'config' },
+  'standaardClaimRepairMask': { slide: 'Slide40', file: 'lib/claims-config.ts', description: 'Repair Mask claim', source: 'config' },
+  'standaardClaimColorShampoo': { slide: 'Slide41', file: 'lib/claims-config.ts', description: 'Color Shampoo claim', source: 'config' },
+  'standaardClaimColorConditioner': { slide: 'Slide41', file: 'lib/claims-config.ts', description: 'Color Conditioner claim', source: 'config' },
+  'standaardClaimColorMask': { slide: 'Slide41', file: 'lib/claims-config.ts', description: 'Color Mask claim', source: 'config' },
   
   // Additional Info
   'verkoopland': { slide: 'Slide46', file: 'components/steps/Slide46.tsx', description: 'Sales country' },
@@ -93,9 +85,17 @@ const VARIABLE_LOCATIONS: Record<string, any> = {
 }
 
 export function FormDataDebugPanel() {
-  const { formData } = useWizard()
+  const { formData, currentStepId } = useWizard()
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({})
   const [activeTab, setActiveTab] = useState<'current' | 'database' | 'missing'>('current')
+  const [isMinimized, setIsMinimized] = useState(false)
+  const [showRealtime, setShowRealtime] = useState(true)
+  const [lastUpdate, setLastUpdate] = useState<string>('')
+
+  // Track real-time changes
+  useEffect(() => {
+    setLastUpdate(new Date().toLocaleTimeString())
+  }, [formData])
 
   const toggleSection = (section: string) => {
     setExpandedSections(prev => ({
@@ -127,7 +127,8 @@ export function FormDataDebugPanel() {
         location,
         dbField: dbMapping?.dbField,
         isMapped,
-        status: isMapped ? status : 'missing'
+        status: isMapped ? status : 'missing',
+        source: location.source
       })
     })
     
@@ -138,6 +139,10 @@ export function FormDataDebugPanel() {
   const mappedVars = variables.filter(v => v.isMapped)
   const unmappedVars = variables.filter(v => !v.isMapped)
   const emptyVars = variables.filter(v => v.status === 'empty')
+  const currentStepVars = variables.filter(v => 
+    v.location.slide === currentStepId || 
+    v.location.slide?.includes(currentStepId.replace('slide', ''))
+  )
 
   // Group variables by category
   const groupByCategory = (vars: VariableLocation[]) => {
@@ -195,7 +200,10 @@ export function FormDataDebugPanel() {
           {v.location.slide}
         </div>
         <div className="col-span-3 text-gray-600 font-mono text-xs truncate" title={v.location.file}>
-          {v.location.file?.split('/').pop()}
+          <div className="flex items-center gap-1">
+            {v.source === 'config' && <FileText className="w-3 h-3 text-blue-500" />}
+            <span>{v.location.file?.split('/').pop()}</span>
+          </div>
         </div>
         <div className="col-span-2">
           {v.isMapped ? (
@@ -211,6 +219,20 @@ export function FormDataDebugPanel() {
     </div>
   )
 
+  // Minimized view
+  if (isMinimized) {
+    return (
+      <div className="fixed bottom-4 right-4 bg-gray-900 text-white p-3 rounded-lg shadow-xl z-[9999] cursor-pointer"
+           onClick={() => setIsMinimized(false)}>
+        <div className="flex items-center gap-2">
+          <Database className="w-4 h-4" />
+          <span className="text-sm font-medium">Debug Panel</span>
+          <Maximize2 className="w-4 h-4" />
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="fixed bottom-4 right-4 w-[800px] max-h-[600px] bg-white border border-gray-200 rounded-lg shadow-xl z-[9999] overflow-hidden">
       {/* Header */}
@@ -219,12 +241,44 @@ export function FormDataDebugPanel() {
           <h3 className="font-semibold flex items-center gap-2">
             <Database className="w-4 h-4" />
             Form Data Debug Panel
+            {showRealtime && (
+              <span className="text-xs text-gray-400">
+                (Live: {lastUpdate})
+              </span>
+            )}
           </h3>
-          <div className="flex items-center gap-4 text-xs">
-            <span className="text-green-400">Mapped: {mappedVars.length}</span>
-            <span className="text-red-400">Unmapped: {unmappedVars.length}</span>
-            <span className="text-yellow-400">Empty: {emptyVars.length}</span>
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 text-xs">
+              <span className="text-green-400">Mapped: {mappedVars.length}</span>
+              <span className="text-red-400">Unmapped: {unmappedVars.length}</span>
+              <span className="text-yellow-400">Empty: {emptyVars.length}</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setShowRealtime(!showRealtime)}
+                className="p-1 hover:bg-gray-800 rounded"
+                title={showRealtime ? "Disable real-time" : "Enable real-time"}
+              >
+                {showRealtime ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+              </button>
+              <button
+                onClick={() => setIsMinimized(true)}
+                className="p-1 hover:bg-gray-800 rounded"
+                title="Minimize"
+              >
+                <Minimize2 className="w-4 h-4" />
+              </button>
+            </div>
           </div>
+        </div>
+        {/* Current Step Indicator */}
+        <div className="mt-2 text-xs text-gray-400">
+          Current Step: <span className="text-white font-medium">{currentStepId}</span>
+          {currentStepVars.length > 0 && (
+            <span className="ml-2">
+              ({currentStepVars.length} variables on this step)
+            </span>
+          )}
         </div>
       </div>
 
@@ -266,6 +320,30 @@ export function FormDataDebugPanel() {
 
       {/* Content */}
       <div className="overflow-y-auto max-h-[480px] p-4">
+        {/* Real-time Current Step Data */}
+        {showRealtime && currentStepVars.length > 0 && activeTab === 'current' && (
+          <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded">
+            <h4 className="font-semibold text-sm text-blue-900 mb-2">
+              Real-time data for {currentStepId}:
+            </h4>
+            <div className="space-y-1">
+              {currentStepVars.map(v => (
+                <div key={v.variable} className="flex items-center gap-2 text-xs">
+                  <span className="font-mono text-blue-700">{v.variable}:</span>
+                  <span className="text-gray-700">
+                    {typeof v.value === 'object' ? JSON.stringify(v.value) : String(v.value)}
+                  </span>
+                  {v.source === 'config' && (
+                    <span className="text-xs text-blue-500 italic">
+                      (from {v.location.file?.split('/').pop()})
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Column Headers */}
         <div className="grid grid-cols-12 gap-2 text-xs font-semibold text-gray-700 border-b-2 border-gray-200 pb-2 mb-2">
           <div className="col-span-3">Variable Name</div>
@@ -286,7 +364,7 @@ export function FormDataDebugPanel() {
                   <span>{category} ({vars.length})</span>
                   {expandedSections[category] ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                 </button>
-                {expandedSections[category] && (
+                {(expandedSections[category] !== false) && (
                   <div className="mt-2">
                     {vars.map(renderVariableRow)}
                   </div>
