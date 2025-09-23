@@ -238,8 +238,8 @@ export async function POST(request: NextRequest) {
         
         const customerFieldsPayload = {
           email: body.email.toLowerCase().trim(),
-          shopify_customer_id: shopifyCustomerId.toString(),
-          fields: customFields
+          shopify_id: shopifyCustomerId.toString(),
+          ...customFields
         }
         
         console.log("[v0] CustomerFields payload:", customerFieldsPayload)
@@ -254,24 +254,41 @@ export async function POST(request: NextRequest) {
         })
 
         if (!customerFieldsResponse.ok) {
-          // Try PUT method as fallback
-          const putUrl = `${CUSTOMERFIELDS_API_URL}/customers/${shopifyCustomerId}`
-          const putResponse = await fetch(putUrl, {
-            method: 'PUT',
-            headers: {
-              'Authorization': `Bearer ${requiredEnvVars.CUSTOMERFIELDS_API_TOKEN}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(customFields)
-          })
+          // Log the error but don't try PUT as it's likely a duplicate
+          const errorText = await customerFieldsResponse.text().catch(() => 'Unknown error')
+          console.error("[v0] CustomerFields API error:", errorText)
           
-          if (!putResponse.ok) {
-            const errorData = await putResponse.text().catch(() => 'Unknown error')
-            console.error("[v0] CustomerFields API error:", errorData)
-            console.warn("[v0] CustomerFields update failed, but customer was created in Shopify")
-          } else {
-            console.log("[v0] CustomerFields updated successfully via PUT")
+          // Check if it's a duplicate error
+          try {
+            const errorObj = JSON.parse(errorText)
+            if (errorObj.errors?.shopify_id?.includes('has already been taken') || 
+                errorObj.errors?.email?.includes('has already been taken')) {
+              console.log("[v0] Customer already exists in CustomerFields, attempting update...")
+              
+              // Try to update existing customer using PATCH
+              const updateUrl = `${CUSTOMERFIELDS_API_URL}/customers/${shopifyCustomerId}`
+              const updateResponse = await fetch(updateUrl, {
+                method: 'PATCH',
+                headers: {
+                  'Authorization': `Bearer ${requiredEnvVars.CUSTOMERFIELDS_API_TOKEN}`,
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(customFields)
+              })
+              
+              if (updateResponse.ok) {
+                console.log("[v0] CustomerFields updated successfully via PATCH")
+              } else {
+                const updateError = await updateResponse.text().catch(() => 'Unknown error')
+                console.error("[v0] Failed to update CustomerFields:", updateError)
+              }
+            }
+          } catch (parseError) {
+            console.error("[v0] Could not parse CustomerFields error response")
           }
+          
+          // Note: CustomerFields updates are best-effort only
+          console.warn("[v0] CustomerFields sync may not be complete, but customer was created in Shopify")
         } else {
           console.log("[v0] CustomerFields updated successfully via POST")
         }
