@@ -50,14 +50,24 @@ export class CustomerFieldsService {
   }
 
   async createCustomer(customerData: CustomerData): Promise<CustomerResponse> {
+    console.log('[v0] DEBUG: createCustomer called with data:', {
+      email: customerData.email,
+      hasFirstName: !!customerData.firstName,
+      hasLastName: !!customerData.lastName,
+      country: customerData.country,
+      hasKvk: !!customerData.kvknummertekst,
+      hasTaxId: !!customerData.tax_id
+    })
+    
     try {
       // Create customer directly through CustomerFields
       // CustomerFields will handle creating the Shopify customer
       const response = await this.createViaCustomerFields(customerData)
       
+      console.log('[v0] DEBUG: Customer created successfully:', response.customer)
       return response.customer
     } catch (error: any) {
-      console.error('[v0] Error creating customer:', error.response?.data || error.message)
+      console.error('[v0] DEBUG: Error creating customer:', error.response?.data || error.message)
       throw this.handleError(error)
     }
   }
@@ -100,10 +110,23 @@ export class CustomerFieldsService {
       }
     }
 
-    console.log('[v0] Creating customer via CustomerFields:', {
-      email: customerFieldsData.customer.email,
-      has_kvk: !!data.kvknummertekst,
-      has_tax_id: !!data.tax_id
+    console.log('[v0] DEBUG: CustomerFields API Request:', {
+      url: `${this.customerFieldsApiUrl}/customers`,
+      headers: {
+        'X-Api-Key': this.apiToken ? `${this.apiToken.substring(0, 10)}...` : 'missing',
+        'X-Shop-Domain': this.shopDomain
+      },
+      payload: {
+        email: customerFieldsData.customer.email,
+        first_name: customerFieldsData.customer.first_name,
+        last_name: customerFieldsData.customer.last_name,
+        has_kvk: !!data.kvknummertekst,
+        kvk_value: data.kvknummertekst,
+        has_tax_id: !!data.tax_id,
+        tax_id_value: data.tax_id,
+        country: data.country,
+        custom_fields: customerFieldsData.customer.customer_fields
+      }
     })
 
     const response = await fetch(
@@ -122,8 +145,15 @@ export class CustomerFieldsService {
 
     const responseText = await response.text()
     
+    console.log('[v0] DEBUG: CustomerFields API Response:', {
+      status: response.status,
+      statusText: response.statusText,
+      headers: Object.fromEntries(response.headers.entries()),
+      bodyPreview: responseText.substring(0, 500)
+    })
+    
     if (!response.ok) {
-      console.error('[v0] CustomerFields API error:', responseText)
+      console.error('[v0] DEBUG: CustomerFields API error - Full response:', responseText)
       
       // Try to parse error response
       try {
@@ -141,7 +171,7 @@ export class CustomerFieldsService {
 
     try {
       const responseData = JSON.parse(responseText)
-      console.log('[v0] Customer created successfully:', responseData)
+      console.log('[v0] DEBUG: Customer created successfully - Full data:', responseData)
       
       // Ensure we have valid customer data
       if (!responseData.customer || !responseData.customer.id) {
@@ -160,7 +190,7 @@ export class CustomerFieldsService {
     const errors: Record<string, string> = {}
 
     if (!data.email) errors.email = 'E-mailadres is verplicht'
-    if (!data.password) errors.password = 'Wachtwoord is verplicht'
+    // Password removed - users receive invitation email
     if (!data.firstName) errors.firstName = 'Voornaam is verplicht'
     if (!data.lastName) errors.lastName = 'Achternaam is verplicht'
 
@@ -169,13 +199,17 @@ export class CustomerFieldsService {
       errors.email = 'Ongeldig e-mailadres formaat'
     }
 
-    if (data.password && data.password.length < 5) {
-      errors.password = 'Wachtwoord moet minimaal 5 tekens bevatten'
-    }
+    // Password validation removed - invitation system handles this
 
     if (data.country === 'NL' && data.kvknummertekst && !/^\d{8}$/.test(data.kvknummertekst)) {
       errors.kvknummertekst = 'KVK nummer moet uit 8 cijfers bestaan'
     }
+    
+    console.log('[v0] DEBUG: Validation complete:', {
+      email: data.email,
+      hasAllRequiredFields: Object.keys(errors).length === 0,
+      errors: errors
+    })
 
     return {
       isValid: Object.keys(errors).length === 0,

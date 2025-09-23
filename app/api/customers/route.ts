@@ -3,17 +3,28 @@ import { CustomerFieldsService } from '@/lib/services/customer-fields-service'
 
 // POST endpoint to create customer through CustomerFields
 export async function POST(request: NextRequest) {
-  console.log("[v0] Customer API: Request received")
+  console.log("[v0] DEBUG: Customer API - Request received")
   
   try {
     const body = await request.json()
+    console.log("[v0] DEBUG: Request body:", {
+      hasEmail: !!body.email,
+      email: body.email || 'missing',
+      hasFirstName: !!body.firstName,
+      hasLastName: !!body.lastName,
+      country: body.country || 'missing',
+      kvk: body.kvknummertekst || 'none',
+      taxId: body.tax_id || 'none',
+      allFields: Object.keys(body)
+    })
     
-    // Basic validation
-    if (!body.email || !body.password) {
+    // Note: Password is no longer required - users will receive invite email
+    if (!body.email) {
+      console.log("[v0] DEBUG: Validation failed - missing email")
       return NextResponse.json(
         { 
           success: false, 
-          error: 'E-mailadres en wachtwoord zijn verplicht' 
+          error: 'E-mailadres is verplicht' 
         },
         { status: 400 }
       )
@@ -24,8 +35,14 @@ export async function POST(request: NextRequest) {
     
     // Validate customer data
     const validation = cfService.validateCustomerData(body)
+    console.log("[v0] DEBUG: Validation result:", {
+      isValid: validation.isValid,
+      errors: validation.errors,
+      checkedFields: Object.keys(validation.errors)
+    })
+    
     if (!validation.isValid) {
-      console.log("[v0] Validation failed:", validation.errors)
+      console.log("[v0] DEBUG: Validation failed - Details:", validation.errors)
       return NextResponse.json(
         { 
           success: false, 
@@ -35,12 +52,27 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    console.log("[v0] Creating customer through CustomerFields for:", body.email)
+    console.log("[v0] DEBUG: Starting CustomerFields creation for:", body.email)
+    console.log("[v0] DEBUG: Full customer data being sent:", {
+      email: body.email,
+      firstName: body.firstName,
+      lastName: body.lastName,
+      company: body.company || 'none',
+      country: body.country,
+      kvknummertekst: body.kvknummertekst || 'none',
+      tax_id: body.tax_id || 'none'
+    })
     
     // Create customer through CustomerFields (which creates in Shopify + stores custom fields)
     const customer = await cfService.createCustomer(body)
     
-    console.log("[v0] Customer created successfully with ID:", customer.id)
+    console.log("[v0] DEBUG: Customer created successfully!")
+    console.log("[v0] DEBUG: Customer details:", {
+      id: customer.id,
+      email: customer.email,
+      first_name: customer.first_name,
+      last_name: customer.last_name
+    })
     
     // Return success response
     return NextResponse.json({
@@ -56,7 +88,11 @@ export async function POST(request: NextRequest) {
     })
 
   } catch (error) {
-    console.error("[v0] Customer creation error:", error)
+    console.error("[v0] DEBUG: Customer creation error - Full details:", {
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : undefined,
+      error: error
+    })
     
     // Handle specific error messages
     let errorMessage = 'Er is een onverwachte fout opgetreden'
