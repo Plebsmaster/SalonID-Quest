@@ -3,12 +3,11 @@
 import { useState, useEffect } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
-import { User, Building, MapPin, CreditCard, Mail, Lock, Eye, EyeOff, AlertCircle, CheckCircle } from "lucide-react"
+import { User, Building, MapPin, CreditCard, Mail, AlertCircle, CheckCircle } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
 
 interface RegistrationData {
   email: string
-  password: string
   firstName: string
   lastName: string
   company: string
@@ -23,14 +22,12 @@ interface RegistrationData {
 }
 
 export default function Slide57({ updateFormData, formData, onNext, onBack }: StepProps) {
-  const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState<Partial<Record<keyof RegistrationData, string>>>({})
   const [touched, setTouched] = useState<Partial<Record<keyof RegistrationData, boolean>>>({})
   
   // Initialize registration data with email from first slide
   const [registrationData, setRegistrationData] = useState<RegistrationData>({
     email: formData?.email || '',
-    password: '',
     firstName: '',
     lastName: '',
     company: '',
@@ -94,13 +91,6 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
           error = 'Voer een geldig e-mailadres in'
         }
         break
-      case 'password':
-        if (!registrationData.password) {
-          error = 'Wachtwoord is verplicht'
-        } else if (registrationData.password.length < 5) {
-          error = 'Wachtwoord moet minimaal 5 tekens bevatten'
-        }
-        break
       case 'firstName':
         if (!registrationData.firstName.trim()) {
           error = 'Voornaam is verplicht'
@@ -125,7 +115,7 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
   }
 
   const validateAllFields = (): boolean => {
-    const requiredFields: (keyof RegistrationData)[] = ['email', 'password', 'firstName', 'lastName']
+    const requiredFields: (keyof RegistrationData)[] = ['email', 'firstName', 'lastName']
     let isValid = true
 
     requiredFields.forEach(field => {
@@ -178,7 +168,7 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
             Maak je account aan
           </h2>
           <p className="text-sm sm:text-base text-gray-600 mt-2">
-            Registreer je account om je productlijn te beheren en bestellingen te volgen
+            Registreer je account om je productlijn te beheren. Je ontvangt een e-mail om je wachtwoord in te stellen
           </p>
         </div>
 
@@ -218,31 +208,17 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
               )}
             </div>
 
-            {/* Password Field */}
-            <div className="lg:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Wachtwoord
-              </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={registrationData.password}
-                  onChange={(e) => handleFieldChange('password', e.target.value)}
-                  onBlur={() => handleFieldBlur('password')}
-                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 pr-10 ${
-                    errors.password && touched.password ? 'border-red-500' : 'border-gray-300'
-                  }`}
-                  placeholder="Minimaal 5 karakters"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                >
-                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                </button>
+            {/* Email Invitation Notice */}
+            <div className="lg:col-span-2 bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-start gap-3">
+                <Mail className="w-5 h-5 text-blue-600 mt-0.5" />
+                <div>
+                  <p className="text-sm font-medium text-blue-900">Wachtwoord instellen via e-mail</p>
+                  <p className="text-xs text-blue-700 mt-1">
+                    Na registratie ontvang je een e-mail om veilig je wachtwoord in te stellen
+                  </p>
+                </div>
               </div>
-              <FieldError field="password" />
             </div>
           </div>
         </div>

@@ -439,7 +439,6 @@ export const FormDataSchema = z.object({
   // Shopify Registration (Slide 57)
   shopifyRegistration: z.object({
     email: z.string().email('Voer een geldig e-mailadres in').default(''),
-    password: z.string().default(''),
     firstName: z.string().default(''),
     lastName: z.string().default(''),
     company: z.string().optional().default(''),
@@ -453,7 +452,6 @@ export const FormDataSchema = z.object({
     acceptsMarketing: z.boolean().default(false),
   }).optional().default({
     email: '',
-    password: '',
     firstName: '',
     lastName: '',
     company: '',
@@ -746,7 +744,6 @@ export const getDefaultFormData = (): FormData => {
     // Shopify Registration (Slide 57)
     shopifyRegistration: {
       email: '',
-      password: '',
       firstName: '',
       lastName: '',
       company: '',
