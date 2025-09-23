@@ -69,8 +69,8 @@ export default function VariantChoiceStep({
       
       // Emit debug information
       emitDebugSelection(
-        `${styleType} ${styleNumber} - ${variant.text}`,
-        'style_variant',
+        `${styleType} ${styleNumber} . ${variant.text}`,
+        'Template',
         variant.dbValue,
         variant.imageSrc
       )

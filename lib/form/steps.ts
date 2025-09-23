@@ -38,6 +38,7 @@ import {
   slide52MerknaamSchema,
   slide53LogoUploadSchema,
   slide55QRCodeSchema,
+  slide57RegistrationSchema,
   ingredientsSchema,
   agreementsSchema,
   FormData,
@@ -765,6 +766,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     id: 'slide57',
     key: 'slide57',
     title: 'Account Registratie',
+    schema: slide57RegistrationSchema,
     componentFile: 'Slide57.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,

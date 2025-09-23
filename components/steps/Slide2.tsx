@@ -17,14 +17,14 @@ type Props = {
 export default function StyleSelectionStep({ formData, updateFormData, onNext, onBack, goToStep }: Props) {
   const [selectedStyle, setSelectedStyle] = useState<"elegant" | "modern" | null>(formData.style || null)
 
-  const handleStyleChoice = (style: "elegant" | "modern") => {
+  const handleStyleChoice = (style: "Elegant" | "Modern") => {
     setSelectedStyle(style)
     
     // ATOMIC NAVIGATION: Update form data first, then navigate directly to correct step
     updateFormData({ style })
     
     // Navigate directly to the appropriate step based on choice
-    const targetStep = style === "elegant" ? "elegant-styles" : "modern-styles"
+    const targetStep = style === "Elegant" ? "elegant-styles" : "modern-styles"
     goToStep(targetStep)
   }
 

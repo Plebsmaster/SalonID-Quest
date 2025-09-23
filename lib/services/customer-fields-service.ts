@@ -182,9 +182,13 @@ export class CustomerFieldsService {
       const data = error.response.data
       
       if (status === 422) {
-        // Validation errors
-        if (data.errors?.email?.includes('has already been taken')) {
-          return new Error('Dit e-mailadres is al geregistreerd')
+        // Validation errors - check for email already taken
+        if (data.errors?.email) {
+          const emailError = Array.isArray(data.errors.email) ? data.errors.email[0] : data.errors.email
+          if (emailError.includes('has already been taken')) {
+            // Return a user-friendly error
+            return new Error('Dit e-mailadres is al geregistreerd. Log in met uw bestaande account of gebruik een ander e-mailadres.')
+          }
         }
         return new Error(data.message || 'Validatie mislukt')
       } else if (status === 401) {

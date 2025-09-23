@@ -172,7 +172,7 @@ export const FIELD_MAPPINGS: FieldMappings = {
   
   // Style Variant Selection  
   styleVariant: {
-    dbField: 'style_variant',
+    dbField: 'Template',
     defaultValue: null,
     transform: toNullableString,
   },

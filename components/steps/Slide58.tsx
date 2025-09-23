@@ -11,13 +11,15 @@ export default function Slide58({ updateFormData, formData, onNext, onBack }: St
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const [customerId, setCustomerId] = useState<string | null>(null)
+  const [hasSubmitted, setHasSubmitted] = useState(false)
 
-  // Auto-submit on component mount
+  // Auto-submit on component mount - only once
   useEffect(() => {
-    if (!success && !isSubmitting && formData?.shopifyRegistration) {
+    if (!hasSubmitted && !success && !isSubmitting && formData?.shopifyRegistration) {
+      setHasSubmitted(true)
       submitRegistration()
     }
-  }, [])
+  }, [hasSubmitted, success, isSubmitting])
 
   const submitRegistration = async () => {
     setIsSubmitting(true)

@@ -360,6 +360,45 @@ export const slide55QRCodeSchema = z.object({
   qrCode: z.string().min(1, 'Voer een website of social media link in'),
 })
 
+// Step 57: Account Registration
+export const slide57RegistrationSchema = z.object({
+  shopifyRegistration: z.object({
+    email: z.string().email('Voer een geldig e-mailadres in'),
+    password: z.string().min(5, 'Wachtwoord moet minimaal 5 tekens bevatten'),
+    firstName: z.string().min(1, 'Voornaam is verplicht'),
+    lastName: z.string().min(1, 'Achternaam is verplicht'),
+    company: z.string().min(1, 'Bedrijfsnaam is verplicht'),
+    address1: z.string().min(1, 'Adres is verplicht'),
+    zip: z.string().min(1, 'Postcode is verplicht'),
+    city: z.string().min(1, 'Plaats is verplicht'),
+    country: z.string().min(1, 'Land is verplicht'),
+    kvknummertekst: z.string().optional(),
+    tax_id: z.string().optional(),
+    tax_exempt: z.boolean().optional(),
+    acceptsMarketing: z.boolean().optional(),
+  }).superRefine((data, ctx) => {
+    // Voor Nederland is KVK verplicht
+    if (data.country === 'NL') {
+      if (!data.kvknummertekst || !/^\d{8}$/.test(data.kvknummertekst)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'KVK-nummer moet exact 8 cijfers bevatten',
+          path: ['kvknummertekst'],
+        });
+      }
+    } else {
+      // Voor andere landen is BTW verplicht (tenzij tax_exempt is aangevinkt)
+      if (!data.tax_exempt && (!data.tax_id || data.tax_id.trim().length === 0)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'BTW-nummer is verplicht',
+          path: ['tax_id'],
+        });
+      }
+    }
+  })
+})
+
 // Step 17: Terms and Newsletter
 export const agreementsSchema = z.object({
   agreeTerms: z.boolean().refine((val) => val === true, {
@@ -932,6 +971,7 @@ export const stepSchemas = {
   slide46CountrySelection: slide46CountrySelectionSchema,
   slide49Quote: slide49QuoteSchema,
   slide51LogoMerknaam: slide51LogoMerknaamSchema,
+  slide57: slide57RegistrationSchema,
   ingredients: ingredientsSchema,
   agreements: agreementsSchema,
 } as const
