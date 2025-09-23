@@ -740,6 +740,7 @@ export const getDefaultFormData = (): FormData => {
     lastName: '',
     phone: '',
     isExistingUser: false,
+    isShopifyCustomer: false,
     userId: '',
     style: null,
     elegantStyle: '',

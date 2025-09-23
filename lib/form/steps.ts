@@ -553,7 +553,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
       } else if (formData.metZonderClaim === 'zonder-claim') {
         return 'slide46'
       }
-      return 'dashboard-login' // Default fallback
+      return 'email' // Default fallback
     },
   }],
   
@@ -572,7 +572,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
       } else if (formData.claimChoice === 'self') {
         return 'slide39'
       }
-      return 'dashboard-login' // Default fallback
+      return 'email' // Default fallback
     },
   }],
   
@@ -674,7 +674,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     nextStep: (formData: Partial<FormData>): string => {
       // Direct navigation - no database storage needed
       // Navigation logic handled in component via goToStep()
-      return 'dashboard-login' // Fallback (should not be reached)
+      return 'email' // Fallback (should not be reached)
     },
   }],
   
@@ -780,17 +780,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     componentFile: 'Slide58.tsx',
     showGlobalNext: false, // Auto-advance after success
     showGlobalPrev: true,
-    nextStep: (): string => 'dashboard-login',
-  }],
-  
-  ['dashboard-login', {
-    id: 'dashboard-login',
-    key: 'dashboardLogin',
-    title: 'Dashboard',
-    schema: agreementsSchema,
-    showGlobalNext: true,  // Manual continue
-    showGlobalPrev: true,
-    nextStep: (formData: Partial<FormData>): null => null, // End of flow
+    nextStep: (): string => 'email', // After registration, go back to email
   }],
 ])
 
