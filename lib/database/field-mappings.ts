@@ -174,17 +174,7 @@ export const FIELD_MAPPINGS: FieldMappings = {
   styleVariant: {
     dbField: 'Template',
     defaultValue: null,
-    transform: (value: string) => {
-      // Transform to old format if needed (e.g., elegant1-1 -> Elegant 1.1)
-      if (!value) return null
-      // Convert format like 'elegant1-1' to 'Elegant 1.1'
-      const match = value.match(/(elegant|modern)(\d+)-(\d+)/)
-      if (match) {
-        const [, type, major, minor] = match
-        return `${type.charAt(0).toUpperCase() + type.slice(1)} ${major}.${minor}`
-      }
-      return value
-    },
+    transform: toNullableString,
   },
   
   // Selected Style Image Path
@@ -204,11 +194,6 @@ export const FIELD_MAPPINGS: FieldMappings = {
     defaultValue: null,
     transform: toNullableString,
   },
-  colorScheme: {
-    dbField: 'Kleur/Zwart/Wit',
-    defaultValue: null,
-    transform: toNullableString,
-  },
   colorMode: {
     dbField: 'color_mode',
     defaultValue: null,
@@ -225,11 +210,6 @@ export const FIELD_MAPPINGS: FieldMappings = {
     transform: toNullableString,
   },
   iconChoice: {
-    dbField: 'Icoon ja/nee',
-    defaultValue: null,
-    transform: (value: string) => value === 'with-icon' ? 'Met icoon' : 'Zonder icoon',
-  },
-  icoon: {
     dbField: 'Icoon',
     defaultValue: null,
     transform: toNullableString,
@@ -681,43 +661,6 @@ export const FIELD_MAPPINGS: FieldMappings = {
     defaultValue: null,
     transform: toNullableString,
   },
-  marketingIngredientenCreamPaste: {
-    dbField: 'Marketing ingredienten Cream Paste',
-    defaultValue: null,
-    transform: toNullableString,
-  },
-  
-  // Registration & Status Fields
-  shopifyCustomerId: {
-    dbField: 'ShopifyCustomerId',
-    defaultValue: null,
-    transform: toNullableString,
-  },
-  shopifyRegistrationComplete: {
-    dbField: 'ShopifyRegistrationComplete',
-    defaultValue: false,
-    transform: toBoolean,
-  },
-  isShopifyCustomer: {
-    dbField: 'IsShopifyCustomer',
-    defaultValue: false,
-    transform: toBoolean,
-  },
-  isExistingUser: {
-    dbField: 'IsExistingUser',
-    defaultValue: false,
-    transform: toBoolean,
-  },
-  processCompleted: {
-    dbField: 'ProcessCompleted',
-    defaultValue: false,
-    transform: toBoolean,
-  },
-  processCompletedAt: {
-    dbField: 'ProcessCompletedAt',
-    defaultValue: null,
-    transform: toNullableString,
-  },
 }
 
 // ===== Utility Functions =====
@@ -752,40 +695,6 @@ export function transformFormToDatabase<T = Partial<FormData>>(
     ;(result as any)[mapping.dbField] = finalValue
   }
   
-  // Special handling for productColors - expand to individual columns
-  const productColors = (formData as any).productColors
-  if (productColors && typeof productColors === 'object') {
-    // Map individual product colors to database columns
-    const colorMappings: Record<string, string> = {
-      'repair-shampoo': 'Kleur Repair shampoo',
-      'repair-conditioner': 'Kleur Repair conditioner',
-      'repair-mask': 'Kleur Repair mask',
-      'color-shampoo': 'Kleur Color shampoo',
-      'color-conditioner': 'Kleur Color conditioner',
-      'color-mask': 'Kleur Color mask',
-      'no-yellow-shampoo': 'Kleur no Yellow shampoo',
-      'no-yellow-conditioner': 'Kleur no Yellow conditioner',
-      'curly-shampoo': 'Kleur Curly Girl shampoo',
-      'curly-conditioner': 'Kleur Curly Girl conditioner',
-      'curly-mask': 'Kleur Curly Girl mask',
-      'men-shampoo': 'Kleur Mannen shampoo',
-      'hairspray': 'Kleur Haarlak',
-      'volume-mousse': 'Kleur Mousse',
-      'dry-shampoo': 'Kleur Droogshampoo',
-      'volume-gel': 'Kleur Gel',
-      'texture-paste': 'Kleur Clay Paste',
-      'fiber-paste': 'Kleur Fiber Paste',
-      'control-cream': 'Kleur Cream Paste',
-      'hair-serum': 'Kleur Haarserum'
-    }
-    
-    Object.entries(colorMappings).forEach(([productKey, dbColumn]) => {
-      if (productColors[productKey]) {
-        (result as any)[dbColumn] = productColors[productKey]
-      }
-    })
-  }
-  
   return result
 }
 
@@ -793,14 +702,12 @@ export function transformFormToDatabase<T = Partial<FormData>>(
  * Creates database record for design data (used in RPC calls)
  */
 export function createDesignData(formData: Partial<FormData>): DatabaseRecord {
-  // Include ALL design fields except email (which is passed separately to RPC)
-  // This data gets stored as JSONB in the design_responses.data column
-  const result = transformFormToDatabase(formData, FIELD_MAPPINGS)
-  
-  // Remove email since it's passed separately to the RPC function
-  delete (result as any).email
-  
-  return result
+  // Exclude email from design data as it's passed separately to RPC
+  return transformFormToDatabase(formData, FIELD_MAPPINGS, [
+    'firstName', 'lastName', 'phone', 'style', 'elegantStyle', 'modernStyle', 'styleVariant', 'selectedStyleImage', 
+    'textColor', 'colorPalette', 'colorMode', 'kleurZwartWit', 'icoonJaNee', 'iconChoice', 'ingredients', 'productColors', 
+    'agreeTerms', 'subscribeNewsletter'
+  ])
 }
 
 /**
