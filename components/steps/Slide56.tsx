@@ -131,7 +131,11 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       
       try {
         console.log('[v0] Slide56: Auto-submitting questionnaire data to database...')
+        console.log('[v0] Slide56: Current form data:', formData)
+        
+        // Call submitForm which sends SUBMIT event to XState machine
         await submitForm()
+        
         setHasSubmittedData(true)
         console.log('[v0] Slide56: Questionnaire data submitted successfully!')
       } catch (error) {
@@ -144,7 +148,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     
     // Submit data immediately
     submitQuestionnaireData()
-  }, []) // Run once on mount
+  }, [submitForm, hasSubmittedData, formData]) // Added dependencies
 
   // Initialize component state after data submission
   useEffect(() => {

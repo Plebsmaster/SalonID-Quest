@@ -316,9 +316,17 @@ export const wizardGuards = {
   },
   
   canSubmit: ({ context }: { context: WizardContext }) => {
+    console.log('[v0] canSubmit guard called:', {
+      currentStepId: context.currentStepId,
+      isExistingUser: context.formData.isExistingUser,
+      isShopifyCustomer: context.formData.isShopifyCustomer,
+      otpVerified: context.otpVerified
+    })
+    
     // Check if we're on the last step
     const nextStepId = getNextStepId(context.currentStepId, context.formData)
     if (nextStepId) {
+      console.log('[v0] canSubmit: Not on last step, next step is:', nextStepId)
       return false
     }
     
@@ -329,6 +337,7 @@ export const wizardGuards = {
       // Existing users: Email → OTP → Dashboard (minimal validation)
       // No need to validate questionnaire steps for existing users
       // But we do need OTP verification for existing users
+      console.log('[v0] canSubmit: Existing user, checking OTP verification:', context.otpVerified)
       return context.otpVerified
     } else {
       // New users: Email → Name/Phone → Questionnaire (NO OTP required)
@@ -339,14 +348,19 @@ export const wizardGuards = {
         'ingredients',
       ]
       
+      console.log('[v0] canSubmit: New user, validating required steps:', requiredSteps)
+      
       // Validate required steps for new users
       for (const stepId of requiredSteps) {
         const validation = validateStepData(stepId, context.formData)
+        console.log(`[v0] canSubmit: Step ${stepId} validation:`, validation)
         if (!validation.isValid) {
+          console.log(`[v0] canSubmit: BLOCKED - Step ${stepId} is invalid:`, validation.errors)
           return false
         }
       }
       
+      console.log('[v0] canSubmit: All validations passed for new user')
       // New users don't need OTP verification
       return true
     }
