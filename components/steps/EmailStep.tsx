@@ -84,6 +84,31 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
     }
   }
 
+  const checkShopifyCustomer = async (email: string) => {
+    try {
+      const response = await fetch('/api/shopify/check-customer', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      })
+
+      if (!response.ok) {
+        console.error('Failed to check Shopify customer')
+        // Don't throw - allow flow to continue even if Shopify check fails
+        return { exists: false }
+      }
+
+      const data = await response.json()
+      return data
+    } catch (error) {
+      console.error('Error checking Shopify customer:', error)
+      // Don't throw - allow flow to continue even if Shopify check fails
+      return { exists: false }
+    }
+  }
+
   const handleNext = async () => {
     if (validationState !== "valid") {
       return
@@ -93,13 +118,21 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
     setError("")
 
     try {
-      const userCheckResult = await checkUserExistence(email)
+      // Check both Supabase and Shopify in parallel
+      const [userCheckResult, shopifyResult] = await Promise.all([
+        checkUserExistence(email),
+        checkShopifyCustomer(email)
+      ])
+      
+      console.log('[EmailStep] User check result:', userCheckResult)
+      console.log('[EmailStep] Shopify check result:', shopifyResult)
       
       if (userCheckResult.exists) {
         // Update form data with existing user information
         updateFormData({
           email: email,
           isExistingUser: true,
+          isShopifyCustomer: shopifyResult.exists,
           userId: userCheckResult.user.id,
           firstName: userCheckResult.user.firstName,
           lastName: userCheckResult.user.lastName,
@@ -110,6 +143,7 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
         updateFormData({
           email: email,
           isExistingUser: false,
+          isShopifyCustomer: shopifyResult.exists,
           userId: '',
         })
       }

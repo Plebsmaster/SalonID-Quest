@@ -418,6 +418,7 @@ export const FormDataSchema = z.object({
   
   // User Type and Status
   isExistingUser: z.boolean().optional().default(false),
+  isShopifyCustomer: z.boolean().optional().default(false),
   userId: z.string().optional().default(''),
   
   // Style Selection
