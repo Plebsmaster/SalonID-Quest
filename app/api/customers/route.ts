@@ -5,8 +5,9 @@ import { createClient } from "@/lib/supabase/server"
 const SHOPIFY_STORE_URL = "https://nino-6238.myshopify.com"
 const SHOPIFY_API_VERSION = "2024-01"
 
-// CustomerFields API Configuration
-const CUSTOMERFIELDS_API_URL = "https://api.customerfields.com/v2"
+// CustomerFields API Configuration - Currently disabled as domain cannot be resolved
+// If you need to enable this, ensure the correct API URL is provided
+const CUSTOMERFIELDS_API_URL = "" // "https://api.customerfields.com/v2"
 
 interface ShopifyCustomerRequest {
   email: string
@@ -177,14 +178,16 @@ export async function POST(request: NextRequest) {
       console.error("[v0] Shopify API error:", shopifyData)
       
       // Handle common Shopify errors
-      if (shopifyData.errors?.email?.includes('taken')) {
-        return NextResponse.json(
-          { 
-            success: false, 
-            error: 'Dit e-mailadres is al geregistreerd bij Shopify' 
-          },
-          { status: 409 }
-        )
+      if (shopifyData.errors?.email) {
+        if (Array.isArray(shopifyData.errors.email) && shopifyData.errors.email.some((msg: string) => msg.includes('taken'))) {
+          return NextResponse.json(
+            { 
+              success: false, 
+              error: 'Dit e-mailadres is al geregistreerd bij Shopify' 
+            },
+            { status: 409 }
+          )
+        }
       }
 
       if (shopifyData.errors?.password) {
@@ -229,8 +232,8 @@ export async function POST(request: NextRequest) {
     // Always include tax exempt status
     customFields.tax_exempt = body.tax_exempt || false
 
-    // Only make the API call if we have the token and at least one field to update
-    if (requiredEnvVars.CUSTOMERFIELDS_API_TOKEN && Object.keys(customFields).length > 0) {
+    // Only make the API call if we have the URL, token and at least one field to update
+    if (CUSTOMERFIELDS_API_URL && requiredEnvVars.CUSTOMERFIELDS_API_TOKEN && Object.keys(customFields).length > 0) {
       try {
         const customerFieldsUrl = `${CUSTOMERFIELDS_API_URL}/customers`
         
@@ -278,29 +281,18 @@ export async function POST(request: NextRequest) {
         // Don't fail the entire operation if CustomerFields update fails
         console.warn("[v0] CustomerFields update failed, but customer was created in Shopify")
       }
-    } else if (!requiredEnvVars.CUSTOMERFIELDS_API_TOKEN) {
-      console.log("[v0] Skipping CustomerFields update - no API token provided")
-    }
-
-    // Step 3: Log the registration in our database
-    try {
-      const { error: logError } = await supabase
-        .from('shopify_registrations')
-        .insert({
-          email: body.email.toLowerCase().trim(),
-          shopify_customer_id: shopifyCustomerId.toString(),
-          registration_data: body,
-          created_at: new Date().toISOString()
-        })
-
-      if (logError) {
-        console.error("[v0] Failed to log registration:", logError)
-        // Don't fail the operation if logging fails
+    } else {
+      if (!CUSTOMERFIELDS_API_URL) {
+        console.log("[v0] Skipping CustomerFields update - API URL not configured")
+      } else if (!requiredEnvVars.CUSTOMERFIELDS_API_TOKEN) {
+        console.log("[v0] Skipping CustomerFields update - no API token provided")
+      } else {
+        console.log("[v0] Skipping CustomerFields update - no fields to update")
       }
-    } catch (logError) {
-      console.error("[v0] Failed to log registration:", logError)
-      // Don't fail the operation if logging fails
     }
+
+    // Step 3: Log the registration (skip for now as table doesn't exist)
+    // TODO: Create shopify_registrations table if needed for audit trail
 
     // Return success response
     return NextResponse.json({
