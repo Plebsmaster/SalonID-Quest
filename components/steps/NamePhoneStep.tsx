@@ -264,13 +264,16 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
               </h3>
               <div className="flex flex-col sm:flex-row gap-3">
                 {/* Modern Country Selector */}
-                <div className="relative" ref={dropdownRef}>
+                <div className="relative z-10" ref={dropdownRef}>
                   <button
                     type="button"
                     onClick={() => setIsCountryDropdownOpen(!isCountryDropdownOpen)}
-                    className="w-full sm:w-auto h-14 px-4 bg-white border border-gray-200 rounded-xl hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-black/10 transition-all duration-200 flex items-center justify-between gap-2 min-w-[140px]"
+                    className={`w-full sm:w-auto h-14 px-4 bg-white border rounded-2xl hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-black/10 transition-all duration-200 flex items-center justify-between gap-2 min-w-[140px] ${
+                      isCountryDropdownOpen ? 'border-black ring-2 ring-black/10' : 'border-gray-200'
+                    }`}
                   >
                     <span className="flex items-center gap-2 text-base">
+                      <span className="text-xl">{countries.find(c => c.code === countryCode)?.flag}</span>
                       <span className="font-medium">{countryCode}</span>
                     </span>
                     <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${isCountryDropdownOpen ? 'rotate-180' : ''}`} />
@@ -278,7 +281,7 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
                   
                   {/* Dropdown */}
                   {isCountryDropdownOpen && (
-                    <div className="absolute z-50 mt-2 w-64 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden animate-in fade-in slide-in-from-top-1 duration-200">
+                    <div className="absolute z-[999] mt-2 w-64 bg-white border border-gray-200 rounded-2xl shadow-xl overflow-hidden animate-in fade-in slide-in-from-top-1 duration-200">
                       <div className="max-h-64 overflow-y-auto">
                         {countries.map((country) => (
                           <button
@@ -287,14 +290,21 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
                             onClick={() => {
                               setCountryCode(country.code)
                               setIsCountryDropdownOpen(false)
+                              // Reset phone field when switching countries
+                              updateFormData({ phone: '' })
                             }}
-                            className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-50 transition-colors text-left"
+                            className={`w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-50 transition-colors text-left ${
+                              countryCode === country.code ? 'bg-gray-100' : ''
+                            }`}
                           >
                             <span className="text-xl">{country.flag}</span>
                             <span className="flex-1">
-                              <span className="font-medium">{country.name}</span>
-                              <span className="text-gray-500 ml-2">{country.code}</span>
+                              <span className="font-medium text-gray-900">{country.name}</span>
+                              <span className="text-gray-500 ml-2 text-sm">{country.code}</span>
                             </span>
+                            {countryCode === country.code && (
+                              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                            )}
                           </button>
                         ))}
                       </div>
