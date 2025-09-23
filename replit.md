@@ -71,6 +71,15 @@ The application uses several database tables (SQL scripts available in `/scripts
   - Added legal text for tax exemption checkbox (only shown for non-NL countries)
   - Optimized form layout for mobile devices with responsive design
   - CustomerFields API integration fully working with proper Shopify sync
+- **COMPLETED: KVK API Integration and Form Improvements**
+  - Added password confirmation field with matching validation
+  - Reordered form sections: Bedrijfsgegevens now positioned above Adresgegevens
+  - Implemented Dutch Chamber of Commerce (KVK) API lookup functionality
+  - Created secure server-side KVK API route with error handling
+  - Added company card UI showing found business details
+  - Auto-fill functionality for company, address, postal code, and city
+  - Preserves user's personal information (firstName, lastName) during auto-fill
+  - KVK API key securely stored in environment variables
 
 ## Recent Changes (September 20, 2025)
 - **COMPLETED: Phase 1 - Icon Component Migration**
