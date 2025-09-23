@@ -209,43 +209,76 @@ export async function POST(request: NextRequest) {
     const shopifyCustomerId = shopifyData.customer.id
     console.log("[v0] Shopify customer created with ID:", shopifyCustomerId)
 
-    // Step 2: Update CustomerFields with custom fields (if applicable)
-    if ((body.country === 'NL' && body.kvknummertekst) || 
-        (body.country !== 'NL' && body.tax_id)) {
-      
-      console.log("[v0] Updating CustomerFields...")
-      
-      const customFields: Record<string, string> = {}
-      
-      if (body.country === 'NL' && body.kvknummertekst) {
-        customFields.kvknummertekst = body.kvknummertekst
-      } else if (body.country !== 'NL' && body.tax_id) {
-        customFields.tax_id = body.tax_id
-      }
+    // Step 2: Update CustomerFields with custom fields
+    // Always attempt to update CustomerFields even if some fields are empty
+    console.log("[v0] Updating CustomerFields...")
+    
+    const customFields: Record<string, any> = {}
+    
+    // Add KVK number for Netherlands
+    if (body.country === 'NL' && body.kvknummertekst) {
+      customFields.kvknummertekst = body.kvknummertekst
+    }
+    
+    // Add Tax ID for other countries  
+    if (body.country !== 'NL' && body.tax_id) {
+      customFields.tax_id = body.tax_id
+    }
+    
+    // Always include tax exempt status
+    customFields.tax_exempt = body.tax_exempt || false
 
-      const customerFieldsUrl = `${CUSTOMERFIELDS_API_URL}/customers/${shopifyCustomerId}`
-      
-      const customerFieldsResponse = await fetch(customerFieldsUrl, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${requiredEnvVars.CUSTOMERFIELDS_API_TOKEN}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          customer_id: shopifyCustomerId,
+    // Only make the API call if we have the token and at least one field to update
+    if (requiredEnvVars.CUSTOMERFIELDS_API_TOKEN && Object.keys(customFields).length > 0) {
+      try {
+        const customerFieldsUrl = `${CUSTOMERFIELDS_API_URL}/customers`
+        
+        const customerFieldsPayload = {
+          email: body.email.toLowerCase().trim(),
+          shopify_customer_id: shopifyCustomerId.toString(),
           fields: customFields
+        }
+        
+        console.log("[v0] CustomerFields payload:", customerFieldsPayload)
+        
+        const customerFieldsResponse = await fetch(customerFieldsUrl, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${requiredEnvVars.CUSTOMERFIELDS_API_TOKEN}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(customerFieldsPayload)
         })
-      })
 
-      if (!customerFieldsResponse.ok) {
-        const errorData = await customerFieldsResponse.json().catch(() => null)
-        console.error("[v0] CustomerFields API error:", errorData)
+        if (!customerFieldsResponse.ok) {
+          // Try PUT method as fallback
+          const putUrl = `${CUSTOMERFIELDS_API_URL}/customers/${shopifyCustomerId}`
+          const putResponse = await fetch(putUrl, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `Bearer ${requiredEnvVars.CUSTOMERFIELDS_API_TOKEN}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(customFields)
+          })
+          
+          if (!putResponse.ok) {
+            const errorData = await putResponse.text().catch(() => 'Unknown error')
+            console.error("[v0] CustomerFields API error:", errorData)
+            console.warn("[v0] CustomerFields update failed, but customer was created in Shopify")
+          } else {
+            console.log("[v0] CustomerFields updated successfully via PUT")
+          }
+        } else {
+          console.log("[v0] CustomerFields updated successfully via POST")
+        }
+      } catch (cfError) {
+        console.error("[v0] CustomerFields API exception:", cfError)
         // Don't fail the entire operation if CustomerFields update fails
-        // The customer is already created in Shopify
         console.warn("[v0] CustomerFields update failed, but customer was created in Shopify")
-      } else {
-        console.log("[v0] CustomerFields updated successfully")
       }
+    } else if (!requiredEnvVars.CUSTOMERFIELDS_API_TOKEN) {
+      console.log("[v0] Skipping CustomerFields update - no API token provided")
     }
 
     // Step 3: Log the registration in our database

@@ -51,8 +51,14 @@ export default function Slide58({ updateFormData, formData, onNext, onBack }: St
       setCustomerId(data.customerId)
       setSuccess(true)
       
-      // Update form data with success status
+      // Update form data with success status and remove password for security
+      const registrationDataWithoutPassword = {
+        ...registrationData,
+        password: '' // Clear password from memory
+      }
+      
       updateFormData({
+        shopifyRegistration: registrationDataWithoutPassword,
         shopifyCustomerId: data.customerId,
         shopifyRegistrationComplete: true
       })
