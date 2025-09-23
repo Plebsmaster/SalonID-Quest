@@ -5,7 +5,12 @@ import { DebugNavigation } from '@/components/ui/debug-navigation'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { QuoteDisplay } from '@/components/ui/quote-display'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, lazy, Suspense } from 'react'
+
+// Lazy load debug panel only in development
+const FormDataDebugPanel = process.env.NODE_ENV === 'development' 
+  ? lazy(() => import('@/components/debug/FormDataDebugPanel').then(mod => ({ default: mod.FormDataDebugPanel })))
+  : () => null
 
 // Helper function to determine if current step should show sticky navigation
 function shouldShowStickyNavigation(currentStepId: string): boolean {
@@ -162,6 +167,13 @@ function WizardNavigation() {
             <StepNavigation />
           </div>
         </div>
+      )}
+      
+      {/* Debug panel in development only */}
+      {process.env.NODE_ENV === 'development' && (
+        <Suspense fallback={null}>
+          <FormDataDebugPanel />
+        </Suspense>
       )}
     </div>
   )
