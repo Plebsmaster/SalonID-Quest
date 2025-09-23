@@ -201,19 +201,12 @@ export default function Slide58({ updateFormData, formData, onNext, onBack }: St
               {error}
             </p>
 
-            <div className="mt-8 space-y-3">
+            <div className="mt-8">
               <button
                 onClick={handleRetry}
                 className="px-6 py-3 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-colors font-medium"
               >
                 Opnieuw proberen
-              </button>
-
-              <button
-                onClick={onBack}
-                className="block w-full max-w-xs mx-auto px-6 py-2 text-gray-600 hover:text-gray-900 transition-colors"
-              >
-                Terug naar registratie
               </button>
             </div>
 
@@ -229,28 +222,7 @@ export default function Slide58({ updateFormData, formData, onNext, onBack }: St
           </div>
         )}
 
-        {/* Navigation (only show if not auto-advancing) */}
-        {!isSubmitting && !success && (
-          <div className="flex justify-between gap-4 mt-8">
-            <button
-              onClick={onBack}
-              disabled={isSubmitting}
-              className="px-4 sm:px-6 py-2.5 sm:py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium text-sm sm:text-base disabled:opacity-50"
-            >
-              Terug
-            </button>
-
-            {error && (
-              <button
-                onClick={onNext}
-                className="px-4 sm:px-6 py-2.5 sm:py-3 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors font-medium text-sm sm:text-base flex items-center gap-2"
-              >
-                Overslaan
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-        )}
+        {/* Use global navigation - no custom buttons */}
       </section>
     </SlideContainer>
   )

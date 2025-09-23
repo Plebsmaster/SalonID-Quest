@@ -447,6 +447,37 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           </div>
         </div>
 
+        {/* Login Dashboard Button - Bigger and prominent */}
+        <div className="mb-6 sm:mb-8 lg:mb-10 flex justify-center">
+          <Button
+            onClick={handleContinue}
+            disabled={!hasSubmittedData || isSubmittingData || isRedirecting || submissionError !== null}
+            className={`
+              px-8 sm:px-12 py-4 sm:py-5 
+              bg-gray-900 text-white 
+              hover:bg-gray-800 
+              rounded-lg text-lg sm:text-xl font-semibold 
+              transition-all duration-200 
+              disabled:opacity-50 disabled:cursor-not-allowed
+              flex items-center gap-3
+              shadow-lg hover:shadow-xl
+            `}
+          >
+            {isSubmittingData ? (
+              <>Opslaan...</>
+            ) : isRedirecting ? (
+              <>Doorsturen...</>
+            ) : hasSubmittedData && !submissionError ? (
+              <>
+                Login op dashboard
+                <ArrowRight className="w-5 h-5" />
+              </>
+            ) : (
+              <>Wachten op opslaan...</>
+            )}
+          </Button>
+        </div>
+
         {/* Automated Timeline Slider */}
         <div className="mb-6 sm:mb-8 lg:mb-10">
           <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4 sm:mb-6">Wat gebeurt er nu?</h3>
@@ -553,7 +584,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           </div>
         </div>
 
-        {/* Submission State UI - Same as Shopify path */}
+        {/* Status and Error UI */}
         <div className="mt-6 sm:mt-8 flex flex-col items-center gap-4 mb-4">
           {/* Success Indicator - Only when actually submitted */}
           {hasSubmittedData && !submissionError && (
@@ -580,34 +611,6 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               </Button>
             </div>
           )}
-
-          {/* Continue Button - Required for navigation */}
-          <Button
-            onClick={handleContinue}
-            disabled={!hasSubmittedData || isSubmittingData || isRedirecting || submissionError !== null}
-            className={`
-              px-6 sm:px-8 py-3 sm:py-4 
-              bg-gray-900 text-white 
-              hover:bg-gray-800 
-              rounded-lg text-base font-medium 
-              transition-all duration-200 
-              disabled:opacity-50 disabled:cursor-not-allowed
-              flex items-center gap-2
-            `}
-          >
-            {isSubmittingData ? (
-              <>Opslaan...</>
-            ) : isRedirecting ? (
-              <>Doorsturen...</>
-            ) : hasSubmittedData && !submissionError ? (
-              <>
-                Naar registratie
-                <ArrowRight className="w-4 h-4" />
-              </>
-            ) : (
-              <>Wachten op opslaan...</>
-            )}
-          </Button>
 
           {/* Optional Celebrate Button */}
           {hasSubmittedData && !submissionError && (
