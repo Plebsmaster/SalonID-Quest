@@ -5,6 +5,7 @@ import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
 import { User, Building, MapPin, CreditCard, Mail, AlertCircle, CheckCircle, Shield, Search, X, Loader2, Check } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
+import { formatPhoneWithPrefix, getPhonePrefixForCountry } from "@/lib/utils/phone-formatter"
 
 interface RegistrationData {
   email: string
@@ -58,9 +59,7 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
     passwordConfirm: '',
     firstName: formData?.firstName || '',
     lastName: formData?.lastName || '',
-    phone: formData?.phone && !formData.phone.startsWith('+31') && formData.phone.trim() 
-      ? '+31 ' + formData.phone.trim() 
-      : formData?.phone || '',
+    phone: formData?.phone || '', // Keep as is initially, will format based on country
     company: '',
     address1: '',
     zip: '',
@@ -86,15 +85,7 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
       updates.lastName = formData.lastName as string
     }
     if (formData?.phone && formData.phone !== registrationData.phone) {
-      let phoneValue = formData.phone as string
-      // Add +31 prefix for Dutch numbers if not already present
-      if (registrationData.country === 'NL' && phoneValue && !phoneValue.startsWith('+31')) {
-        phoneValue = phoneValue.replace(/^(\+\d{1,3})\s*/, '')
-        if (phoneValue.trim()) {
-          phoneValue = '+31 ' + phoneValue.trim()
-        }
-      }
-      updates.phone = phoneValue
+      updates.phone = formData.phone as string // Phone already formatted from name-phone step
     }
     
     if (Object.keys(updates).length > 0) {
@@ -153,21 +144,16 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
     setRegistrationData(prev => {
       let updated = { ...prev, [field]: value }
       
-      // Handle phone number formatting for Dutch numbers
+      // Handle smart phone number formatting for all countries
       if (field === 'phone' && typeof value === 'string') {
-        let phoneValue = value
-        
-        // If it's a Dutch country and phone doesn't start with +31, add it
-        if (prev.country === 'NL' && phoneValue && !phoneValue.startsWith('+31')) {
-          // Remove any existing country codes first
-          phoneValue = phoneValue.replace(/^(\+\d{1,3})\s*/, '')
-          // Add +31 prefix if there's a phone number
-          if (phoneValue.trim()) {
-            phoneValue = '+31 ' + phoneValue.trim()
-          }
+        const prefix = getPhonePrefixForCountry(prev.country)
+        if (prefix) {
+          // Use smart formatter that handles leading zero removal
+          const formattedPhone = formatPhoneWithPrefix(value, prefix)
+          updated = { ...updated, phone: formattedPhone }
+        } else {
+          updated = { ...updated, phone: value }
         }
-        
-        updated = { ...updated, [field]: phoneValue }
       }
       
       // Clear the opposite tax field when country changes
@@ -181,12 +167,10 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
           setViesVerified(false)
           setViesLookupError(null)
           
-          // Update phone prefix for Dutch numbers
-          if (updated.phone && !updated.phone.startsWith('+31')) {
-            const phoneWithoutPrefix = updated.phone.replace(/^(\+\d{1,3})\s*/, '')
-            if (phoneWithoutPrefix.trim()) {
-              updated.phone = '+31 ' + phoneWithoutPrefix.trim()
-            }
+          // Update phone prefix when switching to Netherlands
+          const nlPrefix = getPhonePrefixForCountry('NL')
+          if (nlPrefix && updated.phone) {
+            updated.phone = formatPhoneWithPrefix(updated.phone, nlPrefix)
           }
         } else {
           updated.kvknummertekst = ''
@@ -195,6 +179,12 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
           setFoundCompany(null)
           setViesVerified(false)
           setKvkLookupError(null)
+          
+          // Update phone prefix for other countries
+          const countryPrefix = getPhonePrefixForCountry(value as string)
+          if (countryPrefix && updated.phone) {
+            updated.phone = formatPhoneWithPrefix(updated.phone, countryPrefix)
+          }
         }
       }
       

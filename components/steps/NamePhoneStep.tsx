@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from "react"
 import type { FormData } from "@/lib/form/schema"
 import type { StepProps } from "@/lib/form/steps"
 import { getTypographyClasses } from "@/lib/typography"
+import { formatPhoneWithPrefix, COUNTRY_PHONE_CONFIG } from "@/lib/utils/phone-formatter"
 
 interface ValidationErrors {
   firstName?: string
@@ -19,16 +20,13 @@ interface ValidationState {
   phone: "idle" | "valid" | "invalid"
 }
 
-const countries = [
-  { code: "+31", flag: "🇳🇱", name: "Nederland", short: "NL" },
-  { code: "+32", flag: "🇧🇪", name: "België", short: "BE" },
-  { code: "+49", flag: "🇩🇪", name: "Duitsland", short: "DE" },
-  { code: "+33", flag: "🇫🇷", name: "Frankrijk", short: "FR" },
-  { code: "+44", flag: "🇬🇧", name: "Verenigd Koninkrijk", short: "GB" },
-  { code: "+1", flag: "🇺🇸", name: "Verenigde Staten", short: "US" },
-  { code: "+34", flag: "🇪🇸", name: "Spanje", short: "ES" },
-  { code: "+39", flag: "🇮🇹", name: "Italië", short: "IT" },
-]
+// Use countries from the phone formatter utility for consistency
+const countries = COUNTRY_PHONE_CONFIG.map(config => ({
+  code: config.code,
+  flag: config.flag,
+  name: config.name,
+  short: config.country
+}))
 
 export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
   const [countryCode, setCountryCode] = useState("+31")
@@ -130,7 +128,15 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
   }, [formData, touched])
 
   const handleInputChange = (field: keyof FormData, value: string) => {
-    updateFormData({ [field]: value })
+    let processedValue = value
+    
+    // Smart phone formatting when user types
+    if (field === 'phone' && countryCode) {
+      // Format the phone number with the selected country code
+      processedValue = formatPhoneWithPrefix(value, countryCode)
+    }
+    
+    updateFormData({ [field]: processedValue })
     setTouched({ ...touched, [field]: true })
   }
 
@@ -168,6 +174,11 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
 
   const handleNext = () => {
     if (isFormValid()) {
+      // Ensure phone is properly formatted before proceeding
+      if (formData.phone && countryCode) {
+        const formattedPhone = formatPhoneWithPrefix(formData.phone, countryCode)
+        updateFormData({ phone: formattedPhone })
+      }
       onNext()
     }
   }
