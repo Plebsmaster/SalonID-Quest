@@ -471,6 +471,10 @@ export const FormDataSchema = z.object({
   processCompleted: z.boolean().optional().default(false),
   processCompletedAt: z.string().optional().default(''),
   
+  // Shopify Customer ID (from Slide 58)
+  shopifyCustomerId: z.string().optional().default(''),
+  shopifyRegistrationComplete: z.boolean().optional().default(false),
+  
   // Ingredient Choice (Slide 29)
   ingredientChoice: z.enum(['salonid', 'self']).optional(),
   
@@ -759,6 +763,10 @@ export const getDefaultFormData = (): FormData => {
     // Process Completion (Slide 56)
     processCompleted: false,
     processCompletedAt: '',
+    
+    // Shopify Customer ID (from Slide 58)
+    shopifyCustomerId: '',
+    shopifyRegistrationComplete: false,
     
     // Ingredient Choice (Slide 29)
     ingredientChoice: undefined,

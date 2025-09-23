@@ -768,6 +768,16 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     componentFile: 'Slide57.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
+    nextStep: (): string => 'slide58',
+  }],
+  
+  ['slide58', {
+    id: 'slide58',
+    key: 'slide58',
+    title: 'Account Verwerking',
+    componentFile: 'Slide58.tsx',
+    showGlobalNext: false, // Auto-advance after success
+    showGlobalPrev: true,
     nextStep: (): string => 'dashboard-login',
   }],
   
