@@ -220,9 +220,8 @@ export function StepRenderer() {
   
   // Handle OTP verification
   const handleOtpVerified = React.useCallback(() => {
-    verifyOtp()
-    goToNext()
-  }, [verifyOtp, goToNext])
+    verifyOtp() // State machine handles navigation automatically via moveToNextStep action
+  }, [verifyOtp])
   
   // Detect step changes and trigger animation
   React.useEffect(() => {
