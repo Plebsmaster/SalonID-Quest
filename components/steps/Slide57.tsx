@@ -12,6 +12,7 @@ interface RegistrationData {
   passwordConfirm: string
   firstName: string
   lastName: string
+  phone: string
   company: string
   address1: string
   zip: string
@@ -50,13 +51,14 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
   const [viesLookupError, setViesLookupError] = useState<string | null>(null)
   const [viesVerified, setViesVerified] = useState(false)
   
-  // Initialize registration data with email from first slide
+  // Initialize registration data with data from previous steps
   const [registrationData, setRegistrationData] = useState<RegistrationData>({
     email: formData?.email || '',
     password: '',
     passwordConfirm: '',
-    firstName: '',
-    lastName: '',
+    firstName: formData?.firstName || '',
+    lastName: formData?.lastName || '',
+    phone: formData?.phone || '',
     company: '',
     address1: '',
     zip: '',
@@ -68,12 +70,27 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
     acceptsMarketing: true // Default to opted-in
   })
 
-  // Sync email from form data if it changes
+  // Sync data from form data if it changes
   useEffect(() => {
+    const updates: Partial<RegistrationData> = {}
+    
     if (formData?.email && formData.email !== registrationData.email) {
-      setRegistrationData(prev => ({ ...prev, email: formData.email as string }))
+      updates.email = formData.email as string
     }
-  }, [formData?.email])
+    if (formData?.firstName && formData.firstName !== registrationData.firstName) {
+      updates.firstName = formData.firstName as string
+    }
+    if (formData?.lastName && formData.lastName !== registrationData.lastName) {
+      updates.lastName = formData.lastName as string
+    }
+    if (formData?.phone && formData.phone !== registrationData.phone) {
+      updates.phone = formData.phone as string
+    }
+    
+    if (Object.keys(updates).length > 0) {
+      setRegistrationData(prev => ({ ...prev, ...updates }))
+    }
+  }, [formData?.email, formData?.firstName, formData?.lastName, formData?.phone])
 
   // Update global form data whenever registration data changes (exclude passwordConfirm)
   useEffect(() => {
@@ -94,6 +111,7 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
     const hasPasswordMatch = registrationData.password === registrationData.passwordConfirm
     const hasFirstName = !!registrationData.firstName.trim()
     const hasLastName = !!registrationData.lastName.trim()
+    const hasPhone = !!registrationData.phone.trim()
     const hasCompany = !!registrationData.company.trim()
     const hasAddress = !!registrationData.address1.trim()
     const hasZip = !!registrationData.zip.trim()
@@ -115,7 +133,7 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
       hasTaxField = !!registrationData.tax_id.trim() || registrationData.tax_exempt
     }
     
-    const isValid = hasEmail && hasPassword && hasPasswordMatch && hasFirstName && hasLastName && 
+    const isValid = hasEmail && hasPassword && hasPasswordMatch && hasFirstName && hasLastName && hasPhone &&
                    hasCompany && hasAddress && hasZip && hasCity && hasTaxField
     
     setIsFormValid(isValid)
@@ -208,6 +226,13 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
           error = 'Achternaam is verplicht'
         }
         break
+      case 'phone':
+        if (!registrationData.phone.trim()) {
+          error = 'Telefoonnummer is verplicht'
+        } else if (!/^[\+\d\s\-\(\)]{10,}$/.test(registrationData.phone.trim())) {
+          error = 'Voer een geldig telefoonnummer in'
+        }
+        break
       case 'company':
         if (!registrationData.company.trim()) {
           error = 'Bedrijfsnaam is verplicht'
@@ -256,7 +281,7 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
 
   const validateAllFields = (): boolean => {
     const fields: (keyof RegistrationData)[] = [
-      'email', 'password', 'passwordConfirm', 'firstName', 'lastName',
+      'email', 'password', 'passwordConfirm', 'firstName', 'lastName', 'phone',
       'company', 'address1', 'zip', 'city'
     ]
     
@@ -868,6 +893,24 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
                 />
                 <FieldError field="city" />
               </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                Telefoonnummer *
+              </label>
+              <input
+                type="tel"
+                value={registrationData.phone}
+                onChange={(e) => handleFieldChange('phone', e.target.value)}
+                onBlur={() => handleFieldBlur('phone')}
+                disabled={isAddressDisabled}
+                className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 ${
+                  errors.phone && touched.phone ? 'border-red-500' : 'border-gray-300'
+                } ${isAddressDisabled ? 'bg-gray-100 cursor-not-allowed' : ''}`}
+                placeholder="+31 6 12345678"
+              />
+              <FieldError field="phone" />
             </div>
           </div>
         </div>

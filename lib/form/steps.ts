@@ -126,6 +126,10 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
       if (formData.isExistingUser) {
         return 'otp-verification'
       }
+      // If Shopify customer, skip name-phone and go directly to welcome
+      if (formData.isShopifyCustomer) {
+        return 'welcome'
+      }
       // If new user, proceed to name-phone collection
       return 'name-phone'
     },
