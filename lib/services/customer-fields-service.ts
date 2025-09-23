@@ -28,21 +28,29 @@ interface CustomerResponse {
 }
 
 export class CustomerFieldsService {
-  private apiToken: string | undefined
+  private apiToken: string
+  private shopDomain: string
   private customerFieldsApiUrl: string
 
   constructor() {
-    this.apiToken = process.env.CUSTOMERFIELDS_API_TOKEN
+    // Fail fast if required environment variables are missing
+    const apiToken = process.env.CUSTOMERFIELDS_API_TOKEN
+    const shopDomain = process.env.SHOPIFY_SHOP_DOMAIN
+    
+    if (!apiToken) {
+      throw new Error('CUSTOMERFIELDS_API_TOKEN environment variable is required')
+    }
+    if (!shopDomain) {
+      throw new Error('SHOPIFY_SHOP_DOMAIN environment variable is required')
+    }
+    
+    this.apiToken = apiToken
+    this.shopDomain = shopDomain
     this.customerFieldsApiUrl = 'https://app.customerfields.com/api/v2'
   }
 
   async createCustomer(customerData: CustomerData): Promise<CustomerResponse> {
     try {
-      // Validate API token exists
-      if (!this.apiToken) {
-        throw new Error('CustomerFields API token not configured')
-      }
-
       // Create customer directly through CustomerFields
       // CustomerFields will handle creating the Shopify customer
       const response = await this.createViaCustomerFields(customerData)
@@ -62,9 +70,9 @@ export class CustomerFieldsService {
         first_name: data.firstName,
         last_name: data.lastName,
         email: data.email.toLowerCase().trim(),
-        password: data.password, // CustomerFields will pass this to Shopify
+        // Note: Password is handled separately by invitation email
         verified_email: false,
-        send_email_welcome: true,
+        send_email_invite: true, // Send invitation email for password setup
         tax_exempt: data.tax_exempt || false,
         accepts_marketing: data.acceptsMarketing || false,
         tags: 'registered-via-api,salon-id',
@@ -103,7 +111,8 @@ export class CustomerFieldsService {
       {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${this.apiToken}`,
+          'X-Api-Key': this.apiToken, // CustomerFields v2 API key header
+          'X-Shop-Domain': this.shopDomain, // CustomerFields v2 shop domain header
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
@@ -133,18 +142,17 @@ export class CustomerFieldsService {
     try {
       const responseData = JSON.parse(responseText)
       console.log('[v0] Customer created successfully:', responseData)
+      
+      // Ensure we have valid customer data
+      if (!responseData.customer || !responseData.customer.id) {
+        throw new Error('Invalid response from CustomerFields API - missing customer data')
+      }
+      
       return responseData
     } catch (parseError) {
-      // If response is not JSON, return a structured response
-      console.log('[v0] Non-JSON response from CustomerFields:', responseText)
-      return {
-        customer: {
-          id: 0,
-          email: data.email,
-          first_name: data.firstName,
-          last_name: data.lastName
-        }
-      }
+      // If response is not JSON or missing data, throw error
+      console.error('[v0] Failed to parse CustomerFields response:', responseText)
+      throw new Error('Invalid response format from CustomerFields API')
     }
   }
 
@@ -188,8 +196,12 @@ export class CustomerFieldsService {
         return new Error(data.message || 'Validatie mislukt')
       } else if (status === 401) {
         return new Error('Authenticatie mislukt. Controleer de API token.')
+      } else if (status === 403) {
+        return new Error('Toegang geweigerd. Controleer uw API key en shop domain.')
       } else if (status === 409) {
         return new Error('Een klant met dit e-mailadres bestaat al.')
+      } else if (status === 429) {
+        return new Error('Te veel verzoeken. Probeer het later opnieuw.')
       } else {
         return new Error(data.message || `API fout: ${status}`)
       }

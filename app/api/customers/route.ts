@@ -72,6 +72,10 @@ export async function POST(request: NextRequest) {
         statusCode = 422
       } else if (errorMessage.includes('Authenticatie') || errorMessage.includes('Authentication')) {
         statusCode = 401
+      } else if (errorMessage.includes('Toegang geweigerd') || errorMessage.includes('Access denied')) {
+        statusCode = 403
+      } else if (errorMessage.includes('Te veel verzoeken') || errorMessage.includes('Too many requests')) {
+        statusCode = 429
       }
     }
     
