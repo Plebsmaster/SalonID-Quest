@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
 import { CheckCircle, AlertCircle, Loader2, ArrowRight, User, Shield } from "lucide-react"
@@ -11,17 +11,32 @@ export default function Slide58({ updateFormData, formData, onNext, onBack }: St
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const [customerId, setCustomerId] = useState<string | null>(null)
-  const [hasSubmitted, setHasSubmitted] = useState(false)
+  const hasSubmittedRef = useRef(false)
 
   // Auto-submit on component mount - only once
   useEffect(() => {
-    if (!hasSubmitted && !success && !isSubmitting && formData?.shopifyRegistration) {
-      setHasSubmitted(true)
+    // Check ref value and update it atomically
+    if (!hasSubmittedRef.current && !success && !isSubmitting && formData?.shopifyRegistration) {
+      hasSubmittedRef.current = true  // Synchronous update!
       submitRegistration()
     }
-  }, [hasSubmitted, success, isSubmitting])
+  }, [formData?.shopifyRegistration, success, isSubmitting])
+
+  // Optional: Add cleanup
+  useEffect(() => {
+    return () => {
+      // Reset on unmount if needed
+      hasSubmittedRef.current = false
+    }
+  }, [])
 
   const submitRegistration = async () => {
+    // Double-check at the start of submission
+    if (hasSubmittedRef.current && isSubmitting) {
+      console.log('[v0] Submission already in progress, skipping')
+      return
+    }
+    
     setIsSubmitting(true)
     setError(null)
 
