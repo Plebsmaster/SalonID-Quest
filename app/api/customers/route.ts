@@ -5,9 +5,8 @@ import { createClient } from "@/lib/supabase/server"
 const SHOPIFY_STORE_URL = "https://nino-6238.myshopify.com"
 const SHOPIFY_API_VERSION = "2024-01"
 
-// CustomerFields API Configuration - Currently disabled as domain cannot be resolved
-// If you need to enable this, ensure the correct API URL is provided
-const CUSTOMERFIELDS_API_URL = "" // "https://api.customerfields.com/v2"
+// CustomerFields API Configuration
+const CUSTOMERFIELDS_API_URL = "https://app.customerfields.com/api/v2"
 
 interface ShopifyCustomerRequest {
   email: string
