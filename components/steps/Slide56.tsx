@@ -49,33 +49,68 @@ export default function Slide56({ updateFormData }: StepProps) {
       })
   }, [])
 
-  // Fire confetti with multiple shots for a celebration effect
+  // Fire confetti with multiple shots across the entire page
   const fire = useCallback(() => {
+    // Left side burst
     makeShot(0.25, {
-      spread: 26,
-      startVelocity: 55
+      spread: 60,
+      startVelocity: 55,
+      origin: { x: 0.1, y: 0.4 }
     })
 
+    // Center-left burst
     makeShot(0.2, {
-      spread: 60
+      spread: 80,
+      startVelocity: 50,
+      origin: { x: 0.3, y: 0.5 }
     })
 
+    // Center burst (original position)
     makeShot(0.35, {
-      spread: 100,
+      spread: 120,
       decay: 0.91,
-      scalar: 0.8
+      scalar: 0.8,
+      origin: { x: 0.5, y: 0.6 }
     })
 
-    makeShot(0.1, {
-      spread: 120,
-      startVelocity: 25,
-      decay: 0.92,
-      scalar: 1.2
+    // Center-right burst  
+    makeShot(0.2, {
+      spread: 80,
+      startVelocity: 50,
+      origin: { x: 0.7, y: 0.5 }
     })
 
-    makeShot(0.1, {
-      spread: 120,
-      startVelocity: 45
+    // Right side burst
+    makeShot(0.25, {
+      spread: 60,
+      startVelocity: 55,
+      origin: { x: 0.9, y: 0.4 }
+    })
+
+    // Top center wide spread
+    makeShot(0.3, {
+      spread: 180,
+      startVelocity: 70,
+      decay: 0.88,
+      scalar: 1.0,
+      origin: { x: 0.5, y: 0.2 }
+    })
+
+    // Additional scattered bursts for full coverage
+    makeShot(0.15, {
+      spread: 45,
+      startVelocity: 35,
+      decay: 0.94,
+      scalar: 1.2,
+      origin: { x: 0.2, y: 0.7 }
+    })
+
+    makeShot(0.15, {
+      spread: 45,
+      startVelocity: 35,
+      decay: 0.94,
+      scalar: 1.2,
+      origin: { x: 0.8, y: 0.7 }
     })
   }, [makeShot])
 
