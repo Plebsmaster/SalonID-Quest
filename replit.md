@@ -60,14 +60,17 @@ The application uses several database tables (SQL scripts available in `/scripts
 - **Start**: `npm start -p $PORT -H 0.0.0.0` (Cloud-compatible)
 
 ## Recent Changes (September 23, 2025)
-- **COMPLETED: Fixed CustomerFields API Integration**
-  - Changed authentication from X-Api-Key headers to Bearer token authentication
-  - Restructured payload to place custom fields (kvknummertekst, tax_id) at root level
-  - Re-added password field to registration form as required by CustomerFields API
-  - Updated validation to require password with minimum 5 characters
-  - Successfully tested customer creation with proper Shopify sync
-  - KVK numbers and tax IDs are properly stored based on country selection
-  - Registration flow now fully functional with CustomerFields/Shopify integration
+- **COMPLETED: Enhanced Registration Flow with Global Navigation Integration**
+  - Fixed duplicate API submission issue causing 422 "email already taken" errors
+  - Removed embedded navigation from Slide57, now using global navigation system
+  - Made all form fields mandatory (company, address, zip, city, KVK/BTW numbers)
+  - Changed terminology from "Belastinggegevens" to "Bedrijfsgegevens" for clarity
+  - Implemented country-conditional validation using Zod superRefine:
+    - Netherlands: KVK-nummer required (8 digits)
+    - Other countries: BTW-nummer required (unless tax exempt)
+  - Added legal text for tax exemption checkbox (only shown for non-NL countries)
+  - Optimized form layout for mobile devices with responsive design
+  - CustomerFields API integration fully working with proper Shopify sync
 
 ## Recent Changes (September 20, 2025)
 - **COMPLETED: Phase 1 - Icon Component Migration**
