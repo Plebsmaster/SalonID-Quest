@@ -34,7 +34,8 @@ export default function Slide46({ formData, updateFormData, onNext, onBack }: St
       // localStorage not available, continue silently
     }
     
-    // Remove auto-advance - let user use global continue button
+    // Advance to next slide after selection
+    onNext()
   }
 
   const countryOptions = [
