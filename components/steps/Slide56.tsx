@@ -153,44 +153,44 @@ export default function Slide56({ updateFormData }: StepProps) {
         }}
       />
 
-      <section className="w-full max-w-4xl mx-auto">
+      <section className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-0">
         {/* Success Header - Minimal and Corporate */}
-        <div className="text-center mb-12">
-          <div className="w-16 h-16 mx-auto mb-6 bg-gray-900 rounded-full flex items-center justify-center">
-            <CheckCircle className="w-9 h-9 text-white" strokeWidth={1.5} />
+        <div className="text-center mb-8 sm:mb-10 lg:mb-12">
+          <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 mx-auto mb-4 sm:mb-6 bg-gray-900 rounded-full flex items-center justify-center">
+            <CheckCircle className="w-7 h-7 sm:w-8 sm:h-8 lg:w-9 lg:h-9 text-white" strokeWidth={1.5} />
           </div>
 
-          <h1 className="text-3xl font-bold text-gray-900 mb-3">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">
             Wij gaan voor je aan de slag!
           </h1>
           
-          <p className="text-gray-600 text-lg">
+          <p className="text-gray-600 text-sm sm:text-base lg:text-lg px-4 sm:px-0">
             Bedankt voor het invullen van de questionnaire
           </p>
         </div>
 
         {/* Information Section - Clean and Minimal */}
-        <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8 shadow-sm">
-          <div className="flex gap-4">
+        <div className="bg-white rounded-lg border border-gray-200 p-4 sm:p-6 lg:p-8 mb-6 sm:mb-8 shadow-sm">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
             <div className="flex-shrink-0">
-              <div className="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center">
-                <Info className="w-5 h-5 text-white" strokeWidth={2} />
+              <div className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full bg-gray-900 flex items-center justify-center">
+                <Info className="w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-5 lg:h-5 text-white" strokeWidth={2} />
               </div>
             </div>
-            <div className="space-y-4">
-              <p className="text-gray-700 leading-relaxed">
+            <div className="space-y-3 sm:space-y-4">
+              <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
                 We gaan zo snel mogelijk met deze gegevens aan de slag. Wat kun je in de tussentijd van ons verwachten?
               </p>
               
-              <p className="text-gray-600 leading-relaxed">
+              <p className="text-xs sm:text-sm lg:text-base text-gray-600 leading-relaxed">
                 Zodra de ontwerper de gegevens heeft ontvangen zal hij hiermee aan de slag gaan. Het kan zijn dat er nog vragen zijn, er wordt dan contact met je opgenomen.
               </p>
               
-              <p className="text-gray-600 leading-relaxed">
+              <p className="text-xs sm:text-sm lg:text-base text-gray-600 leading-relaxed">
                 Wanneer de ontwerper klaar is met het designen van jouw eigen productlijn wordt er ook contact opgenomen voor akkoord.
               </p>
               
-              <p className="font-semibold text-gray-900 pt-2">
+              <p className="font-semibold text-sm sm:text-base text-gray-900 pt-1 sm:pt-2">
                 Als alles klaar is zal de bestelling zo snel mogelijk worden verzonden!
               </p>
             </div>
@@ -198,20 +198,20 @@ export default function Slide56({ updateFormData }: StepProps) {
         </div>
 
         {/* Automated Timeline Slider */}
-        <div className="mb-10">
-          <h3 className="text-lg font-semibold text-gray-900 mb-6">Wat gebeurt er nu?</h3>
+        <div className="mb-6 sm:mb-8 lg:mb-10">
+          <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4 sm:mb-6">Wat gebeurt er nu?</h3>
           
           {/* Slider Container */}
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-8">
+          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4 sm:p-6 lg:p-8">
             {/* Progress Dots */}
-            <div className="flex justify-center gap-2 mb-6">
+            <div className="flex justify-center gap-2 mb-4 sm:mb-6">
               {timelineSteps.map((_, index) => (
                 <button
                   key={index}
                   onClick={() => goToStep(index)}
                   className={`w-2 h-2 rounded-full transition-all duration-300 ${
                     index === currentStep 
-                      ? 'w-8 bg-gray-900' 
+                      ? 'w-6 sm:w-8 bg-gray-900' 
                       : 'bg-gray-300 hover:bg-gray-400'
                   }`}
                   aria-label={`Go to step ${index + 1}`}
@@ -220,38 +220,38 @@ export default function Slide56({ updateFormData }: StepProps) {
             </div>
 
             {/* Step Content with Animation */}
-            <div className="relative h-32 overflow-hidden">
+            <div className="relative h-28 sm:h-32 overflow-hidden">
               <div className="flex items-center justify-between absolute inset-0">
                 {/* Previous Button */}
                 <button
                   onClick={prevStep}
-                  className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors duration-200 z-10"
+                  className="p-1 sm:p-1.5 lg:p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors duration-200 z-10"
                   aria-label="Previous step"
                 >
-                  <ChevronLeft className="w-5 h-5 text-gray-700" />
+                  <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 text-gray-700" />
                 </button>
 
                 {/* Step Display */}
-                <div className="flex-1 px-8">
+                <div className="flex-1 px-2 sm:px-4 lg:px-8">
                   <div 
                     key={currentStep}
                     className="animate-fadeIn text-center"
                   >
                     {/* Step Number and Icon */}
-                    <div className="flex justify-center items-center gap-4 mb-4">
-                      <div className="w-12 h-12 rounded-full bg-gray-900 flex items-center justify-center">
-                        <span className="text-white font-bold text-lg">{currentStepData.number}</span>
+                    <div className="flex justify-center items-center gap-2 sm:gap-3 lg:gap-4 mb-2 sm:mb-3 lg:mb-4">
+                      <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 rounded-full bg-gray-900 flex items-center justify-center">
+                        <span className="text-white font-bold text-sm sm:text-base lg:text-lg">{currentStepData.number}</span>
                       </div>
-                      <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
-                        <Icon className="w-5 h-5 text-gray-700" />
+                      <div className="w-7 h-7 sm:w-9 sm:h-9 lg:w-10 lg:h-10 rounded-full bg-gray-100 flex items-center justify-center">
+                        <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 lg:w-5 lg:h-5 text-gray-700" />
                       </div>
                     </div>
                     
                     {/* Step Text */}
-                    <h4 className="font-semibold text-gray-900 text-lg mb-2">
+                    <h4 className="font-semibold text-gray-900 text-sm sm:text-base lg:text-lg mb-1 sm:mb-2">
                       {currentStepData.title}
                     </h4>
-                    <p className="text-gray-600">
+                    <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-2 sm:px-0">
                       {currentStepData.description}
                     </p>
                   </div>
@@ -260,16 +260,16 @@ export default function Slide56({ updateFormData }: StepProps) {
                 {/* Next Button */}
                 <button
                   onClick={nextStep}
-                  className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors duration-200 z-10"
+                  className="p-1 sm:p-1.5 lg:p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors duration-200 z-10"
                   aria-label="Next step"
                 >
-                  <ChevronRight className="w-5 h-5 text-gray-700" />
+                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-gray-700" />
                 </button>
               </div>
             </div>
 
             {/* Progress Bar */}
-            <div className="mt-6 h-1 bg-gray-200 rounded-full overflow-hidden">
+            <div className="mt-4 sm:mt-6 h-1 bg-gray-200 rounded-full overflow-hidden">
               <div 
                 className="h-full bg-gray-900 transition-all duration-300"
                 style={{ width: `${((currentStep + 1) / timelineSteps.length) * 100}%` }}
@@ -279,33 +279,33 @@ export default function Slide56({ updateFormData }: StepProps) {
         </div>
 
         {/* Contact Section - Clean and Professional */}
-        <div className="bg-gray-50 rounded-lg border border-gray-200 p-8">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">
+        <div className="bg-gray-50 rounded-lg border border-gray-200 p-4 sm:p-6 lg:p-8">
+          <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">
             Heb je nog vragen?
           </h3>
-          <p className="text-gray-600 mb-6">
+          <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6">
             Neem gerust contact met ons op, we helpen je graag verder!
           </p>
           
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             <a 
               href="mailto:info@salonid.com"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-colors duration-200 font-medium"
+              className="inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-colors duration-200 font-medium text-sm sm:text-base"
             >
-              <Mail className="w-5 h-5" />
-              info@salonid.com
+              <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
+              <span className="break-all">info@salonid.com</span>
             </a>
             
             <div>
-              <p className="text-sm text-gray-500 mb-1">Of bel ons op</p>
-              <p className="text-lg font-semibold text-gray-900">+31 (0)20 123 4567</p>
+              <p className="text-xs sm:text-sm text-gray-500 mb-0.5 sm:mb-1">Of bel ons op</p>
+              <p className="text-base sm:text-lg font-semibold text-gray-900">+31 (0)20 123 4567</p>
             </div>
           </div>
         </div>
 
         {/* Success Indicator - Subtle */}
-        <div className="mt-8 text-center">
-          <div className="inline-flex items-center gap-2 text-sm text-gray-600">
+        <div className="mt-6 sm:mt-8 text-center mb-4">
+          <div className="inline-flex items-center gap-2 text-xs sm:text-sm text-gray-600">
             <div className="w-2 h-2 rounded-full bg-green-600"></div>
             <span>Je formulier is succesvol verzonden</span>
           </div>
@@ -313,7 +313,7 @@ export default function Slide56({ updateFormData }: StepProps) {
           {/* Celebrate Button - Optional */}
           <button
             onClick={fire}
-            className="mt-4 px-4 py-2 text-xs bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors duration-200"
+            className="mt-3 sm:mt-4 px-3 sm:px-4 py-1.5 sm:py-2 text-xs bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors duration-200"
           >
             🎉 Celebrate Again
           </button>
