@@ -1,0 +1,81 @@
+I need you to implement a KVK (Dutch Chamber of Commerce) lookup feature for slide57 of a Shopify registration form. Here are the complete specifications:
+
+## Context
+- This is slide57 of a multi-step registration form in Next.js
+- The form collects user data for Shopify account creation
+- When country is set to 'NL' (Netherlands), users must enter a KVK number
+- We want to add auto-fill functionality by looking up company details via KVK API
+
+## KVK API Details
+- API Key: l7c482907f200b4d73a1e78441680d24a5
+- Base URL: https://api.kvk.nl/api/v1
+- Headers required: { 'apikey': API_KEY, 'Accept': 'application/json' }
+
+## Implementation Requirements
+
+### 1. Create API Route: /app/api/kvk-lookup/route.ts
+- Accept POST with body: { kvkNumber: string }
+- Validate KVK number (must be exactly 8 digits)
+- Try primary endpoint first: GET /basisprofielen/{kvkNumber}
+- If that fails, use search: GET /zoeken?kvkNummer={kvkNumber}
+- Return format:
+```json
+{
+  "success": true,
+  "company": {
+    "kvkNumber": "12345678",
+    "name": "Company Name",
+    "address": "Street 123",
+    "postalCode": "1234 AB",
+    "city": "Amsterdam",
+    "country": "Nederland"
+  }
+}
+
+Handle errors: 404 (not found), 401 (auth failed), 429 (rate limit)
+
+2. Update Slide57 Component:
+
+Add state: foundCompany, showCompanyCard, isLookingUpKvk, kvkLookupError
+Add "Opzoeken" button next to KVK input (only active when 8 digits entered)
+Show loading spinner during lookup
+On successful lookup, show company card with:
+
+Company details in a blue bordered box
+"Gebruik deze gegevens" button to auto-fill form
+X button to dismiss card and allow manual entry
+
+
+Auto-fill these fields when user selects company:
+
+company (bedrijfsnaam)
+address1 (adres)
+zip (postcode)
+city (plaats)
+
+
+Clear validation errors for auto-filled fields
+Show error message if lookup fails
+
+3. UI/UX Details:
+
+Company card should appear below KVK input field
+Use these Tailwind classes for company card:
+
+Container: "mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg"
+Select button: "bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800"
+
+
+Add icons: Search icon for lookup button, X icon for dismiss
+Loading state with Loader2 icon spinning
+Success feedback when data is auto-filled
+
+4. Important Notes:
+
+Only show lookup functionality when country === 'NL'
+Keep manual entry always available as fallback
+Don't overwrite firstName/lastName (those are personal, not company data)
+Preserve all existing validation logic
+The form should work normally if API fails or user dismisses card
+
+The feature should feel seamless - users can either quickly auto-fill via KVK lookup or manually enter data as before.

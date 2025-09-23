@@ -11,32 +11,31 @@ export default function Slide58({ updateFormData, formData, onNext, onBack }: St
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const [customerId, setCustomerId] = useState<string | null>(null)
-  const hasSubmittedRef = useRef(false)
+  const hasInitiatedSubmission = useRef(false)
 
   // Auto-submit on component mount - only once
   useEffect(() => {
-    // Check ref value and update it atomically
-    if (!hasSubmittedRef.current && !success && !isSubmitting && formData?.shopifyRegistration) {
-      hasSubmittedRef.current = true  // Synchronous update!
+    // Early return if we've already initiated submission
+    if (hasInitiatedSubmission.current) {
+      return
+    }
+
+    // Check if we have the data we need and aren't already in a final state
+    if (!success && !error && formData?.shopifyRegistration) {
+      // Immediately set the ref to prevent any other calls
+      hasInitiatedSubmission.current = true
+      // Start the submission
       submitRegistration()
     }
-  }, [formData?.shopifyRegistration, success, isSubmitting])
-
-  // Optional: Add cleanup
-  useEffect(() => {
-    return () => {
-      // Reset on unmount if needed
-      hasSubmittedRef.current = false
-    }
-  }, [])
+  }, []) // Empty dependency array - only run once on mount
 
   const submitRegistration = async () => {
-    // Double-check at the start of submission
-    if (hasSubmittedRef.current && isSubmitting) {
+    // Additional safety check
+    if (isSubmitting) {
       console.log('[v0] Submission already in progress, skipping')
       return
     }
-    
+
     setIsSubmitting(true)
     setError(null)
 
@@ -64,16 +63,16 @@ export default function Slide58({ updateFormData, formData, onNext, onBack }: St
       }
 
       console.log('[v0] Registration successful, customer ID:', data.customerId)
-      
+
       setCustomerId(data.customerId)
       setSuccess(true)
-      
+
       // Update form data with success status and remove password for security
       const registrationDataWithoutPassword = {
         ...registrationData,
         password: '' // Clear password from memory
       }
-      
+
       updateFormData({
         shopifyRegistration: registrationDataWithoutPassword,
         shopifyCustomerId: data.customerId,
@@ -88,6 +87,8 @@ export default function Slide58({ updateFormData, formData, onNext, onBack }: St
     } catch (err) {
       console.error('[v0] Registration error:', err)
       setError(err instanceof Error ? err.message : 'Er is een onverwachte fout opgetreden')
+      // Reset the ref so user can retry
+      hasInitiatedSubmission.current = false
     } finally {
       setIsSubmitting(false)
     }
@@ -95,6 +96,7 @@ export default function Slide58({ updateFormData, formData, onNext, onBack }: St
 
   const handleRetry = () => {
     setError(null)
+    hasInitiatedSubmission.current = true
     submitRegistration()
   }
 
@@ -144,7 +146,7 @@ export default function Slide58({ updateFormData, formData, onNext, onBack }: St
             <p className="text-gray-600 mt-3">
               Je Shopify account is klaar voor gebruik
             </p>
-            
+
             {customerId && (
               <div className="mt-6 inline-block bg-gray-50 rounded-lg px-4 py-2">
                 <p className="text-sm text-gray-500">Klant ID</p>
@@ -206,7 +208,7 @@ export default function Slide58({ updateFormData, formData, onNext, onBack }: St
               >
                 Opnieuw proberen
               </button>
-              
+
               <button
                 onClick={onBack}
                 className="block w-full max-w-xs mx-auto px-6 py-2 text-gray-600 hover:text-gray-900 transition-colors"
@@ -237,7 +239,7 @@ export default function Slide58({ updateFormData, formData, onNext, onBack }: St
             >
               Terug
             </button>
-            
+
             {error && (
               <button
                 onClick={onNext}
