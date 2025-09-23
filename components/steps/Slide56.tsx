@@ -3,10 +3,11 @@
 import { useEffect, useState, useCallback, useRef } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
-import { CheckCircle, Clock, Phone, Package, Send, Info, Mail, ChevronLeft, ChevronRight, UserCheck, ArrowRight } from "lucide-react"
+import { CheckCircle, Clock, Phone, Package, Send, Info, Mail, ChevronLeft, ChevronRight, UserCheck, ArrowRight, AlertCircle } from "lucide-react"
 import ReactCanvasConfetti from "react-canvas-confetti"
 import type { StepProps } from "@/lib/form/steps"
 import { Button } from "@/components/ui/button"
+import { useWizard } from "@/lib/form/wizard-context"
 
 const timelineSteps = [
   {
@@ -39,7 +40,11 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   const [currentStep, setCurrentStep] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
   const [isRedirecting, setIsRedirecting] = useState(false)
+  const [isSubmittingData, setIsSubmittingData] = useState(false)
+  const [hasSubmittedData, setHasSubmittedData] = useState(false)
+  const [submissionError, setSubmissionError] = useState<string | null>(null)
   const refAnimationInstance = useRef<any>(null)
+  const { submitForm } = useWizard()
 
   // Make confetti shot
   const makeShot = useCallback((particleRatio: number, opts: any) => {
@@ -116,7 +121,35 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     })
   }, [makeShot])
 
+  // Submit questionnaire data automatically on component mount
   useEffect(() => {
+    const submitQuestionnaireData = async () => {
+      if (hasSubmittedData) return // Already submitted
+      
+      setIsSubmittingData(true)
+      setSubmissionError(null)
+      
+      try {
+        console.log('[v0] Slide56: Auto-submitting questionnaire data to database...')
+        await submitForm()
+        setHasSubmittedData(true)
+        console.log('[v0] Slide56: Questionnaire data submitted successfully!')
+      } catch (error) {
+        console.error('[v0] Slide56: Failed to submit questionnaire data:', error)
+        setSubmissionError(error instanceof Error ? error.message : 'Failed to save questionnaire data')
+      } finally {
+        setIsSubmittingData(false)
+      }
+    }
+    
+    // Submit data immediately
+    submitQuestionnaireData()
+  }, []) // Run once on mount
+
+  // Initialize component state after data submission
+  useEffect(() => {
+    if (!hasSubmittedData) return // Wait for submission to complete
+    
     const ts = new Date().toISOString()
 
     // Persist completion in global form state
@@ -136,7 +169,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       fire()
     }, 500) // Small delay for better effect
     
-    // Auto-redirect for Shopify customers after 30 seconds
+    // Auto-redirect for Shopify customers after 30 seconds (only after successful submission)
     if (formData.isShopifyCustomer) {
       const redirectTimer = setTimeout(() => {
         setIsRedirecting(true)
@@ -153,7 +186,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     }
 
     return () => clearTimeout(timer)
-  }, [updateFormData, fire, formData.isShopifyCustomer, onNext])
+  }, [hasSubmittedData, updateFormData, fire, formData.isShopifyCustomer, onNext])
 
   // Auto-rotate steps
   useEffect(() => {
@@ -186,10 +219,34 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   }
 
   const handleContinue = () => {
+    // Only allow navigation if data was successfully submitted
+    if (!hasSubmittedData || isSubmittingData) {
+      console.log('[v0] Slide56: Cannot continue - questionnaire data not yet saved')
+      return
+    }
+    
+    // Proceed with navigation only after successful submission
     setIsRedirecting(true)
     setTimeout(() => {
       onNext()
     }, 300)
+  }
+
+  const handleRetrySubmission = async () => {
+    setIsSubmittingData(true)
+    setSubmissionError(null)
+    
+    try {
+      console.log('[v0] Slide56: Retrying questionnaire data submission...')
+      await submitForm()
+      setHasSubmittedData(true)
+      console.log('[v0] Slide56: Questionnaire data submitted successfully on retry!')
+    } catch (error) {
+      console.error('[v0] Slide56: Retry failed:', error)
+      setSubmissionError(error instanceof Error ? error.message : 'Failed to save questionnaire data')
+    } finally {
+      setIsSubmittingData(false)
+    }
   }
 
   const currentStepData = timelineSteps[currentStep]
@@ -253,34 +310,55 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                 </p>
                 
                 <p className="font-semibold text-sm sm:text-base text-gray-900 pt-1 sm:pt-2">
-                  Je wordt automatisch doorgestuurd naar het dashboard...
+                  Je wordt automatisch doorgestuurd naar de inlog...
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Continue Button */}
-          <div className="flex justify-center mb-6">
+          {/* Submission State UI */}
+          <div className="flex flex-col items-center gap-4 mb-6">
+            {submissionError && (
+              <div className="w-full max-w-md bg-red-50 border border-red-200 rounded-lg p-4">
+                <div className="flex items-center gap-2 text-red-800 text-sm font-medium mb-2">
+                  <AlertCircle className="w-4 h-4" />
+                  Er is een fout opgetreden
+                </div>
+                <p className="text-red-700 text-sm mb-3">{submissionError}</p>
+                <Button
+                  onClick={handleRetrySubmission}
+                  disabled={isSubmittingData}
+                  className="w-full bg-red-600 hover:bg-red-700 text-white text-sm"
+                >
+                  {isSubmittingData ? 'Opnieuw proberen...' : 'Opnieuw proberen'}
+                </Button>
+              </div>
+            )}
+            
             <Button
               onClick={handleContinue}
-              disabled={isRedirecting}
+              disabled={!hasSubmittedData || isSubmittingData || isRedirecting || submissionError !== null}
               className={`
                 px-6 sm:px-8 py-3 sm:py-4 
                 bg-gray-900 text-white 
                 hover:bg-gray-800 
                 rounded-lg text-base font-medium 
                 transition-all duration-200 
-                ${isRedirecting ? 'opacity-50 cursor-not-allowed' : ''}
+                disabled:opacity-50 disabled:cursor-not-allowed
                 flex items-center gap-2
               `}
             >
-              {isRedirecting ? (
+              {isSubmittingData ? (
+                <>Opslaan...</>
+              ) : isRedirecting ? (
                 <>Doorsturen...</>
-              ) : (
+              ) : hasSubmittedData && !submissionError ? (
                 <>
-                  Ga naar dashboard
+                  Doorgaan
                   <ArrowRight className="w-4 h-4" />
                 </>
+              ) : (
+                <>Wachten op opslaan...</>
               )}
             </Button>
           </div>
@@ -475,20 +553,71 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           </div>
         </div>
 
-        {/* Success Indicator - Subtle */}
-        <div className="mt-6 sm:mt-8 text-center mb-4">
-          <div className="inline-flex items-center gap-2 text-xs sm:text-sm text-gray-600">
-            <div className="w-2 h-2 rounded-full bg-green-600"></div>
-            <span>Je formulier is succesvol verzonden</span>
-          </div>
+        {/* Submission State UI - Same as Shopify path */}
+        <div className="mt-6 sm:mt-8 flex flex-col items-center gap-4 mb-4">
+          {/* Success Indicator - Only when actually submitted */}
+          {hasSubmittedData && !submissionError && (
+            <div className="inline-flex items-center gap-2 text-xs sm:text-sm text-gray-600">
+              <div className="w-2 h-2 rounded-full bg-green-600"></div>
+              <span>Je formulier is succesvol verzonden</span>
+            </div>
+          )}
 
-          {/* Celebrate Button - Optional */}
-          <button
-            onClick={fire}
-            className="mt-3 sm:mt-4 px-3 sm:px-4 py-1.5 sm:py-2 text-xs bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors duration-200"
+          {/* Error State with Retry */}
+          {submissionError && (
+            <div className="w-full max-w-md bg-red-50 border border-red-200 rounded-lg p-4">
+              <div className="flex items-center gap-2 text-red-800 text-sm font-medium mb-2">
+                <AlertCircle className="w-4 h-4" />
+                Er is een fout opgetreden
+              </div>
+              <p className="text-red-700 text-sm mb-3">{submissionError}</p>
+              <Button
+                onClick={handleRetrySubmission}
+                disabled={isSubmittingData}
+                className="w-full bg-red-600 hover:bg-red-700 text-white text-sm"
+              >
+                {isSubmittingData ? 'Opnieuw proberen...' : 'Opnieuw proberen'}
+              </Button>
+            </div>
+          )}
+
+          {/* Continue Button - Required for navigation */}
+          <Button
+            onClick={handleContinue}
+            disabled={!hasSubmittedData || isSubmittingData || isRedirecting || submissionError !== null}
+            className={`
+              px-6 sm:px-8 py-3 sm:py-4 
+              bg-gray-900 text-white 
+              hover:bg-gray-800 
+              rounded-lg text-base font-medium 
+              transition-all duration-200 
+              disabled:opacity-50 disabled:cursor-not-allowed
+              flex items-center gap-2
+            `}
           >
-            🎉 Celebrate Again
-          </button>
+            {isSubmittingData ? (
+              <>Opslaan...</>
+            ) : isRedirecting ? (
+              <>Doorsturen...</>
+            ) : hasSubmittedData && !submissionError ? (
+              <>
+                Naar registratie
+                <ArrowRight className="w-4 h-4" />
+              </>
+            ) : (
+              <>Wachten op opslaan...</>
+            )}
+          </Button>
+
+          {/* Optional Celebrate Button */}
+          {hasSubmittedData && !submissionError && (
+            <button
+              onClick={fire}
+              className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors duration-200"
+            >
+              🎉 Celebrate Again
+            </button>
+          )}
         </div>
 
         {/* Add fade animation styles */}
