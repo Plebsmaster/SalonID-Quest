@@ -59,6 +59,16 @@ The application uses several database tables (SQL scripts available in `/scripts
 - **Build**: `npm run build`
 - **Start**: `npm start -p $PORT -H 0.0.0.0` (Cloud-compatible)
 
+## Recent Changes (September 23, 2025)
+- **COMPLETED: Fixed CustomerFields API Integration**
+  - Changed authentication from X-Api-Key headers to Bearer token authentication
+  - Restructured payload to place custom fields (kvknummertekst, tax_id) at root level
+  - Re-added password field to registration form as required by CustomerFields API
+  - Updated validation to require password with minimum 5 characters
+  - Successfully tested customer creation with proper Shopify sync
+  - KVK numbers and tax IDs are properly stored based on country selection
+  - Registration flow now fully functional with CustomerFields/Shopify integration
+
 ## Recent Changes (September 20, 2025)
 - **COMPLETED: Phase 1 - Icon Component Migration**
   - Created configuration-driven architecture in `lib/form/step-config.ts`

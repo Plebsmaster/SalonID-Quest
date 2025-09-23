@@ -73,60 +73,44 @@ export class CustomerFieldsService {
   }
 
   private async createViaCustomerFields(data: CustomerData): Promise<{ customer: CustomerResponse }> {
-    // Build the complete customer payload
-    const customerFieldsData = {
-      customer: {
-        // Basic Shopify fields
+    // Build clean payload - only include fields that have values
+    const customerPayload: any = {
+      first_name: data.firstName,
+      last_name: data.lastName,
+      email: data.email.toLowerCase().trim(),
+      password: data.password,
+      tax_exempt: data.tax_exempt || false,
+      accepts_marketing: data.acceptsMarketing || false,
+      tags: ['registered-via-api', 'salon-id']
+    }
+
+    // Add custom fields based on country
+    if (data.country === 'NL' && data.kvknummertekst) {
+      customerPayload.kvknummertekst = data.kvknummertekst
+    } else if (data.country !== 'NL' && data.tax_id) {
+      customerPayload.tax_id = data.tax_id
+    }
+
+    // Add address if provided
+    if (data.address1 || data.city || data.zip || data.company) {
+      customerPayload.default_address = {
         first_name: data.firstName,
         last_name: data.lastName,
-        email: data.email.toLowerCase().trim(),
-        // Note: Password is handled separately by invitation email
-        verified_email: false,
-        send_email_invite: true, // Send invitation email for password setup
-        tax_exempt: data.tax_exempt || false,
-        accepts_marketing: data.acceptsMarketing || false,
-        tags: 'registered-via-api,salon-id',
-        
-        // Address information
-        default_address: {
-          first_name: data.firstName,
-          last_name: data.lastName,
-          company: data.company || '',
-          address1: data.address1 || '',
-          zip: data.zip || '',
-          city: data.city || '',
-          country: data.country || 'NL'
-        },
-        
-        // Custom fields - add to customer_fields namespace
-        customer_fields: {
-          ...(data.country === 'NL' && data.kvknummertekst 
-            ? { kvknummertekst: data.kvknummertekst } 
-            : {}),
-          ...(data.country !== 'NL' && data.tax_id 
-            ? { tax_id: data.tax_id } 
-            : {})
-        }
+        company: data.company || '',
+        address1: data.address1 || '',
+        zip: data.zip || '',
+        city: data.city || '',
+        country: data.country || 'NL'
       }
     }
 
-    console.log('[v0] DEBUG: CustomerFields API Request:', {
-      url: `${this.customerFieldsApiUrl}/customers`,
-      headers: {
-        'X-Api-Key': this.apiToken ? `${this.apiToken.substring(0, 10)}...` : 'missing',
-        'X-Shop-Domain': this.shopDomain
-      },
-      payload: {
-        email: customerFieldsData.customer.email,
-        first_name: customerFieldsData.customer.first_name,
-        last_name: customerFieldsData.customer.last_name,
-        has_kvk: !!data.kvknummertekst,
-        kvk_value: data.kvknummertekst,
-        has_tax_id: !!data.tax_id,
-        tax_id_value: data.tax_id,
-        country: data.country,
-        custom_fields: customerFieldsData.customer.customer_fields
-      }
+    const requestBody = { customer: customerPayload }
+
+    console.log('[CustomerFields] Creating customer:', {
+      email: customerPayload.email,
+      country: data.country,
+      hasKvk: !!customerPayload.kvknummertekst,
+      hasTaxId: !!customerPayload.tax_id
     })
 
     const response = await fetch(
@@ -134,26 +118,18 @@ export class CustomerFieldsService {
       {
         method: 'POST',
         headers: {
-          'X-Api-Key': this.apiToken, // CustomerFields v2 API key header
-          'X-Shop-Domain': this.shopDomain, // CustomerFields v2 shop domain header
+          'Authorization': `Bearer ${this.apiToken}`,
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
-        body: JSON.stringify(customerFieldsData)
+        body: JSON.stringify(requestBody)
       }
     )
 
     const responseText = await response.text()
     
-    console.log('[v0] DEBUG: CustomerFields API Response:', {
-      status: response.status,
-      statusText: response.statusText,
-      headers: Object.fromEntries(response.headers.entries()),
-      bodyPreview: responseText.substring(0, 500)
-    })
-    
     if (!response.ok) {
-      console.error('[v0] DEBUG: CustomerFields API error - Full response:', responseText)
+      console.error('[CustomerFields] API error:', response.status, responseText)
       
       // Try to parse error response
       try {
@@ -169,28 +145,15 @@ export class CustomerFieldsService {
       }
     }
 
-    try {
-      const responseData = JSON.parse(responseText)
-      console.log('[v0] DEBUG: Customer created successfully - Full data:', responseData)
-      
-      // Ensure we have valid customer data
-      if (!responseData.customer || !responseData.customer.id) {
-        throw new Error('Invalid response from CustomerFields API - missing customer data')
-      }
-      
-      return responseData
-    } catch (parseError) {
-      // If response is not JSON or missing data, throw error
-      console.error('[v0] Failed to parse CustomerFields response:', responseText)
-      throw new Error('Invalid response format from CustomerFields API')
-    }
+    const responseData = JSON.parse(responseText)
+    return responseData
   }
 
   validateCustomerData(data: CustomerData): ValidationResult {
     const errors: Record<string, string> = {}
 
     if (!data.email) errors.email = 'E-mailadres is verplicht'
-    // Password removed - users receive invitation email
+    if (!data.password) errors.password = 'Wachtwoord is verplicht'
     if (!data.firstName) errors.firstName = 'Voornaam is verplicht'
     if (!data.lastName) errors.lastName = 'Achternaam is verplicht'
 
@@ -199,17 +162,13 @@ export class CustomerFieldsService {
       errors.email = 'Ongeldig e-mailadres formaat'
     }
 
-    // Password validation removed - invitation system handles this
+    if (data.password && data.password.length < 5) {
+      errors.password = 'Wachtwoord moet minimaal 5 tekens lang zijn'
+    }
 
     if (data.country === 'NL' && data.kvknummertekst && !/^\d{8}$/.test(data.kvknummertekst)) {
       errors.kvknummertekst = 'KVK nummer moet uit 8 cijfers bestaan'
     }
-    
-    console.log('[v0] DEBUG: Validation complete:', {
-      email: data.email,
-      hasAllRequiredFields: Object.keys(errors).length === 0,
-      errors: errors
-    })
 
     return {
       isValid: Object.keys(errors).length === 0,

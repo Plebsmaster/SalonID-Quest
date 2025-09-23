@@ -8,6 +8,7 @@ import type { StepProps } from "@/lib/form/steps"
 
 interface RegistrationData {
   email: string
+  password: string
   firstName: string
   lastName: string
   company: string
@@ -28,6 +29,7 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
   // Initialize registration data with email from first slide
   const [registrationData, setRegistrationData] = useState<RegistrationData>({
     email: formData?.email || '',
+    password: '',
     firstName: '',
     lastName: '',
     company: '',
@@ -208,17 +210,39 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
               )}
             </div>
 
-            {/* Email Invitation Notice */}
-            <div className="lg:col-span-2 bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <div className="flex items-start gap-3">
-                <Mail className="w-5 h-5 text-blue-600 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium text-blue-900">Wachtwoord instellen via e-mail</p>
-                  <p className="text-xs text-blue-700 mt-1">
-                    Na registratie ontvang je een e-mail om veilig je wachtwoord in te stellen
-                  </p>
-                </div>
+            {/* Password Field */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                Wachtwoord *
+              </label>
+              <div className="relative">
+                <input
+                  type="password"
+                  value={registrationData.password}
+                  onChange={(e) => handleFieldChange('password', e.target.value)}
+                  onBlur={() => handleFieldBlur('password')}
+                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 ${
+                    errors.password && touched.password ? 'border-red-500' : 'border-gray-300'
+                  }`}
+                  placeholder="Minimaal 5 tekens"
+                />
               </div>
+              <FieldError field="password" />
+              {registrationData.password && registrationData.password.length > 0 && registrationData.password.length < 5 && (
+                <p className="text-xs text-red-500 mt-1">
+                  Wachtwoord moet minimaal 5 tekens bevatten
+                </p>
+              )}
+              {(!registrationData.password || registrationData.password.length === 0) && (
+                <p className="text-xs text-gray-500 mt-1">
+                  Kies een sterk wachtwoord van minimaal 5 tekens
+                </p>
+              )}
+              {registrationData.password && registrationData.password.length >= 5 && (
+                <p className="text-xs text-green-600 mt-1">
+                  ✓ Wachtwoord voldoet aan de vereisten
+                </p>
+              )}
             </div>
           </div>
         </div>

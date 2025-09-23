@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
       allFields: Object.keys(body)
     })
     
-    // Note: Password is no longer required - users will receive invite email
+    // Note: Password is required for CustomerFields API authentication
     if (!body.email) {
       console.log("[v0] DEBUG: Validation failed - missing email")
       return NextResponse.json(
