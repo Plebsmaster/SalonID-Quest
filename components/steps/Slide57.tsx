@@ -58,7 +58,9 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
     passwordConfirm: '',
     firstName: formData?.firstName || '',
     lastName: formData?.lastName || '',
-    phone: formData?.phone || '',
+    phone: formData?.phone && !formData.phone.startsWith('+31') && formData.phone.trim() 
+      ? '+31 ' + formData.phone.trim() 
+      : formData?.phone || '',
     company: '',
     address1: '',
     zip: '',
@@ -84,7 +86,15 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
       updates.lastName = formData.lastName as string
     }
     if (formData?.phone && formData.phone !== registrationData.phone) {
-      updates.phone = formData.phone as string
+      let phoneValue = formData.phone as string
+      // Add +31 prefix for Dutch numbers if not already present
+      if (registrationData.country === 'NL' && phoneValue && !phoneValue.startsWith('+31')) {
+        phoneValue = phoneValue.replace(/^(\+\d{1,3})\s*/, '')
+        if (phoneValue.trim()) {
+          phoneValue = '+31 ' + phoneValue.trim()
+        }
+      }
+      updates.phone = phoneValue
     }
     
     if (Object.keys(updates).length > 0) {
@@ -141,7 +151,24 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
 
   const handleFieldChange = (field: keyof RegistrationData, value: string | boolean) => {
     setRegistrationData(prev => {
-      const updated = { ...prev, [field]: value }
+      let updated = { ...prev, [field]: value }
+      
+      // Handle phone number formatting for Dutch numbers
+      if (field === 'phone' && typeof value === 'string') {
+        let phoneValue = value
+        
+        // If it's a Dutch country and phone doesn't start with +31, add it
+        if (prev.country === 'NL' && phoneValue && !phoneValue.startsWith('+31')) {
+          // Remove any existing country codes first
+          phoneValue = phoneValue.replace(/^(\+\d{1,3})\s*/, '')
+          // Add +31 prefix if there's a phone number
+          if (phoneValue.trim()) {
+            phoneValue = '+31 ' + phoneValue.trim()
+          }
+        }
+        
+        updated = { ...updated, [field]: phoneValue }
+      }
       
       // Clear the opposite tax field when country changes
       if (field === 'country') {
@@ -153,6 +180,14 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
           setKvkVerified(false)
           setViesVerified(false)
           setViesLookupError(null)
+          
+          // Update phone prefix for Dutch numbers
+          if (updated.phone && !updated.phone.startsWith('+31')) {
+            const phoneWithoutPrefix = updated.phone.replace(/^(\+\d{1,3})\s*/, '')
+            if (phoneWithoutPrefix.trim()) {
+              updated.phone = '+31 ' + phoneWithoutPrefix.trim()
+            }
+          }
         } else {
           updated.kvknummertekst = ''
           setKvkVerified(false)
