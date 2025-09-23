@@ -247,6 +247,12 @@ export function FormDataDebugPanel() {
   const [recentChanges, setRecentChanges] = useState<string[]>([])
   const prevFormDataRef = useRef<any>({})
   const [lastUpdate, setLastUpdate] = useState<Date>(new Date())
+  const [isClient, setIsClient] = useState(false)
+
+  // Fix hydration mismatch - only show time on client side
+  useEffect(() => {
+    setIsClient(true)
+  }, [])
 
   // Track changes to formData
   useEffect(() => {
@@ -456,7 +462,7 @@ export function FormDataDebugPanel() {
               <span className="text-blue-400">Current: {currentStepId}</span>
             </div>
             <div className="text-xs text-gray-400">
-              Last update: {lastUpdate.toLocaleTimeString()}
+              Last update: {isClient ? lastUpdate.toLocaleTimeString() : '...'}
             </div>
           </div>
           <div className="flex items-center gap-4">
