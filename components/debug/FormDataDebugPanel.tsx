@@ -6,6 +6,169 @@ import { useWizard } from '@/lib/form/wizard-context'
 import { FIELD_MAPPINGS } from '@/lib/database/field-mappings'
 import { getStep } from '@/lib/form/steps'
 
+// Value display mappings for database values to user-friendly text
+const VALUE_DISPLAY_MAPPINGS: Record<string, Record<string, string>> = {
+  // Style variants
+  'styleVariant': {
+    'elegant1-1': 'Elegant 1.1',
+    'elegant1-2': 'Elegant 1.2', 
+    'elegant2-1': 'Elegant 2.1',
+    'elegant2-2': 'Elegant 2.2',
+    'elegant3-1': 'Elegant 3.1',
+    'elegant3-2': 'Elegant 3.2',
+    'elegant4-1': 'Elegant 4.1',
+    'elegant4-2': 'Elegant 4.2',
+    'elegant5-1': 'Elegant 5.1',
+    'elegant5-2': 'Elegant 5.2',
+    'modern1-1': 'Modern 1.1',
+    'modern1-2': 'Modern 1.2',
+    'modern2-1': 'Modern 2.1',
+    'modern2-2': 'Modern 2.2',
+    'modern3-1': 'Modern 3.1',
+    'modern3-2': 'Modern 3.2',
+    'modern4-1': 'Modern 4.1',
+    'modern4-2': 'Modern 4.2',
+    'modern5-1': 'Modern 5.1',
+    'modern5-2': 'Modern 5.2'
+  },
+  'elegantStyle': {
+    'elegant1': 'Elegant Template 1',
+    'elegant2': 'Elegant Template 2',
+    'elegant3': 'Elegant Template 3',
+    'elegant4': 'Elegant Template 4',
+    'elegant5': 'Elegant Template 5'
+  },
+  'modernStyle': {
+    'modern1': 'Modern Template 1',
+    'modern2': 'Modern Template 2',
+    'modern3': 'Modern Template 3',
+    'modern4': 'Modern Template 4',
+    'modern5': 'Modern Template 5'
+  },
+  'style': {
+    'elegant': 'Elegante Stijl',
+    'modern': 'Moderne Stijl'
+  },
+  'colorScheme': {
+    'Kleur': 'Met Kleuren',
+    'Zwart': 'Zwart',
+    'Wit': 'Wit'
+  },
+  'iconChoice': {
+    'with-icon': 'Met Icoon',
+    'without-icon': 'Zonder Icoon',
+    'yes': 'Met Icoon',
+    'no': 'Zonder Icoon'
+  },
+  'productNamingChoice': {
+    'SalonID': 'SalonID Namen',
+    'Zelf': 'Eigen Namen'
+  },
+  'ingredientChoice': {
+    'SalonID': 'SalonID Ingrediënten',
+    'Zelf': 'Eigen Ingrediënten'  
+  },
+  'claimChoice': {
+    'SalonID': 'SalonID Claims',
+    'Zelf': 'Eigen Claims'
+  },
+  // Product Colors
+  'productColors': {
+    '#000000': 'Zwart',
+    '#FFFFFF': 'Wit',
+    '#FF0000': 'Rood',
+    '#00FF00': 'Groen',
+    '#0000FF': 'Blauw'
+  },
+  // Countries
+  'verkoopland': {
+    'Nederland': 'Nederland',
+    'België': 'België',
+    'Duitsland': 'Duitsland',
+    'Frankrijk': 'Frankrijk',
+    'Spanje': 'Spanje'
+  },
+  // Registration fields
+  'country': {
+    'NL': 'Nederland',
+    'BE': 'België',
+    'DE': 'Duitsland',
+    'FR': 'Frankrijk',
+    'ES': 'Spanje'
+  },
+  // Shopify customer status
+  'isExistingShopifyCustomer': {
+    'true': 'Bestaande Klant',
+    'false': 'Nieuwe Klant'
+  }
+}
+
+// Helper function to format values for display
+function formatDisplayValue(key: string, value: any): string {
+  // Check if this key has specific display mappings
+  if (VALUE_DISPLAY_MAPPINGS[key] && VALUE_DISPLAY_MAPPINGS[key][value]) {
+    return VALUE_DISPLAY_MAPPINGS[key][value]
+  }
+  
+  // Handle product naming patterns (e.g., "1. No Yellow Shampoo")
+  if (typeof value === 'string' && value.match(/^\d+\.\s+/)) {
+    const cleanValue = value.replace(/^\d+\.\s+/, '')
+    return `Option ${value.match(/^\d+/)?.[0]}: ${cleanValue}`
+  }
+  
+  // Handle ingredient names - show just the name for readability
+  if (key.includes('Ingredient') && typeof value === 'string') {
+    return value.split(' - ')[0] || value // Show just ingredient name, not description
+  }
+  
+  // Handle claims - truncate long text
+  if (key.includes('Claim') && typeof value === 'string') {
+    return value.length > 60 ? value.substring(0, 60) + '...' : value
+  }
+  
+  // Handle product colors object
+  if (key === 'productColors' && typeof value === 'object' && value !== null) {
+    const entries = Object.entries(value)
+    if (entries.length === 0) return '<geen kleuren>'
+    if (entries.length <= 2) {
+      return entries.map(([k, v]) => `${k}: ${v}`).join(', ')
+    }
+    return `${entries.length} producten met kleuren`
+  }
+  
+  // Handle objects and arrays
+  if (typeof value === 'object' && value !== null) {
+    if (Array.isArray(value)) {
+      return `[${value.length} items]`
+    }
+    const keys = Object.keys(value)
+    if (keys.length > 3) {
+      return `{${keys.slice(0, 3).join(', ')}...}`
+    }
+    return JSON.stringify(value).substring(0, 50) + (JSON.stringify(value).length > 50 ? '...' : '')
+  }
+  
+  // Handle boolean values
+  if (typeof value === 'boolean') {
+    return value ? 'Ja' : 'Nee'
+  }
+  
+  // Handle null/undefined
+  if (value === null || value === undefined) {
+    return '<empty>'
+  }
+  
+  // Handle URLs - show filename or truncated URL
+  if (typeof value === 'string' && (value.startsWith('http') || value.includes('/'))) {
+    const filename = value.split('/').pop()
+    return filename && filename.length < 30 ? filename : value.substring(0, 35) + '...'
+  }
+  
+  // Default string conversion with length limit
+  const strValue = String(value)
+  return strValue.length > 40 ? strValue.substring(0, 40) + '...' : strValue
+}
+
 interface VariableLocation {
   variable: string
   value: any
@@ -258,7 +421,7 @@ export function FormDataDebugPanel() {
   useEffect(() => {
     const changes: string[] = []
     Object.keys(formData).forEach(key => {
-      if (prevFormDataRef.current[key] !== formData[key]) {
+      if (prevFormDataRef.current[key] !== (formData as any)[key]) {
         changes.push(key)
       }
     })
@@ -423,7 +586,7 @@ export function FormDataDebugPanel() {
           </>
         )}
         <div className="col-span-2 text-gray-500 truncate" title={JSON.stringify(v.value)}>
-          {typeof v.value === 'object' ? JSON.stringify(v.value)?.substring(0, 30) + '...' : String(v.value)?.substring(0, 30)}
+          {formatDisplayValue(v.variable, v.value)}
         </div>
       </div>
     </div>
