@@ -1,0 +1,118 @@
+class CustomerFieldsService {
+  constructor() {
+    this.apiToken = process.env.CUSTOMERFIELDS_API_TOKEN;
+    this.customerFieldsApiUrl = 'https://app.customerfields.com/api/v2';
+  }
+
+  async createCustomer(customerData) {
+    try {
+      // Create customer directly through CustomerFields
+      // CustomerFields will handle creating the Shopify customer
+      const response = await this.createViaCustomerFields(customerData);
+      
+      return response.customer;
+    } catch (error) {
+      console.error('Error creating customer:', error.response?.data || error.message);
+      throw this.handleError(error);
+    }
+  }
+
+  async createViaCustomerFields(data) {
+    // Build the complete customer payload
+    const customerFieldsData = {
+      customer: {
+        // Basic Shopify fields
+        first_name: data.firstName,
+        last_name: data.lastName,
+        email: data.email,
+        password: data.password, // CustomerFields will pass this to Shopify
+        verified_email: false,
+        send_email_welcome: true,
+        tax_exempt: data.tax_exempt || false,
+        accepts_marketing: data.acceptsMarketing || false,
+        tags: ['registered-via-api', 'salon-id'],
+        
+        // Address information
+        default_address: {
+          first_name: data.firstName,
+          last_name: data.lastName,
+          company: data.company || '',
+          address1: data.address1 || '',
+          zip: data.zip || '',
+          city: data.city || '',
+          country: data.country || 'NL'
+        },
+        
+        // Custom fields - only include based on country
+        ...(data.country === 'NL' && data.kvknummertekst 
+          ? { kvknummertekst: data.kvknummertekst } 
+          : {}),
+        ...(data.country !== 'NL' && data.tax_id 
+          ? { tax_id: data.tax_id } 
+          : {})
+      }
+    };
+
+    const response = await axios.post(
+      `${this.customerFieldsApiUrl}/customers`,
+      customerFieldsData,
+      {
+        headers: {
+          'Authorization': `Bearer ${this.apiToken}`,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        }
+      }
+    );
+
+    return response.data;
+  }
+
+  validateCustomerData(data) {
+    const errors = {};
+
+    if (!data.email) errors.email = 'Email is required';
+    if (!data.password) errors.password = 'Password is required';
+    if (!data.firstName) errors.firstName = 'First name is required';
+    if (!data.lastName) errors.lastName = 'Last name is required';
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (data.email && !emailRegex.test(data.email)) {
+      errors.email = 'Invalid email format';
+    }
+
+    if (data.password && data.password.length < 5) {
+      errors.password = 'Password must be at least 5 characters';
+    }
+
+    if (data.country === 'NL' && data.kvknummertekst && !/^\d{8}$/.test(data.kvknummertekst)) {
+      errors.kvknummertekst = 'KVK number must be 8 digits';
+    }
+
+    return {
+      isValid: Object.keys(errors).length === 0,
+      errors
+    };
+  }
+
+  handleError(error) {
+    if (error.response) {
+      const status = error.response.status;
+      const data = error.response.data;
+      
+      if (status === 422) {
+        // Validation errors
+        return new Error(data.message || 'Validation failed');
+      } else if (status === 401) {
+        return new Error('Authentication failed. Please check API token.');
+      } else if (status === 409) {
+        return new Error('A customer with this email already exists.');
+      } else {
+        return new Error(data.message || `API error: ${status}`);
+      }
+    }
+    return error;
+  }
+}
+
+module.exports = { CustomerFieldsService };
