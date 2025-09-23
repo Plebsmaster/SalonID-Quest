@@ -323,6 +323,12 @@ export const wizardGuards = {
       otpVerified: context.otpVerified
     })
     
+    // Special case: Slide56 is the final step where submission happens
+    if (context.currentStepId === 'slide56') {
+      console.log('[v0] canSubmit: On Slide56 (final success screen), allowing submission')
+      return true
+    }
+    
     // Check if we're on the last step
     const nextStepId = getNextStepId(context.currentStepId, context.formData)
     if (nextStepId) {

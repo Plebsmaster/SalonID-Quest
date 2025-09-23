@@ -775,7 +775,8 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
         return formData.isShopifyCustomer === true || formData.shopifyRegistrationComplete === true
       },
     },
-    nextStep: (): string => 'email', // Slide56 always leads to email screen
+    nextStep: (): string => 'email', // After success/submission, go to email step for next session
+    isFinalStep: true, // This is where form submission happens
   }],
   
   ['slide57', {
