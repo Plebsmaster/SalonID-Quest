@@ -264,10 +264,10 @@ export function FormDataDebugPanel() {
     })
     
     if (changes.length > 0) {
+      // Replace previous recent changes with new ones
+      // This keeps recent changes visible until next change occurs
       setRecentChanges(changes)
       setLastUpdate(new Date())
-      // Clear highlights after 2 seconds
-      setTimeout(() => setRecentChanges([]), 2000)
     }
     
     prevFormDataRef.current = { ...formData }
