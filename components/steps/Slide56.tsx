@@ -136,7 +136,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       fire()
     }, 500) // Small delay for better effect
     
-    // Auto-redirect for Shopify customers after 3 seconds
+    // Auto-redirect for Shopify customers after 30 seconds
     if (formData.isShopifyCustomer) {
       const redirectTimer = setTimeout(() => {
         setIsRedirecting(true)
@@ -144,7 +144,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         setTimeout(() => {
           onNext()
         }, 500)
-      }, 3000)
+      }, 30000)
       
       return () => {
         clearTimeout(timer)
