@@ -90,6 +90,13 @@ The application uses several database tables (SQL scripts available in `/scripts
   - Replaced fetch with native HTTPS module for better network reliability
   - User-friendly Dutch error messages with appropriate HTTP status codes
   - Current status: Implementation verified correct, external connectivity issues from Replit environment
+- **COMPLETED: KVK API Restoration and Complete Address Extraction**
+  - Restored working KVK API by reverting to functional `/basisprofielen/{kvkNumber}` endpoint
+  - Fixed response parsing to handle HAL-format API with `_embedded` fields
+  - Address extraction now works from `_embedded.hoofdvestiging.adressen` (main establishment)
+  - Maintained all robust error handling: retry logic, fallback endpoints, user-friendly messages
+  - Complete company data extraction: name, address, postal code, city
+  - Testing confirmed: KVK lookup working end-to-end with full address auto-fill
 
 ## Recent Changes (September 20, 2025)
 - **COMPLETED: Phase 1 - Icon Component Migration**
