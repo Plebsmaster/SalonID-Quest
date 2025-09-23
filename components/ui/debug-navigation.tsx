@@ -80,34 +80,70 @@ export function DebugNavigation() {
       {/* Expanded grid view */}
       {isExpanded && (
         <div className="max-w-6xl mx-auto px-4 pb-3">
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
-            {slideSteps.map((step) => {
-              const isActive = step.id === currentStepId
-              const isVisited = visitedSteps.includes(step.id)
+          {/* Scrollable container for mobile */}
+          <div className="relative">
+            {/* Scroll indicator for mobile */}
+            <div className="sm:hidden text-xs text-red-600 mb-2 flex items-center justify-between">
+              <span className="animate-pulse">↔ Swipe to see all {slideSteps.length} slides</span>
+              <span className="text-red-500 text-[10px]">({visitedSteps.length} visited)</span>
+            </div>
+            
+            {/* Scrollable slide buttons container with gradient indicators */}
+            <div className="relative sm:static">
+              {/* Left gradient indicator (mobile only) */}
+              <div className="sm:hidden absolute left-0 top-0 bottom-2 w-8 bg-gradient-to-r from-red-50 to-transparent z-10 pointer-events-none"></div>
               
-              return (
-                <button
-                  key={step.id}
-                  onClick={() => debugGoToStep(step.id)}
-                  className={`
-                    p-2 text-xs rounded border transition-all hover:scale-105
-                    ${isActive 
-                      ? 'bg-red-600 text-white border-red-700 shadow-md' 
-                      : isVisited
-                        ? 'bg-red-200 text-red-800 border-red-400 hover:bg-red-300'
-                        : 'bg-white text-red-700 border-red-300 hover:bg-red-100'
-                    }
-                  `}
-                  title={`${step.title} (${step.id}) - ${step.componentFile || 'N/A'}`}
-                >
-                  <div className="font-medium truncate">{step.title}</div>
-                  <div className="text-[10px] opacity-75 truncate">{step.id}</div>
-                  {step.componentFile && <div className="text-[10px] opacity-60 truncate">{step.componentFile}</div>}
-                  {isActive && <div className="text-[10px] font-bold">CURRENT</div>}
-                  {isVisited && !isActive && <div className="text-[10px]">✓</div>}
-                </button>
-              )
-            })}
+              {/* Right gradient indicator (mobile only) */}
+              <div className="sm:hidden absolute right-0 top-0 bottom-2 w-8 bg-gradient-to-l from-red-50 to-transparent z-10 pointer-events-none"></div>
+              
+              {/* Scrollable content */}
+              <div className="overflow-x-auto overflow-y-hidden -mx-4 px-4 sm:overflow-visible sm:mx-0 sm:px-0 scrollbar-hide" 
+                   style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                <div className="inline-flex sm:grid sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 pb-2 sm:pb-0">
+                  {slideSteps.map((step, index) => {
+                    const isActive = step.id === currentStepId
+                    const isVisited = visitedSteps.includes(step.id)
+                    
+                    return (
+                      <button
+                        key={step.id}
+                        onClick={() => debugGoToStep(step.id)}
+                        className={`
+                          flex-shrink-0 w-36 sm:w-auto p-2 text-xs rounded border transition-all hover:scale-105
+                          ${isActive 
+                            ? 'bg-red-600 text-white border-red-700 shadow-md ring-2 ring-red-400 ring-offset-1' 
+                            : isVisited
+                              ? 'bg-red-200 text-red-800 border-red-400 hover:bg-red-300'
+                              : 'bg-white text-red-700 border-red-300 hover:bg-red-100'
+                          }
+                        `}
+                        title={`${step.title} (${step.id}) - ${step.componentFile || 'N/A'}`}
+                      >
+                        <div className="flex items-center gap-1 mb-1">
+                          <span className="font-bold text-[10px] opacity-60">#{index + 1}</span>
+                          {isActive && <span className="text-[10px] font-bold">●</span>}
+                        </div>
+                        <div className="font-medium truncate">{step.title}</div>
+                        <div className="text-[10px] opacity-75 truncate">{step.id}</div>
+                        {step.componentFile && <div className="text-[10px] opacity-60 truncate">{step.componentFile}</div>}
+                        {isActive && <div className="text-[10px] font-bold mt-1">CURRENT</div>}
+                        {isVisited && !isActive && <div className="text-[10px] mt-1">✓ Visited</div>}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+            
+            {/* Mobile scroll hint */}
+            <div className="sm:hidden mt-2 flex justify-center">
+              <div className="flex gap-1">
+                {Array.from({ length: Math.min(8, slideSteps.length) }).map((_, i) => (
+                  <div key={i} className="w-1 h-1 bg-red-300 rounded-full"></div>
+                ))}
+                {slideSteps.length > 8 && <span className="text-[10px] text-red-500 ml-1">+{slideSteps.length - 8}</span>}
+              </div>
+            </div>
           </div>
           
           {/* Debug Database Submission */}
