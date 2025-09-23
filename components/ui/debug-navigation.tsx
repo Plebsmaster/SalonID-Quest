@@ -22,13 +22,46 @@ export function DebugNavigation() {
     return null
   }
   
-  // Get the sequential flow of steps based on current form data
-  // This shows the actual path the user would take
-  const sequentialSteps = computeSequentialFlow(formData)
+  // Get ALL registered steps for debug display
+  const allSteps = getAllSteps()
   
-  // For display purposes, filter to show slide steps
+  // Sort them in a logical order (registration steps at the beginning)
   const registrationSteps = ['email', 'name-phone', 'otp-verification', 'dashboard-login']
-  const slideSteps = sequentialSteps.filter(step => !registrationSteps.includes(step.id))
+  const slideSteps = allSteps.filter(step => !registrationSteps.includes(step.id))
+  
+  // Sort slideSteps by their logical flow order
+  const slideOrder = [
+    'welcome', 'style-selection',
+    'elegant-styles', 'style-variant', 'modern-styles', 
+    'color-scheme', 'color-palette',
+    'icon-choice-unified', 'icon-selection-unified',
+    'slide21', 'slide22', 'slide23', 'slide24', 'slide25',
+    'slide26', 'slide27', 'slide28', 'slide29', 'ingredients',
+    'slide30', 'slide31', 'slide32', 'slide33', 'slide34',
+    'slide35', 'slide36', 'slide37', 'slide38', 'slide39',
+    'slide40', 'slide41', 'slide42', 'slide43', 'slide44',
+    'slide45', 'slide46', 'slide48', 'slide49',
+    'slide50', 'slide51', 'slide52', 'slide53', 'slide55',
+    'slide57', 'slide58', 'slide56'
+  ]
+  
+  // Sort the slides based on the defined order
+  slideSteps.sort((a, b) => {
+    const indexA = slideOrder.indexOf(a.id)
+    const indexB = slideOrder.indexOf(b.id)
+    
+    // If both are in the order array, sort by that order
+    if (indexA !== -1 && indexB !== -1) {
+      return indexA - indexB
+    }
+    
+    // If only one is in the order array, it comes first
+    if (indexA !== -1) return -1
+    if (indexB !== -1) return 1
+    
+    // Otherwise, sort alphabetically
+    return a.id.localeCompare(b.id)
+  })
   
   // Handle debug database submission
   const handleDebugSubmission = React.useCallback(async () => {

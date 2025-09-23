@@ -841,19 +841,21 @@ export function computeSequentialFlow(formData: Partial<FormData>): StepDefiniti
   // Start with the first step (email or welcome depending on the flow)
   let currentStepId = 'email' // Starting point
   
-  // Define the logical order for the questionnaire
+  // Get all registered step IDs dynamically
+  const allSteps = Array.from(stepRegistry.keys())
+  
+  // Define the logical order for the questionnaire - includes ALL registered steps
   const questionnaireOrder = [
     'email', 'name-phone', 'otp-verification', 'welcome', 'style-selection',
-    'elegant-styles', 'modern-styles', 'slide3', 'slide4', 'slide5',
-    'slide6', 'slide7', 'slide8', 'slide9', 'slide10',
-    'slide11', 'slide12', 'slide13', 'slide14', 'slide15',
-    'slide16', 'slide17', 'slide18', 'slide19', 'slide20',
+    'elegant-styles', 'style-variant', 'modern-styles', 
+    'color-scheme', 'color-palette',
+    'icon-choice-unified', 'icon-selection-unified',
     'slide21', 'slide22', 'slide23', 'slide24', 'slide25',
     'slide26', 'slide27', 'slide28', 'slide29', 'ingredients',
     'slide30', 'slide31', 'slide32', 'slide33', 'slide34',
     'slide35', 'slide36', 'slide37', 'slide38', 'slide39',
     'slide40', 'slide41', 'slide42', 'slide43', 'slide44',
-    'slide45', 'slide46', 'slide47', 'slide48', 'slide49',
+    'slide45', 'slide46', 'slide48', 'slide49',
     'slide50', 'slide51', 'slide52', 'slide53', 'slide55',
     'slide57', 'slide58', 'slide56' // Registration before success
   ]
