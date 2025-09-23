@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
-import { User, Building, MapPin, CreditCard, Mail, AlertCircle, CheckCircle, Shield, Search, X, Loader2 } from "lucide-react"
+import { User, Building, MapPin, CreditCard, Mail, AlertCircle, CheckCircle, Shield, Search, X, Loader2, Check } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
 
 interface RegistrationData {
@@ -42,6 +42,7 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
   const [showCompanyCard, setShowCompanyCard] = useState(false)
   const [isLookingUpKvk, setIsLookingUpKvk] = useState(false)
   const [kvkLookupError, setKvkLookupError] = useState<string | null>(null)
+  const [kvkVerified, setKvkVerified] = useState(false)
   
   // Initialize registration data with email from first slide
   const [registrationData, setRegistrationData] = useState<RegistrationData>({
@@ -58,7 +59,7 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
     kvknummertekst: '',
     tax_id: '',
     tax_exempt: false,
-    acceptsMarketing: false
+    acceptsMarketing: true // Default to opted-in
   })
 
   // Sync email from form data if it changes
@@ -78,7 +79,7 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
   // Check form validity whenever registration data changes
   useEffect(() => {
     checkFormValidity()
-  }, [registrationData])
+  }, [registrationData, kvkVerified])
 
   const checkFormValidity = () => {
     // Required fields
@@ -95,7 +96,7 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
     // Tax field validation based on country
     let hasTaxField = false
     if (registrationData.country === 'NL') {
-      hasTaxField = !!registrationData.kvknummertekst && /^\d{8}$/.test(registrationData.kvknummertekst)
+      hasTaxField = !!registrationData.kvknummertekst && /^\d{8}$/.test(registrationData.kvknummertekst) && kvkVerified
     } else {
       hasTaxField = !!registrationData.tax_id.trim() || registrationData.tax_exempt
     }
@@ -117,15 +118,18 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
           updated.tax_exempt = false // Reset tax exemption for NL
           setShowCompanyCard(false)
           setFoundCompany(null)
+          setKvkVerified(false)
         } else {
           updated.kvknummertekst = ''
+          setKvkVerified(false)
         }
       }
       
-      // Hide company card when KVK number changes
+      // Reset verification when KVK number changes
       if (field === 'kvknummertekst') {
         setShowCompanyCard(false)
         setKvkLookupError(null)
+        setKvkVerified(false)
       }
       
       return updated
@@ -203,6 +207,8 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
             error = 'KVK-nummer is verplicht voor Nederlandse bedrijven'
           } else if (!/^\d{8}$/.test(registrationData.kvknummertekst)) {
             error = 'KVK-nummer moet exact 8 cijfers bevatten'
+          } else if (!kvkVerified) {
+            error = 'KVK-nummer moet gecontroleerd worden'
           }
         }
         break
@@ -239,6 +245,12 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
       setTouched(prev => ({ ...prev, [field]: true }))
     })
 
+    // Additional check for KVK verification
+    if (registrationData.country === 'NL' && !kvkVerified) {
+      isValid = false
+      setErrors(prev => ({ ...prev, kvknummertekst: 'KVK-nummer moet gecontroleerd worden' }))
+    }
+
     return isValid
   }
 
@@ -267,47 +279,46 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
       if (data.success && data.company) {
         setFoundCompany(data.company)
         setShowCompanyCard(true)
+        setKvkVerified(true)
+        
+        // Auto-fill address fields
+        setRegistrationData(prev => ({
+          ...prev,
+          company: data.company.name,
+          address1: data.company.address,
+          zip: data.company.postalCode,
+          city: data.company.city
+        }))
+        
+        // Clear errors for auto-filled fields
+        setErrors(prev => ({
+          ...prev,
+          company: undefined,
+          address1: undefined,
+          zip: undefined,
+          city: undefined,
+          kvknummertekst: undefined
+        }))
+        
+        // Mark fields as touched
+        setTouched(prev => ({
+          ...prev,
+          company: true,
+          address1: true,
+          zip: true,
+          city: true
+        }))
       } else {
         setKvkLookupError(data.error || 'Geen bedrijf gevonden met dit KVK-nummer')
+        setKvkVerified(false)
       }
     } catch (error) {
       console.error('[KVK Lookup] Error:', error)
       setKvkLookupError('Er ging iets mis bij het opzoeken')
+      setKvkVerified(false)
     } finally {
       setIsLookingUpKvk(false)
     }
-  }
-
-  const useCompanyData = () => {
-    if (!foundCompany) return
-
-    setRegistrationData(prev => ({
-      ...prev,
-      company: foundCompany.name,
-      address1: foundCompany.address,
-      zip: foundCompany.postalCode,
-      city: foundCompany.city
-    }))
-
-    // Clear errors for auto-filled fields
-    setErrors(prev => ({
-      ...prev,
-      company: undefined,
-      address1: undefined,
-      zip: undefined,
-      city: undefined
-    }))
-
-    // Mark fields as touched
-    setTouched(prev => ({
-      ...prev,
-      company: true,
-      address1: true,
-      zip: true,
-      city: true
-    }))
-
-    setShowCompanyCard(false)
   }
 
   const countries = [
@@ -328,6 +339,9 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
       </div>
     )
   }
+
+  // Check if address fields should be disabled
+  const isAddressDisabled = registrationData.country === 'NL' && !kvkVerified
 
   return (
     <SlideContainer width="wide">
@@ -480,39 +494,52 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">
                   KVK-nummer *
                 </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={registrationData.kvknummertekst}
-                    onChange={(e) => handleFieldChange('kvknummertekst', e.target.value.replace(/\D/g, ''))}
-                    onBlur={() => handleFieldBlur('kvknummertekst')}
-                    maxLength={8}
-                    className={`flex-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 ${
-                      errors.kvknummertekst && touched.kvknummertekst ? 'border-red-500' : 'border-gray-300'
-                    }`}
-                    placeholder="12345678"
-                  />
-                  <button
-                    type="button"
-                    onClick={lookupKvkNumber}
-                    disabled={!/^\d{8}$/.test(registrationData.kvknummertekst) || isLookingUpKvk}
-                    className={`px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors ${
-                      /^\d{8}$/.test(registrationData.kvknummertekst) && !isLookingUpKvk
-                        ? 'bg-gray-900 text-white hover:bg-gray-800'
-                        : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                    }`}
-                  >
-                    {isLookingUpKvk ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Search className="w-4 h-4" />
-                    )}
-                    Opzoeken
-                  </button>
-                </div>
-                <p className="text-xs text-gray-500 mt-1">
+                <input
+                  type="text"
+                  value={registrationData.kvknummertekst}
+                  onChange={(e) => handleFieldChange('kvknummertekst', e.target.value.replace(/\D/g, ''))}
+                  onBlur={() => handleFieldBlur('kvknummertekst')}
+                  maxLength={8}
+                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 ${
+                    errors.kvknummertekst && touched.kvknummertekst ? 'border-red-500' : 'border-gray-300'
+                  }`}
+                  placeholder="12345678"
+                />
+                <p className="text-xs text-gray-500 mt-1 mb-2">
                   Nederlandse Kamer van Koophandel nummer (8 cijfers)
                 </p>
+                
+                {/* KVK Lookup Button - Full width and below input */}
+                <button
+                  type="button"
+                  onClick={lookupKvkNumber}
+                  disabled={!/^\d{8}$/.test(registrationData.kvknummertekst) || isLookingUpKvk || kvkVerified}
+                  className={`w-full px-4 py-3 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors ${
+                    kvkVerified
+                      ? 'bg-green-600 text-white cursor-default'
+                      : /^\d{8}$/.test(registrationData.kvknummertekst) && !isLookingUpKvk
+                      ? 'bg-gray-900 text-white hover:bg-gray-800'
+                      : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                  }`}
+                >
+                  {isLookingUpKvk ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Controleren...
+                    </>
+                  ) : kvkVerified ? (
+                    <>
+                      <CheckCircle className="w-4 h-4" />
+                      Gecontroleerd
+                    </>
+                  ) : (
+                    <>
+                      <Search className="w-4 h-4" />
+                      Controleren
+                    </>
+                  )}
+                </button>
+                
                 <FieldError field="kvknummertekst" />
 
                 {/* KVK Lookup Error */}
@@ -522,46 +549,13 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
                   </div>
                 )}
 
-                {/* Company Card */}
-                {showCompanyCard && foundCompany && (
-                  <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                    <div className="flex justify-between items-start mb-3">
-                      <h4 className="font-semibold text-gray-900">Gevonden bedrijf</h4>
-                      <button
-                        type="button"
-                        onClick={() => setShowCompanyCard(false)}
-                        className="text-gray-500 hover:text-gray-700"
-                      >
-                        <X className="w-5 h-5" />
-                      </button>
+                {/* Success message when verified */}
+                {kvkVerified && foundCompany && (
+                  <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-700">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle className="w-4 h-4" />
+                      <span className="font-medium">Bedrijf gevonden: {foundCompany.name}</span>
                     </div>
-                    
-                    <div className="space-y-2 text-sm">
-                      <div>
-                        <span className="text-gray-600">Bedrijfsnaam:</span>
-                        <span className="ml-2 font-medium">{foundCompany.name}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-600">Adres:</span>
-                        <span className="ml-2">{foundCompany.address}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-600">Postcode:</span>
-                        <span className="ml-2">{foundCompany.postalCode}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-600">Plaats:</span>
-                        <span className="ml-2">{foundCompany.city}</span>
-                      </div>
-                    </div>
-                    
-                    <button
-                      type="button"
-                      onClick={useCompanyData}
-                      className="mt-4 w-full bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors font-medium"
-                    >
-                      Gebruik deze gegevens
-                    </button>
                   </div>
                 )}
               </div>
@@ -623,10 +617,15 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
         </div>
 
         {/* Address Information Section - MOVED BELOW BUSINESS */}
-        <div className="bg-white rounded-lg border border-gray-200 p-4 sm:p-6 mb-4">
+        <div className={`bg-white rounded-lg border border-gray-200 p-4 sm:p-6 mb-4 ${isAddressDisabled ? 'opacity-60' : ''}`}>
           <div className="flex items-center gap-2 mb-4">
             <MapPin className="w-5 h-5 text-gray-700" />
             <h3 className="text-base sm:text-lg font-semibold text-gray-900">Adresgegevens</h3>
+            {isAddressDisabled && (
+              <span className="text-xs text-gray-500 ml-auto">
+                Controleer eerst het KVK-nummer
+              </span>
+            )}
           </div>
           
           <div className="space-y-4">
@@ -639,9 +638,10 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
                 value={registrationData.company}
                 onChange={(e) => handleFieldChange('company', e.target.value)}
                 onBlur={() => handleFieldBlur('company')}
+                disabled={isAddressDisabled}
                 className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 ${
                   errors.company && touched.company ? 'border-red-500' : 'border-gray-300'
-                }`}
+                } ${isAddressDisabled ? 'bg-gray-100 cursor-not-allowed' : ''}`}
                 placeholder="Uw Bedrijf B.V."
               />
               <FieldError field="company" />
@@ -656,9 +656,10 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
                 value={registrationData.address1}
                 onChange={(e) => handleFieldChange('address1', e.target.value)}
                 onBlur={() => handleFieldBlur('address1')}
+                disabled={isAddressDisabled}
                 className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 ${
                   errors.address1 && touched.address1 ? 'border-red-500' : 'border-gray-300'
-                }`}
+                } ${isAddressDisabled ? 'bg-gray-100 cursor-not-allowed' : ''}`}
                 placeholder="Hoofdstraat 123"
               />
               <FieldError field="address1" />
@@ -674,9 +675,10 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
                   value={registrationData.zip}
                   onChange={(e) => handleFieldChange('zip', e.target.value)}
                   onBlur={() => handleFieldBlur('zip')}
+                  disabled={isAddressDisabled}
                   className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 ${
                     errors.zip && touched.zip ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                  } ${isAddressDisabled ? 'bg-gray-100 cursor-not-allowed' : ''}`}
                   placeholder="1234 AB"
                 />
                 <FieldError field="zip" />
@@ -691,9 +693,10 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
                   value={registrationData.city}
                   onChange={(e) => handleFieldChange('city', e.target.value)}
                   onBlur={() => handleFieldBlur('city')}
+                  disabled={isAddressDisabled}
                   className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 ${
                     errors.city && touched.city ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                  } ${isAddressDisabled ? 'bg-gray-100 cursor-not-allowed' : ''}`}
                   placeholder="Amsterdam"
                 />
                 <FieldError field="city" />
@@ -702,29 +705,34 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
           </div>
         </div>
 
-        {/* Marketing Preferences */}
-        <div className="bg-gray-50 rounded-lg border border-gray-200 p-4 sm:p-6 mb-6">
-          <div className="flex items-center gap-2 mb-4">
-            <Mail className="w-5 h-5 text-gray-700" />
-            <h3 className="text-base sm:text-lg font-semibold text-gray-900">Marketingvoorkeuren</h3>
-          </div>
-          
-          <div className="flex items-start gap-3">
-            <input
-              type="checkbox"
-              id="acceptsMarketing"
-              checked={registrationData.acceptsMarketing}
-              onChange={(e) => handleFieldChange('acceptsMarketing', e.target.checked)}
-              className="mt-1 w-4 h-4 text-gray-900 border-gray-300 rounded focus:ring-gray-900"
-            />
-            <div>
-              <label htmlFor="acceptsMarketing" className="text-sm font-medium text-gray-700 cursor-pointer">
-                Ja, ik wil nieuws en aanbiedingen ontvangen
+        {/* Marketing Preferences - Redesigned */}
+        <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-lg p-4 sm:p-6 mb-6 text-white">
+          <div className="flex items-start gap-4">
+            <div className="flex-shrink-0 mt-1">
+              <div className={`relative w-5 h-5 rounded transition-all ${
+                registrationData.acceptsMarketing ? 'bg-white' : 'bg-gray-600'
+              }`}>
+                <input
+                  type="checkbox"
+                  id="acceptsMarketing"
+                  checked={registrationData.acceptsMarketing}
+                  onChange={(e) => handleFieldChange('acceptsMarketing', e.target.checked)}
+                  className="absolute w-full h-full opacity-0 cursor-pointer"
+                />
+                {registrationData.acceptsMarketing && (
+                  <Check className="w-5 h-5 text-gray-900 p-0.5" />
+                )}
+              </div>
+            </div>
+            <div className="flex-1">
+              <label htmlFor="acceptsMarketing" className="text-sm sm:text-base font-medium cursor-pointer block">
+                Blijf op de hoogte van exclusieve aanbiedingen
               </label>
-              <p className="text-xs text-gray-500">
-                U kunt zich op elk moment uitschrijven
+              <p className="text-xs sm:text-sm text-gray-300 mt-1">
+                Ontvang als eerste toegang tot nieuwe producten, speciale kortingen en salon tips. U kunt zich op elk moment uitschrijven.
               </p>
             </div>
+            <Mail className="w-6 h-6 text-gray-400 flex-shrink-0" />
           </div>
         </div>
 
@@ -734,7 +742,10 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
             <div className="flex items-start gap-2">
               <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
               <p className="text-sm text-amber-800">
-                Vul alle verplichte velden in om door te gaan
+                {registrationData.country === 'NL' && !kvkVerified && registrationData.kvknummertekst.length === 8 
+                  ? 'KVK-nummer moet eerst gecontroleerd worden'
+                  : 'Vul alle verplichte velden in om door te gaan'
+                }
               </p>
             </div>
           </div>
