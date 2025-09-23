@@ -793,12 +793,14 @@ export function transformFormToDatabase<T = Partial<FormData>>(
  * Creates database record for design data (used in RPC calls)
  */
 export function createDesignData(formData: Partial<FormData>): DatabaseRecord {
-  // Exclude email from design data as it's passed separately to RPC
-  return transformFormToDatabase(formData, FIELD_MAPPINGS, [
-    'firstName', 'lastName', 'phone', 'style', 'elegantStyle', 'modernStyle', 'styleVariant', 'selectedStyleImage', 
-    'textColor', 'colorPalette', 'colorMode', 'kleurZwartWit', 'icoonJaNee', 'iconChoice', 'ingredients', 'productColors', 
-    'agreeTerms', 'subscribeNewsletter'
-  ])
+  // Include ALL design fields except email (which is passed separately to RPC)
+  // This data gets stored as JSONB in the design_responses.data column
+  const result = transformFormToDatabase(formData, FIELD_MAPPINGS)
+  
+  // Remove email since it's passed separately to the RPC function
+  delete (result as any).email
+  
+  return result
 }
 
 /**

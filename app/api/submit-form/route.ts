@@ -45,8 +45,23 @@ export async function POST(request: NextRequest) {
       throw new Error(`Database error: ${transactionError.message}`)
     }
 
-    // Use the already mapped submission data for database insert
-    const { data: logData, error: logError } = await supabase.from("form_submissions").insert(fullSubmissionData).select()
+    // Only insert basic fields that exist in form_submissions log table
+    const logData = {
+      first_name: fullSubmissionData.first_name || formData.firstName,
+      last_name: fullSubmissionData.last_name || formData.lastName,
+      email: fullSubmissionData.email || formData.email,
+      phone: fullSubmissionData.phone || formData.phone,
+      style: fullSubmissionData.style || formData.style,
+      text_color: fullSubmissionData.text_color || formData.textColor,
+      color_palette: fullSubmissionData.color_palette || formData.colorPalette,
+      color_mode: fullSubmissionData.color_mode || formData.colorMode,
+      ingredients: fullSubmissionData.ingredients || formData.ingredients || [],
+      product_colors: fullSubmissionData.product_colors || formData.productColors || {},
+      agree_terms: fullSubmissionData.agree_terms || formData.agreeTerms || false,
+      subscribe_newsletter: fullSubmissionData.subscribe_newsletter || formData.subscribeNewsletter || false
+    }
+    
+    const { data: insertedLog, error: logError } = await supabase.from("form_submissions").insert(logData).select()
 
     if (logError) {
       console.warn("[v0] Warning: Failed to create immutable log:", logError.message)
