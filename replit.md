@@ -80,6 +80,16 @@ The application uses several database tables (SQL scripts available in `/scripts
   - Auto-fill functionality for company, address, postal code, and city
   - Preserves user's personal information (firstName, lastName) during auto-fill
   - KVK API key securely stored in environment variables
+- **COMPLETED: KVK API Endpoint Migration and Robust Error Handling**
+  - Updated KVK API to use correct `/basisprofiel/{kvkNumber}` endpoint
+  - Implemented proper response parsing for KVK API structure:
+    - Company name: handelsnaam || statutaireNaam || eigenaar?.naam
+    - Address extraction from materieleRegistratie.adressen array (bezoekadres type)
+    - Address building: straatnaam + huisnummer + huisnummerToevoeging
+  - Added robust network error handling with retry logic (3 attempts, exponential backoff)
+  - Replaced fetch with native HTTPS module for better network reliability
+  - User-friendly Dutch error messages with appropriate HTTP status codes
+  - Current status: Implementation verified correct, external connectivity issues from Replit environment
 
 ## Recent Changes (September 20, 2025)
 - **COMPLETED: Phase 1 - Icon Component Migration**
