@@ -97,6 +97,16 @@ The application uses several database tables (SQL scripts available in `/scripts
   - Maintained all robust error handling: retry logic, fallback endpoints, user-friendly messages
   - Complete company data extraction: name, address, postal code, city
   - Testing confirmed: KVK lookup working end-to-end with full address auto-fill
+- **COMPLETED: Enhanced KVK Verification UI and Marketing Preferences Redesign**
+  - Moved KVK verification button below input field with full width and "Controleren" text
+  - Implemented mandatory KVK verification for Netherlands before form submission
+  - Address fields (company, address, zip, city) greyed out until KVK is verified for Dutch companies
+  - Button states: "Controleren" → "Controleren..." (loading) → "Gecontroleerd" (verified)
+  - Added success message showing found company name when KVK is verified
+  - Redesigned marketing preferences section with gradient background (gray-900 to gray-800)
+  - Custom checkbox design with white background when checked
+  - Marketing opt-in now selected by default (acceptsMarketing: true)
+  - Enhanced visual layout with Mail icon and improved typography
 
 ## Recent Changes (September 20, 2025)
 - **COMPLETED: Phase 1 - Icon Component Migration**
