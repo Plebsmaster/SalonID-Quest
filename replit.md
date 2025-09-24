@@ -59,6 +59,17 @@ The application uses several database tables (SQL scripts available in `/scripts
 - **Build**: `npm run build`
 - **Start**: `npm start -p $PORT -H 0.0.0.0` (Cloud-compatible)
 
+## Recent Changes (September 24, 2025)
+- **COMPLETED: Database Refactoring to Single Source of Truth**
+  - Eliminated redundant form_submissions table completely  
+  - Refactored all APIs to use only design_responses table for data storage
+  - Updated submit-form API to save directly to design_responses
+  - Modified clear-submissions, get-submissions, delete-submission APIs to use design_responses
+  - Refactored set-active-submission to work with design_responses (now essentially a no-op)
+  - Updated AdminDashboard component to fetch data from design_responses with client joins
+  - Simplified client workflow: each client has one active design that can be deleted and restarted
+  - Achieved cleaner architecture with no duplicate data or complex sync logic
+
 ## Recent Changes (September 23, 2025)
 - **COMPLETED: Restructured Slide Flow - Slide56 as Final Checkpoint Before Email**
   - Slide56 is now always the last slide before the email screen
