@@ -266,7 +266,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'colorScheme',
     title: 'Kleur Selectie',
     schema: colorSchemeSchema,
-    componentFile: 'ConsolidatedSlide6.tsx', // Use consolidated version - now handles ALL color selection with Template 3 logic
+    componentFile: 'UnifiedColorChoiceStep.tsx', // Unified component that loads ColorChoiceStep.tsx - handles ALL color selection with Template 3 logic
     showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {

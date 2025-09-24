@@ -253,6 +253,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       "repair-conditioner": "PANTONE 303 C",
       "color-shampoo": "PANTONE 188 C",
       "color-conditioner": "PANTONE 187 C",
+      "color-mask": "PANTONE 187 C",
       "no-yellow-shampoo": "PANTONE 2695 C",
       "no-yellow-conditioner": "PANTONE 2685 C",
       "curly-shampoo": "PANTONE 476 C",
@@ -260,7 +261,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       "sulfaatvrij-shampoo": "PANTONE 282 C",
       "sulfaatvrij-conditioner": "PANTONE 288 C",
       "men-shampoo": "PANTONE 440 C",
-      hairspray: "PANTONE 431 C",
+      "hairspray": "PANTONE 431 C",
       "volume-mousse": "PANTONE 288 C",
       "dry-shampoo": "PANTONE 2685 C",
       "volume-gel": "PANTONE 303 C",
@@ -280,7 +281,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       "sulfaatvrij-shampoo": "PANTONE 3015 C",
       "sulfaatvrij-conditioner": "PANTONE 3005 C",
       "men-shampoo": "PANTONE 296 C",
-      hairspray: "PANTONE 187 C",
+        "hairspray": "PANTONE 187 C",
       "volume-mousse": "PANTONE 3005 C",
       "dry-shampoo": "PANTONE 3282 C",
       "volume-gel": "PANTONE 234 C",
@@ -300,7 +301,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       "sulfaatvrij-shampoo": "PANTONE 357 C",
       "sulfaatvrij-conditioner": "PANTONE 349 C",
       "men-shampoo": "PANTONE 4975 C",
-      hairspray: "PANTONE 1817 C",
+        "hairspray": "PANTONE 1817 C",
       "volume-mousse": "PANTONE 7595 C",
       "dry-shampoo": "PANTONE 7764 C",
       "volume-gel": "PANTONE 349 C",
@@ -320,7 +321,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       "sulfaatvrij-shampoo": "PANTONE 432 C",
       "sulfaatvrij-conditioner": "PANTONE 431 C",
       "men-shampoo": "PANTONE Black 6 C",
-      hairspray: "PANTONE Black 6 C",
+        "hairspray": "PANTONE Black 6 C",
       "volume-mousse": "PANTONE Warm Gray 10 C",
       "dry-shampoo": "PANTONE 432 C",
       "volume-gel": "PANTONE 5477 C",
@@ -342,7 +343,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       "sulfaatvrij-shampoo": "PANTONE 5513 C",
       "sulfaatvrij-conditioner": "PANTONE 5523 C",
       "men-shampoo": "PANTONE Cool Gray 5 C",
-      hairspray: "PANTONE Cool Gray 3 C",
+        "hairspray": "PANTONE Cool Gray 3 C",
       "volume-mousse": "PANTONE 5513 C",
       "dry-shampoo": "PANTONE 651 C",
       "volume-gel": "PANTONE 3375 C",
@@ -362,7 +363,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       "sulfaatvrij-shampoo": "PANTONE 306 C",
       "sulfaatvrij-conditioner": "PANTONE 3105 C",
       "men-shampoo": "PANTONE 291 C",
-      hairspray: "PANTONE 1777 C",
+        "hairspray": "PANTONE 1777 C",
       "volume-mousse": "PANTONE 306 C",
       "dry-shampoo": "PANTONE 108 C",
       "volume-gel": "PANTONE 375 C",
@@ -382,7 +383,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       "sulfaatvrij-shampoo": "PANTONE 5855 C",
       "sulfaatvrij-conditioner": "PANTONE 5875 C",
       "men-shampoo": "PANTONE 7502 C",
-      hairspray: "PANTONE 157 C",
+        "hairspray": "PANTONE 157 C",
       "volume-mousse": "PANTONE 7514 C",
       "dry-shampoo": "PANTONE 5793 C",
       "volume-gel": "PANTONE 5773 C",
@@ -402,7 +403,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       "sulfaatvrij-shampoo": "PANTONE 7527 C",
       "sulfaatvrij-conditioner": "White**",
       "men-shampoo": "PANTONE 7535 C",
-      hairspray: "White**",
+        "hairspray": "White**",
       "volume-mousse": "PANTONE Warm Gray 1 C",
       "dry-shampoo": "PANTONE 9161 C",
       "volume-gel": "PANTONE 7527 C",
@@ -491,6 +492,12 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       const shampooColor = syncedColors[shampooId]
       if (shampooColor) {
         syncedColors[conditionerId] = shampooColor
+      }
+    })
+    Object.entries(maskPairings).forEach(([maskId, conditionerId]) => {
+      const conditionerColor = syncedColors[conditionerId]
+      if (conditionerColor) {
+        syncedColors[maskId] = conditionerColor
       }
     })
     return syncedColors
@@ -620,6 +627,11 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       }
     }
 
+    Object.entries(maskPairings).forEach(([maskId, conditionerId]) => {
+      if (productId === conditionerId) {
+        newProductColors[maskId] = colorCode
+      }
+    })
     // Set the displayed colors
     setProductColors(newProductColors)
 
