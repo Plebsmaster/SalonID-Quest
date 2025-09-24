@@ -83,6 +83,17 @@ export const STANDARD_INGREDIENTS: IngredientOption[] = [
     description: "Bevordert de haargroei en geeft het haar een natuurlijke, gezonde glans.", 
     icon: Sun 
   },
+  // TEST INGREDIENTS FOR VERSION 2 - Added for testing versioned questionnaire system
+  { 
+    name: "Kokosolie", 
+    description: "Voedt het haar diepgaand en beschermt tegen uitdroging voor zacht en glanzend haar.", 
+    icon: Droplet 
+  },
+  { 
+    name: "Keratine Complex", 
+    description: "Herstelt beschadigd haar en versterkt de haarstructuur voor gezonder en sterker haar.", 
+    icon: Shield 
+  },
 ]
 
 // Reduced ingredient set for men's products and specific categories

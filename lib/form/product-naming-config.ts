@@ -50,7 +50,10 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
           'Anti-Yellow Shampoo',
           'Goodbye Yellow Shampoo',
           'Silver Shampoo',
-          'Cool Blonde Shampoo'
+          'Cool Blonde Shampoo',
+          // TEST OPTIONS FOR VERSION 2 - Added for testing versioned questionnaire system
+          'Purple Shampoo',
+          'Platinum Shampoo'
         ]),
         formField: 'naamNoYellowShampoo',
         storageKey: 'NoYellowShampoo'
@@ -63,7 +66,10 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
           'Anti-Yellow Conditioner',
           'Goodbye Yellow Conditioner',
           'Silver Conditioner',
-          'Cool Blonde Conditioner'
+          'Cool Blonde Conditioner',
+          // TEST OPTIONS FOR VERSION 2 - Added for testing versioned questionnaire system
+          'Purple Conditioner',
+          'Platinum Conditioner'
         ]),
         formField: 'naamNoYellowConditioner',
         storageKey: 'NoYellowConditioner'
