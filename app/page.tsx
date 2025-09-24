@@ -157,7 +157,7 @@ function WizardNavigation() {
             {showStickyNav && (
               <div className="fixed bottom-20 left-0 right-0 z-30 pointer-events-none">
                 <div className="max-w-4xl mx-auto px-4">
-                  <QuoteDisplay />
+                  <QuoteDisplay textColor={currentStepId === 'email' ? 'text-white' : 'text-gray-600'} />
                 </div>
               </div>
             )}
@@ -170,7 +170,7 @@ function WizardNavigation() {
             {/* Quotes at bottom of slide content for pages with sticky navigation */}
             {showStickyNav && (
               <div className="mt-16 mb-8">
-                <QuoteDisplay />
+                <QuoteDisplay textColor={currentStepId === 'email' ? 'text-white' : 'text-gray-600'} />
               </div>
             )}
           </div>
@@ -180,7 +180,7 @@ function WizardNavigation() {
       {/* Quotes for pages without sticky navigation */}
       {!showStickyNav && (
         <div className="fixed bottom-8 left-0 right-0 z-10 pointer-events-none">
-          <QuoteDisplay />
+          <QuoteDisplay textColor={currentStepId === 'email' ? 'text-white' : 'text-gray-600'} />
         </div>
       )}
       

@@ -3,7 +3,11 @@
 import { useState, useEffect } from "react"
 import { quotes } from "@/lib/quotes"
 
-export function QuoteDisplay() {
+interface QuoteDisplayProps {
+  textColor?: string
+}
+
+export function QuoteDisplay({ textColor = "text-gray-600" }: QuoteDisplayProps) {
   const [currentQuoteIndex, setCurrentQuoteIndex] = useState(0)
   const [isVisible, setIsVisible] = useState(true)
   
@@ -37,7 +41,7 @@ export function QuoteDisplay() {
       <div className="text-center">
         <p
           className={`
-            text-sm md:text-base text-gray-600 italic
+            text-sm md:text-base ${textColor} italic
             transition-all duration-500 transform
             ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}
           `}
