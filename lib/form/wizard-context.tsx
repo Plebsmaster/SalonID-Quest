@@ -91,6 +91,62 @@ export function WizardProvider({ children }: { children: ReactNode }) {
     }
     send({ type: 'UPDATE_FORM_DATA', data })
   }, [send, state.context.formData.email, state.context.otpVerified])
+
+  // Handle file migration when registration completes
+  React.useEffect(() => {
+    const currentData = state.context.formData
+    
+    // Check if registration just completed and we have a new Shopify ID
+    if (currentData.shopifyRegistrationComplete && 
+        currentData.shopifyCustomerId && 
+        currentData.email &&
+        currentData.afbeeldingsURL && 
+        currentData.naamLogo) {
+      
+      // Check if we have a temp folder that needs migration
+      const tempFolderName = localStorage.getItem("salonid:tempFolderName")
+      
+      if (tempFolderName && tempFolderName.includes('temp-')) {
+        console.log('[File Migration] Registration completed, migrating logo file:', {
+          email: currentData.email,
+          shopifyId: currentData.shopifyCustomerId,
+          tempFolder: tempFolderName,
+          currentUrl: currentData.afbeeldingsURL
+        })
+        
+        // Perform file migration
+        fetch('/api/migrate-logo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: currentData.email,
+            tempFolderName: tempFolderName,
+            newShopifyId: currentData.shopifyCustomerId
+          })
+        })
+        .then(response => response.json())
+        .then(result => {
+          if (result.success) {
+            console.log('[File Migration] Migration successful:', result.data)
+            
+            // Update form data with new URL
+            send({ 
+              type: 'UPDATE_FORM_DATA', 
+              data: { afbeeldingsURL: result.data.newUrl }
+            })
+            
+            // Clean up temp folder reference
+            localStorage.removeItem("salonid:tempFolderName")
+          } else {
+            console.error('[File Migration] Migration failed:', result.error)
+          }
+        })
+        .catch(error => {
+          console.error('[File Migration] Migration error:', error)
+        })
+      }
+    }
+  }, [state.context.formData.shopifyRegistrationComplete, state.context.formData.shopifyCustomerId, state.context.formData.afbeeldingsURL, send])
   
   const goToNext = React.useCallback(() => {
     send({ type: 'NEXT' })

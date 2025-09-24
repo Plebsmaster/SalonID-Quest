@@ -133,7 +133,7 @@ export const stepConfigurations: Record<string, StepConfiguration> = {
     id: 'color-scheme',
     title: 'Let op!',
     subtitle: 'Universele kleurselectie (smart Template 3 detection)',
-    dbColumn: 'colorScheme',
+    dbColumn: 'kleurZwartWit',
     contentType: 'warning',
     nextSlide: 'color-palette',
     options: [

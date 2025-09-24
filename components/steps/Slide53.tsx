@@ -84,30 +84,67 @@ export default function Slide53({ updateFormData, formData, onNext, onBack }: St
     setIsUploading(true)
     
     try {
-      // Convert file to data URL for storage
-      const reader = new FileReader()
-      reader.onload = (e) => {
-        const dataURL = e.target?.result as string
-        
-        setUploadedFile({
-          name: file.name,
-          sizeBytes: file.size,
-          dataURL: dataURL,
-          ext: getExt(file.name) as LogoMeta["ext"],
-        })
-        setIsUploading(false)
-        setError(null)
+      // Prepare upload data
+      const uploadData = {
+        email: formData?.email || '',
+        shopifyCustomerId: formData?.shopifyCustomerId || '',
+        isShopifyCustomer: formData?.isShopifyCustomer || false,
+        shopifyRegistrationComplete: formData?.shopifyRegistrationComplete || false
       }
-      
-      reader.onerror = () => {
-        setError("Er is een fout opgetreden bij het lezen van het bestand.")
-        setIsUploading(false)
+
+      // Create form data for upload
+      const uploadFormData = new FormData()
+      uploadFormData.append('file', file)
+      uploadFormData.append('data', JSON.stringify(uploadData))
+
+      console.log('[Logo Upload] Uploading to Supabase storage:', {
+        fileName: file.name,
+        fileSize: file.size,
+        ...uploadData
+      })
+
+      // Upload to Supabase storage via API
+      const response = await fetch('/api/upload-logo', {
+        method: 'POST',
+        body: uploadFormData
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || 'Upload failed')
       }
-      
-      reader.readAsDataURL(file)
-    } catch (error) {
-      console.error('File upload error:', error)
-      setError("Er is een fout opgetreden bij het uploaden van het bestand.")
+
+      const result = await response.json()
+
+      if (!result.success) {
+        throw new Error(result.error || 'Upload failed')
+      }
+
+      console.log('[Logo Upload] Upload successful:', result.data)
+
+      // Update file state with Supabase URL
+      setUploadedFile({
+        name: result.data.fileName,
+        sizeBytes: result.data.fileSize,
+        dataURL: result.data.url, // Now contains the Supabase storage URL
+        ext: getExt(result.data.fileName) as LogoMeta["ext"],
+      })
+
+      setIsUploading(false)
+      setError(null)
+
+      // Store folder information for potential migration later
+      if (result.data.isTemporary) {
+        try {
+          localStorage.setItem("salonid:tempFolderName", result.data.folderName)
+        } catch (e) {
+          console.warn('Failed to save temp folder info:', e)
+        }
+      }
+
+    } catch (error: any) {
+      console.error('[Logo Upload] Upload error:', error)
+      setError(`Upload fout: ${error.message}`)
       setIsUploading(false)
     }
   }
