@@ -4,7 +4,7 @@
  */
 
 import type { FormData } from './schema'
-import { Leaf, Droplets, Shield, Grape, Wheat, Circle, Moon, Zap, Square } from 'lucide-react'
+import { Leaf, Droplets, Shield, Grape, Wheat, Sparkles, Droplet, Heart, Zap, Sun } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export interface IngredientOption {
@@ -61,17 +61,17 @@ export const STANDARD_INGREDIENTS: IngredientOption[] = [
   { 
     name: "Jojoba-olie", 
     description: "Biedt intensieve hydratie zonder het haar zwaar te maken, voor een licht en luchtig gevoel.", 
-    icon: Circle 
+    icon: Sparkles 
   },
   { 
     name: "Hyaluronzuur", 
     description: "Zorgt voor een intensieve hydratatieboost, waardoor het haar luxueus zacht en soepel aanvoelt.", 
-    icon: Circle 
+    icon: Droplet 
   },
   { 
     name: "Vitamine B5", 
     description: "Behoudt vocht in het haar en biedt bescherming tegen haarbreuk, voor gezond en sterk haar.", 
-    icon: Moon 
+    icon: Heart 
   },
   { 
     name: "Vitamine C", 
@@ -81,7 +81,7 @@ export const STANDARD_INGREDIENTS: IngredientOption[] = [
   { 
     name: "Vitamine E", 
     description: "Bevordert de haargroei en geeft het haar een natuurlijke, gezonde glans.", 
-    icon: Square 
+    icon: Sun 
   },
 ]
 
@@ -100,12 +100,12 @@ export const MEN_INGREDIENTS: IngredientOption[] = [
   { 
     name: "Vitamine B5", 
     description: "Behoudt vocht in het haar en biedt bescherming tegen haarbreuk, voor gezond en sterk haar.", 
-    icon: Moon 
+    icon: Heart 
   },
   { 
     name: "Vitamine E", 
     description: "Bevordert de haargroei en geeft het haar een natuurlijke, gezonde glans.", 
-    icon: Square 
+    icon: Sun 
   },
 ]
 
@@ -129,7 +129,7 @@ export const STYLING_INGREDIENTS: IngredientOption[] = [
   { 
     name: "Vitamine E", 
     description: "Bevordert de haargroei en geeft het haar een natuurlijke, gezonde glans.", 
-    icon: Square 
+    icon: Sun 
   },
 ]
 
@@ -357,7 +357,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
         key: 'creamPaste',
         title: 'Cream Paste',
         formField: 'stylingProductsIngredients',
-        marketingField: 'marketingIngredientenCreamPaste',
+        marketingField: 'marketingIngredientenClayPaste',
         storageKey: 'CreamPasteIngredient',
         defaultIngredient: 'Vitamine E'
       }
