@@ -210,7 +210,8 @@ export function GlobalDebugToggle() {
     setShowOverlay(process.env.NODE_ENV === 'development')
   }, [])
   
-  if (!isClient || showOverlay) return null
+  // Only show in development environment
+  if (!isClient || process.env.NODE_ENV !== 'development' || showOverlay) return null
 
   return (
     <button
