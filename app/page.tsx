@@ -26,6 +26,16 @@ function shouldShowStickyNavigation(currentStepId: string): boolean {
   return !stepsWithoutNavigation.includes(currentStepId)
 }
 
+// Helper function to determine if current step should use full width (no max-width constraint)
+function shouldUseFullWidth(currentStepId: string): boolean {
+  // Steps that need full viewport width (e.g., for video backgrounds, full-screen experiences)
+  const fullWidthSteps = [
+    'email'  // Email step with 4K video background
+  ]
+  
+  return fullWidthSteps.includes(currentStepId)
+}
+
 // Custom hook for mobile scroll fade behavior
 function useMobileScrollFade() {
   const [isScrolling, setIsScrolling] = useState(false)
@@ -86,6 +96,7 @@ function useMobileScrollFade() {
 function WizardNavigation() {
   const { currentStepId } = useWizard()
   const showStickyNav = shouldShowStickyNavigation(currentStepId)
+  const useFullWidth = shouldUseFullWidth(currentStepId)
   const { isScrolling, isMobile } = useMobileScrollFade()
 
   // Set CSS variables for dev toolbar offset and footer height
@@ -138,17 +149,32 @@ function WizardNavigation() {
           paddingBottom: showStickyNav ? 'calc(var(--footer-height) + 2rem)' : '2rem'
         }}
       >
-        <div className="max-w-4xl mx-auto px-4 w-full">
-          {/* Step Renderer - Dynamically renders the current step */}
-          <StepRenderer />
-          
-          {/* Quotes at bottom of slide content for pages with sticky navigation */}
-          {showStickyNav && (
-            <div className="mt-16 mb-8">
-              <QuoteDisplay />
-            </div>
-          )}
-        </div>
+        {useFullWidth ? (
+          /* Full-width steps (like email with video background) - no width constraints */
+          <>
+            <StepRenderer />
+            {/* Quotes for full-width steps without sticky navigation */}
+            {showStickyNav && (
+              <div className="fixed bottom-20 left-0 right-0 z-30 pointer-events-none">
+                <div className="max-w-4xl mx-auto px-4">
+                  <QuoteDisplay />
+                </div>
+              </div>
+            )}
+          </>
+        ) : (
+          /* Constrained steps - standard max-width layout */
+          <div className="max-w-4xl mx-auto px-4 w-full">
+            <StepRenderer />
+            
+            {/* Quotes at bottom of slide content for pages with sticky navigation */}
+            {showStickyNav && (
+              <div className="mt-16 mb-8">
+                <QuoteDisplay />
+              </div>
+            )}
+          </div>
+        )}
       </div>
       
       {/* Quotes for pages without sticky navigation */}
