@@ -1,8 +1,8 @@
 "use client"
-import { useState } from "react"
+import { useState, useMemo } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
-import { ChoiceCard } from "@/components/ui/choice-card"
-import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
+import { ResponsiveCarouselWithImages } from "@/components/ui/responsive-carousel-with-images"
+import { createChoicesWithImages } from "@/lib/utils/image-loader"
 import { getTypographyClasses } from "@/lib/typography"
 import type { FormData } from "@/lib/form/schema"
 
@@ -16,6 +16,26 @@ type Props = {
 
 export default function StyleSelectionStep({ formData, updateFormData, onNext, onBack, goToStep }: Props) {
   const [selectedStyle, setSelectedStyle] = useState<"elegant" | "modern" | null>(formData.style || null)
+
+  // Create choices with multiple images from folders
+  const choicesWithImages = useMemo(() => {
+    return createChoicesWithImages(
+      "slide2", // folder name
+      [
+        { 
+          key: "elegant", 
+          label: "Elegant", 
+          fallbackImageSrc: "/img/slide2/elegant-cosmetic-product-mockup.jpg" 
+        },
+        { 
+          key: "modern", 
+          label: "Modern", 
+          fallbackImageSrc: "/img/slide2/modern-cosmetic-product-mockup.jpg" 
+        }
+      ],
+      5 // max images per choice
+    )
+  }, [])
 
   const handleStyleChoice = (style: "elegant" | "modern") => {
     setSelectedStyle(style)
@@ -50,14 +70,13 @@ export default function StyleSelectionStep({ formData, updateFormData, onNext, o
           </div>
         </div>
 
-        <ResponsiveCarousel
-          items={[
-            { key: "elegant", label: "Elegant", imageSrc: "/img/slide2/elegant-cosmetic-product-mockup.jpg" },
-            { key: "modern", label: "Modern", imageSrc: "/img/slide2/modern-cosmetic-product-mockup.jpg" }
-          ]}
+        <ResponsiveCarouselWithImages
+          choices={choicesWithImages}
           selectedItem={selectedStyle}
           onItemClick={(style) => handleStyleChoice(style as "elegant" | "modern")}
           columns={2}
+          autoSlideImages={true}
+          slideInterval={3000}
         />
       </section>
     </SlideContainer>
