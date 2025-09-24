@@ -719,7 +719,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
       // Conditional navigation based on logoOfMerknaam choice
-      return formData.logoOfMerknaam === 'merknaam' ? 'slide52' : 'slide53'
+      return formData.logoOfMerknaam === 'Merknaam' ? 'slide52' : 'slide53'
     },
   }],
   

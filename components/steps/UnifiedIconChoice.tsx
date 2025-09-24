@@ -21,15 +21,15 @@ export default function UnifiedIconChoice(props: StepProps) {
     id: 'icon-choice-unified',
     title: 'Wil je een icoon toevoegen?',
     subtitle: 'Kies of je een icoon wilt gebruiken voor je producten',
-    dbColumn: 'iconChoice',  // Elegant field
+    dbColumn: 'Icoon ja/nee',  // Elegant field
     yesOption: {
       text: 'Met icoon',
-      dbValue: 'with-icon',
+      dbValue: 'Met icoon',
       nextSlide: 'icon-selection-unified'  // Unified icon selection for both styles
     },
     noOption: {
       text: 'Zonder icoon',
-      dbValue: 'without-icon',
+      dbValue: 'Zonder icoon',
       nextSlide: 'slide21'
     }
   } : {
@@ -40,12 +40,12 @@ export default function UnifiedIconChoice(props: StepProps) {
     dbColumn: 'Icoon ja/nee',  // Modern field
     yesOption: {
       text: 'Met icoon',
-      dbValue: 'met-icoon',
+      dbValue: 'Met icoon',
       nextSlide: 'icon-selection-unified'  // Unified icon selection for both styles
     },
     noOption: {
       text: 'Zonder icoon',
-      dbValue: 'zonder-icoon',
+      dbValue: 'Zonder icoon',
       nextSlide: 'slide21'
     }
   }

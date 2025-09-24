@@ -32,7 +32,7 @@ export default function IconGridStep({
     // Update form data with icon selection
     // Use type assertion since icoon field exists in schema
     const updates = {
-      icoon: icon.dbValue
+      iconChoice: icon.dbValue
     }
     
     updateFormData(updates as any)

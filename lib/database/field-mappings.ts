@@ -565,7 +565,7 @@ export const FIELD_MAPPINGS: FieldMappings = {
   },
 
   // Hair Serum Claims Selection (Custom claims for self-determined users)
-  haarseurumClaims: {
+  haarserumClaims: {
     dbField: 'haarserum_claims',
     defaultValue: { serum: null },
     transform: toObject,
@@ -661,6 +661,11 @@ export const FIELD_MAPPINGS: FieldMappings = {
     defaultValue: null,
     transform: toNullableString,
   },
+  marketingIngredientenCreamPaste: {
+    dbField: 'Marketing ingredienten Cream Paste',
+    defaultValue: null,
+    transform: toNullableString,
+  },
 }
 
 // ===== Utility Functions =====
@@ -706,7 +711,24 @@ export function createDesignData(formData: Partial<FormData>): DatabaseRecord {
   return transformFormToDatabase(formData, FIELD_MAPPINGS, [
     'firstName', 'lastName', 'phone', 'style', 'elegantStyle', 'modernStyle', 'styleVariant', 'selectedStyleImage', 
     'textColor', 'colorPalette', 'colorMode', 'kleurZwartWit', 'icoonJaNee', 'iconChoice', 'ingredients', 'productColors', 
-    'agreeTerms', 'subscribeNewsletter'
+    'agreeTerms', 'subscribeNewsletter', 'naamNoYellowShampoo', 'naamNoYellowConditioner', 'naamRepairShampoo', 'naamRepairConditioner', 'naamRepairMask',
+      'naamColorShampoo', 'naamColorConditioner', 'naamColorMask', 'naamCurlyGirlShampoo', 'naamCurlyGirlConditioner', 
+      'naamCurlyGirlMask', 'naamMannenShampoo', 'naamHaarserum', 'naamHaarlak', 'naamMousse', 'naamDroogshampoo',
+      'naamGel', 'naamClayPaste', 'naamFiberPaste', 'naamCreamPaste',  // Voeg alle ingrediënten velden toe:
+    'marketingIngredientenNoYellowShampoo', 'marketingIngredientenNoYellowConditioner', 'marketingIngredientenRepairShampoo',
+    'marketingIngredientenRepairConditioner', 'marketingIngredientenRepairMask', 'marketingIngredientenColorShampoo',
+    'marketingIngredientenColorConditioner', 'marketingIngredientenColorMask', 'marketingIngredientenCurlyGirlShampoo',
+    'marketingIngredientenCurlyGirlConditioner', 'marketingIngredientenCurlyGirlMask', 'marketingIngredientenMannenShampoo',
+    'haarserumIngredient', 'marketingIngredientenHaarserum', 'marketingIngredientenHaarlak', 'marketingIngredientenMousse',
+    'marketingIngredientenDroogshampoo', 'marketingIngredientenGel', 'marketingIngredientenClayPaste', 'marketingIngredientenFiberPaste', 'marketingIngredientenCreamPaste', 'metZonderClaim',
+    'standaardClaimNoYellowShampoo', 'standaardClaimNoYellowConditioner', 'standaardClaimRepairShampoo',
+      'standaardClaimRepairConditioner', 'standaardClaimRepairMask', 'standaardClaimColorShampoo', 'standaardClaimColorConditioner',
+      'standaardClaimColorMask', 'standaardClaimCurlyGirlShampoo', 'standaardClaimCurlyGirlConditioner', 'standaardClaimCurlyGirlMask',
+      'standaardClaimMannenShampoo', 'standaardClaimHaarserum', 'standaardClaimHaarlak', 'standaardClaimMousse', 'standaardClaimDroogShampoo', 'verkoopland', 'quote', 'qrCode', 'logoOfMerknaam', 'merknaam', 'naamLogo', 'afbeeldingsURL'
+  
+
+
+    
   ])
 }
 

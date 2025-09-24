@@ -222,7 +222,7 @@ export const slide36StylingProductsIngredientsSchema = z.object({
 
 // Step 37: Met/Zonder Claim Selection
 export const slide37MetZonderClaimSchema = z.object({
-  metZonderClaim: z.enum(['met-claim', 'zonder-claim'], {
+  metZonderClaim: z.enum(['Met claim', 'Zonder claim'], {
     required_error: 'Kies een optie voor claim',
   }),
 })
@@ -604,7 +604,7 @@ export const FormDataSchema = z.object({
   marketingIngredientenFiberPaste: z.string().default('Vitamine E'),
   
   // Met/Zonder Claim Selection
-  metZonderClaim: z.enum(['met-claim', 'zonder-claim']).nullable().default(null),
+  metZonderClaim: z.enum(['Met claim', 'Zonder claim']).nullable().default(null),
   
   // Claim Choice (Step 38)
   claimChoice: z.enum(['SalonID', 'self']).nullable().default(null),

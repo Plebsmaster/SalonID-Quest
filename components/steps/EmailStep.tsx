@@ -185,7 +185,7 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
   }
 
   return (
-    <div className="relative h-screen flex items-center justify-center overflow-hidden">
+    <div className="relative h-screen flex items-center justify-center overflow-hidden bg-black">
       {/* 4K Video Background */}
       <video
         autoPlay
@@ -215,11 +215,11 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
               alt="SalonID logo" 
               width={220} 
               height={95}
-              className="w-48 sm:w-56 lg:w-64 h-auto"
+              className="w-56 sm:w-72 lg:w-80 h-auto"
               priority
             />
           </div>
-          <p className={`${getTypographyClasses("paragraph", { alignment: "center" })} max-w-md sm:max-w-2xl mx-auto px-2`}>
+          <p className={`${getTypographyClasses("paragraph", { alignment: "center" })} text-white max-w-md sm:max-w-2xl mx-auto px-2`}>
             Start nu je eigen merk of ga direct naar je dashboard.
           </p>
         </div>

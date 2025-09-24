@@ -25,10 +25,10 @@ export default function IconYesNoStep({
   const getCurrentSelection = () => {
     if (config.dbColumn === 'iconChoice') {
       const iconChoice = formData.iconChoice
-      return iconChoice === 'with-icon' ? 'yes' : iconChoice === 'without-icon' ? 'no' : null
+      return iconChoice === 'Met icoon' ? 'yes' : iconChoice === 'Zonder icoon' ? 'no' : null
     } else if (config.dbColumn === 'Icoon ja/nee') {
       const icoonJaNee = formData.icoonJaNee
-      return icoonJaNee === 'met-icoon' ? 'yes' : icoonJaNee === 'zonder-icoon' ? 'no' : null
+      return icoonJaNee === 'Met icoon' ? 'yes' : icoonJaNee === 'Zonder icoon' ? 'no' : null
     }
     return null
   }
@@ -45,10 +45,10 @@ export default function IconYesNoStep({
     
     if (config.dbColumn === 'iconChoice') {
       updates.iconChoice = option.dbValue
-      updates.selectedIcon = option.dbValue === 'with-icon'  // Original logic from Slide9
+      
     } else if (config.dbColumn === 'Icoon ja/nee') {
       updates.icoonJaNee = option.dbValue
-      updates.selectedIcon = choice === 'yes'  // Fix: Set selectedIcon for modern branch too
+      
     }
     
     updateFormData(updates as any)

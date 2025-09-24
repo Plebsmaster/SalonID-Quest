@@ -352,6 +352,14 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
         marketingField: 'marketingIngredientenFiberPaste',
         storageKey: 'FiberPasteIngredient',
         defaultIngredient: 'Vitamine E'
+      },
+      {
+        key: 'creamPaste',
+        title: 'Cream Paste',
+        formField: 'stylingProductsIngredients',
+        marketingField: 'marketingIngredientenCreamPaste',
+        storageKey: 'CreamPasteIngredient',
+        defaultIngredient: 'Vitamine E'
       }
     ],
     availableIngredients: STYLING_INGREDIENTS
