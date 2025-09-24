@@ -973,6 +973,46 @@ export function validateStepData(
 }
 
 /**
+ * Calculate stable progress percentage based on current position in the fixed questionnaire order
+ * This prevents erratic progress changes when steps are dynamically filtered
+ */
+export function calculateStableProgress(currentStepId: string, formData: Partial<FormData>): number {
+  // Define the complete questionnaire order (same as in computeSequentialFlow)
+  const questionnaireOrder = [
+    'email', 'name-phone', 'otp-verification', 'welcome', 'style-selection',
+    'elegant-styles', 'style-variant', 'modern-styles', 
+    'color-scheme', 'color-palette',
+    'icon-choice-unified', 'icon-selection-unified',
+    'slide21', 'slide22', 'slide23', 'slide24', 'slide25',
+    'slide26', 'slide27', 'slide28', 'slide29', 'ingredients',
+    'slide30', 'slide31', 'slide32', 'slide33', 'slide34',
+    'slide35', 'slide36', 'slide37', 'slide38', 'slide39',
+    'slide40', 'slide41', 'slide42', 'slide43', 'slide44',
+    'slide45', 'slide46', 'slide48', 'slide49',
+    'slide50', 'slide51', 'slide52', 'slide53', 'slide55',
+    'slide57', 'slide58', 'slide56' // Registration before success
+  ]
+
+  // Find current position in the questionnaire order
+  const currentPosition = questionnaireOrder.indexOf(currentStepId)
+  if (currentPosition === -1) {
+    // If step not found in order, return 0
+    return 0
+  }
+
+  // Calculate progress based on position in fixed sequence
+  // Add 1 to position to show progress when user completes each step
+  const progress = Math.round(((currentPosition + 1) / questionnaireOrder.length) * 100)
+  
+  // Cap at 95% until reaching final step to avoid showing 100% too early
+  if (currentStepId !== 'slide56' && progress >= 95) {
+    return 95
+  }
+  
+  return Math.min(progress, 100)
+}
+
+/**
  * Get linear flow path based on form data
  */
 export function getFlowPath(formData: Partial<FormData>): string[] {
