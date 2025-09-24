@@ -223,7 +223,17 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   }
 
   const handleContinue = () => {
-    // Only allow navigation if data was successfully submitted
+    // Allow existing users to continue regardless of submission status
+    if (formData.isExistingUser || formData.isShopifyCustomer) {
+      console.log('[v0] Slide56: Existing user - allowing navigation')
+      setIsRedirecting(true)
+      setTimeout(() => {
+        onNext()
+      }, 300)
+      return
+    }
+    
+    // For new users, only allow navigation if data was successfully submitted
     if (!hasSubmittedData || isSubmittingData) {
       console.log('[v0] Slide56: Cannot continue - questionnaire data not yet saved')
       return
