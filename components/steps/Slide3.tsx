@@ -21,11 +21,56 @@ export default function Slide3({ onBack, onNext, updateFormData: propsUpdateForm
 
   const items = useMemo(
     () => [
-      { key: "elegant1", label: "Elegant 1", imageSrc: "/img/slide3/e1.jpg" },
-      { key: "elegant2", label: "Elegant 2", imageSrc: "/img/slide3/e2.jpg" },
-      { key: "elegant3", label: "Elegant 3", imageSrc: "/img/slide3/e3.jpg" },
-      { key: "elegant4", label: "Elegant 4", imageSrc: "/img/slide3/e4.jpg" },
-      { key: "elegant5", label: "Elegant 5", imageSrc: "/img/slide3/e5.jpg" },
+      { 
+        key: "elegant1", 
+        label: "Elegant 1", 
+        imageSrc: "/img/slide3/e1.jpg",
+        images: [
+          "/img/slide3/e1.jpg",
+          "/img/slide3/e2.jpg",
+          "/img/slide3/e3.jpg"
+        ]
+      },
+      { 
+        key: "elegant2", 
+        label: "Elegant 2", 
+        imageSrc: "/img/slide3/e2.jpg",
+        images: [
+          "/img/slide3/e2.jpg",
+          "/img/slide3/e3.jpg",
+          "/img/slide3/e4.jpg"
+        ]
+      },
+      { 
+        key: "elegant3", 
+        label: "Elegant 3", 
+        imageSrc: "/img/slide3/e3.jpg",
+        images: [
+          "/img/slide3/e3.jpg",
+          "/img/slide3/e4.jpg",
+          "/img/slide3/e5.jpg"
+        ]
+      },
+      { 
+        key: "elegant4", 
+        label: "Elegant 4", 
+        imageSrc: "/img/slide3/e4.jpg",
+        images: [
+          "/img/slide3/e4.jpg",
+          "/img/slide3/e5.jpg",
+          "/img/slide3/e1.jpg"
+        ]
+      },
+      { 
+        key: "elegant5", 
+        label: "Elegant 5", 
+        imageSrc: "/img/slide3/e5.jpg",
+        images: [
+          "/img/slide3/e5.jpg",
+          "/img/slide3/e1.jpg",
+          "/img/slide3/e2.jpg"
+        ]
+      },
     ],
     [],
   )

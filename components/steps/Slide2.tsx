@@ -49,8 +49,30 @@ export default function StyleSelectionStep({ formData, updateFormData, onNext, o
 
         <ResponsiveCarousel
           items={[
-            { key: "elegant", label: "Elegant", imageSrc: "/img/slide2/elegant-cosmetic-product-mockup.jpg" },
-            { key: "modern", label: "Modern", imageSrc: "/img/slide2/modern-cosmetic-product-mockup.jpg" }
+            { 
+              key: "elegant", 
+              label: "Elegant", 
+              imageSrc: "/img/slide2/elegant-cosmetic-product-mockup.jpg",
+              images: [
+                "/img/slide2/elegant-cosmetic-product-mockup.jpg",
+                "/img/slide3/e1.jpg",
+                "/img/slide3/e2.jpg",
+                "/img/slide3/e3.jpg",
+                "/img/slide3/e4.jpg"
+              ]
+            },
+            { 
+              key: "modern", 
+              label: "Modern", 
+              imageSrc: "/img/slide2/modern-cosmetic-product-mockup.jpg",
+              images: [
+                "/img/slide2/modern-cosmetic-product-mockup.jpg",
+                "/img/slide11/e1.jpg",
+                "/img/slide11/e2.jpg",
+                "/img/slide11/e3.jpg",
+                "/img/slide11/variant1.jpg"
+              ]
+            }
           ]}
           selectedItem={selectedStyle}
           onItemClick={(style) => handleStyleChoice(style as "elegant" | "modern")}

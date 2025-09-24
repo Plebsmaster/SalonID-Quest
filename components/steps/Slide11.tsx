@@ -22,12 +22,66 @@ export default function Slide11({ onBack, onNext, updateFormData: propsUpdateFor
 
   const items = useMemo(
     () => [
-      { key: "modern1", label: "Modern 1", imageSrc: "/img/slide11/e1.jpg" },
-      { key: "modern2", label: "Modern 2", imageSrc: "/img/slide11/e2.jpg" },
-      { key: "modern3", label: "Modern 3", imageSrc: "/img/slide11/e3.jpg" },
-      { key: "modern4", label: "Modern 4", imageSrc: "/img/slide11/e1.jpg" },
-      { key: "modern5", label: "Modern 5", imageSrc: "/img/slide11/e2.jpg" },
-      { key: "modern6", label: "Modern 6", imageSrc: "/img/slide11/variant1.jpg" },
+      { 
+        key: "modern1", 
+        label: "Modern 1", 
+        imageSrc: "/img/slide11/e1.jpg",
+        images: [
+          "/img/slide11/e1.jpg",
+          "/img/slide11/e2.jpg",
+          "/img/slide11/e3.jpg"
+        ]
+      },
+      { 
+        key: "modern2", 
+        label: "Modern 2", 
+        imageSrc: "/img/slide11/e2.jpg",
+        images: [
+          "/img/slide11/e2.jpg",
+          "/img/slide11/e3.jpg",
+          "/img/slide11/e1.jpg"
+        ]
+      },
+      { 
+        key: "modern3", 
+        label: "Modern 3", 
+        imageSrc: "/img/slide11/e3.jpg",
+        images: [
+          "/img/slide11/e3.jpg",
+          "/img/slide11/e1.jpg",
+          "/img/slide11/e2.jpg"
+        ]
+      },
+      { 
+        key: "modern4", 
+        label: "Modern 4", 
+        imageSrc: "/img/slide11/e1.jpg",
+        images: [
+          "/img/slide11/e1.jpg",
+          "/img/slide11/variant1.jpg",
+          "/img/slide11/e2.jpg"
+        ]
+      },
+      { 
+        key: "modern5", 
+        label: "Modern 5", 
+        imageSrc: "/img/slide11/e2.jpg",
+        images: [
+          "/img/slide11/e2.jpg",
+          "/img/slide11/variant1.jpg",
+          "/img/slide11/e3.jpg"
+        ]
+      },
+      { 
+        key: "modern6", 
+        label: "Modern 6", 
+        imageSrc: "/img/slide11/variant1.jpg",
+        images: [
+          "/img/slide11/variant1.jpg",
+          "/img/slide11/e1.jpg",
+          "/img/slide11/e2.jpg"
+        ]
+      },
     ],
     [],
   )
