@@ -9,6 +9,7 @@ interface CarouselItem {
   label: string
   imageSrc: string
   alt?: string
+  images?: string[]  // NEW: Optional array of images for slider
 }
 
 interface ResponsiveCarouselProps {
@@ -94,6 +95,7 @@ export function ResponsiveCarousel({
             alt={item.alt || `${item.label} mockup`}
             isSelected={selectedItem === item.key}
             onClick={() => onItemClick(item.key)}
+            images={item.images}  // Pass through images array
           />
         ))}
       </div>
@@ -127,6 +129,7 @@ export function ResponsiveCarousel({
                   alt={item.alt || `${item.label} mockup`}
                   isSelected={selectedItem === item.key}
                   onClick={() => onItemClick(item.key)}
+                  images={item.images}  // Pass through images array
                 />
               </div>
             </div>
