@@ -389,7 +389,12 @@ export const wizardActors = {
     }
     
     const data = await response.json()
-    return { submissionId: data.id }
+    // API returns { success: true, message: ..., data: ... }
+    // We just need to verify success, not return an ID
+    if (!data.success) {
+      throw new Error(data.message || 'Submission failed')
+    }
+    return { submissionId: data.data?.client_id || 'success' }
   }),
 }
 
