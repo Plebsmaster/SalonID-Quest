@@ -2,7 +2,8 @@
 
 import { useState, useMemo } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
-import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
+import { ResponsiveCarouselWithImages } from "@/components/ui/responsive-carousel-with-images"
+import { createChoicesWithImages } from "@/lib/utils/image-loader"
 import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
 import { useWizard } from "@/lib/form/wizard-context"
@@ -20,13 +21,16 @@ export default function Slide3({ onBack, onNext, updateFormData: propsUpdateForm
   const selectedStyle = globalSelectedStyle !== undefined ? globalSelectedStyle : localSelectedStyle
 
   const items = useMemo(
-    () => [
-      { key: "elegant1", label: "Elegant 1", imageSrc: "/img/slide3/e1.jpg" },
-      { key: "elegant2", label: "Elegant 2", imageSrc: "/img/slide3/e2.jpg" },
-      { key: "elegant3", label: "Elegant 3", imageSrc: "/img/slide3/e3.jpg" },
-      { key: "elegant4", label: "Elegant 4", imageSrc: "/img/slide3/e4.jpg" },
-      { key: "elegant5", label: "Elegant 5", imageSrc: "/img/slide3/e5.jpg" },
-    ],
+    () => createChoicesWithImages(
+      "slide3",
+      [
+        { key: "elegant1", label: "Elegant 1", fallbackImageSrc: "/img/slide3/e1.jpg" },
+        { key: "elegant2", label: "Elegant 2", fallbackImageSrc: "/img/slide3/e2.jpg" },
+        { key: "elegant3", label: "Elegant 3", fallbackImageSrc: "/img/slide3/e3.jpg" },
+        { key: "elegant4", label: "Elegant 4", fallbackImageSrc: "/img/slide3/e4.jpg" },
+        { key: "elegant5", label: "Elegant 5", fallbackImageSrc: "/img/slide3/e5.jpg" },
+      ]
+    ),
     [],
   )
 
@@ -51,7 +55,7 @@ export default function Slide3({ onBack, onNext, updateFormData: propsUpdateForm
       item.label,
       'elegant_style',
       key,
-      item.imageSrc
+      item.fallbackImageSrc || (item.images.length > 0 ? item.images[0].src : "")
     )
 
     // Apply default values for styles that skip variants
@@ -83,11 +87,12 @@ export default function Slide3({ onBack, onNext, updateFormData: propsUpdateForm
           </div>
         </div>
 
-        <ResponsiveCarousel
-          items={items}
+        <ResponsiveCarouselWithImages
+          choices={items}
           selectedItem={selectedStyle}
           onItemClick={handleChoose}
           columns={2}
+          autoSlideImages={true}
         />
       </section>
     </SlideContainer>
