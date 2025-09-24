@@ -107,7 +107,7 @@ export default function ClientDashboard() {
             last_name: client.last_name,
             email: client.email,
             phone: client.phone,
-            style: currentDesign.style,
+            style: currentDesign.styleVariant,
             text_color: currentDesign.text_color,
             color_palette: currentDesign.color_palette,
             color_mode: currentDesign.color_mode,
