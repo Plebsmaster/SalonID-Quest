@@ -372,8 +372,8 @@ export const slide57RegistrationSchema = z.object({
     zip: z.string().min(1, 'Postcode is verplicht'),
     city: z.string().min(1, 'Plaats is verplicht'),
     country: z.string().min(1, 'Land is verplicht'),
-    kvknummertekst: z.string().default(''),
-    tax_id: z.string().default(''),
+    kvknummertekst: z.string().min(0).default(''),
+    tax_id: z.string().min(0).default(''),
     tax_exempt: z.boolean().default(false),
     acceptsMarketing: z.boolean().default(true),
   }).superRefine((data, ctx) => {

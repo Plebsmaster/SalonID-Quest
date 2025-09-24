@@ -783,7 +783,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     id: 'slide57',
     key: 'slide57',
     title: 'Account Registratie',
-    schema: slide57RegistrationSchema,
+    schema: slide57RegistrationSchema as z.ZodSchema<Partial<FormData>>,
     componentFile: 'Slide57.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
