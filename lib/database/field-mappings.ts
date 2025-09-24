@@ -709,8 +709,7 @@ export function transformFormToDatabase<T = Partial<FormData>>(
 export function createDesignData(formData: Partial<FormData>): DatabaseRecord {
   // Exclude email from design data as it's passed separately to RPC
   return transformFormToDatabase(formData, FIELD_MAPPINGS, [
-    'firstName', 'lastName', 'phone', 'style', 'elegantStyle', 'modernStyle', 'styleVariant', 'selectedStyleImage', 
-    'textColor', 'colorPalette', 'colorMode', 'kleurZwartWit', 'icoonJaNee', 'iconChoice', 'ingredients', 'productColors', 
+    'firstName', 'lastName', 'phone', 'kleurZwartWit', 'icoonJaNee', 'iconChoice', 'productColors', 
     'agreeTerms', 'subscribeNewsletter', 'naamNoYellowShampoo', 'naamNoYellowConditioner', 'naamRepairShampoo', 'naamRepairConditioner', 'naamRepairMask',
       'naamColorShampoo', 'naamColorConditioner', 'naamColorMask', 'naamCurlyGirlShampoo', 'naamCurlyGirlConditioner', 
       'naamCurlyGirlMask', 'naamMannenShampoo', 'naamHaarserum', 'naamHaarlak', 'naamMousse', 'naamDroogshampoo',

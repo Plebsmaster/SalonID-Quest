@@ -134,6 +134,51 @@ export default function IngredientSelectionStep({ stepKey, updateFormData, formD
     )
   }, [selectedChoices, config.products])
 
+  // Ensure formData is synchronized with current selections when step loads
+  // This fixes the issue where pre-selected ingredients don't enable global navigation
+  useEffect(() => {
+    if (isComplete) {
+      const updates: any = {}
+      let hasUpdates = false
+      
+      // Ensure all current selections are properly reflected in formData
+      config.products.forEach(product => {
+        const currentSelection = selectedChoices[product.key]
+        if (currentSelection && currentSelection.trim() !== '') {
+          if (product.formField === 'mannenShampooIngredient' || product.formField === 'haarserumIngredient') {
+            // Single value fields
+            const currentValue = (formData as any)[product.formField]
+            if (currentValue !== currentSelection) {
+              updates[product.formField] = currentSelection
+              if (product.marketingField) {
+                updates[product.marketingField] = currentSelection
+              }
+              hasUpdates = true
+            }
+          } else {
+            // Object-based fields
+            const categoryData = (formData as any)[product.formField] || {}
+            if (categoryData[product.key] !== currentSelection) {
+              if (!updates[product.formField]) {
+                updates[product.formField] = { ...categoryData }
+              }
+              updates[product.formField][product.key] = currentSelection
+              if (product.marketingField) {
+                updates[product.marketingField] = currentSelection
+              }
+              hasUpdates = true
+            }
+          }
+        }
+      })
+      
+      // Only update if there are changes needed
+      if (hasUpdates) {
+        updateFormData(updates)
+      }
+    }
+  }, [isComplete, selectedChoices, config.products, formData, updateFormData])
+
   const handleOptionSelect = (productKey: string, ingredientName: string) => {
     const product = config.products.find(p => p.key === productKey)
     if (!product) return
