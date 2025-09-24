@@ -96,7 +96,7 @@ export default function ColorChoiceStep({
           {config.title}
         </h2>
 
-        <div className="max-w-[760px] space-y-4">
+          <div className="max-w-[760px] space-y-4 mb-6">
           {config.contentType === 'warning' && (
             <>
               <p className={getTypographyClasses("paragraph", { alignment: "left" })}>

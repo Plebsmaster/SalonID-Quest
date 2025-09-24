@@ -68,8 +68,11 @@ export default function VariantChoiceStep({
       await updateFormData(updates)
       
       // Emit debug information
+      const parts = variant.text.split(' '); // ["Elegant", "1.1"]
+      const styleType = parts[0];             // "Elegant" 
+      const styleNumber = parts[1];  
       emitDebugSelection(
-        `${styleType} ${styleNumber} . ${variant.text}`,
+        `${styleType} ${styleNumber}`,
         'Template',
         variant.dbValue,
         variant.imageSrc

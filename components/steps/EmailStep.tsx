@@ -185,8 +185,24 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
   }
 
   return (
-    <div className="min-h-[calc(100vh-12rem)] flex items-center justify-center py-6 sm:py-8">
-      <div className="space-y-6 sm:space-y-8 w-full max-w-2xl mx-auto px-4 sm:px-6">
+    <div className="relative min-h-screen flex items-center justify-center py-6 sm:py-8 overflow-hidden">
+      {/* 4K Video Background */}
+      <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="absolute inset-0 w-full h-full object-cover z-0"
+        style={{ filter: 'brightness(0.7)' }}
+      >
+        <source src="/videos/email-background-4k.mp4" type="video/mp4" />
+        <source src="/videos/email-background-4k.webm" type="video/webm" />
+        {/* Fallback for browsers that don't support video */}
+        Your browser does not support the video tag.
+      </video>
+      
+      {/* Content Overlay */}
+      <div className="relative z-10 space-y-6 sm:space-y-8 w-full max-w-2xl mx-auto px-4 sm:px-6">
         <div className="text-center mb-6 sm:mb-8">
           {/* Logo - responsive size */}
           <div className="flex justify-center mb-4 sm:mb-6">
