@@ -46,43 +46,6 @@ export async function POST(request: NextRequest) {
     }
 
     console.log("[v0] Successfully processed form submission")
-    console.log("[v0] Transaction result:", transactionResult)
-
-    // For Shopify customers, set the sid_client cookie if we have a client ID
-    if (transactionResult?.client_id && formData.isShopifyCustomer) {
-      console.log("[v0] Setting sid_client cookie for Shopify customer:", transactionResult.client_id)
-      
-      const response = NextResponse.json({
-        success: true,
-        message: "Form submitted successfully",
-        data: transactionResult,
-        clientId: transactionResult.client_id, // Include client ID in response
-      })
-
-      // Set the sid_client cookie for Shopify customers
-      const host = request.headers.get("host") || "localhost"
-      const isProduction = process.env.NODE_ENV === "production"
-      
-      let cookieDomain: string | undefined
-      if (isProduction) {
-        cookieDomain = host.replace(/^www\./, "")
-      } else if (host !== "localhost") {
-        cookieDomain = host
-      }
-
-      response.cookies.set({
-        name: "sid_client",
-        value: transactionResult.client_id,
-        path: "/",
-        httpOnly: true,
-        secure: true,
-        sameSite: "lax" as const,
-        maxAge: 7 * 24 * 60 * 60, // 7 days
-        domain: cookieDomain,
-      })
-
-      return response
-    }
 
     return NextResponse.json({
       success: true,

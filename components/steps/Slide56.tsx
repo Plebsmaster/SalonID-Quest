@@ -141,12 +141,6 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       } catch (error) {
         console.error('[v0] Slide56: Failed to submit questionnaire data:', error)
         setSubmissionError(error instanceof Error ? error.message : 'Failed to save questionnaire data')
-        
-        // For Shopify customers, mark as submitted even on error (they already have data)
-        if (formData.isShopifyCustomer) {
-          console.log('[v0] Slide56: Shopify customer - marking as submitted despite error')
-          setHasSubmittedData(true)
-        }
       } finally {
         setIsSubmittingData(false)
       }
@@ -154,12 +148,11 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     
     // Submit data immediately
     submitQuestionnaireData()
-  }, [submitForm, hasSubmittedData, formData.isShopifyCustomer]) // Fixed dependencies
+  }, [submitForm, hasSubmittedData, formData]) // Added dependencies
 
   // Initialize component state after data submission
   useEffect(() => {
-    // For Shopify customers, don't wait for submission to complete
-    if (!hasSubmittedData && !formData.isShopifyCustomer) return // Wait for submission to complete
+    if (!hasSubmittedData) return // Wait for submission to complete
     
     const ts = new Date().toISOString()
 
