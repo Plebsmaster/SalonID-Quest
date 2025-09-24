@@ -98,7 +98,7 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
       styleField: 'elegantStyle'
     },
     defaultValues: {
-      variant: 'elegant3-default',
+      variant: 'Elegant 3.',
       image: '/img/slide3/e3.jpg'
     }
   },
