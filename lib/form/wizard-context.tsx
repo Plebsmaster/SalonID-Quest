@@ -4,7 +4,7 @@ import React, { createContext, useContext, ReactNode, Suspense } from 'react'
 import { useMachine } from '@xstate/react'
 import { wizardMachine, wizardGuards, WizardContext as MachineContext, WizardEvent } from './machine'
 import { FormData } from './schema'
-import { getStep, getNextStepId, shouldSkipStep, StepProps, getFlowPath } from './steps'
+import { getStep, getNextStepId, shouldSkipStep, StepProps, getFlowPath, calculateStableProgress } from './steps'
 import { getLazyComponent, preloadSteps, getStepsToPreload } from './lazy-step-loader'
 
 // ===== Context Types =====
@@ -46,27 +46,10 @@ const WizardContext = createContext<WizardContextValue | undefined>(undefined)
 export function WizardProvider({ children }: { children: ReactNode }) {
   const [state, send, service] = useMachine(wizardMachine)
   
-  // Calculate progress
+  // Calculate progress using stable position-based calculation
   const progress = React.useMemo(() => {
-    const flowPath = getFlowPath(state.context.formData)
-    if (!flowPath.length) return 0
-    
-    // For style-selection (first real content step), start at 0%
-    if (state.context.currentStepId === 'style-selection') {
-      // Don't count the current step when on style-selection
-      const visitedCount = flowPath.filter((stepId) =>
-        state.context.visitedSteps.includes(stepId) && stepId !== 'style-selection'
-      ).length
-      return Math.round((visitedCount / flowPath.length) * 100)
-    }
-    
-    // For all other steps, use normal calculation
-    const visitedCount = flowPath.filter((stepId) =>
-      state.context.visitedSteps.includes(stepId)
-    ).length
-    
-    return Math.round((visitedCount / flowPath.length) * 100)
-  }, [state.context.formData, state.context.visitedSteps, state.context.currentStepId])
+    return calculateStableProgress(state.context.currentStepId, state.context.formData)
+  }, [state.context.currentStepId, state.context.formData])
   
   // Get current step component (lazy loaded)
   const getCurrentStepComponent = React.useCallback(() => {
