@@ -27,9 +27,13 @@ export default function UnifiedColorChoiceStep(props: StepProps & { stepId?: str
   const config = getStepConfigWithAlias(stepIdToUse) || 
                  getStepConfigWithAlias('color-scheme')
   
-  // Use ColorChoiceStep with the configuration
+  // Use ColorChoiceStep with the configuration, but override the title
   if (config && config.type === 'color-choice') {
-    return <ColorChoiceStep {...props} config={config} />
+    const configWithHardcodedTitle = {
+      ...config,
+      title: 'Let op!' // Hardcoded title
+    }
+    return <ColorChoiceStep {...props} config={configWithHardcodedTitle} />
   }
   
   // Error fallback - should never happen if config is set up correctly
