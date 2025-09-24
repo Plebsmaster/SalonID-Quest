@@ -336,6 +336,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       "repair-conditioner": "PANTONE 9443 C",
       "color-shampoo": "PANTONE 692 C",
       "color-conditioner": "PANTONE 9260 C",
+      "color-mask": "PANTONE 9260 C",
       "no-yellow-shampoo": "PANTONE 652 C",
       "no-yellow-conditioner": "PANTONE 651 C",
       "curly-shampoo": "PANTONE 7502 C",
