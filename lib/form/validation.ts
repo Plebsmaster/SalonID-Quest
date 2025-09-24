@@ -216,6 +216,7 @@ export const getRequiredFieldsForStep = (stepId: StepId): Array<keyof FormData> 
     slide46CountrySelection: ['verkoopland'],
     slide49Quote: ['quote'],
     slide51LogoMerknaam: ['logoOfMerknaam'],
+    slide57: [], // Registration step - all fields within shopifyRegistration object are validated together
     ingredients: ['ingredients'],
     agreements: ['agreeTerms', 'subscribeNewsletter'],
   }

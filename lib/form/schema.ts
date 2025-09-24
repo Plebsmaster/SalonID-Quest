@@ -372,10 +372,10 @@ export const slide57RegistrationSchema = z.object({
     zip: z.string().min(1, 'Postcode is verplicht'),
     city: z.string().min(1, 'Plaats is verplicht'),
     country: z.string().min(1, 'Land is verplicht'),
-    kvknummertekst: z.string().optional(),
-    tax_id: z.string().optional(),
-    tax_exempt: z.boolean().optional(),
-    acceptsMarketing: z.boolean().optional(),
+    kvknummertekst: z.string().default(''),
+    tax_id: z.string().default(''),
+    tax_exempt: z.boolean().default(false),
+    acceptsMarketing: z.boolean().default(true),
   }).superRefine((data, ctx) => {
     // Voor Nederland is KVK verplicht
     if (data.country === 'NL') {

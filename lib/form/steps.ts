@@ -552,9 +552,9 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
       // Conditional navigation based on claim choice
-      if (formData.metZonderClaim === 'met-claim') {
+      if (formData.metZonderClaim === 'Met claim') {
         return 'slide38'
-      } else if (formData.metZonderClaim === 'zonder-claim') {
+      } else if (formData.metZonderClaim === 'Zonder claim') {
         return 'slide46'
       }
       return 'slide46' // Default fallback to continue questionnaire
@@ -719,7 +719,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
       // Conditional navigation based on logoOfMerknaam choice
-      return formData.logoOfMerknaam === 'Merknaam' ? 'slide52' : 'slide53'
+      return formData.logoOfMerknaam === 'merknaam' ? 'slide52' : 'slide53'
     },
   }],
   
