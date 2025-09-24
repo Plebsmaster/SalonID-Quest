@@ -264,7 +264,7 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
               </h3>
               <div className="flex flex-col sm:flex-row gap-3">
                 {/* Modern Country Selector */}
-                <div className="relative z-10" ref={dropdownRef}>
+                <div className="relative z-[1000]" ref={dropdownRef}>
                   <button
                     type="button"
                     onClick={() => setIsCountryDropdownOpen(!isCountryDropdownOpen)}
