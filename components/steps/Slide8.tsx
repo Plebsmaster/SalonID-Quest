@@ -44,6 +44,13 @@ const pairings: Record<string, string> = {
   "curly-conditioner": "curly-shampoo",
   "sulfaatvrij-conditioner": "sulfaatvrij-shampoo",
 }
+const maskPairings: Record<string, string> = {
+  "repair-mask": "repair-conditioner",
+  "color-mask": "color-conditioner", 
+  "curly-mask": "curly-conditioner",
+  "sulfaatvrij-mask": "sulfaatvrij-conditioner",
+}
+
 const paletteMapping = {
   "signature-intense": "elevated-classics",
   "dynamic-deep": "vibrant-bold",
