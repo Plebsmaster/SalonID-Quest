@@ -75,27 +75,33 @@ BEGIN
     -- Extract the form field name from mapping_meta
     v_question_value := NULL;
     
-    -- Try to get value from form data using different possible field names
-    IF v_mapping->>'dbField' IS NOT NULL THEN
-      -- Try camelCase version first
-      CASE v_mapping->>'dbField'
-        WHEN 'style' THEN v_question_value := p_form_data->'style';
-        WHEN 'elegant_style' THEN v_question_value := p_form_data->'elegantStyle';
-        WHEN 'modern_style' THEN v_question_value := p_form_data->'modernStyle';
-        WHEN 'color_scheme' THEN v_question_value := p_form_data->'colorScheme';
-        WHEN 'final_color_choice' THEN v_question_value := p_form_data->'finalColorChoice';
-        WHEN 'color_palette' THEN v_question_value := p_form_data->'colorPalette';
-        WHEN 'text_color' THEN v_question_value := p_form_data->'textColor';
-        WHEN 'Icoon ja/nee' THEN v_question_value := p_form_data->'icoonJaNee';
-        WHEN 'Icoon' THEN v_question_value := p_form_data->'iconChoice';
-        WHEN 'Met/zonder claim' THEN v_question_value := p_form_data->'metZonderClaim';
-        WHEN 'ingredients' THEN v_question_value := p_form_data->'ingredients';
-        WHEN 'email' THEN v_question_value := p_form_data->'email';
-        WHEN 'first_name' THEN v_question_value := p_form_data->'firstName';
-        WHEN 'last_name' THEN v_question_value := p_form_data->'lastName';
-        WHEN 'phone' THEN v_question_value := p_form_data->'phone';
-        ELSE NULL;
-      END CASE;
+    -- Dynamically extract value from form data using the formField from mapping_meta
+    -- This makes the system truly future-proof - new questions just need proper mapping_meta
+    IF v_mapping->>'formField' IS NOT NULL THEN
+      -- Use the formField key to extract from p_form_data
+      v_question_value := p_form_data->(v_mapping->>'formField');
+    ELSIF v_mapping->>'dbField' IS NOT NULL THEN
+      -- Fallback to trying common camelCase conversions
+      -- Convert snake_case to camelCase for common patterns
+      v_question_value := CASE 
+        -- Try direct match first
+        WHEN p_form_data ? (v_mapping->>'dbField') THEN 
+          p_form_data->(v_mapping->>'dbField')
+        -- Try converting snake_case to camelCase
+        WHEN p_form_data ? regexp_replace(
+          lower(v_mapping->>'dbField'),
+          '_([a-z])',
+          upper('\1'),
+          'g'
+        ) THEN 
+          p_form_data->regexp_replace(
+            lower(v_mapping->>'dbField'),
+            '_([a-z])',
+            upper('\1'),
+            'g'
+          )
+        ELSE NULL
+      END;
     END IF;
 
     -- Save answer if value exists

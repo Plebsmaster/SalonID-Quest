@@ -382,35 +382,82 @@ VALUES (1, 'active', NOW(), 'Initial questionnaire version with all current slid
 ON CONFLICT (version_number) DO NOTHING;
 
 -- Insert question definitions for existing form fields
--- This maps to your current form structure
+-- This maps to your current form structure with proper formField mappings for future-proofing
 INSERT INTO question_definitions (question_key, data_type, ui_step_id, description, mapping_meta)
 VALUES 
   -- Style selections
-  ('style_selection', 'string', 'style-selection', 'Choose between elegant or modern style', '{"dbField": "style"}'),
-  ('elegant_choice', 'string', 'elegant-styles', 'Select elegant style variant', '{"dbField": "elegant_style"}'),
-  ('modern_choice', 'string', 'modern-styles', 'Select modern style variant', '{"dbField": "modern_style"}'),
+  ('style_selection', 'string', 'style-selection', 'Choose between elegant or modern style', '{"dbField": "style", "formField": "style"}'),
+  ('elegant_choice', 'string', 'elegant-styles', 'Select elegant style variant', '{"dbField": "elegant_style", "formField": "elegantStyle"}'),
+  ('modern_choice', 'string', 'modern-styles', 'Select modern style variant', '{"dbField": "modern_style", "formField": "modernStyle"}'),
+  ('style_variant', 'string', 'style-variant', 'Style variant selection', '{"dbField": "Template", "formField": "styleVariant"}'),
+  ('variant_number', 'string', 'style-variant', 'Variant number', '{"dbField": "variant_number", "formField": "variantNumber"}'),
+  ('selected_style_image', 'string', 'style-variant', 'Selected style image', '{"dbField": "selected_style_image", "formField": "selectedStyleImage"}'),
   
-  -- Color selections
-  ('color_scheme', 'string', 'color-scheme', 'Choose color scheme', '{"dbField": "color_scheme"}'),
-  ('final_color', 'string', 'final-color', 'Final color choice', '{"dbField": "final_color_choice"}'),
-  ('color_palette', 'string', 'color-palette', 'Color palette selection', '{"dbField": "color_palette"}'),
-  ('text_color', 'string', 'text-color', 'Text color (black/white)', '{"dbField": "text_color"}'),
+  -- Color selections for elegant flow
+  ('color_scheme_elegant', 'string', 'slide6', 'Elegant color scheme', '{"dbField": "color_scheme", "formField": "colorScheme"}'),
+  ('final_color_elegant', 'string', 'slide7', 'Elegant final color', '{"dbField": "final_color_choice", "formField": "finalColorChoice"}'),
+  ('color_palette_elegant', 'string', 'slide8', 'Elegant color palette', '{"dbField": "color_palette", "formField": "colorPalette"}'),
   
-  -- Product configuration
-  ('icon_choice', 'string', 'icon-choice', 'With or without icon', '{"dbField": "Icoon ja/nee"}'),
-  ('icon_selection', 'string', 'icon-selection', 'Select specific icon', '{"dbField": "Icoon"}'),
-  ('claim_choice', 'string', 'claim-choice', 'With or without claim', '{"dbField": "Met/zonder claim"}'),
-  ('ingredients', 'array', 'ingredients', 'Ingredient selection', '{"dbField": "ingredients"}'),
+  -- Color selections for modern flow  
+  ('color_scheme_modern', 'string', 'slide16', 'Modern color scheme', '{"dbField": "color_scheme", "formField": "colorScheme"}'),
+  ('final_color_modern', 'string', 'slide17', 'Modern final color', '{"dbField": "final_color_choice", "formField": "finalColorChoice"}'),
+  ('color_palette_modern', 'string', 'slide18', 'Modern color palette', '{"dbField": "color_palette", "formField": "colorPalette"}'),
   
-  -- Product names (samples - add all 21 products)
-  ('product_name_shampoo', 'string', 'product-names', 'No Yellow Shampoo name', '{"dbField": "Naam No Yellow Shampoo"}'),
-  ('product_name_conditioner', 'string', 'product-names', 'No Yellow Conditioner name', '{"dbField": "Naam No Yellow Conditioner"}'),
+  -- Icon selections
+  ('icon_choice', 'string', 'slide9', 'With or without icon', '{"dbField": "Icoon ja/nee", "formField": "icoonJaNee"}'),
+  ('icon_selection', 'string', 'slide10', 'Select specific icon', '{"dbField": "Icoon", "formField": "iconChoice"}'),
+  ('icon_choice_modern', 'string', 'slide19', 'Modern icon choice', '{"dbField": "Icoon ja/nee", "formField": "icoonJaNee"}'),
+  ('icon_selection_modern', 'string', 'slide20', 'Modern icon selection', '{"dbField": "Icoon", "formField": "iconChoice"}'),
+  
+  -- Ingredients by product type
+  ('ingredients_no_yellow', 'array', 'slide30', 'No Yellow ingredients', '{"dbField": "ingredients", "formField": "ingredients"}'),
+  ('ingredients_repair', 'array', 'slide31', 'Repair ingredients', '{"dbField": "ingredients", "formField": "ingredients"}'),
+  ('ingredients_color', 'array', 'slide32', 'Color ingredients', '{"dbField": "ingredients", "formField": "ingredients"}'),
+  ('ingredients_curly_girl', 'array', 'slide33', 'Curly Girl ingredients', '{"dbField": "ingredients", "formField": "ingredients"}'),
+  ('ingredients_mannen', 'array', 'slide34', 'Mannen ingredients', '{"dbField": "ingredients", "formField": "ingredients"}'),
+  ('ingredients_haarserum', 'array', 'slide35', 'Haarserum ingredients', '{"dbField": "ingredients", "formField": "ingredients"}'),
+  ('ingredients_styling', 'array', 'slide36', 'Styling ingredients', '{"dbField": "ingredients", "formField": "ingredients"}'),
+  
+  -- Product names
+  ('product_name_no_yellow_shampoo', 'string', 'slide21', 'No Yellow Shampoo name', '{"dbField": "Naam No Yellow Shampoo", "formField": "productNames.noYellowShampoo"}'),
+  ('product_name_no_yellow_conditioner', 'string', 'slide22', 'No Yellow Conditioner name', '{"dbField": "Naam No Yellow Conditioner", "formField": "productNames.noYellowConditioner"}'),
+  ('product_name_repair_shampoo', 'string', 'slide23', 'Repair Shampoo name', '{"dbField": "Naam Repair Shampoo", "formField": "productNames.repairShampoo"}'),
+  ('product_name_repair_conditioner', 'string', 'slide24', 'Repair Conditioner name', '{"dbField": "Naam Repair Conditioner", "formField": "productNames.repairConditioner"}'),
+  ('product_name_repair_mask', 'string', 'slide25', 'Repair Mask name', '{"dbField": "Naam Repair Mask", "formField": "productNames.repairMask"}'),
+  
+  -- Claims
+  ('claim_choice', 'string', 'slide37', 'With or without claim', '{"dbField": "Met/zonder claim", "formField": "metZonderClaim"}'),
+  ('claims_no_yellow', 'array', 'slide39', 'No Yellow claims', '{"dbField": "claims_no_yellow", "formField": "claimsNoYellow"}'),
+  ('claims_repair', 'array', 'slide40', 'Repair claims', '{"dbField": "claims_repair", "formField": "claimsRepair"}'),
+  ('claims_color', 'array', 'slide41', 'Color claims', '{"dbField": "claims_color", "formField": "claimsColor"}'),
+  ('claims_curly_girl', 'array', 'slide42', 'Curly Girl claims', '{"dbField": "claims_curly_girl", "formField": "claimsCurlyGirl"}'),
+  ('claims_mannen', 'array', 'slide43', 'Mannen claims', '{"dbField": "claims_mannen", "formField": "claimsMannen"}'),
+  ('claims_haarserum', 'array', 'slide44', 'Haarserum claims', '{"dbField": "claims_haarserum", "formField": "claimsHaarserum"}'),
+  ('claims_styling', 'array', 'slide45', 'Styling claims', '{"dbField": "claims_styling", "formField": "claimsStyling"}'),
+  
+  -- Business information
+  ('country_selection', 'string', 'slide46', 'Country selection', '{"dbField": "country", "formField": "country"}'),
+  ('quote_inspiration', 'string', 'slide49', 'Inspirational quote', '{"dbField": "quote", "formField": "quote"}'),
+  ('logo_brand_name', 'string', 'slide51', 'Logo and brand name', '{"dbField": "brand_name", "formField": "brandName"}'),
+  ('brand_name', 'string', 'slide52', 'Brand name only', '{"dbField": "brand_name", "formField": "brandName"}'),
+  ('logo_upload', 'string', 'slide53', 'Logo file upload', '{"dbField": "logo_url", "formField": "logoUrl"}'),
+  ('qr_code', 'string', 'slide55', 'QR code configuration', '{"dbField": "qr_code", "formField": "qrCode"}'),
+  
+  -- Registration fields
+  ('company_name', 'string', 'slide57', 'Company name', '{"dbField": "company", "formField": "company"}'),
+  ('company_address', 'string', 'slide57', 'Company address', '{"dbField": "address", "formField": "address"}'),
+  ('company_zip', 'string', 'slide57', 'Company postal code', '{"dbField": "postalCode", "formField": "postalCode"}'),
+  ('company_city', 'string', 'slide57', 'Company city', '{"dbField": "city", "formField": "city"}'),
+  ('kvk_number', 'string', 'slide57', 'KVK number', '{"dbField": "kvkNumber", "formField": "kvkNumber"}'),
+  ('btw_number', 'string', 'slide57', 'BTW number', '{"dbField": "btwNumber", "formField": "btwNumber"}'),
+  ('accepts_marketing', 'boolean', 'slide57', 'Accepts marketing', '{"dbField": "acceptsMarketing", "formField": "acceptsMarketing"}'),
+  ('password', 'string', 'slide58', 'Account password', '{"dbField": "password", "formField": "password"}'),
   
   -- Client information
-  ('client_email', 'string', 'email', 'Client email address', '{"dbField": "email"}'),
-  ('client_first_name', 'string', 'name-phone', 'First name', '{"dbField": "first_name"}'),
-  ('client_last_name', 'string', 'name-phone', 'Last name', '{"dbField": "last_name"}'),
-  ('client_phone', 'string', 'name-phone', 'Phone number', '{"dbField": "phone"}')
+  ('client_email', 'string', 'email', 'Client email address', '{"dbField": "email", "formField": "email"}'),
+  ('client_first_name', 'string', 'name-phone', 'First name', '{"dbField": "first_name", "formField": "firstName"}'),
+  ('client_last_name', 'string', 'name-phone', 'Last name', '{"dbField": "last_name", "formField": "lastName"}'),
+  ('client_phone', 'string', 'name-phone', 'Phone number', '{"dbField": "phone", "formField": "phone"}')
 ON CONFLICT (question_key) DO NOTHING;
 
 -- Link questions to Version 1

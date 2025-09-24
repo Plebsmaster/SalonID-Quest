@@ -68,8 +68,8 @@ export const questionKeyMapping: Record<string, string[]> = {
   'slide41': ['claims_color'],
   'slide42': ['claims_curly_girl'],
   'slide43': ['claims_mannen'],
-  'slide44-claims': ['claims_haarserum'],
-  'slide45-claims': ['claims_styling'],
+  'slide44': ['claims_haarserum'],  // Removed synthetic -claims suffix
+  'slide45': ['claims_styling'],     // Removed synthetic -claims suffix
   
   // Business Information
   'slide46': ['country_selection'],
