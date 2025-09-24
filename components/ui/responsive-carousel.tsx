@@ -164,25 +164,32 @@ export function ResponsiveCarousel({
         </>
       )}
 
-      {/* Pagination Dots */}
+      {/* Pagination Dots - Larger and more prominent for carousel navigation */}
       <div className="flex justify-center gap-2 mt-6">
         {items.map((_, index) => (
           <button
             key={index}
             onClick={() => setCurrentIndex(index)}
-            className={`w-2 h-2 rounded-full transition-all duration-200 ${
+            className={`rounded-full transition-all duration-200 touch-target ${
               index === currentIndex 
-                ? 'w-8 bg-gray-900' 
-                : 'bg-gray-400 hover:bg-gray-600'
+                ? 'w-10 h-3 bg-gray-900 shadow-md' 
+                : 'w-3 h-3 bg-gray-500 hover:bg-gray-700'
             }`}
-            aria-label={`Go to slide ${index + 1}`}
-          />
+            style={{ minWidth: '32px', minHeight: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            aria-label={`Go to ${items[index].label}`}
+          >
+            <span className={`block rounded-full transition-all ${
+              index === currentIndex 
+                ? 'w-10 h-3 bg-gray-900' 
+                : 'w-3 h-3 bg-gray-500'
+            }`}></span>
+          </button>
         ))}
       </div>
 
       {/* Position Indicator */}
       <div className="text-center mt-4">
-        <span className="text-sm text-gray-600">
+        <span className="text-sm text-gray-600 font-medium">
           {currentIndex + 1} van {items.length}
         </span>
       </div>
