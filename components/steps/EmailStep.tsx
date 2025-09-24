@@ -185,14 +185,14 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center py-6 sm:py-8 overflow-hidden">
+    <div className="relative h-screen flex items-center justify-center overflow-hidden">
       {/* 4K Video Background */}
       <video
         autoPlay
         loop
         muted
         playsInline
-        className="absolute inset-0 w-full h-full object-cover z-0"
+        className="fixed inset-0 w-screen h-screen object-cover z-0 pointer-events-none"
         style={{ filter: 'brightness(0.7)' }}
         poster="/img/email-background-fallback.jpg"
       >
@@ -203,10 +203,10 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
       </video>
       
       {/* Gradient overlay for better text readability */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40 z-5"></div>
+      <div className="fixed inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40 z-10"></div>
       
       {/* Content Overlay */}
-      <div className="relative z-10 space-y-6 sm:space-y-8 w-full max-w-2xl mx-auto px-4 sm:px-6">
+      <div className="relative z-20 space-y-6 sm:space-y-8 w-full max-w-2xl mx-auto px-4 sm:px-6">
         <div className="text-center mb-6 sm:mb-8">
           {/* Logo - responsive size */}
           <div className="flex justify-center mb-4 sm:mb-6">
