@@ -31,70 +31,62 @@ export async function POST(request: NextRequest) {
     }
 
     const email = client.email
-    console.log("[v0] Setting active submission for authenticated user:", { submissionId, email })
+    console.log("[v0] Verifying design ownership for authenticated user:", { submissionId, email })
 
-    // Verify submission ownership - ensure submissionId belongs to authenticated user
-    const { data: verifySubmission, error: verifyError } = await supabase
-      .from('form_submissions')
-      .select('id, email, is_locked')
-      .eq('id', submissionId)
+    // Get client's full record
+    const { data: fullClient } = await supabase
+      .from("clients")
+      .select("*")
+      .eq("email", email)
       .single()
 
-    if (verifyError || !verifySubmission) {
-      return NextResponse.json({ success: false, message: "Submission not found" }, { status: 404 })
+    if (!fullClient) {
+      return NextResponse.json({ success: false, message: "Client not found" }, { status: 404 })
     }
 
-    if (verifySubmission.email !== email) {
-      console.error("[v0] Ownership verification failed:", { submissionEmail: verifySubmission.email, userEmail: email })
-      return NextResponse.json({ success: false, message: "Unauthorized - submission does not belong to user" }, { status: 403 })
+    // Verify the design response exists and belongs to the authenticated user
+    const { data: verifyDesign, error: verifyError } = await supabase
+      .from('design_responses')
+      .select('id, client_id, status')
+      .eq('id', submissionId)
+      .eq('client_id', fullClient.id)
+      .single()
+
+    if (verifyError || !verifyDesign) {
+      return NextResponse.json({ success: false, message: "Design not found or does not belong to user" }, { status: 404 })
     }
 
-    if (verifySubmission.is_locked) {
-      return NextResponse.json({ success: false, message: "Submission is locked and cannot be modified" }, { status: 403 })
+    if (verifyDesign.status === 'locked') {
+      return NextResponse.json({ success: false, message: "Design is locked and cannot be modified" }, { status: 403 })
     }
 
-    // First, deactivate all submissions for this authenticated user
-    const { error: deactivateError } = await supabase
-      .from('form_submissions')
-      .update({ is_active: false })
-      .eq('email', email)
-      .eq('is_locked', false)
-
-    if (deactivateError) {
-      console.error("[v0] Error deactivating submissions:", deactivateError)
-      return NextResponse.json(
-        { success: false, message: "Failed to deactivate other submissions" },
-        { status: 500 }
-      )
-    }
-
-    // Then, activate the selected submission (now verified to belong to user)
-    const { data, error: activateError } = await supabase
-      .from('form_submissions')
+    // Since we only have one design per client, this is essentially a no-op
+    // We just update the timestamp to indicate recent activity
+    const { data, error: updateError } = await supabase
+      .from('design_responses')
       .update({ 
-        is_active: true,
         updated_at: new Date().toISOString()
       })
       .eq('id', submissionId)
-      .eq('email', email)
+      .eq('client_id', fullClient.id)
       .select()
 
-    if (activateError) {
-      console.error("[v0] Error activating submission:", activateError)
+    if (updateError) {
+      console.error("[v0] Error updating design response:", updateError)
       return NextResponse.json(
-        { success: false, message: "Failed to activate submission" },
+        { success: false, message: "Failed to update design" },
         { status: 500 }
       )
     }
 
     if (!data || data.length === 0) {
-      return NextResponse.json({ success: false, message: "Submission not found after update" }, { status: 404 })
+      return NextResponse.json({ success: false, message: "Design not found after update" }, { status: 404 })
     }
 
-    console.log("[v0] Successfully set active submission:", data[0])
+    console.log("[v0] Successfully verified design ownership:", data[0])
     return NextResponse.json({
       success: true,
-      message: "Active submission updated successfully",
+      message: "Design verified successfully",
       data: data[0],
     })
   } catch (error) {

@@ -11,27 +11,26 @@ export async function POST(request: NextRequest) {
 
     const supabase = createServiceRoleClient()
 
-    const { error: submissionError } = await supabase.from("form_submissions").delete().eq("email", email)
-
-    if (submissionError) {
-      throw submissionError
-    }
-
     // Get client ID and clear design responses
     const { data: client } = await supabase.from("clients").select("id").eq("email", email).single()
 
     if (client) {
+      // Clear design response (our single source of truth)
       const { error: responseError } = await supabase.from("design_responses").delete().eq("client_id", client.id)
 
       if (responseError) {
         console.error("Error clearing design responses:", responseError)
+        throw responseError
       }
 
+      // Optionally clear client record if needed
       const { error: clientError } = await supabase.from("clients").delete().eq("email", email)
 
       if (clientError) {
         console.error("Error clearing client record:", clientError)
       }
+    } else {
+      console.log("No client found for email:", email)
     }
 
     return NextResponse.json({ success: true })
