@@ -194,12 +194,16 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
         playsInline
         className="absolute inset-0 w-full h-full object-cover z-0"
         style={{ filter: 'brightness(0.7)' }}
+        poster="/img/email-background-fallback.jpg"
       >
         <source src="/videos/email-background-4k.mp4" type="video/mp4" />
         <source src="/videos/email-background-4k.webm" type="video/webm" />
         {/* Fallback for browsers that don't support video */}
         Your browser does not support the video tag.
       </video>
+      
+      {/* Gradient overlay for better text readability */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40 z-5"></div>
       
       {/* Content Overlay */}
       <div className="relative z-10 space-y-6 sm:space-y-8 w-full max-w-2xl mx-auto px-4 sm:px-6">
