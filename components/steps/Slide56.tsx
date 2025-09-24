@@ -181,7 +181,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         setTimeout(() => {
           onNext()
         }, 500)
-      }, 30000)
+      }, 10000)
       
       return () => {
         clearTimeout(timer)
