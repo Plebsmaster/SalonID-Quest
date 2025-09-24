@@ -187,7 +187,7 @@ export default function ClientDashboard() {
     // For now, show a modal or alert with design details
     // In the future, this could open a detailed design preview
     alert(
-      `Design Details:\n\nStyle: ${getStyleLabel(currentSubmission.styleVariant)}\nText Color: ${getTextColorLabel(currentSubmission.text_color)}\nIngredients: ${currentSubmission.ingredients.length} selected\nColor Palette: ${currentSubmission.color_palette || "Not selected"}\n\nThis feature will be enhanced to show a detailed design preview.`,
+      `Design Details:\n\nStyle: ${getStyleLabel(currentSubmission.style)}\nText Color: ${getTextColorLabel(currentSubmission.text_color)}\nIngredients: ${currentSubmission.ingredients.length} selected\nColor Palette: ${currentSubmission.color_palette || "Not selected"}\n\nThis feature will be enhanced to show a detailed design preview.`,
     )
   }
 
