@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft, ChevronRight, Check } from "lucide-react"
 import { preloadImages } from "@/lib/utils/image-preloader"
 
 interface ChoiceCardProps {
@@ -10,14 +10,12 @@ interface ChoiceCardProps {
   alt: string
   isSelected: boolean
   onClick: () => void
-  images?: string[]  // NEW: Optional array of images for slider
+  images?: string[]  // Optional array of images for slider
 }
 
 export function ChoiceCard({ label, imageSrc, alt, isSelected, onClick, images }: ChoiceCardProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
-  const [isPreloading, setIsPreloading] = useState(false)
-  const intervalRef = useRef<NodeJS.Timeout | null>(null)
-  const containerRef = useRef<HTMLDivElement>(null)
+  const intervalRef = useRef<number | null>(null)
 
   // Use images array if provided, otherwise fall back to single imageSrc
   const imageArray = images && images.length > 0 ? images : [imageSrc]
@@ -26,18 +24,15 @@ export function ChoiceCard({ label, imageSrc, alt, isSelected, onClick, images }
   // Preload all images when component mounts or images change
   useEffect(() => {
     if (imageArray.length > 0) {
-      setIsPreloading(true)
-      preloadImages(imageArray).then(() => {
-        setIsPreloading(false)
-      })
+      preloadImages(imageArray)
     }
-  }, [imageArray.join(',')])
+  }, [images])
 
   // Auto-slide functionality for multiple images
   useEffect(() => {
     if (hasMultipleImages && !isSelected) {
       // Auto-slide every 3 seconds when not selected
-      intervalRef.current = setInterval(() => {
+      intervalRef.current = window.setInterval(() => {
         setCurrentImageIndex((prev) => (prev + 1) % imageArray.length)
       }, 3000)
     } else {
@@ -73,16 +68,30 @@ export function ChoiceCard({ label, imageSrc, alt, isSelected, onClick, images }
   return (
     <div className="relative">
       <div
-        ref={containerRef}
         onClick={onClick}
         className={`relative rounded-xl overflow-hidden cursor-pointer transition-all transform hover:scale-105 ${
-          isSelected ? "ring-4 ring-gray-900 ring-offset-2" : ""
+          isSelected ? "md:ring-4 md:ring-gray-900 md:ring-offset-2" : ""
         }`}
       >
-        {/* Selection indicator */}
+        {/* Mobile selection overlay - internal border that won't get clipped */}
         {isSelected && (
-          <div className="absolute top-4 right-4 z-20 flex items-center justify-center w-8 h-8 bg-white rounded-full shadow-lg">
+          <div className="md:hidden absolute inset-0 z-10 pointer-events-none">
+            <div className="absolute inset-0 rounded-xl ring-2 ring-gray-900/90"></div>
+          </div>
+        )}
+
+        {/* Desktop selection indicator - only show on larger screens */}
+        {isSelected && (
+          <div className="hidden md:flex absolute top-4 right-4 z-20 items-center justify-center w-8 h-8 bg-white rounded-full shadow-lg">
             <div className="w-4 h-4 bg-gray-900 rounded-full"></div>
+          </div>
+        )}
+
+        {/* Mobile selection badge - clear and prominent at bottom */}
+        {isSelected && (
+          <div className="md:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-30 bg-black/90 text-white text-xs font-medium px-3 py-1.5 rounded-full flex items-center gap-1.5">
+            <Check className="w-3.5 h-3.5" />
+            <span>GESELECTEERD</span>
           </div>
         )}
 
@@ -107,15 +116,15 @@ export function ChoiceCard({ label, imageSrc, alt, isSelected, onClick, images }
                       src={img || "/placeholder.svg"}
                       alt={`${alt} - view ${index + 1}`}
                       className="w-full h-full object-cover flex-shrink-0"
-                      loading="eager"
+                      loading={index === 0 ? "eager" : "lazy"}
                       decoding="async"
                     />
                   ))}
                 </div>
               </div>
 
-              {/* Navigation arrows (only visible on hover) */}
-              <div className="absolute inset-0 flex items-center justify-between px-2 opacity-0 hover:opacity-100 transition-opacity">
+              {/* Navigation arrows (only visible on hover on desktop) */}
+              <div className="hidden md:flex absolute inset-0 items-center justify-between px-2 opacity-0 hover:opacity-100 transition-opacity">
                 <button
                   onClick={goToPrevious}
                   className="p-1 rounded-full bg-white/80 shadow-md hover:bg-white transition-colors"
@@ -132,31 +141,47 @@ export function ChoiceCard({ label, imageSrc, alt, isSelected, onClick, images }
                 </button>
               </div>
 
-              {/* Dot indicators */}
-              <div className="absolute bottom-2 left-0 right-0 flex justify-center gap-1 z-10">
+              {/* Gradient scrim for better dot contrast */}
+              <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-black/40 to-transparent pointer-events-none"></div>
+
+              {/* Dot indicators - smaller and more subtle for image slider */}
+              <div className="absolute bottom-2 left-0 right-0 flex justify-center gap-1 z-20">
                 {imageArray.map((_, index) => (
                   <button
                     key={index}
                     onClick={(e) => handleDotClick(index, e)}
-                    className={`w-1.5 h-1.5 rounded-full transition-all ${
+                    className={`rounded-full transition-all touch-target-sm ${
                       index === currentImageIndex 
-                        ? 'w-4 bg-white' 
-                        : 'bg-white/60 hover:bg-white/80'
+                        ? 'w-2 h-2 bg-white shadow-sm' 
+                        : 'w-1.5 h-1.5 bg-white/70 hover:bg-white/90'
                     }`}
+                    style={{ minWidth: '24px', minHeight: '24px' }}
                     aria-label={`Go to image ${index + 1}`}
-                  />
+                  >
+                    <span className={`block mx-auto rounded-full transition-all ${
+                      index === currentImageIndex 
+                        ? 'w-2 h-2 bg-white' 
+                        : 'w-1.5 h-1.5 bg-white/70'
+                    }`}></span>
+                  </button>
                 ))}
               </div>
             </>
           ) : (
             /* Single image (backward compatible) */
-            <img 
-              src={imageArray[0] || "/placeholder.svg"} 
-              alt={alt} 
-              className="w-full h-full object-cover"
-              loading="eager"
-              decoding="async"
-            />
+            <>
+              <img 
+                src={imageArray[0] || "/placeholder.svg"} 
+                alt={alt} 
+                className="w-full h-full object-cover"
+                loading="eager"
+                decoding="async"
+              />
+              {/* Add gradient for consistency even on single images when selected on mobile */}
+              {isSelected && (
+                <div className="md:hidden absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-black/40 to-transparent pointer-events-none"></div>
+              )}
+            </>
           )}
         </div>
       </div>
