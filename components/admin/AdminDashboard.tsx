@@ -59,15 +59,36 @@ export function AdminDashboard() {
         throw clientsError
       }
 
-      const { data: submissionsData, error: submissionsError } = await supabase
-        .from("form_submissions")
-        .select("*")
+      // Fetch design responses with client data
+      const { data: designsData, error: designsError } = await supabase
+        .from("design_responses")
+        .select("*, clients!client_id(email, phone, first_name, last_name)")
         .order("created_at", { ascending: false })
 
-      if (submissionsError) {
-        console.log("[v0] AdminDashboard: Submissions fetch error:", submissionsError.message)
-        throw submissionsError
+      if (designsError) {
+        console.log("[v0] AdminDashboard: Designs fetch error:", designsError.message)
+        throw designsError
       }
+      
+      // Convert to submission format for compatibility
+      const submissionsData = designsData?.map((design: any) => ({
+        id: design.id,
+        created_at: design.created_at,
+        updated_at: design.updated_at,
+        email: design.clients?.email,
+        first_name: design.clients?.first_name || design.data?.first_name,
+        last_name: design.clients?.last_name || design.data?.last_name,
+        phone: design.clients?.phone || design.data?.phone,
+        style: design.data?.style || design.data?.Template,
+        text_color: design.data?.text_color,
+        color_palette: design.data?.color_palette,
+        color_mode: design.data?.color_mode,
+        ingredients: design.data?.ingredients || [],
+        product_colors: design.data?.product_colors || {},
+        is_locked: design.status === 'locked',
+        agree_terms: design.data?.agree_terms || false,
+        subscribe_newsletter: design.data?.subscribe_newsletter || false
+      })) || []
 
       console.log(
         "[v0] AdminDashboard: Data fetched successfully - clients:",
@@ -106,12 +127,21 @@ export function AdminDashboard() {
 
       if (clientError) throw clientError
 
-      const { error: submissionError } = await supabase
-        .from("form_submissions")
-        .update({ is_locked: newLockStatus })
+      // Get client to update design response
+      const { data: client } = await supabase
+        .from("clients")
+        .select("id")
         .eq("email", clientEmail)
+        .single()
 
-      if (submissionError) throw submissionError
+      if (client) {
+        const { error: designError } = await supabase
+          .from("design_responses")
+          .update({ status: newLockStatus ? 'locked' : 'editable' })
+          .eq("client_id", client.id)
+
+        if (designError) throw designError
+      }
 
       await fetchData()
     } catch (error) {
