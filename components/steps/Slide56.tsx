@@ -141,13 +141,6 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       } catch (error) {
         console.error('[v0] Slide56: Failed to submit questionnaire data:', error)
         setSubmissionError(error instanceof Error ? error.message : 'Failed to save questionnaire data')
-        
-        // For existing/Shopify customers, mark as submitted even on error
-        // so they can proceed (they already have data in the system)
-        if (formData.isExistingUser || formData.isShopifyCustomer) {
-          console.log('[v0] Slide56: Setting hasSubmittedData=true for existing/Shopify customer despite error')
-          setHasSubmittedData(true)
-        }
       } finally {
         setIsSubmittingData(false)
       }
@@ -155,7 +148,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     
     // Submit data immediately
     submitQuestionnaireData()
-  }, [submitForm, hasSubmittedData, formData]) // Added dependencies
+  }, [submitForm, hasSubmittedData])
 
   // Initialize component state after data submission
   useEffect(() => {
@@ -230,47 +223,27 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   }
 
   const handleContinue = () => {
-    // Check if submission is still in progress
+    // 1. Check if submission is still in progress
     if (isSubmittingData) {
       console.log('[v0] Slide56: Still submitting data, please wait...')
       return
     }
-    
-    // For existing users, check if submission completed or had an error
-    if (formData.isExistingUser || formData.isShopifyCustomer) {
-      // If there was a submission error, still allow navigation for existing users
-      // (they already have data in the system)
-      if (submissionError) {
-        console.log('[v0] Slide56: Existing user with submission error - allowing navigation anyway')
-        setIsRedirecting(true)
-        setTimeout(() => {
-          onNext()
-        }, 300)
+
+    // 2. Check for errors. If there's an error, no one can proceed.
+    if (submissionError) {
+        console.log('[v0] Slide56: Cannot continue - submission error present. User must retry.')
+        // The button should already be disabled via UI logic, but this is an extra check.
         return
-      }
-      
-      // If submission succeeded, allow navigation
-      if (hasSubmittedData) {
-        console.log('[v0] Slide56: Existing user - data submitted, allowing navigation')
-        setIsRedirecting(true)
-        setTimeout(() => {
-          onNext()
-        }, 300)
-        return
-      }
-      
-      // If submission hasn't happened yet, don't allow navigation
-      console.log('[v0] Slide56: Waiting for existing user data submission...')
-      return
     }
     
-    // For new users, only allow navigation if data was successfully submitted
+    // 3. Check if data has been successfully saved.
     if (!hasSubmittedData) {
       console.log('[v0] Slide56: Cannot continue - questionnaire data not yet saved')
       return
     }
     
-    // Proceed with navigation only after successful submission
+    // 4. Only proceed after successful submission (for all users)
+    console.log('[v0] Slide56: Data submitted successfully, allowing navigation.')
     setIsRedirecting(true)
     setTimeout(() => {
       onNext()
@@ -397,7 +370,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                 <>Opslaan...</>
               ) : isRedirecting ? (
                 <>Doorsturen...</>
-              ) : hasSubmittedData || submissionError ? (
+              ) : hasSubmittedData && !submissionError ? (
                 <>
                   Doorgaan
                   <ArrowRight className="w-4 h-4" />

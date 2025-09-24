@@ -1,0 +1,85 @@
+Noodzakelijke Correcties voor Slide 56
+Er zijn twee plaatsen in Slide 56 waar de bypass-logica moet worden verwijderd.
+
+1. Aanpassing in useEffect (Automatisch Opslaan)
+In de useEffect die de data automatisch opslaat, staat een catch-blok dat hasSubmittedData onterecht op true zet voor Shopify-klanten bij een fout. Dit moet worden verwijderd.
+
+Zoek de useEffect (rond regel 154) en pas deze aan:
+
+JavaScript
+
+// Slide 56 - Pas de useEffect aan die submitQuestionnaireData aanroept
+
+  useEffect(() => {
+    const submitQuestionnaireData = async () => {
+      if (hasSubmittedData) return // Already submitted
+      
+      setIsSubmittingData(true)
+      setSubmissionError(null)
+      
+      try {
+        console.log('[v0] Slide56: Auto-submitting questionnaire data to database...')
+        console.log('[v0] Slide56: Current form data:', formData)
+        
+        // Call submitForm which sends SUBMIT event to XState machine
+        await submitForm()
+        
+        setHasSubmittedData(true)
+        console.log('[v0] Slide56: Questionnaire data submitted successfully!')
+      } catch (error) {
+        console.error('[v0] Slide56: Failed to submit questionnaire data:', error)
+        setSubmissionError(error instanceof Error ? error.message : 'Failed to save questionnaire data')
+        
+        /* --- VERWIJDER DIT BLOK (Regel 175-181): ---
+        // For Shopify customers, mark as submitted even on error (they already have data)
+        if (formData.isShopifyCustomer) {
+          console.log('[v0] Slide56: Shopify customer - marking as submitted despite error')
+          setHasSubmittedData(true)
+        }
+        --- EINDE VERWIJDERD BLOK --- */
+
+      } finally {
+        setIsSubmittingData(false)
+      }
+    }
+    
+    // Submit data immediately
+    submitQuestionnaireData()
+    // Pas de dependencies aan (verwijder formData.isShopifyCustomer)
+  }, [submitForm, hasSubmittedData])
+2. Aanpassing in handleContinue (Navigatie)
+De functie handleContinue (rond regel 235) bevatte ook logica die bestaande gebruikers expliciet toestond om te navigeren, zelfs als er een submissionError was. Omdat de eis nu voor iedereen geldt, kunnen we deze functie sterk vereenvoudigen en strikter maken.
+
+Vervang de gehele handleContinue functie door deze versie:
+
+JavaScript
+
+// Slide 56 - Vervang de handleContinue functie (Regel 235-288)
+
+  const handleContinue = () => {
+    // 1. Check of het opslaan nog bezig is
+    if (isSubmittingData) {
+      console.log('[v0] Slide56: Still submitting data, please wait...')
+      return
+    }
+
+    // 2. Check op fouten. Als er een fout is, kan niemand doorgaan.
+    if (submissionError) {
+        console.log('[v0] Slide56: Cannot continue - submission error present. User must retry.')
+        // De knop zou al disabled moeten zijn via de UI logica, maar dit is een extra check.
+        return
+    }
+    
+    // 3. Check of de data succesvol is opgeslagen.
+    if (!hasSubmittedData) {
+      console.log('[v0] Slide56: Cannot continue - questionnaire data not yet saved')
+      return
+    }
+    
+    // 4. Alleen doorgaan na succesvolle opslag (voor alle gebruikers)
+    console.log('[v0] Slide56: Data submitted successfully, allowing navigation.')
+    setIsRedirecting(true)
+    setTimeout(() => {
+      onNext()
+    }, 300)
+  }
