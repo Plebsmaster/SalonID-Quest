@@ -10,9 +10,8 @@ export default function Slide51({ formData, updateFormData, goToStep }: StepProp
 
   const handleChoice = (choice: "logo" | "merknaam") => {
     setSelectedChoice(choice)
-    const capitalizedChoice = choice.charAt(0).toUpperCase() + choice.slice(1)
     // ATOMIC NAVIGATION: Update form data first, then navigate directly to correct step
-    updateFormData({ logoOfMerknaam: capitalizedChoice })
+    updateFormData({ logoOfMerknaam: choice })
     
     // Navigate directly to the appropriate step based on choice
     const targetStep = choice === "merknaam" ? "slide52" : "slide53"
