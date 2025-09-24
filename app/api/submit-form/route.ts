@@ -45,13 +45,6 @@ export async function POST(request: NextRequest) {
       throw new Error(`Database error: ${transactionError.message}`)
     }
 
-    // Use the already mapped submission data for database insert
-    const { data: logData, error: logError } = await supabase.from("form_submissions").insert(fullSubmissionData).select()
-
-    if (logError) {
-      console.warn("[v0] Warning: Failed to create immutable log:", logError.message)
-    }
-
     console.log("[v0] Successfully processed form submission")
 
     return NextResponse.json({
@@ -94,51 +87,56 @@ export async function GET(request: NextRequest) {
       throw new Error(`Database error: ${clientError.message}`)
     }
 
-    console.log("[v0] Querying form_submissions for email:", email)
+    // Fetch design response (our single source of truth)
+    let designResponse = null
+    let latestSubmission = null
     
-    const { data: formSubmissions, error: submissionError } = await supabase
-      .from("form_submissions")
-      .select("*")
-      .eq("email", email)
-      .order("created_at", { ascending: false })
+    if (clientData?.id) {
+      const { data: designResponseData, error: designError } = await supabase
+        .from("design_responses")
+        .select("*")
+        .eq("client_id", clientData.id)
+        .single()
 
-    console.log("[v0] Form submissions query result:", {
-      data: formSubmissions,
-      error: submissionError,
-      count: formSubmissions?.length || 0
-    })
+      if (designError && designError.code !== "PGRST116") {
+        console.error("[v0] Error fetching design response:", designError)
+      }
 
-    if (submissionError) {
-      console.error("[v0] Error fetching form submissions:", submissionError)
+      designResponse = designResponseData
+      
+      // Convert design response JSONB data to the format the dashboard expects
+      if (designResponse?.data) {
+        latestSubmission = {
+          id: designResponse.id,
+          created_at: designResponse.created_at,
+          updated_at: designResponse.updated_at,
+          email: clientData.email,
+          first_name: clientData.first_name || designResponse.data.first_name,
+          last_name: clientData.last_name || designResponse.data.last_name,
+          phone: clientData.phone || designResponse.data.phone,
+          style: designResponse.data.style || designResponse.data.Template,
+          text_color: designResponse.data.text_color,
+          color_palette: designResponse.data.color_palette,
+          color_mode: designResponse.data.color_mode,
+          ingredients: designResponse.data.ingredients || [],
+          product_colors: designResponse.data.product_colors || {},
+          is_locked: designResponse.status === 'locked'
+        }
+      }
     }
 
-    const latestSubmission = formSubmissions?.[0]
-    const isLocked = clientData?.is_locked || latestSubmission?.is_locked || false
-
-    // Check for design responses
-    const { data: designResponses, error: designError } = await supabase
-      .from("design_responses")
-      .select("*")
-      .eq("client_id", clientData?.id)
-      .order("created_at", { ascending: false })
-
-    if (designError && designError.code !== "PGRST116") {
-      console.error("[v0] Error fetching design responses:", designError)
-    }
-
-    const hasDesignResponse = !!(designResponses && designResponses.length > 0)
+    const isLocked = clientData?.is_locked || designResponse?.status === 'locked' || false
+    const hasDesignResponse = !!designResponse
 
     console.log("[v0] GET /api/submit-form debug for email:", email, {
       hasClient: !!clientData,
-      hasSubmissions: !!(formSubmissions && formSubmissions.length > 0),
-      submissionCount: formSubmissions?.length || 0,
+      hasDesignResponse: hasDesignResponse,
       latestSubmissionData: latestSubmission ? {
         id: latestSubmission.id,
         style: latestSubmission.style,
         created_at: latestSubmission.created_at
       } : null,
-      isLocked,
-      hasDesignResponse
+      isLocked
     })
 
     return NextResponse.json({
@@ -147,10 +145,10 @@ export async function GET(request: NextRequest) {
         client: clientData,
         currentDesign: latestSubmission || null,
         isLocked: isLocked,
-        lastUpdated: latestSubmission?.created_at || null,
-        hasFormSubmission: !!latestSubmission,  // Fixed: was hasSubmission, now matches dashboard expectation
-        hasDesignResponse: hasDesignResponse,    // Added: missing field expected by dashboard
-        formSubmissions: formSubmissions || [],
+        lastUpdated: latestSubmission?.updated_at || latestSubmission?.created_at || null,
+        hasFormSubmission: !!latestSubmission,  // Keep for backward compatibility
+        hasDesignResponse: hasDesignResponse,
+        formSubmissions: latestSubmission ? [latestSubmission] : [], // Return single design as array for compatibility
       },
     })
   } catch (error) {
