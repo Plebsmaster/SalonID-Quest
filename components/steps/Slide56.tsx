@@ -223,7 +223,18 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   }
 
   const handleContinue = () => {
-    // Only allow navigation if data was successfully submitted
+    // For Shopify customers, allow navigation even if submission fails
+    // Their data is already saved via Supabase RPC in design_responses
+    if (formData.isShopifyCustomer) {
+      console.log('[v0] Slide56: Shopify customer - allowing navigation')
+      setIsRedirecting(true)
+      setTimeout(() => {
+        onNext()
+      }, 300)
+      return
+    }
+    
+    // For non-Shopify customers, require successful submission
     if (!hasSubmittedData || isSubmittingData) {
       console.log('[v0] Slide56: Cannot continue - questionnaire data not yet saved')
       return
@@ -341,7 +352,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
             
             <Button
               onClick={handleContinue}
-              disabled={!hasSubmittedData || isSubmittingData || isRedirecting || submissionError !== null}
+              disabled={formData.isShopifyCustomer ? isRedirecting : (!hasSubmittedData || isSubmittingData || isRedirecting || submissionError !== null)}
               className={`
                 px-6 sm:px-8 py-3 sm:py-4 
                 bg-gray-900 text-white 

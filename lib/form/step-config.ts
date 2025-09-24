@@ -131,7 +131,7 @@ export const stepConfigurations: Record<string, StepConfiguration> = {
   'color-scheme': {
     type: 'color-choice',
     id: 'color-scheme',
-    title: 'Kleur Selectie', // Generic title, actual title is hardcoded in UnifiedColorChoiceStep
+    title: 'Let op!',
     subtitle: 'Universele kleurselectie (smart Template 3 detection)',
     dbColumn: 'kleurZwartWit',
     contentType: 'warning',
