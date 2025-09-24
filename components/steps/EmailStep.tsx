@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ArrowRight, Mail, AlertCircle, CheckCircle, Loader2 } from "lucide-react"
 import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import type { FormData } from "@/lib/form/schema"
 import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
@@ -20,10 +21,33 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
   const [validationState, setValidationState] = useState<"idle" | "valid" | "invalid">("idle")
   const [touched, setTouched] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const router = useRouter()
   
   // Button text rotation states
   const [currentLabelIndex, setCurrentLabelIndex] = useState(0)
   const [showGlare, setShowGlare] = useState(false)
+
+  // Check for existing session on mount
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        // Check if user already has a valid session
+        const response = await fetch('/api/client/me')
+        if (response.ok) {
+          const data = await response.json()
+          if (data.client) {
+            // User has a valid session, redirect to dashboard
+            console.log('[EmailStep] User already has session, redirecting to dashboard')
+            router.push('/dashboard')
+          }
+        }
+      } catch (error) {
+        console.error('[EmailStep] Error checking session:', error)
+      }
+    }
+    
+    checkSession()
+  }, [router])
 
   // Button text rotation effect - simplified and mobile-friendly
   useEffect(() => {
