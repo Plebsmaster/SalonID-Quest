@@ -19,6 +19,7 @@ export interface WizardContext {
   otpEmail: string | null
   otpVerified: boolean
   submissionId: string | null
+  submissionCompleted: boolean
 }
 
 export type WizardEvent =
@@ -48,6 +49,7 @@ const initialContext: WizardContext = {
   otpEmail: null,
   otpVerified: false,
   submissionId: null,
+  submissionCompleted: false,
 }
 
 // ===== Machine Actions =====
@@ -257,6 +259,7 @@ export const wizardActions = {
   
   handleSubmissionSuccess: assign({
     isSubmitting: false,
+    submissionCompleted: true,
     submissionId: ({ event }: { event: { output?: { submissionId?: string } } }) => event.output?.submissionId || null,
   }),
   
@@ -520,8 +523,8 @@ export const wizardMachine = createMachine({
         src: 'submitFormData',
         input: ({ context }: { context: WizardContext }) => ({ formData: context.formData }),
         onDone: {
-          target: 'submitted',
-          actions: 'handleSubmissionSuccess',
+          target: 'navigating.idle',
+          actions: ['handleSubmissionSuccess', 'onSubmissionComplete'],
         },
         onError: {
           target: 'navigating.idle',
