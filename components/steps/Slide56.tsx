@@ -141,6 +141,13 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       } catch (error) {
         console.error('[v0] Slide56: Failed to submit questionnaire data:', error)
         setSubmissionError(error instanceof Error ? error.message : 'Failed to save questionnaire data')
+        
+        // For existing/Shopify customers, mark as submitted even on error
+        // so they can proceed (they already have data in the system)
+        if (formData.isExistingUser || formData.isShopifyCustomer) {
+          console.log('[v0] Slide56: Setting hasSubmittedData=true for existing/Shopify customer despite error')
+          setHasSubmittedData(true)
+        }
       } finally {
         setIsSubmittingData(false)
       }
@@ -375,7 +382,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
             
             <Button
               onClick={handleContinue}
-              disabled={!hasSubmittedData || isSubmittingData || isRedirecting || submissionError !== null}
+              disabled={!hasSubmittedData || isSubmittingData || isRedirecting}
               className={`
                 px-6 sm:px-8 py-3 sm:py-4 
                 bg-gray-900 text-white 
@@ -390,7 +397,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                 <>Opslaan...</>
               ) : isRedirecting ? (
                 <>Doorsturen...</>
-              ) : hasSubmittedData && !submissionError ? (
+              ) : hasSubmittedData || submissionError ? (
                 <>
                   Doorgaan
                   <ArrowRight className="w-4 h-4" />
@@ -489,7 +496,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         <div className="mb-6 sm:mb-8 lg:mb-10 flex justify-center">
           <Button
             onClick={handleContinue}
-            disabled={!hasSubmittedData || isSubmittingData || isRedirecting || submissionError !== null}
+            disabled={!hasSubmittedData || isSubmittingData || isRedirecting}
             className={`
               px-8 sm:px-12 py-4 sm:py-5 
               bg-gray-900 text-white 

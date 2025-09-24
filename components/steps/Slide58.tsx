@@ -76,7 +76,8 @@ export default function Slide58({ updateFormData, formData, onNext, onBack }: St
       updateFormData({
         shopifyRegistration: registrationDataWithoutPassword,
         shopifyCustomerId: data.customerId,
-        shopifyRegistrationComplete: true
+        shopifyRegistrationComplete: true,
+        isShopifyCustomer: true // Mark user as Shopify customer after successful registration
       })
 
       // Auto-advance after 3 seconds

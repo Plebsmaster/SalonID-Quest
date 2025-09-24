@@ -1,0 +1,73 @@
+Fout 1: Blokkade voor Bestaande Klanten op Slide 56 (Hoofdoorzaak)
+Het probleem zit in de logica die de "Doorgaan"-knop uitschakelt (disabled) voor bestaande Shopify-klanten.
+
+Slide 56 probeert automatisch de questionnaire-data op te slaan. Als dit mislukt voor een bestaande klant, zorgt de code er correct voor dat het proces als voltooid wordt gemarkeerd door setHasSubmittedData(true) aan te roepen in het catch blok.
+
+Echter, de knoplogica in de weergave voor Shopify-klanten werkt dit tegen:
+
+JavaScript
+
+// Slide 56 - Knop in de if (formData.isShopifyCustomer) block
+<Button
+    onClick={handleContinue}
+    disabled={!hasSubmittedData || isSubmittingData || isRedirecting || submissionError !== null}
+    // ...
+>
+Het conflict: Als het opslaan mislukt, is submissionError niet null. Zelfs als hasSubmittedData op true staat, zorgt de voorwaarde || submissionError !== null ervoor dat de knop uitgeschakeld blijft. De gebruiker zit vast.
+
+Fout 2: Statusupdate Ontbreekt na Registratie (Slide 58)
+Wanneer een nieuwe gebruiker succesvol een account aanmaakt in Slide 58, zijn ze vanaf dat moment een Shopify-klant. De globale formData wordt echter niet bijgewerkt om dit te weerspiegelen (isShopifyCustomer blijft false). Dit kan leiden tot inconsistenties in latere stappen of als de gebruiker de flow opnieuw doorloopt.
+
+Oplossingen
+Hier zijn de concrete wijzigingen om deze problemen op te lossen.
+
+Oplossing 1: Corrigeer de Knoplogica in Slide 56
+We passen de disabled conditie aan in de weergave die specifiek voor Shopify-klanten wordt getoond.
+
+In Slide 56: Zoek de Button binnen het if (formData.isShopifyCustomer) blok (rond regel 445) en verwijder || submissionError !== null.
+
+JavaScript
+
+// Slide 56 - In de return sectie voor Shopify Klanten
+
+            <Button
+              onClick={handleContinue}
+              // OUDE LOGICA:
+              // disabled={!hasSubmittedData || isSubmittingData || isRedirecting || submissionError !== null}
+              // NIEUWE LOGICA:
+              disabled={!hasSubmittedData || isSubmittingData || isRedirecting}
+              className={`
+                px-6 sm:px-8 py-3 sm:py-4 
+                bg-gray-900 text-white 
+                // ... (rest van de classes)
+              `}
+            >
+              {/* ... (knop inhoud) ... */}
+            </Button>
+(Let op: De bestaande logica in de useEffect (rond regel 175) die setHasSubmittedData(true) instelt bij een fout voor Shopify-klanten MOET behouden blijven. Dit zorgt ervoor dat de knop actief wordt en voorkomt oneindige lussen van mislukte opslagpogingen.)
+
+Oplossing 2: Update de Gebruikersstatus in Slide 58
+We voegen de update van de isShopifyCustomer status toe na succesvolle registratie.
+
+In Slide 58: Zoek de updateFormData call in de submitRegistration functie (rond regel 90) en voeg isShopifyCustomer: true toe.
+
+JavaScript
+
+// Slide 58 - In de submitRegistration functie, na succesvolle API call
+
+      // Update form data with success status and remove password for security
+      const registrationDataWithoutPassword = {
+        ...registrationData,
+        password: '' // Clear password from memory
+      }
+
+      updateFormData({
+        shopifyRegistration: registrationDataWithoutPassword,
+        shopifyCustomerId: data.customerId,
+        shopifyRegistrationComplete: true,
+        isShopifyCustomer: true // <--- VOEG DEZE REGEL TOE
+      })
+
+      // Auto-advance after 3 seconds
+      // ...
+Met deze twee aanpassingen is de blokkade voor bestaande klanten opgelost en is de gebruikersstatus consistent na registratie.
