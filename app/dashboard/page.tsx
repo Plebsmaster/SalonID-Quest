@@ -87,6 +87,8 @@ interface ShopifyCustomer {
   phone?: string
   tax_exempt?: boolean
   accepts_marketing?: boolean
+  kvknummertekst?: string
+  tax_id?: string
 }
 
 // Package options from Slide 56
