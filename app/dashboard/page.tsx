@@ -505,9 +505,10 @@ export default function ClientDashboard() {
   const getProductInfo = () => {
     const products: Array<{key: string, name: string, ingredient: string, claim: string}> = []
     
-    // Check if user selected "SalonID" for naming and ingredients
+    // Check if user selected "SalonID" for naming, ingredients, and claims
     const namingChoice = designData.productNamingChoice
     const ingredientChoice = designData.ingredientChoice
+    const claimChoice = designData.claimChoice
     
     // Default SalonID product names
     const salonIDNames: Record<string, string> = {
@@ -555,6 +556,29 @@ export default function ClientDashboard() {
       'Haarserum': 'Vitamine B5'
     }
     
+    // Default SalonID claims
+    const salonIDClaims: Record<string, string> = {
+      'No Yellow Shampoo': 'Reinigt, hydrateert en verheldert geblondeerd, blond en grijs haar',
+      'No Yellow Conditioner': 'Hydrateert, herstelt en verheldert blond, grijs en geblondeerd haar',
+      'Repair Shampoo': 'Verbetert de handelbaarheid en elasticiteit van het haar',
+      'Repair Conditioner': 'Zorgt voor gezond en vitaal haar, ideaal voor dagelijks gebruik',
+      'Repair Mask': 'Verbetert de haarstructuur en vitaliteit met intensieve voeding',
+      'Color Shampoo': 'Reinigt het haar mild zonder de kleur uit te spoelen',
+      'Color Conditioner': 'Verlengt de kleurintensiteit met elke behandeling',
+      'Color Mask': 'Diepgaande behandeling voor intensief kleurbehoud',
+      'Curly Girl Shampoo': 'Beschermt tegen vocht voor pluisvrije krullen',
+      'Curly Girl Conditioner': 'Sluit vocht in voor langdurig gehydrateerde krullen',
+      'Curly Girl Mask': 'Intensieve vochtbehandeling voor droge, krullende haren',
+      'Haarlak': 'Droogt snel voor een onmiddellijke sterke fixatie',
+      'Mousse': 'Luchtige, gewichtloze formule die volume geeft zonder het haar te verzwaren',
+      'Droogshampoo': 'Zorgt direct voor een fris gevoel en geeft het haar extra volume en textuur',
+      'Gel': 'Geeft stevige hold met een natuurlijke glans',
+      'Clay Paste': 'Matte finish met flexibele textuur',
+      'Fiber Paste': 'Flexibele hold met hermodelleerbaarheid',
+      'Mannen Shampoo': 'Stimuleert een gezonde haargroei door een schone hoofdhuid',
+      'Haarserum': 'Beschermt tegen hitte tot 230°C bij styling'
+    }
+    
     const productFields = [
       { key: 'No Yellow Shampoo', nameKey: 'naamNoYellowShampoo', ingredientKey: 'marketingIngredientenNoYellowShampoo', claimKey: 'standaardClaimNoYellowShampoo' },
       { key: 'No Yellow Conditioner', nameKey: 'naamNoYellowConditioner', ingredientKey: 'marketingIngredientenNoYellowConditioner', claimKey: 'standaardClaimNoYellowConditioner' },
@@ -590,8 +614,13 @@ export default function ClientDashboard() {
         ingredient = salonIDIngredients[key] || ''
       }
       
-      // Get claim
-      const claim = designData[claimKey] || ''
+      // Get claim - use SalonID default if claimChoice is 'salonid'
+      let claim = designData[claimKey] || ''
+      if (claimChoice === 'salonid' || !claim) {
+        claim = salonIDClaims[key] || ''
+      }
+      // Remove quotes if they're in the claim string
+      claim = claim.replace(/^["']|["']$/g, '')
       
       // Only add products that have a name
       if (name && name.trim()) {
@@ -965,47 +994,47 @@ export default function ClientDashboard() {
                         <span className="text-gray-900">{clientData.email}</span>
                       </div>
                       
-                      {clientData.phone && (
+                      {(clientData.phone || shopifyCustomer?.phone) && (
                         <div className="flex items-center gap-2">
                           <Phone className="w-4 h-4 text-gray-500" />
-                          <span className="text-gray-900">{clientData.phone}</span>
+                          <span className="text-gray-900">{clientData.phone || shopifyCustomer?.phone}</span>
                         </div>
                       )}
                       
-                      {clientData.company && (
+                      {(clientData.company || shopifyCustomer?.company) && (
                         <div className="flex items-center gap-2">
                           <Building className="w-4 h-4 text-gray-500" />
-                          <span className="text-gray-900">{clientData.company}</span>
+                          <span className="text-gray-900">{clientData.company || shopifyCustomer?.company}</span>
                         </div>
                       )}
                     </div>
                     
                     <div className="space-y-3">
-                      {(clientData.address || clientData.city || clientData.zip) && (
+                      {(clientData.address || clientData.city || clientData.zip || shopifyCustomer?.address1) && (
                         <div className="flex items-start gap-2">
                           <MapPin className="w-4 h-4 text-gray-500 mt-0.5" />
                           <div className="text-gray-900">
-                            {clientData.address && <div>{clientData.address}</div>}
-                            {(clientData.zip || clientData.city) && (
-                              <div>{clientData.zip} {clientData.city}</div>
+                            {(clientData.address || shopifyCustomer?.address1) && <div>{clientData.address || shopifyCustomer?.address1}</div>}
+                            {(clientData.zip || clientData.city || shopifyCustomer?.zip || shopifyCustomer?.city) && (
+                              <div>{clientData.zip || shopifyCustomer?.zip} {clientData.city || shopifyCustomer?.city}</div>
                             )}
                           </div>
                         </div>
                       )}
                       
-                      {(designData.kvknummertekst || clientData.kvk_nummer) && (
+                      {(designData.kvknummertekst || clientData.kvk_nummer || shopifyCustomer?.kvknummertekst) && (
                         <div className="flex items-center gap-2">
                           <FileText className="w-4 h-4 text-gray-500" />
                           <span className="text-gray-900">
-                            KVK: {designData.kvknummertekst || clientData.kvk_nummer}
+                            KVK: {designData.kvknummertekst || clientData.kvk_nummer || shopifyCustomer?.kvknummertekst}
                           </span>
                         </div>
                       )}
                       
-                      {clientData.btw_nummer && (
+                      {(clientData.btw_nummer || shopifyCustomer?.tax_id || designData?.shopifyRegistration?.tax_id) && (
                         <div className="flex items-center gap-2">
                           <CreditCard className="w-4 h-4 text-gray-500" />
-                          <span className="text-gray-900">BTW: {clientData.btw_nummer}</span>
+                          <span className="text-gray-900">BTW: {clientData.btw_nummer || shopifyCustomer?.tax_id || designData?.shopifyRegistration?.tax_id}</span>
                         </div>
                       )}
                     </div>
@@ -1027,6 +1056,47 @@ export default function ClientDashboard() {
                   )}
                 </CardContent>
               </Card>
+              
+              {/* Color Palette Display */}
+              {designData.colorPalette && (
+                <Card className="border-gray-200 shadow-sm">
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <Palette className="w-5 h-5 text-gray-700" />
+                      Kleurenpallet
+                    </CardTitle>
+                    <CardDescription>
+                      Gekozen kleurthema voor je producten
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      <div className="py-2 border-b border-gray-100">
+                        <span className="text-sm text-gray-600">Pallet: </span>
+                        <span className="font-medium text-gray-900 capitalize">
+                          {designData.colorPalette.replace(/-/g, ' ')}
+                        </span>
+                      </div>
+                      {designData.productColors && Object.entries(designData.productColors).length > 0 && (
+                        <div className="mt-3">
+                          <p className="text-sm text-gray-600 mb-3">Product kleuren:</p>
+                          <div className="grid grid-cols-2 gap-2 max-h-[200px] overflow-y-auto">
+                            {Object.entries(designData.productColors).slice(0, 10).map(([product, color]: [string, any]) => (
+                              <div key={product} className="flex items-center gap-2 text-xs p-1">
+                                <div className="w-4 h-4 rounded border border-gray-300 flex-shrink-0" 
+                                     style={{backgroundColor: color?.includes('White') || color?.includes('white') ? '#ffffff' : color?.includes('PANTONE') ? '#e0e0e0' : '#cccccc'}} />
+                                <span className="text-gray-700 truncate">
+                                  {product.replace(/-/g, ' ')}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
             </div>
 
             {/* Right Column - Products */}
@@ -1058,7 +1128,7 @@ export default function ClientDashboard() {
                             {product.claim && (
                               <div className="flex items-start gap-2">
                                 <Star className="w-3.5 h-3.5 text-yellow-500 mt-0.5 flex-shrink-0" />
-                                <span className="text-gray-700 italic">"{product.claim}"</span>
+                                <span className="text-gray-700 italic">{product.claim}</span>
                               </div>
                             )}
                           </div>
@@ -1094,15 +1164,20 @@ export default function ClientDashboard() {
                     <div className="flex items-center justify-between py-2 border-b border-gray-100">
                       <span className="text-sm text-gray-600">QR Code</span>
                       <span className="font-medium text-gray-900">
-                        {designData.qrCode === 'ja' ? 'Toegevoegd' : 'Niet toegevoegd'}
+                        {designData.qrCode === 'ja' || designData.qrCode === 'salonid.com' || designData.qrCode === 'met-qr' ? 'Toegevoegd' : 'Niet toegevoegd'}
                       </span>
                     </div>
                   )}
 
                   {designData.quote && (
-                    <div className="py-2">
-                      <p className="text-sm text-gray-600 mb-1">Quote/Tekst</p>
-                      <p className="font-medium text-gray-900 text-sm italic">"{designData.quote}"</p>
+                    <div className="mt-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg p-4 border border-gray-200">
+                      <p className="text-sm font-semibold text-gray-600 mb-2 flex items-center gap-2">
+                        <Sparkles className="w-4 h-4 text-yellow-500" />
+                        Slogan/Quote
+                      </p>
+                      <p className="font-medium text-gray-900 text-base italic leading-relaxed">
+                        "{designData.quote}"
+                      </p>
                     </div>
                   )}
                 </CardContent>
