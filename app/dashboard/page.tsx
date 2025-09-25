@@ -1196,21 +1196,9 @@ export default function ClientDashboard() {
                   {(designData.QRCode || designData.qrCode) && (
                     <div className="flex items-center justify-between py-2 border-b border-gray-100">
                       <span className="text-sm text-gray-600">QR Code</span>
-                      <div className="flex flex-col items-end">
-                        {(designData.QRCode === 'salonid.com' || designData.qrCode === 'ja' || designData.qrCode === 'salonid.com' || designData.qrCode === 'met-qr') ? (
-                          <>
-                            <span className="font-medium text-gray-900">Toegevoegd</span>
-                            {clientData?.email && (
-                              <span className="text-xs text-blue-600 underline cursor-pointer" 
-                                    onClick={() => window.open(`https://salonid.com/client/${encodeURIComponent(clientData.email)}`, '_blank')}>
-                                salonid.com/client/{clientData.email}
-                              </span>
-                            )}
-                          </>
-                        ) : (
-                          <span className="font-medium text-gray-900">Niet toegevoegd</span>
-                        )}
-                      </div>
+                      <span className="font-medium text-gray-900">
+                        {(designData.QRCode === 'salonid.com' || designData.qrCode === 'ja' || designData.qrCode === 'salonid.com' || designData.qrCode === 'met-qr') ? 'www.salonid.com' : 'Niet toegevoegd'}
+                      </span>
                     </div>
                   )}
 
@@ -1253,7 +1241,7 @@ export default function ClientDashboard() {
           <div className="mt-8">
             <Button 
               onClick={handleStartNewDesign}
-              className="bg-blue-600 text-white hover:bg-blue-700"
+              className="bg-gray-900 text-white hover:bg-gray-800"
             >
               <RefreshCw className="w-4 h-4 mr-2 text-white" />
               Opnieuw Beginnen
