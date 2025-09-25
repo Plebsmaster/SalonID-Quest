@@ -46,6 +46,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   const refAnimationInstance = useRef<any>(null)
   const { submitForm } = useWizard()
 
+
   // Make confetti shot
   const makeShot = useCallback((particleRatio: number, opts: any) => {
     refAnimationInstance.current &&
@@ -121,8 +122,54 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     })
   }, [makeShot])
 
+  // Debug variant handling for development testing (moved after fire function definition)
+  const handleDebugVariant = useCallback(() => {
+    if (process.env.NODE_ENV === 'development' && formData.debugVariant) {
+      console.log('[v0] Slide56: Debug variant detected:', formData.debugVariant)
+      
+      switch (formData.debugVariant) {
+        case 'processing':
+          setIsSubmittingData(true)
+          setHasSubmittedData(false)
+          setSubmissionError(null)
+          break
+        case 'success-new':
+        case 'success-existing':
+          setIsSubmittingData(false)
+          setHasSubmittedData(true)
+          setSubmissionError(null)
+          // Trigger confetti for success states
+          setTimeout(() => fire(), 500)
+          break
+        case 'error':
+          setIsSubmittingData(false)
+          setHasSubmittedData(false)
+          setSubmissionError(formData.submissionError || 'Debug error state activated')
+          break
+        case 'reset':
+        default:
+          // Reset to default state for normal flow
+          setIsSubmittingData(false)
+          setHasSubmittedData(false)
+          setSubmissionError(null)
+          break
+      }
+    }
+  }, [formData.debugVariant, formData.submissionError, fire])
+
+  // Apply debug variant when it changes
+  useEffect(() => {
+    handleDebugVariant()
+  }, [handleDebugVariant])
+
   // Submit questionnaire data automatically on component mount
   useEffect(() => {
+    // Skip automatic submission if debug variant is active
+    if (process.env.NODE_ENV === 'development' && formData.debugVariant) {
+      console.log('[v0] Slide56: Skipping automatic submission due to debug variant:', formData.debugVariant)
+      return
+    }
+
     const submitQuestionnaireData = async () => {
       if (hasSubmittedData) return // Already submitted
       
@@ -148,7 +195,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     
     // Submit data immediately
     submitQuestionnaireData()
-  }, [submitForm, hasSubmittedData])
+  }, [submitForm, hasSubmittedData, formData.debugVariant])
 
   // Initialize component state after data submission
   useEffect(() => {

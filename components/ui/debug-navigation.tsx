@@ -3,15 +3,16 @@
 import React from 'react'
 import { useWizard } from '@/lib/form/wizard-context'
 import { getAllSteps, computeSequentialFlow } from '@/lib/form/steps'
-import { ChevronDown, ChevronUp, Bug, Database, CheckCircle, XCircle, Loader } from 'lucide-react'
+import { ChevronDown, ChevronUp, Bug, Database, CheckCircle, XCircle, Loader, Eye, EyeOff } from 'lucide-react'
 import { debugSubmitToDatabase, validateFormDataForSubmission } from '@/lib/debug/database-submission'
 
 // Only show debug navigation in development mode
 const isDev = process.env.NODE_ENV === 'development'
 
 export function DebugNavigation() {
-  const { currentStepId, debugGoToStep, visitedSteps, formData } = useWizard()
+  const { currentStepId, debugGoToStep, visitedSteps, formData, updateFormData } = useWizard()
   const [isExpanded, setIsExpanded] = React.useState(false)
+  const [showVariants, setShowVariants] = React.useState(false)
   const [submissionStatus, setSubmissionStatus] = React.useState<{
     status: 'idle' | 'submitting' | 'success' | 'error'
     message?: string
@@ -94,6 +95,78 @@ export function DebugNavigation() {
       setTimeout(() => setSubmissionStatus({ status: 'idle' }), 10000)
     }
   }, [formData])
+
+  // Page variants configuration for different slides
+  const getPageVariants = (stepId: string) => {
+    switch (stepId) {
+      case 'slide56':
+        return [
+          {
+            id: 'processing',
+            name: 'Processing State',
+            description: 'Shows loading while submitting data',
+            action: () => {
+              // Simulate processing state
+              updateFormData({ 
+                debugVariant: 'processing',
+                processCompleted: false 
+              })
+            }
+          },
+          {
+            id: 'success-new',
+            name: 'Success (New User)',
+            description: 'Account creation successful',
+            action: () => {
+              updateFormData({ 
+                debugVariant: 'success-new',
+                processCompleted: true,
+                isShopifyCustomer: false 
+              })
+            }
+          },
+          {
+            id: 'success-existing',
+            name: 'Success (Existing Customer)',
+            description: 'Welcome back for Shopify customers',
+            action: () => {
+              updateFormData({ 
+                debugVariant: 'success-existing',
+                processCompleted: true,
+                isShopifyCustomer: true 
+              })
+            }
+          },
+          {
+            id: 'error',
+            name: 'Error State',
+            description: 'Submission failed with error',
+            action: () => {
+              updateFormData({ 
+                debugVariant: 'error',
+                processCompleted: false,
+                submissionError: 'Network error occurred' 
+              })
+            }
+          },
+          {
+            id: 'reset',
+            name: 'Reset to Default',
+            description: 'Clear debug state',
+            action: () => {
+              updateFormData({ 
+                debugVariant: undefined,
+                submissionError: undefined 
+              })
+            }
+          }
+        ]
+      default:
+        return []
+    }
+  }
+
+  const currentVariants = getPageVariants(currentStepId)
   
   return (
     <div className="fixed top-0 left-0 right-0 z-[60] bg-red-50 border-b-2 border-red-300 shadow-sm">
@@ -183,6 +256,57 @@ export function DebugNavigation() {
             </div>
           </div>
           
+          {/* Page Variants Section */}
+          {currentVariants.length > 0 && (
+            <div className="mt-4 pt-3 border-t border-red-200">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-medium text-red-700">Page Variants</h3>
+                  <span className="text-xs text-red-500">Test different states of {currentStepId}</span>
+                </div>
+                
+                <button
+                  onClick={() => setShowVariants(!showVariants)}
+                  className="flex items-center gap-1 text-xs text-red-600 hover:text-red-800 transition-colors"
+                >
+                  {showVariants ? <EyeOff size={12} /> : <Eye size={12} />}
+                  <span>{showVariants ? 'Hide' : 'Show'} Variants</span>
+                </button>
+              </div>
+              
+              {showVariants && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {currentVariants.map((variant) => (
+                    <button
+                      key={variant.id}
+                      onClick={variant.action}
+                      className={`
+                        p-3 text-left text-xs rounded border transition-all hover:scale-[1.02] hover:shadow-sm
+                        ${
+                          formData.debugVariant === variant.id
+                            ? 'bg-blue-100 border-blue-300 text-blue-800'
+                            : 'bg-white border-red-200 text-red-700 hover:bg-red-50 hover:border-red-300'
+                        }
+                      `}
+                      title={`Switch to ${variant.name} variant`}
+                    >
+                      <div className="font-medium mb-1">{variant.name}</div>
+                      <div className="text-[10px] opacity-75 leading-relaxed">{variant.description}</div>
+                      {formData.debugVariant === variant.id && (
+                        <div className="text-[10px] font-bold mt-1 text-blue-600">● ACTIVE</div>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+              
+              {/* Current variant indicator */}
+              <div className="mt-2 text-xs text-red-600">
+                Current variant: {formData.debugVariant || 'default'}
+              </div>
+            </div>
+          )}
+
           {/* Debug Database Submission */}
           <div className="mt-4 pt-3 border-t border-red-200">
             <div className="flex items-center justify-between">

@@ -677,6 +677,8 @@ export const FormDataSchema = z.object({
   
   // Debug-only properties (development mode)
   __debugCurrentStep: z.string().optional(),
+  debugVariant: z.string().optional(),
+  submissionError: z.string().optional(),
 })
 
 // ===== Type Exports =====
