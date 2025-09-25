@@ -30,6 +30,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
+import { DebugNavigation } from "@/components/ui/debug-navigation"
 
 interface ClientData {
   id: string
@@ -64,6 +65,10 @@ export default function ClientDashboard() {
   const [orderStatus, setOrderStatus] = useState<OrderStatus | null>(null)
   const [loading, setLoading] = useState(true)
   const [checkingOrder, setCheckingOrder] = useState(false)
+  const [showDebug, setShowDebug] = useState(false)
+
+  // Development mode detection
+  const isDev = process.env.NODE_ENV === 'development'
 
   // Fetch client data
   useEffect(() => {
@@ -146,6 +151,140 @@ export default function ClientDashboard() {
       window.location.href = "/"
     } catch (err) {
       console.error("Error starting new design:", err)
+    }
+  }
+
+  // Fill test data function for development
+  const fillTestData = async () => {
+    if (!clientData) return
+    
+    const testData = {
+      // Basic questionnaire data
+      Template: "elegant-2",
+      style: "elegant",
+      styleVariant: "elegant-2",
+      elegantStyle: "elegant-2",
+      'Kleur/Zwart/Wit': 'kleur',
+      color_mode: 'kleur',
+      text_color: 'black',
+      'Icoon ja/nee': 'ja',
+      icoonJaNee: 'ja',
+      Icoon: 'Hartje',
+      iconChoice: 'Hartje',
+      'Met/zonder claim': 'met',
+      metZonderClaim: 'met',
+      color_palette: '#8B5CF6',
+      
+      // Business information
+      merknaam: 'Salon Beauty Pro',
+      logoOfMerknaam: 'merknaam',
+      verkoopland: 'NL',
+      qrCode: 'ja',
+      quote: 'Jouw schoonheid, onze passie',
+      
+      // Complete product names
+      'Naam No Yellow Shampoo': 'Golden Glow Shampoo',
+      'Naam No Yellow Conditioner': 'Golden Silk Conditioner',
+      'Naam Repair Shampoo': 'Restore & Repair Shampoo',
+      'Naam Repair Conditioner': 'Deep Repair Conditioner',
+      'Naam Repair Mask': 'Intensive Repair Mask',
+      'Naam Color Shampoo': 'Color Guard Shampoo',
+      'Naam Color Conditioner': 'Color Lock Conditioner',
+      'Naam Color Mask': 'Color Boost Mask',
+      'Naam Curly Girl Shampoo': 'Curl Definition Shampoo',
+      'Naam Curly Girl Conditioner': 'Curl Enhancing Conditioner',
+      'Naam Curly Girl Mask': 'Curl Therapy Mask',
+      'Naam Haarlak': 'Professional Hair Spray',
+      'Naam Mousse': 'Volume Boost Mousse',
+      'Naam Droogshampoo': 'Fresh Clean Dry Shampoo',
+      'Naam Gel': 'Strong Hold Gel',
+      'Naam Clay Paste': 'Matte Clay Paste',
+      'Naam Fiber Paste': 'Texture Fiber Paste',
+      'Naam Cream Paste': 'Smooth Cream Paste',
+      'Naam Mannen Shampoo': 'Men\'s Power Shampoo',
+      'Naam Haarserum': 'Shine & Protect Serum',
+
+      // Ingredients
+      ingredients: ['Arganolie', 'Keratine', 'Hyaluronzuur', 'Vitamine E', 'Panthenol'],
+      
+      // Marketing ingredients for each product
+      marketingIngredientenNoYellowShampoo: 'Violet Pigments & Arganolie',
+      marketingIngredientenNoYellowConditioner: 'Keratine & Vitamine E',
+      marketingIngredientenRepairShampoo: 'Gehydrolyseerde Proteïnen',
+      marketingIngredientenRepairConditioner: 'Ceramiden & Aminozuren',
+      marketingIngredientenRepairMask: 'Intensieve Keratine Complex',
+      marketingIngredientenColorShampoo: 'UV Filter & Antioxidanten',
+      marketingIngredientenColorConditioner: 'Color Lock Technology',
+      marketingIngredientenColorMask: 'Pigment Enhancing Formula',
+      marketingIngredientenCurlyGirlShampoo: 'Hyaluronzuur & Aloë Vera',
+      marketingIngredientenCurlyGirlConditioner: 'Vitamine E & Shea Butter',
+      marketingIngredientenCurlyGirlMask: 'Curl Defining Complex',
+      marketingIngredientenHaarlak: 'UV Filter & Flexibele Polymeren',
+      marketingIngredientenMousse: 'Vitamine B5 & Volume Boost',
+      marketingIngredientenDroogshampoo: 'Arganolie & Fresh Fragrance',
+      marketingIngredientenGel: 'Strong Hold Polymers',
+      marketingIngredientenClayPaste: 'Bentoniet Klei & Matte Finish',
+      marketingIngredientenFiberPaste: 'Texturizing Fibers',
+      marketingIngredientenMannenShampoo: 'Koffeine & Menthol',
+      marketingIngredientenHaarserum: 'Arganolie & Vitamine Complex',
+
+      // Claims for products
+      standaardClaimNoYellowShampoo: 'Neutraliseert gele tinten effectief',
+      standaardClaimNoYellowConditioner: 'Hydrateert en verzorgt geblondeerd haar',
+      standaardClaimRepairShampoo: 'Herstelt beschadigd haar intensief',
+      standaardClaimRepairConditioner: 'Versterkt en beschermt kwetsbaar haar',
+      standaardClaimRepairMask: 'Regenereert ernstig beschadigd haar',
+      standaardClaimColorShampoo: 'Beschermt en versterkt gekleurd haar',
+      standaardClaimColorConditioner: 'Behoudt kleurintensiteit langer',
+      standaardClaimColorMask: 'Vernieuwt en intensiveert kleur',
+      standaardClaimCurlyGirlShampoo: 'Definieert krullen zonder uitdroging',
+      standaardClaimCurlyGirlConditioner: 'Voegt elasticiteit en glans toe',
+      standaardClaimCurlyGirlMask: 'Herstelt krulpatroon en vitaliteit',
+      standaardClaimHaarlak: 'Langdurige fixatie met flexibiliteit',
+      standaardClaimMousse: 'Volume zonder verzwaring',
+      standaardClaimDroogShampoo: 'Verfrist en absorbeert overtollig vet',
+      standaardClaimMannenShampoo: 'Stimuleert hoofdhuid en versterkt haar',
+      standaardClaimHaarserum: 'Geeft glans en beschermt tegen hitte',
+
+      // Process completion
+      processCompleted: true,
+      processCompletedAt: new Date().toISOString(),
+      
+      // Registration data
+      firstName: 'Nino',
+      lastName: 'Peters',
+      email: clientData.email,
+      phone: '+31612345678',
+      
+      // Company info
+      company: 'Salon Beauty Pro BV',
+      address1: 'Hoofdstraat 123',
+      zip: '1234AB',
+      city: 'Amsterdam',
+      country: 'NL',
+      kvknummertekst: '12345678',
+      acceptsMarketing: true,
+    }
+
+    try {
+      // Update design_responses via API
+      const response = await fetch(`/api/design-response?clientId=${clientData.id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: testData })
+      })
+
+      if (response.ok) {
+        // Refresh the design response
+        await fetchDesignResponse(clientData.id)
+        // Also refresh order status
+        checkOrderStatus()
+        console.log('✅ Test data filled successfully!')
+      } else {
+        console.error('❌ Failed to fill test data')
+      }
+    } catch (error) {
+      console.error('❌ Error filling test data:', error)
     }
   }
 
@@ -647,6 +786,77 @@ export default function ClientDashboard() {
         {designResponse && (
           <div className="mt-8 text-center text-sm text-gray-500">
             Laatst bijgewerkt: {formatDate(designResponse.updated_at)}
+          </div>
+        )}
+
+        {/* Debug Panel for Development */}
+        {isDev && (
+          <div className="mt-8 border border-gray-300 rounded-lg bg-gray-50">
+            <button
+              onClick={() => setShowDebug(!showDebug)}
+              className="w-full p-4 text-left font-medium text-gray-700 hover:bg-gray-100 transition-colors rounded-lg"
+            >
+              🐛 Debug Panel {showDebug ? '(Open)' : '(Gesloten)'}
+            </button>
+            
+            {showDebug && (
+              <div className="p-4 border-t border-gray-300 space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <h4 className="font-medium text-gray-900 mb-2">Dashboard Status</h4>
+                    <div className="text-sm space-y-1">
+                      <p>Client ID: {clientData?.id}</p>
+                      <p>Email: {clientData?.email}</p>
+                      <p>Shopify Customer ID: {clientData?.shopify_customer_id || 'None'}</p>
+                      <p>Design Response ID: {designResponse?.id || 'None'}</p>
+                      <p>Order Status: {orderStatus?.hasValidOrder ? 'Valid Order' : 'No Order'}</p>
+                      <p>Data Fields: {designData ? Object.keys(designData).length : 0}</p>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <h4 className="font-medium text-gray-900 mb-2">Test Data Actions</h4>
+                    <div className="space-y-2">
+                      <Button
+                        onClick={fillTestData}
+                        className="w-full bg-blue-600 text-white hover:bg-blue-700 text-sm"
+                        disabled={!clientData}
+                      >
+                        🔄 Vul Test Data
+                      </Button>
+                      
+                      <Button
+                        onClick={() => {
+                          window.location.href = window.location.href
+                        }}
+                        variant="outline"
+                        className="w-full text-sm"
+                      >
+                        🔄 Herlaad Dashboard
+                      </Button>
+                      
+                      <Button
+                        onClick={() => {
+                          console.log('Design Response Data:', designResponse?.data)
+                        }}
+                        variant="outline"
+                        className="w-full text-sm"
+                      >
+                        📋 Log Data naar Console
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Raw Data Display */}
+                <div>
+                  <h4 className="font-medium text-gray-900 mb-2">Raw Design Response Data</h4>
+                  <div className="bg-gray-100 p-3 rounded text-xs overflow-auto max-h-60 border">
+                    <pre>{JSON.stringify(designData, null, 2)}</pre>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </main>
