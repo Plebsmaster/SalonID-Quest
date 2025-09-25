@@ -108,7 +108,7 @@ export async function POST(request: NextRequest) {
         cookieDomain = host
       }
 
-      console.log(`[v0] Setting session cookie for client: ${transactionResult.client_id}`)
+      console.log(`[v0] Setting session cookies for client: ${transactionResult.client_id}`)
       response.cookies.set({
         name: "sid_client",
         value: transactionResult.client_id,
@@ -119,7 +119,20 @@ export async function POST(request: NextRequest) {
         maxAge: 7 * 24 * 60 * 60, // 7 days
         domain: cookieDomain,
       })
-      console.log("[v0] Session cookie set successfully")
+      
+      // Set verification flag for first-time questionnaire completion
+      // This allows direct dashboard access after slide 56
+      response.cookies.set({
+        name: "sid_verified",
+        value: "true",
+        path: "/",
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 7 * 24 * 60 * 60, // 7 days
+        domain: cookieDomain,
+      })
+      console.log("[v0] Session cookies set successfully")
     } else {
       console.log("[v0] No client_id in transaction result, skipping cookie")
     }

@@ -21,11 +21,25 @@ export async function middleware(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith("/dashboard")) {
     console.log("[v0] Middleware: Dashboard route detected, checking authentication")
     const clientId = request.cookies.get("sid_client")?.value
+    const sessionVerified = request.cookies.get("sid_verified")?.value
     console.log("[v0] Middleware: Client ID from cookie:", clientId ? `present (${clientId})` : "missing")
+    console.log("[v0] Middleware: Session verified:", sessionVerified ? "yes" : "no")
 
     if (!clientId) {
-      console.log("[v0] Middleware: No session cookie, redirecting to home")
-      // No session cookie, redirect to home
+      console.log("[v0] Middleware: No session cookie, checking for email with design_responses...")
+      
+      // Check if this is a returning user who needs OTP
+      const referer = request.headers.get("referer")
+      const fromLogout = referer?.includes("dashboard") || false
+      
+      if (fromLogout) {
+        // User was on dashboard and is trying to return - needs OTP
+        console.log("[v0] Middleware: User trying to return to dashboard, needs OTP")
+        const response = NextResponse.redirect(new URL("/?needsOtp=true", request.url))
+        return response
+      }
+      
+      console.log("[v0] Middleware: Redirecting to home")
       return NextResponse.redirect(new URL("/", request.url))
     }
 
@@ -41,6 +55,24 @@ export async function middleware(request: NextRequest) {
       }
 
       console.log("[v0] Middleware: Client found:", client.email)
+      
+      // Check if user has a design_responses entry but no session verification
+      // This indicates they logged out and are trying to return
+      const { data: designResponse } = await supabase
+        .from("design_responses")
+        .select("id")
+        .eq("client_id", clientId)
+        .single()
+      
+      if (designResponse && !sessionVerified) {
+        console.log("[v0] Middleware: Client has design but no session verification, needs OTP")
+        // Clear the cookie and redirect to home with OTP flag
+        const response = NextResponse.redirect(new URL(`/?email=${encodeURIComponent(client.email)}&needsOtp=true`, request.url))
+        response.cookies.delete("sid_client")
+        response.cookies.delete("sid_verified")
+        return response
+      }
+      
       // Add client info to headers for the dashboard to use
       const response = NextResponse.next()
       response.headers.set("x-client-id", client.id)
@@ -50,9 +82,10 @@ export async function middleware(request: NextRequest) {
       return response
     } catch (error) {
       console.error("[v0] Middleware: Session verification failed:", error)
-      // Invalid session, clear cookie and redirect
+      // Invalid session, clear cookies and redirect
       const response = NextResponse.redirect(new URL("/", request.url))
       response.cookies.delete("sid_client")
+      response.cookies.delete("sid_verified")
       console.log("[v0] Middleware: Cleared invalid session, redirecting to home")
       return response
     }

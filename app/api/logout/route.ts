@@ -34,8 +34,20 @@ export async function POST(request: NextRequest) {
       domain: cookieDomain,
     }
 
-    console.log("[v0] Logout API: Clearing cookie with options:", cookieOptions)
+    console.log("[v0] Logout API: Clearing cookies with options:", cookieOptions)
     response.cookies.set(cookieOptions)
+    
+    // Also clear the verification flag
+    response.cookies.set({
+      name: "sid_verified",
+      value: "",
+      path: "/",
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax" as const,
+      maxAge: 0,
+      domain: cookieDomain,
+    })
     
     console.log("[v0] Logout API: Cookie cleared, logout successful")
     return response
@@ -61,6 +73,18 @@ export async function POST(request: NextRequest) {
 
     response.cookies.set({
       name: "sid_client",
+      value: "",
+      path: "/",
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax" as const,
+      maxAge: 0,
+      domain: cookieDomain,
+    })
+    
+    // Also clear the verification flag
+    response.cookies.set({
+      name: "sid_verified",
       value: "",
       path: "/",
       httpOnly: true,

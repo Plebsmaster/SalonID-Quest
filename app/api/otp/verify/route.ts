@@ -112,6 +112,18 @@ export async function POST(request: NextRequest) {
 
       console.log("[v0] Cookie options:", cookieOptions)
       response.cookies.set(cookieOptions)
+      
+      // Set verification flag to indicate OTP was completed
+      response.cookies.set({
+        name: "sid_verified",
+        value: "true",
+        path: "/",
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax" as const,
+        maxAge: 7 * 24 * 60 * 60, // 7 days
+        domain: cookieDomain,
+      })
 
       console.log("[v0] Session cookie set successfully")
       console.log("[v0] OTP verified, redirecting to dashboard")
