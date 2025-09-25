@@ -11,8 +11,31 @@ export async function POST(request: NextRequest) {
       message: "Logged out successfully" 
     })
     
-    // Clear the session cookie server-side
-    response.cookies.delete("sid_client")
+    // Clear the session cookie server-side using the same parameters as when it was set
+    const host = request.headers.get("host") || "localhost"
+    const isProduction = process.env.NODE_ENV === "production"
+
+    // Logic to determine the correct cookie domain (same as when setting)
+    let cookieDomain: string | undefined
+    if (isProduction) {
+      cookieDomain = host.replace(/^www\./, "")
+    } else if (host !== "localhost") {
+      cookieDomain = host
+    }
+
+    const cookieOptions = {
+      name: "sid_client",
+      value: "", // Empty value to clear
+      path: "/",
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax" as const,
+      maxAge: 0, // Expire immediately
+      domain: cookieDomain,
+    }
+
+    console.log("[v0] Logout API: Clearing cookie with options:", cookieOptions)
+    response.cookies.set(cookieOptions)
     
     console.log("[v0] Logout API: Cookie cleared, logout successful")
     return response
@@ -25,7 +48,28 @@ export async function POST(request: NextRequest) {
       message: "Logout error occurred" 
     }, { status: 500 })
     
-    response.cookies.delete("sid_client")
+    // Still try to clear cookie on error
+    const host = request.headers.get("host") || "localhost"
+    const isProduction = process.env.NODE_ENV === "production"
+
+    let cookieDomain: string | undefined
+    if (isProduction) {
+      cookieDomain = host.replace(/^www\./, "")
+    } else if (host !== "localhost") {
+      cookieDomain = host
+    }
+
+    response.cookies.set({
+      name: "sid_client",
+      value: "",
+      path: "/",
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax" as const,
+      maxAge: 0,
+      domain: cookieDomain,
+    })
+    
     return response
   }
 }
