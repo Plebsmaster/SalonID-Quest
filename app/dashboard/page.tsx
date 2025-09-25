@@ -1,47 +1,43 @@
 "use client"
 import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import {
   Palette,
-  Leaf,
-  Lock,
-  CheckCircle,
-  Eye,
+  ShoppingBag,
+  CheckCircle2,
+  Clock,
+  Package,
+  AlertCircle,
+  FileText,
+  ArrowRight,
   LogOut,
-  Plus,
-  Settings,
-  User,
-  BarChart3,
   RefreshCw,
-  AlertTriangle,
+  Sparkles,
+  Mail,
+  Phone,
+  Building,
+  MapPin,
+  CreditCard,
+  User,
+  Layers,
+  Droplets,
+  Type,
+  Image as ImageIcon,
+  Tag,
+  Star,
 } from "lucide-react"
 import Link from "next/link"
-
-interface Submission {
-  id: string
-  first_name: string
-  last_name: string
-  email: string
-  phone: string | null
-  style: string | null
-  text_color: string | null
-  color_palette: string | null
-  color_mode: string | null
-  ingredients: string[]
-  product_colors: Record<string, string>
-  is_active: boolean
-  is_locked: boolean
-  created_at: string
-  updated_at: string
-}
+import { cn } from "@/lib/utils"
 
 interface ClientData {
   id: string
   email: string
   firstName: string
   lastName: string
+  phone?: string
+  shopify_customer_id?: string
 }
 
 interface DesignResponse {
@@ -52,35 +48,38 @@ interface DesignResponse {
   data: any
 }
 
+interface OrderStatus {
+  hasValidOrder: boolean
+  orderDetails?: {
+    order_number: string
+    created_at: string
+    total_price: number
+    line_items?: any[]
+  }
+}
+
 export default function ClientDashboard() {
   const [clientData, setClientData] = useState<ClientData | null>(null)
-  const [submissions, setSubmissions] = useState<Submission[]>([])
   const [designResponse, setDesignResponse] = useState<DesignResponse | null>(null)
+  const [orderStatus, setOrderStatus] = useState<OrderStatus | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState("")
+  const [checkingOrder, setCheckingOrder] = useState(false)
 
+  // Fetch client data
   useEffect(() => {
     const fetchClientData = async () => {
       try {
-        console.log("[v0] Dashboard: Fetching client data...")
         const response = await fetch("/api/client/me")
-        console.log("[v0] Dashboard: /api/client/me response status:", response.status)
-
         if (response.ok) {
           const data = await response.json()
-          console.log("[v0] Dashboard: Client data received:", data)
           setClientData(data.client)
-          await fetchSubmissions(data.client.email)
           await fetchDesignResponse(data.client.id)
+          checkOrderStatus()
         } else {
-          const errorText = await response.text()
-          console.log("[v0] Dashboard: /api/client/me failed with:", errorText)
-          console.log("[v0] Dashboard: Redirecting to home due to failed client fetch")
           window.location.href = "/"
         }
       } catch (error) {
-        console.error("[v0] Dashboard: Failed to fetch client data:", error)
-        console.log("[v0] Dashboard: Redirecting to home due to fetch error")
+        console.error("Failed to fetch client data:", error)
         window.location.href = "/"
       } finally {
         setLoading(false)
@@ -90,59 +89,11 @@ export default function ClientDashboard() {
     fetchClientData()
   }, [])
 
-  const fetchSubmissions = async (email: string) => {
-    try {
-      console.log("[v0] Dashboard: Fetching submissions for:", email)
-      const response = await fetch(`/api/submit-form?email=${encodeURIComponent(email)}`)
-      const result = await response.json()
-      console.log("[v0] Dashboard: API response:", result)
-
-      if (result.success && result.data) {
-        const { client, currentDesign, isLocked, hasFormSubmission, hasDesignResponse } = result.data
-
-        if (currentDesign) {
-          const submissionData = {
-            id: client.id,
-            first_name: client.first_name,
-            last_name: client.last_name,
-            email: client.email,
-            phone: client.phone,
-            style: currentDesign.styleVariant,
-            text_color: currentDesign.text_color,
-            color_palette: currentDesign.color_palette,
-            color_mode: currentDesign.color_mode,
-            ingredients: Array.isArray(currentDesign.ingredients) ? currentDesign.ingredients : [],
-            product_colors: currentDesign.product_colors || {},
-            is_active: true,
-            is_locked: isLocked,
-            created_at: client.created_at,
-            updated_at: result.data.lastUpdated || client.created_at,
-          }
-          setSubmissions([submissionData])
-          console.log("[v0] Dashboard: Set submission data:", submissionData)
-        } else {
-          setSubmissions([])
-          if (hasFormSubmission) {
-            setError("Je ontwerp wordt verwerkt...")
-          } else {
-            setError("Nog geen ontwerpen gevonden")
-          }
-        }
-      } else {
-        console.log("[v0] Dashboard: API call failed:", result.message)
-        setError(result.message || "Er is een fout opgetreden")
-      }
-    } catch (err) {
-      console.error("[v0] Error fetching submissions:", err)
-      setError("Kan geen verbinding maken met de server")
-    }
-  }
-
+  // Fetch design response
   const fetchDesignResponse = async (clientId: string) => {
     try {
       const response = await fetch(`/api/design-response?clientId=${encodeURIComponent(clientId)}`)
       const result = await response.json()
-
       if (result.success && result.data) {
         setDesignResponse(result.data)
       }
@@ -151,131 +102,164 @@ export default function ClientDashboard() {
     }
   }
 
-  const handleStartOver = async () => {
-    if (!clientData) return
-
-    if (!confirm("Weet je zeker dat je opnieuw wilt beginnen? Dit zal je huidige ontwerp overschrijven.")) {
-      return
-    }
-
+  // Check order status (like Slide 56)
+  const checkOrderStatus = async () => {
+    setCheckingOrder(true)
     try {
-      document.cookie = "sid_client=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"
-
-      const response = await fetch("/api/clear-submissions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email: clientData.email }),
-      })
-
-      const result = await response.json()
-
-      if (result.success) {
-        window.location.href = "/"
-      } else {
-        setError(result.message || "Kon niet opnieuw beginnen")
-      }
-    } catch (err) {
-      setError("Er is een fout opgetreden")
+      const response = await fetch('/api/check-order-status')
+      const data = await response.json()
+      setOrderStatus(data)
+    } catch (error) {
+      console.error('Error checking order status:', error)
+      setOrderStatus({ hasValidOrder: false })
+    } finally {
+      setCheckingOrder(false)
     }
-  }
-
-  const handleReviewDesign = () => {
-    if (!currentSubmission) return
-
-    // For now, show a modal or alert with design details
-    // In the future, this could open a detailed design preview
-    alert(
-      `Design Details:\n\nStyle: ${getStyleLabel(currentSubmission.style)}\nText Color: ${getTextColorLabel(currentSubmission.text_color)}\nIngredients: ${currentSubmission.ingredients.length} selected\nColor Palette: ${currentSubmission.color_palette || "Not selected"}\n\nThis feature will be enhanced to show a detailed design preview.`,
-    )
   }
 
   const handleLogout = async () => {
     try {
-      console.log("[v0] Dashboard: Starting logout process...")
-      
-      // Call the server-side logout endpoint to properly clear cookies
-      const response = await fetch("/api/logout", {
+      await fetch("/api/logout", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
       })
-
-      const result = await response.json()
-      console.log("[v0] Dashboard: Logout API response:", result)
-
-      // Redirect to home regardless of API response to ensure user is logged out
       window.location.href = "/"
     } catch (error) {
-      console.error("[v0] Dashboard: Logout error:", error)
-      // Even if API fails, redirect to home to ensure user appears logged out
       window.location.href = "/"
+    }
+  }
+
+  const handleStartNewDesign = async () => {
+    if (!confirm("Weet je zeker dat je een nieuw ontwerp wilt starten? Dit overschrijft je huidige ontwerp.")) {
+      return
+    }
+    
+    try {
+      document.cookie = "sid_client=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"
+      if (clientData) {
+        await fetch("/api/clear-submissions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: clientData.email }),
+        })
+      }
+      window.location.href = "/"
+    } catch (err) {
+      console.error("Error starting new design:", err)
     }
   }
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("nl-NL", {
       year: "numeric",
-      month: "long",
+      month: "long", 
       day: "numeric",
       hour: "2-digit",
       minute: "2-digit",
     })
   }
 
-  const getStyleLabel = (style: string | null) => {
-    switch (style) {
-      case "elegant":
-        return "Elegant"
-      case "modern":
-        return "Modern"
-      default:
-        return "Niet geselecteerd"
+  // Get design data with safe access
+  const designData = designResponse?.data || {}
+  
+  // Extract all questionnaire choices
+  const getStyleLabel = () => {
+    const style = designData.Template || designData.style || designData.styleVariant
+    if (!style) return "Niet geselecteerd"
+    
+    const styleMap: { [key: string]: string } = {
+      "elegant": "Elegant",
+      "modern": "Modern",
+      "elegant-1": "Elegant - Variant 1",
+      "elegant-2": "Elegant - Variant 2", 
+      "elegant-3": "Elegant - Variant 3",
+      "modern-1": "Modern - Variant 1",
+      "modern-2": "Modern - Variant 2",
+      "modern-3": "Modern - Variant 3",
     }
+    return styleMap[style] || style
   }
 
-  const getTextColorLabel = (textColor: string | null) => {
-    switch (textColor) {
-      case "white":
-        return "Witte tekst"
-      case "black":
-        return "Zwarte tekst"
-      default:
-        return "Niet geselecteerd"
+  const getColorMode = () => {
+    const mode = designData['Kleur/Zwart/Wit'] || designData.color_mode || designData.kleurZwartWit
+    const modeMap: { [key: string]: string } = {
+      "kleur": "Kleur",
+      "zwart-wit": "Zwart-wit",
+      "color": "Kleur",
+      "black-white": "Zwart-wit",
     }
+    return modeMap[mode] || mode || "Niet geselecteerd"
   }
 
-  const getDesignStatus = () => {
-    if (currentSubmission?.is_locked) {
-      return "locked"
-    }
-
-    const hasSubmissions = Array.isArray(submissions) && submissions.length > 0
-    const hasActiveSubmission = Array.isArray(submissions) && submissions.some((s) => s.is_active)
-
-    if (hasSubmissions && hasActiveSubmission) {
-      return "completed"
-    }
-
-    // Check if there's form submission data but no processed design yet
-    if (error === "Je ontwerp wordt verwerkt...") {
-      return "processing"
-    }
-
-    return "in_progress"
+  const hasIcon = () => {
+    const iconChoice = designData['Icoon ja/nee'] || designData.icoonJaNee
+    return iconChoice === "ja" || iconChoice === "yes"
   }
 
-  const currentSubmission =
-    Array.isArray(submissions) && submissions.length > 0 ? submissions.find((s) => s.is_active) || submissions[0] : null
+  const getIconName = () => {
+    if (!hasIcon()) return null
+    return designData.Icoon || designData.iconChoice || "Geen icoon geselecteerd"
+  }
+
+  const hasClaim = () => {
+    const claimChoice = designData['Met/zonder claim'] || designData.metZonderClaim
+    return claimChoice === "met" || claimChoice === "with"
+  }
+
+  const getProductNames = () => {
+    const products = []
+    
+    // Check for product names in various formats
+    const productFields = [
+      { key: 'Naam No Yellow Shampoo', label: 'No Yellow Shampoo' },
+      { key: 'Naam No Yellow Conditioner', label: 'No Yellow Conditioner' },
+      { key: 'Naam Repair Shampoo', label: 'Repair Shampoo' },
+      { key: 'Naam Repair Conditioner', label: 'Repair Conditioner' },
+      { key: 'Naam Repair Mask', label: 'Repair Mask' },
+      { key: 'Naam Color Shampoo', label: 'Color Shampoo' },
+      { key: 'Naam Color Conditioner', label: 'Color Conditioner' },
+      { key: 'Naam Color Mask', label: 'Color Mask' },
+      { key: 'Naam Curly Girl Shampoo', label: 'Curly Girl Shampoo' },
+      { key: 'Naam Curly Girl Conditioner', label: 'Curly Girl Conditioner' },
+      { key: 'Naam Curly Girl Mask', label: 'Curly Girl Mask' },
+      { key: 'Naam Haarlak', label: 'Haarlak' },
+      { key: 'Naam Mousse', label: 'Mousse' },
+      { key: 'Naam Droogshampoo', label: 'Droogshampoo' },
+      { key: 'Naam Gel', label: 'Gel' },
+      { key: 'Naam Clay Paste', label: 'Clay Paste' },
+      { key: 'Naam Fiber Paste', label: 'Fiber Paste' },
+      { key: 'Naam Cream Paste', label: 'Cream Paste' },
+      { key: 'Naam Mannen Shampoo', label: 'Mannen Shampoo' },
+      { key: 'Naam Haarserum', label: 'Haarserum' },
+    ]
+    
+    productFields.forEach(({ key, label }) => {
+      const value = designData[key]
+      if (value && value.trim()) {
+        products.push({ label, value })
+      }
+    })
+    
+    return products
+  }
+
+  const getSalesCountry = () => {
+    const country = designData.verkoopland
+    const countryMap: { [key: string]: string } = {
+      "NL": "Nederland",
+      "BE": "België", 
+      "DE": "Duitsland",
+      "FR": "Frankrijk",
+    }
+    return countryMap[country] || country || "Nederland"
+  }
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <RefreshCw className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
-          <p className="text-muted-foreground">Loading your dashboard...</p>
+          <RefreshCw className="h-12 w-12 animate-spin text-gray-900 mx-auto mb-4" />
+          <p className="text-gray-600">Je dashboard wordt geladen...</p>
         </div>
       </div>
     )
@@ -283,250 +267,389 @@ export default function ClientDashboard() {
 
   if (!clientData) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <p className="text-muted-foreground mb-4">Session expired</p>
+          <p className="text-gray-600 mb-4">Sessie verlopen</p>
           <Link href="/">
-            <Button className="bg-primary text-primary-foreground hover:bg-primary/90">Return to Home</Button>
+            <Button className="bg-gray-900 text-white hover:bg-gray-800">
+              Terug naar Home
+            </Button>
           </Link>
         </div>
       </div>
     )
   }
 
-  const designStatus = getDesignStatus()
+  const hasDesign = designResponse && designData && Object.keys(designData).length > 10
+  const productNames = getProductNames()
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="flex">
-        <aside className="w-64 bg-sidebar border-r border-sidebar-border min-h-screen">
-          <div className="p-6">
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                <Palette className="w-4 h-4 text-primary-foreground" />
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
+      {/* Header */}
+      <header className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-6">
+            <div className="flex items-center gap-4">
+              <div className="w-10 h-10 bg-gray-900 rounded-xl flex items-center justify-center">
+                <Palette className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h2 className="font-bold text-sidebar-foreground">SalonID</h2>
-                <p className="text-xs text-muted-foreground">Design Dashboard</p>
+                <h1 className="text-xl font-bold text-gray-900">SalonID Design</h1>
+                <p className="text-sm text-gray-500">Klanten Dashboard</p>
               </div>
             </div>
-
-            <nav className="space-y-2">
-              <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-sidebar-accent text-sidebar-accent-foreground">
-                <BarChart3 className="w-4 h-4" />
-                <span className="font-medium">Dashboard</span>
-              </div>
-              <div className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-muted text-sidebar-foreground transition-colors cursor-pointer">
-                <Settings className="w-4 h-4" />
-                <span>Settings</span>
-              </div>
-            </nav>
+            <Button
+              onClick={handleLogout}
+              variant="outline"
+              className="gap-2 border-gray-300 hover:bg-gray-50"
+            >
+              <LogOut className="w-4 h-4" />
+              Uitloggen
+            </Button>
           </div>
+        </div>
+      </header>
 
-          <div className="absolute bottom-6 left-6 right-6">
-            <div className="flex items-center gap-3 p-3 bg-card rounded-lg">
-              <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
-                <User className="w-4 h-4 text-primary" />
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Welcome Section */}
+        <div className="mb-8">
+          <h2 className="text-3xl font-bold text-gray-900 mb-2">
+            Welkom terug, {clientData.firstName}!
+          </h2>
+          <p className="text-gray-600">
+            Bekijk je ontwerp status en beheer je salon productlijn
+          </p>
+        </div>
+
+        {/* Order Status Card (Like Slide 56) */}
+        <Card className="mb-6 border-gray-200 shadow-sm">
+          <CardHeader className="bg-gradient-to-r from-gray-50 to-gray-100">
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-xl flex items-center gap-3">
+                  <ShoppingBag className="w-5 h-5" />
+                  Bestelstatus
+                </CardTitle>
+                <CardDescription className="mt-1">
+                  Status van je salon productlijn bestelling
+                </CardDescription>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm text-card-foreground truncate">{clientData.firstName}</p>
-                <p className="text-xs text-muted-foreground truncate">{clientData.email}</p>
-              </div>
-              <Button
-                onClick={handleLogout}
-                variant="ghost"
-                size="sm"
-                className="text-muted-foreground hover:text-destructive"
-              >
-                <LogOut className="w-4 h-4" />
-              </Button>
+              {checkingOrder && (
+                <RefreshCw className="w-5 h-5 animate-spin text-gray-500" />
+              )}
             </div>
-          </div>
-        </aside>
-
-        <main className="flex-1 p-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-foreground mb-2">Welcome back, {clientData.firstName}!</h1>
-            <p className="text-muted-foreground">Check your design status and manage your submission</p>
-          </div>
-
-          <Card className="bg-card border-border">
-            <CardHeader>
-              <CardTitle className="text-xl text-card-foreground">Your Current Design</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {currentSubmission ? (
-                <div className="space-y-6">
-                  <div>
-                    <h3 className="text-lg font-semibold text-card-foreground mb-4">Summary</h3>
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <div className="space-y-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 bg-muted rounded-lg flex items-center justify-center">
-                            <Palette className="w-4 h-4 text-muted-foreground" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium text-card-foreground">Style</p>
-                            <p className="text-sm text-muted-foreground">{getStyleLabel(currentSubmission.style)}</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 bg-muted rounded-lg flex items-center justify-center">
-                            <Eye className="w-4 h-4 text-muted-foreground" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium text-card-foreground">Text Color</p>
-                            <p className="text-sm text-muted-foreground">
-                              {getTextColorLabel(currentSubmission.text_color)}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="space-y-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 bg-muted rounded-lg flex items-center justify-center">
-                            <Leaf className="w-4 h-4 text-muted-foreground" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium text-card-foreground">Ingredients</p>
-                            <p className="text-sm text-muted-foreground">
-                              {currentSubmission.ingredients.length} selected
-                            </p>
-                          </div>
-                        </div>
-                        {currentSubmission.color_palette && (
-                          <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 bg-muted rounded-lg flex items-center justify-center">
-                              <div
-                                className="w-4 h-4 rounded-full border border-border"
-                                style={{ backgroundColor: currentSubmission.color_palette }}
-                              />
-                            </div>
-                            <div>
-                              <p className="text-sm font-medium text-card-foreground">Color Palette</p>
-                              <p className="text-sm text-muted-foreground">Custom selected</p>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
+          </CardHeader>
+          <CardContent className="pt-6">
+            {orderStatus?.hasValidOrder ? (
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                    <CheckCircle2 className="w-6 h-6 text-green-600" />
                   </div>
-
-                  <div>
-                    <h3 className="text-lg font-semibold text-card-foreground mb-4">Design Status</h3>
-                    <div className="flex items-center gap-3">
-                      {designStatus === "locked" && (
-                        <>
-                          <Lock className="w-5 h-5 text-destructive" />
-                          <Badge variant="destructive">Locked</Badge>
-                          <p className="text-muted-foreground">
-                            Your design has been locked by the admin. Contact support if you need to make changes.
-                          </p>
-                        </>
-                      )}
-                      {designStatus === "completed" && (
-                        <>
-                          <CheckCircle className="w-5 h-5 text-primary" />
-                          <Badge className="bg-primary/10 text-primary border-primary/20">Completed</Badge>
-                          <p className="text-muted-foreground">All questions are answered and ready for review.</p>
-                        </>
-                      )}
-                      {designStatus === "processing" && (
-                        <>
-                          <RefreshCw className="w-5 h-5 text-black animate-spin" />
-                          <Badge variant="secondary" className="bg-gray-50 text-black border-gray-300">
-                            Processing
-                          </Badge>
-                          <p className="text-muted-foreground">
-                            Your design has been submitted and is being processed.
-                          </p>
-                        </>
-                      )}
-                      {designStatus === "in_progress" && (
-                        <>
-                          <AlertTriangle className="w-5 h-5 text-orange-500" />
-                          <Badge variant="secondary">In Progress</Badge>
-                          <p className="text-muted-foreground">Your design questionnaire is not yet complete.</p>
-                        </>
-                      )}
-                    </div>
+                  <div className="flex-1">
+                    <p className="font-semibold text-gray-900">Bestelling Betaald</p>
+                    <p className="text-sm text-gray-600">
+                      Je hebt toegang tot alle features van je custom productlijn
+                    </p>
                   </div>
-
-                  <div className="flex gap-3 pt-4 border-t border-border">
-                    {designStatus === "locked" && (
-                      <div className="bg-muted px-4 py-2 rounded-lg">
-                        <p className="text-sm text-muted-foreground font-medium">Design is locked by admin</p>
-                      </div>
-                    )}
-
-                    {designStatus === "completed" && (
-                      <>
-                        <Button
-                          onClick={handleReviewDesign}
-                          className="bg-primary text-primary-foreground hover:bg-primary/90"
-                        >
-                          Review Design
-                        </Button>
-                        <Button onClick={handleStartOver} variant="outline">
-                          Start Over
-                        </Button>
-                      </>
-                    )}
-
-                    {designStatus === "processing" && (
-                      <div className="bg-gray-50 px-4 py-3 rounded-lg border border-gray-300">
-                        <p className="text-sm text-black font-medium">Your design is being processed</p>
-                        <p className="text-xs text-gray-700 mt-1">
-                          You'll be able to review it once processing is complete.
+                  <Badge className="bg-green-100 text-green-700 border-green-200">
+                    Actief
+                  </Badge>
+                </div>
+                
+                {orderStatus.orderDetails && (
+                  <div className="bg-gray-50 rounded-lg p-4 mt-4">
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <p className="text-gray-500">Bestelnummer</p>
+                        <p className="font-medium text-gray-900">
+                          #{orderStatus.orderDetails.order_number}
                         </p>
                       </div>
-                    )}
+                      <div>
+                        <p className="text-gray-500">Besteldatum</p>
+                        <p className="font-medium text-gray-900">
+                          {formatDate(orderStatus.orderDetails.created_at)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center">
+                    <Clock className="w-6 h-6 text-amber-600" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-semibold text-gray-900">Wachtend op Bestelling</p>
+                    <p className="text-sm text-gray-600">
+                      Plaats een bestelling om je custom productlijn te activeren
+                    </p>
+                  </div>
+                  <Badge className="bg-amber-100 text-amber-700 border-amber-200">
+                    In afwachting
+                  </Badge>
+                </div>
+                
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                  <div className="flex items-start gap-3">
+                    <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                    <p className="text-sm text-amber-800">
+                      Je ontwerp is compleet! Plaats een bestelling om je custom salon productlijn te ontvangen.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
-                    {designStatus === "in_progress" && (
-                      <>
-                        <Link href="/">
-                          <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
-                            <Plus className="w-4 h-4 mr-2" />
-                            Continue Questionnaire
-                          </Button>
-                        </Link>
-                        <Button onClick={handleReviewDesign} variant="outline">
-                          Review Design
-                        </Button>
-                        <Button onClick={handleStartOver} variant="outline">
-                          Start Over
-                        </Button>
-                      </>
-                    )}
+        {/* Design Details Card */}
+        {hasDesign ? (
+          <div className="grid gap-6 md:grid-cols-2">
+            {/* Left Column - Basic Info */}
+            <div className="space-y-6">
+              {/* Style & Visual Choices */}
+              <Card className="border-gray-200 shadow-sm">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <Layers className="w-5 h-5 text-gray-700" />
+                    Stijl & Visuele Keuzes
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between py-2 border-b border-gray-100">
+                    <span className="text-sm text-gray-600">Template Stijl</span>
+                    <span className="font-medium text-gray-900">{getStyleLabel()}</span>
                   </div>
-                </div>
-              ) : (
-                <div className="text-center py-12">
-                  <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Palette className="w-8 h-8 text-muted-foreground" />
+                  
+                  <div className="flex items-center justify-between py-2 border-b border-gray-100">
+                    <span className="text-sm text-gray-600">Kleurmodus</span>
+                    <span className="font-medium text-gray-900">{getColorMode()}</span>
                   </div>
-                  <h3 className="text-lg font-semibold text-card-foreground mb-2">No design yet</h3>
-                  <p className="text-muted-foreground mb-6">Create your first design to get started</p>
-                  <Link href="/">
-                    <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
-                      <Plus className="w-4 h-4 mr-2" />
-                      Create Your First Design
-                    </Button>
-                  </Link>
-                </div>
+                  
+                  {designData.text_color && (
+                    <div className="flex items-center justify-between py-2 border-b border-gray-100">
+                      <span className="text-sm text-gray-600">Tekstkleur</span>
+                      <span className="font-medium text-gray-900">
+                        {designData.text_color === 'white' ? 'Wit' : 'Zwart'}
+                      </span>
+                    </div>
+                  )}
+                  
+                  {designData.color_palette && (
+                    <div className="flex items-center justify-between py-2 border-b border-gray-100">
+                      <span className="text-sm text-gray-600">Kleurenpalet</span>
+                      <div className="flex items-center gap-2">
+                        <div 
+                          className="w-6 h-6 rounded border border-gray-300"
+                          style={{ backgroundColor: designData.color_palette }}
+                        />
+                        <span className="font-medium text-gray-900">Aangepast</span>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between py-2 border-b border-gray-100">
+                    <span className="text-sm text-gray-600">Icoon</span>
+                    <span className="font-medium text-gray-900">
+                      {hasIcon() ? getIconName() : 'Geen icoon'}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between py-2">
+                    <span className="text-sm text-gray-600">Claim/Slogan</span>
+                    <span className="font-medium text-gray-900">
+                      {hasClaim() ? 'Met claim' : 'Zonder claim'}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Business Information */}
+              <Card className="border-gray-200 shadow-sm">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <Building className="w-5 h-5 text-gray-700" />
+                    Bedrijfsgegevens
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {designData.merknaam && (
+                    <div className="flex items-center justify-between py-2 border-b border-gray-100">
+                      <span className="text-sm text-gray-600">Merknaam</span>
+                      <span className="font-medium text-gray-900">{designData.merknaam}</span>
+                    </div>
+                  )}
+                  
+                  <div className="flex items-center justify-between py-2 border-b border-gray-100">
+                    <span className="text-sm text-gray-600">Logo/Merknaam</span>
+                    <span className="font-medium text-gray-900">
+                      {designData.logoOfMerknaam === 'logo' ? 'Logo' : 
+                       designData.logoOfMerknaam === 'merknaam' ? 'Merknaam' : 
+                       'Niet geselecteerd'}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between py-2 border-b border-gray-100">
+                    <span className="text-sm text-gray-600">Verkoopland</span>
+                    <span className="font-medium text-gray-900">{getSalesCountry()}</span>
+                  </div>
+
+                  {designData.qrCode && (
+                    <div className="flex items-center justify-between py-2 border-b border-gray-100">
+                      <span className="text-sm text-gray-600">QR Code</span>
+                      <span className="font-medium text-gray-900">
+                        {designData.qrCode === 'ja' ? 'Toegevoegd' : 'Niet toegevoegd'}
+                      </span>
+                    </div>
+                  )}
+
+                  {designData.quote && (
+                    <div className="py-2">
+                      <p className="text-sm text-gray-600 mb-1">Quote/Tekst</p>
+                      <p className="font-medium text-gray-900 text-sm italic">"{designData.quote}"</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Right Column - Products */}
+            <div className="space-y-6">
+              {/* Product Names */}
+              {productNames.length > 0 && (
+                <Card className="border-gray-200 shadow-sm">
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <Tag className="w-5 h-5 text-gray-700" />
+                      Productnamen
+                    </CardTitle>
+                    <CardDescription>
+                      Je aangepaste productnamen voor de salon lijn
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2 max-h-96 overflow-y-auto">
+                      {productNames.map((product, index) => (
+                        <div key={index} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
+                          <span className="text-sm text-gray-600">{product.label}</span>
+                          <span className="font-medium text-gray-900 text-sm">{product.value}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
               )}
+
+              {/* Ingredients */}
+              {designData.ingredients && designData.ingredients.length > 0 && (
+                <Card className="border-gray-200 shadow-sm">
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <Droplets className="w-5 h-5 text-gray-700" />
+                      Geselecteerde Ingrediënten
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex flex-wrap gap-2">
+                      {designData.ingredients.map((ingredient: string, index: number) => (
+                        <Badge key={index} variant="secondary" className="bg-gray-100 text-gray-700">
+                          {ingredient}
+                        </Badge>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Contact Info */}
+              <Card className="border-gray-200 shadow-sm">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <User className="w-5 h-5 text-gray-700" />
+                    Contactgegevens
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <Mail className="w-4 h-4 text-gray-500" />
+                    <span className="text-sm text-gray-900">{clientData.email}</span>
+                  </div>
+                  {clientData.phone && (
+                    <div className="flex items-center gap-3">
+                      <Phone className="w-4 h-4 text-gray-500" />
+                      <span className="text-sm text-gray-900">{clientData.phone}</span>
+                    </div>
+                  )}
+                  {clientData.shopify_customer_id && (
+                    <div className="flex items-center gap-3">
+                      <CreditCard className="w-4 h-4 text-gray-500" />
+                      <span className="text-sm text-gray-600">Shopify Klant ID: {clientData.shopify_customer_id}</span>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        ) : (
+          /* No Design Yet */
+          <Card className="border-gray-200 shadow-sm">
+            <CardContent className="py-12 text-center">
+              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <FileText className="w-8 h-8 text-gray-400" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Nog geen ontwerp</h3>
+              <p className="text-gray-600 mb-6">Start met het maken van je custom salon productlijn</p>
+              <Link href="/">
+                <Button className="bg-gray-900 text-white hover:bg-gray-800">
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  Start Nieuw Ontwerp
+                </Button>
+              </Link>
             </CardContent>
           </Card>
+        )}
 
-          {error && (
-            <Card className="border-destructive/20 bg-destructive/5 mt-6">
-              <CardContent className="p-4">
-                <p className="text-destructive">{error}</p>
-              </CardContent>
-            </Card>
-          )}
-        </main>
-      </div>
+        {/* Actions */}
+        {hasDesign && (
+          <div className="mt-8 flex flex-wrap gap-4">
+            <Link href="/">
+              <Button className="bg-gray-900 text-white hover:bg-gray-800">
+                <ArrowRight className="w-4 h-4 mr-2" />
+                Vragenlijst Voortzetten
+              </Button>
+            </Link>
+            <Button 
+              onClick={handleStartNewDesign}
+              variant="outline"
+              className="border-gray-300 hover:bg-gray-50"
+            >
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Opnieuw Beginnen
+            </Button>
+            {orderStatus?.hasValidOrder && (
+              <Button 
+                variant="outline"
+                className="border-green-300 text-green-700 hover:bg-green-50"
+              >
+                <Package className="w-4 h-4 mr-2" />
+                Bestelgegevens Bekijken
+              </Button>
+            )}
+          </div>
+        )}
+
+        {/* Submission Date */}
+        {designResponse && (
+          <div className="mt-8 text-center text-sm text-gray-500">
+            Laatst bijgewerkt: {formatDate(designResponse.updated_at)}
+          </div>
+        )}
+      </main>
     </div>
   )
 }
