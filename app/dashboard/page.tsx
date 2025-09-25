@@ -503,35 +503,97 @@ export default function ClientDashboard() {
 
   // Get product info with name, ingredient, and claim
   const getProductInfo = () => {
-    const products = []
+    const products: Array<{key: string, name: string, ingredient: string, claim: string}> = []
+    
+    // Check if user selected "SalonID" for naming and ingredients
+    const namingChoice = designData.productNamingChoice
+    const ingredientChoice = designData.ingredientChoice
+    
+    // Default SalonID product names
+    const salonIDNames: Record<string, string> = {
+      'No Yellow Shampoo': 'No Yellow Shampoo',
+      'No Yellow Conditioner': 'No Yellow Conditioner',
+      'Repair Shampoo': 'Repair Shampoo',
+      'Repair Conditioner': 'Repair Conditioner',
+      'Repair Mask': 'Repair Mask',
+      'Color Shampoo': 'Color Shampoo',
+      'Color Conditioner': 'Color Conditioner',
+      'Color Mask': 'Color Mask',
+      'Curly Girl Shampoo': 'Curly Girl Shampoo',
+      'Curly Girl Conditioner': 'Curly Girl Conditioner',
+      'Curly Girl Mask': 'Curly Girl Mask',
+      'Haarlak': 'Strong Hairspray',
+      'Mousse': 'Volume Mousse',
+      'Droogshampoo': 'Dry Shampoo',
+      'Gel': 'Volume Gel',
+      'Clay Paste': 'Matte Texture Paste',
+      'Fiber Paste': 'Shaping Fiber',
+      'Mannen Shampoo': 'Strong Men Shampoo',
+      'Haarserum': 'Keratin Haarserum'
+    }
+    
+    // Default SalonID ingredients
+    const salonIDIngredients: Record<string, string> = {
+      'No Yellow Shampoo': 'Hyaluronzuur',
+      'No Yellow Conditioner': 'Jojoba-olie',
+      'Repair Shampoo': 'Gehydrolyseerd Tarweproteïne',
+      'Repair Conditioner': 'Vitamine E',
+      'Repair Mask': 'Vitamine B5',
+      'Color Shampoo': 'Vitamine C',
+      'Color Conditioner': 'Arganolie',
+      'Color Mask': 'Vitamine E',
+      'Curly Girl Shampoo': 'Hyaluronzuur',
+      'Curly Girl Conditioner': 'Vitamine E',
+      'Curly Girl Mask': 'Vitamine E',
+      'Haarlak': 'UV Filter',
+      'Mousse': 'Vitamine B5',
+      'Droogshampoo': 'Arganolie',
+      'Gel': 'Vitamine B5',
+      'Clay Paste': 'Vitamine E',
+      'Fiber Paste': 'Vitamine E',
+      'Mannen Shampoo': 'Vitamine B5',
+      'Haarserum': 'Vitamine B5'
+    }
     
     const productFields = [
-      { key: 'No Yellow Shampoo', nameKey: 'Naam No Yellow Shampoo', ingredientKey: 'marketingIngredientenNoYellowShampoo', claimKey: 'standaardClaimNoYellowShampoo' },
-      { key: 'No Yellow Conditioner', nameKey: 'Naam No Yellow Conditioner', ingredientKey: 'marketingIngredientenNoYellowConditioner', claimKey: 'standaardClaimNoYellowConditioner' },
-      { key: 'Repair Shampoo', nameKey: 'Naam Repair Shampoo', ingredientKey: 'marketingIngredientenRepairShampoo', claimKey: 'standaardClaimRepairShampoo' },
-      { key: 'Repair Conditioner', nameKey: 'Naam Repair Conditioner', ingredientKey: 'marketingIngredientenRepairConditioner', claimKey: 'standaardClaimRepairConditioner' },
-      { key: 'Repair Mask', nameKey: 'Naam Repair Mask', ingredientKey: 'marketingIngredientenRepairMask', claimKey: 'standaardClaimRepairMask' },
-      { key: 'Color Shampoo', nameKey: 'Naam Color Shampoo', ingredientKey: 'marketingIngredientenColorShampoo', claimKey: 'standaardClaimColorShampoo' },
-      { key: 'Color Conditioner', nameKey: 'Naam Color Conditioner', ingredientKey: 'marketingIngredientenColorConditioner', claimKey: 'standaardClaimColorConditioner' },
-      { key: 'Color Mask', nameKey: 'Naam Color Mask', ingredientKey: 'marketingIngredientenColorMask', claimKey: 'standaardClaimColorMask' },
-      { key: 'Curly Girl Shampoo', nameKey: 'Naam Curly Girl Shampoo', ingredientKey: 'marketingIngredientenCurlyGirlShampoo', claimKey: 'standaardClaimCurlyGirlShampoo' },
-      { key: 'Curly Girl Conditioner', nameKey: 'Naam Curly Girl Conditioner', ingredientKey: 'marketingIngredientenCurlyGirlConditioner', claimKey: 'standaardClaimCurlyGirlConditioner' },
-      { key: 'Curly Girl Mask', nameKey: 'Naam Curly Girl Mask', ingredientKey: 'marketingIngredientenCurlyGirlMask', claimKey: 'standaardClaimCurlyGirlMask' },
-      { key: 'Haarlak', nameKey: 'Naam Haarlak', ingredientKey: 'marketingIngredientenHaarlak', claimKey: 'standaardClaimHaarlak' },
-      { key: 'Mousse', nameKey: 'Naam Mousse', ingredientKey: 'marketingIngredientenMousse', claimKey: 'standaardClaimMousse' },
-      { key: 'Droogshampoo', nameKey: 'Naam Droogshampoo', ingredientKey: 'marketingIngredientenDroogshampoo', claimKey: 'standaardClaimDroogShampoo' },
-      { key: 'Gel', nameKey: 'Naam Gel', ingredientKey: 'marketingIngredientenGel', claimKey: 'standaardClaimGel' },
-      { key: 'Clay Paste', nameKey: 'Naam Clay Paste', ingredientKey: 'marketingIngredientenClayPaste', claimKey: 'standaardClaimClayPaste' },
-      { key: 'Fiber Paste', nameKey: 'Naam Fiber Paste', ingredientKey: 'marketingIngredientenFiberPaste', claimKey: 'standaardClaimFiberPaste' },
-      { key: 'Mannen Shampoo', nameKey: 'Naam Mannen Shampoo', ingredientKey: 'marketingIngredientenMannenShampoo', claimKey: 'standaardClaimMannenShampoo' },
-      { key: 'Haarserum', nameKey: 'Naam Haarserum', ingredientKey: 'marketingIngredientenHaarserum', claimKey: 'standaardClaimHaarserum' },
+      { key: 'No Yellow Shampoo', nameKey: 'naamNoYellowShampoo', ingredientKey: 'marketingIngredientenNoYellowShampoo', claimKey: 'standaardClaimNoYellowShampoo' },
+      { key: 'No Yellow Conditioner', nameKey: 'naamNoYellowConditioner', ingredientKey: 'marketingIngredientenNoYellowConditioner', claimKey: 'standaardClaimNoYellowConditioner' },
+      { key: 'Repair Shampoo', nameKey: 'naamRepairShampoo', ingredientKey: 'marketingIngredientenRepairShampoo', claimKey: 'standaardClaimRepairShampoo' },
+      { key: 'Repair Conditioner', nameKey: 'naamRepairConditioner', ingredientKey: 'marketingIngredientenRepairConditioner', claimKey: 'standaardClaimRepairConditioner' },
+      { key: 'Repair Mask', nameKey: 'naamRepairMask', ingredientKey: 'marketingIngredientenRepairMask', claimKey: 'standaardClaimRepairMask' },
+      { key: 'Color Shampoo', nameKey: 'naamColorShampoo', ingredientKey: 'marketingIngredientenColorShampoo', claimKey: 'standaardClaimColorShampoo' },
+      { key: 'Color Conditioner', nameKey: 'naamColorConditioner', ingredientKey: 'marketingIngredientenColorConditioner', claimKey: 'standaardClaimColorConditioner' },
+      { key: 'Color Mask', nameKey: 'naamColorMask', ingredientKey: 'marketingIngredientenColorMask', claimKey: 'standaardClaimColorMask' },
+      { key: 'Curly Girl Shampoo', nameKey: 'naamCurlyGirlShampoo', ingredientKey: 'marketingIngredientenCurlyGirlShampoo', claimKey: 'standaardClaimCurlyGirlShampoo' },
+      { key: 'Curly Girl Conditioner', nameKey: 'naamCurlyGirlConditioner', ingredientKey: 'marketingIngredientenCurlyGirlConditioner', claimKey: 'standaardClaimCurlyGirlConditioner' },
+      { key: 'Curly Girl Mask', nameKey: 'naamCurlyGirlMask', ingredientKey: 'marketingIngredientenCurlyGirlMask', claimKey: 'standaardClaimCurlyGirlMask' },
+      { key: 'Haarlak', nameKey: 'naamHaarlak', ingredientKey: 'marketingIngredientenHaarlak', claimKey: 'standaardClaimHaarlak' },
+      { key: 'Mousse', nameKey: 'naamMousse', ingredientKey: 'marketingIngredientenMousse', claimKey: 'standaardClaimMousse' },
+      { key: 'Droogshampoo', nameKey: 'naamDroogshampoo', ingredientKey: 'marketingIngredientenDroogshampoo', claimKey: 'standaardClaimDroogShampoo' },
+      { key: 'Gel', nameKey: 'naamGel', ingredientKey: 'marketingIngredientenGel', claimKey: 'standaardClaimGel' },
+      { key: 'Clay Paste', nameKey: 'naamClayPaste', ingredientKey: 'marketingIngredientenClayPaste', claimKey: 'standaardClaimClayPaste' },
+      { key: 'Fiber Paste', nameKey: 'naamFiberPaste', ingredientKey: 'marketingIngredientenFiberPaste', claimKey: 'standaardClaimFiberPaste' },
+      { key: 'Mannen Shampoo', nameKey: 'naamMannenShampoo', ingredientKey: 'marketingIngredientenMannenShampoo', claimKey: 'standaardClaimMannenShampoo' },
+      { key: 'Haarserum', nameKey: 'naamHaarserum', ingredientKey: 'marketingIngredientenHaarserum', claimKey: 'standaardClaimHaarserum' },
     ]
     
     productFields.forEach(({ key, nameKey, ingredientKey, claimKey }) => {
-      const name = designData[nameKey]
-      const ingredient = designData[ingredientKey]
-      const claim = designData[claimKey]
+      // Get product name - use SalonID default if namingChoice is 'salonid'
+      let name = designData[nameKey]
+      if (namingChoice === 'salonid' || !name || !name.trim()) {
+        name = salonIDNames[key] || key
+      }
       
+      // Get ingredient - use SalonID default if ingredientChoice is 'salonid'
+      let ingredient = designData[ingredientKey]
+      if (ingredientChoice === 'salonid' || !ingredient) {
+        ingredient = salonIDIngredients[key] || ''
+      }
+      
+      // Get claim
+      const claim = designData[claimKey] || ''
+      
+      // Only add products that have a name
       if (name && name.trim()) {
         products.push({
           key,
