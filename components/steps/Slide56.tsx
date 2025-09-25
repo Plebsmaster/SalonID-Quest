@@ -278,8 +278,8 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
 
   const handleAutoRedirect = () => {
     setIsRedirecting(true)
-    // Navigate to client dashboard with automatic login
-    router.push('/dashboard')
+    // Navigate to client dashboard with full page reload to ensure cookie is properly set
+    window.location.href = '/dashboard'
   }
 
   const handleContinue = () => {
