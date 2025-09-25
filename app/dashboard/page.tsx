@@ -761,6 +761,213 @@ export default function ClientDashboard() {
     return pantoneToHex[pantoneCode] || "#e5e7eb" // Default gray if not found
   }
 
+  // === QUESTIONNAIRE SEQUENCE RESTORATION ===
+  // Restore the exact ordering from Slide8 questionnaire
+  
+  // Palette data from Slide8 (whiteTextPalettes and blackTextPalettes)
+  const whiteTextPalettes = {
+    "elevated-classics": {
+      name: "Signature Intense",
+      colors: [
+        { code: "PANTONE 316 C", name: "Rich Teal", hex: "#00B2A0" },
+        { code: "PANTONE 303 C", name: "Lighter Teal", hex: "#00BCE3" },
+        { code: "PANTONE 188 C", name: "Classic Red", hex: "#7C2935" },
+        { code: "PANTONE 187 C", name: "Bright Red", hex: "#AC2B37" },
+        { code: "PANTONE 2695 C", name: "Deep Violet", hex: "#502C82" },
+        { code: "PANTONE 2685 C", name: "Violet", hex: "#3D1E76" },
+        { code: "PANTONE 476 C", name: "Copper Brown", hex: "#5D4E47" },
+        { code: "PANTONE 7589 C", name: "Bronze", hex: "#8B4F39" },
+        { code: "PANTONE 282 C", name: "Classic Navy", hex: "#041E42" },
+        { code: "PANTONE 288 C", name: "Royal Blue", hex: "#002F6C" },
+        { code: "PANTONE 440 C", name: "Steel Green", hex: "#44693D" },
+        { code: "PANTONE 431 C", name: "Slate Gray", hex: "#5B626B" },
+        { code: "PANTONE 432 C", name: "Charcoal", hex: "#333F48" }
+      ]
+    },
+    "vibrant-bold": {
+      name: "Dynamic Deep",
+      colors: [
+        { code: "PANTONE 3292 C", name: "Deep Aqua", hex: "#00C7CE" },
+        { code: "PANTONE 3282 C", name: "Aqua", hex: "#008C95" },
+        { code: "PANTONE 235 C", name: "Deep Berry", hex: "#8B1E56" },
+        { code: "PANTONE 234 C", name: "Berry", hex: "#A41A67" },
+        { code: "PANTONE 2607 C", name: "Vibrant Purple", hex: "#8031A6" },
+        { code: "PANTONE 2597 C", name: "Bright Purple", hex: "#5E0F8D" },
+        { code: "PANTONE 174 C", name: "Vibrant Orange", hex: "#9C4124" },
+        { code: "PANTONE 173 C", name: "Orange", hex: "#D7572B" },
+        { code: "PANTONE 3015 C", name: "Ocean Blue", hex: "#004C97" },
+        { code: "PANTONE 3005 C", name: "Bright Blue", hex: "#0072CE" },
+        { code: "PANTONE 296 C", name: "Deep Navy", hex: "#051536" },
+        { code: "PANTONE 187 C", name: "Bright Red", hex: "#AC2B37" }
+      ]
+    },
+    "organic-warm": {
+      name: "Earthen Rich",
+      colors: [
+        { code: "PANTONE 448 C", name: "Dark Olive", hex: "#4A412A" },
+        { code: "PANTONE 7764 C", name: "Olive", hex: "#94843B" },
+        { code: "PANTONE 7623 C", name: "Terracotta", hex: "#A9431E" },
+        { code: "PANTONE 7595 C", name: "Spice", hex: "#94401A" },
+        { code: "PANTONE 5115 C", name: "Aubergine", hex: "#602144" },
+        { code: "PANTONE 5125 C", name: "Plum", hex: "#754C77" },
+        { code: "PANTONE 4975 C", name: "Dark Chocolate", hex: "#441E19" },
+        { code: "PANTONE 1817 C", name: "Sienna", hex: "#5C2C22" },
+        { code: "PANTONE 357 C", name: "Forest Green", hex: "#215732" },
+        { code: "PANTONE 349 C", name: "Pine Green", hex: "#00685B" },
+        { code: "PANTONE 5467 C", name: "Midnight Blue", hex: "#19475F" },
+        { code: "PANTONE 5477 C", name: "Teal Gray", hex: "#3D5E5C" }
+      ]
+    },
+    "modern-luxury": {
+      name: "Prestige Dark",
+      colors: [
+        { code: "PANTONE 209 C", name: "Wine Red", hex: "#77253C" },
+        { code: "PANTONE 208 C", name: "Crimson", hex: "#8C2345" },
+        { code: "PANTONE 2767 C", name: "Midnight Blue", hex: "#13294B" },
+        { code: "PANTONE 534 C", name: "Navy Blue", hex: "#253C5C" },
+        { code: "PANTONE Warm Gray 11 C", name: "Dark Taupe", hex: "#6E4F3E" },
+        { code: "PANTONE Warm Gray 10 C", name: "Rich Brown", hex: "#796258" },
+        { code: "PANTONE Black 6 C", name: "Jet Black", hex: "#101820" },
+        { code: "PANTONE Cool Gray 11 C", name: "Charcoal", hex: "#53565A" }
+      ]
+    }
+  }
+  
+  const blackTextPalettes = {
+    "elevated-classics": {
+      name: "Classic Light",
+      colors: [
+        { code: "PANTONE 3375 C", name: "Aqua Mint", hex: "#8EE5BD" },
+        { code: "PANTONE 9443 C", name: "Pale Mint", hex: "#F0F8F4" },
+        { code: "PANTONE 692 C", name: "Soft Pink", hex: "#E7BAC7" },
+        { code: "PANTONE 9260 C", name: "Pale Pink", hex: "#FAE2EC" },
+        { code: "PANTONE 652 C", name: "Cool Lilac", hex: "#DCE5F4" },
+        { code: "PANTONE 651 C", name: "Pale Lilac", hex: "#E7E9F3" },
+        { code: "PANTONE 7502 C", name: "Warm Sand", hex: "#EED9B6" },
+        { code: "PANTONE 9163 C", name: "Ivory", hex: "#FFF8DC" },
+        { code: "PANTONE 5513 C", name: "Sky Blue", hex: "#C8E9E9" },
+        { code: "PANTONE 5523 C", name: "Pale Blue", hex: "#B5D6E1" },
+        { code: "PANTONE Cool Gray 5 C", name: "Classic Gray", hex: "#B1B3B3" },
+        { code: "PANTONE Cool Gray 3 C", name: "Light Gray", hex: "#C8C9C7" },
+        { code: "PANTONE 7527 C", name: "Clean Stone", hex: "#D6CFC7" }
+      ]
+    },
+    "vibrant-bold": {
+      name: "Vibrant Pop",
+      colors: [
+        { code: "PANTONE 375 C", name: "Lime Green", hex: "#86DC3D" },
+        { code: "PANTONE 373 C", name: "Pale Lime", hex: "#CEEA82" },
+        { code: "PANTONE 219 C", name: "Hot Pink", hex: "#D73786" },
+        { code: "PANTONE 218 C", name: "Bright Pink", hex: "#DD81AF" },
+        { code: "PANTONE 2655 C", name: "Bright Lavender", hex: "#A982D8" },
+        { code: "PANTONE 2582 C", name: "Lavender", hex: "#AA4FBE" },
+        { code: "PANTONE 137 C", name: "Golden Yellow", hex: "#FDB71F" },
+        { code: "PANTONE 1205 C", name: "Pale Yellow", hex: "#FDE79E" },
+        { code: "PANTONE 306 C", name: "Vibrant Aqua", hex: "#00BFDF" },
+        { code: "PANTONE 3105 C", name: "Light Aqua", hex: "#62D5CC" },
+        { code: "PANTONE 291 C", name: "Ice Blue", hex: "#9FC9EB" },
+        { code: "PANTONE 1777 C", name: "Coral Pink", hex: "#FC6F84" },
+        { code: "PANTONE 108 C", name: "Bright Yellow", hex: "#FEDB00" }
+      ]
+    },
+    "organic-warm": {
+      name: "Natural Soft",
+      colors: [
+        { code: "PANTONE 5773 C", name: "Sage Green", hex: "#9FB9AD" },
+        { code: "PANTONE 5793 C", name: "Pale Sage", hex: "#C7D6C1" },
+        { code: "PANTONE 7514 C", name: "Warm Peach", hex: "#F7AA7D" },
+        { code: "PANTONE 7506 C", name: "Light Peach", hex: "#FDCEB9" },
+        { code: "PANTONE 245 C", name: "Warm Lilac", hex: "#C987B5" },
+        { code: "PANTONE 243 C", name: "Pale Warm Lilac", hex: "#E3BBD4" },
+        { code: "PANTONE 157 C", name: "Terracotta", hex: "#EBA344" },
+        { code: "PANTONE 155 C", name: "Light Terracotta", hex: "#F5D7A5" },
+        { code: "PANTONE 5855 C", name: "Warm Beige", hex: "#D5C4A1" },
+        { code: "PANTONE 5875 C", name: "Golden Beige", hex: "#CEB888" },
+        { code: "PANTONE 9161 C", name: "Warm Ivory", hex: "#F5EDE0" },
+        { code: "PANTONE 9160 C", name: "Light Gold", hex: "#FAF4E8" }
+      ]
+    },
+    "modern-luxury": {
+      name: "Luxe Glow",
+      colors: [
+        { code: "PANTONE 488 C", name: "Blush Pink", hex: "#ECBBB3" },
+        { code: "PANTONE 9282 C", name: "Rose Quartz", hex: "#F7DBD7" },
+        { code: "PANTONE Warm Gray 3 C", name: "Warm Beige", hex: "#CAC0B6" },
+        { code: "PANTONE Warm Gray 1 C", name: "Soft Beige", hex: "#DFD9D2" },
+        { code: "PANTONE 9020 C", name: "Champagne", hex: "#F9EFE2" },
+        { code: "PANTONE 9060 C", name: "Lighter Gold/Ivory", hex: "#FBF7F0" },
+        { code: "PANTONE 7527 C", name: "Clean Stone", hex: "#D6CFC7" },
+        { code: "White**", name: "Minimalist White", hex: "#FFFFFF" },
+        { code: "PANTONE 7535 C", name: "Warm Stone Gray", hex: "#D1C8BB" }
+      ]
+    }
+  }
+
+  // Product order from Slide8 questionnaire (productCategories)
+  const PRODUCT_ORDER = [
+    // Shampoos
+    "repair-shampoo", "Repair Shampoo",
+    "color-shampoo", "Color Shampoo", 
+    "no-yellow-shampoo", "No Yellow Shampoo",
+    "curly-shampoo", "Curly Shampoo", "Curly Girl Shampoo",
+    "sulfaatvrij-shampoo", "Sulfaatvrij Shampoo",
+    "men-shampoo", "Men Shampoo", "Mannen Shampoo",
+    // Conditioners/Masks
+    "repair-conditioner", "Repair Conditioner", "Repair Mask",
+    "color-conditioner", "Color Conditioner", "Color Mask",
+    "no-yellow-conditioner", "No Yellow Conditioner",
+    "curly-conditioner", "Curly Conditioner", "Curly Girl Conditioner", "Curly Girl Mask",
+    "sulfaatvrij-conditioner", "Sulfaatvrij Conditioner",
+    // Styling Aerosol
+    "hairspray", "Hairspray", "Haarlak", 
+    "volume-mousse", "Volume Mousse", "Mousse",
+    "dry-shampoo", "Dry Shampoo", "Droogshampoo",
+    // Styling
+    "volume-gel", "Volume Gel", "Gel",
+    "fiber-paste", "Fiber Paste",
+    "texture-paste", "Texture Paste", "Clay Paste",
+    "control-cream", "Control Cream",
+    "haarserum", "Haarserum", "Keratin Haarserum"
+  ]
+
+  // Function to get selected palette info from designData
+  const getSelectedPaletteInfo = () => {
+    const textColor = designData.textColorChoice || 'white' // default to white
+    const paletteKey = designData.colorPalette || designData.selectedPalette || designData.palette
+    
+    const palettes = textColor === 'black' ? blackTextPalettes : whiteTextPalettes
+    const selectedPalette = palettes[paletteKey as keyof typeof palettes]
+    
+    return { textColor, paletteKey, selectedPalette, allPalettes: palettes }
+  }
+
+  // Function to order product colors according to questionnaire sequence
+  const getOrderedProductColors = () => {
+    const productColorsData = designData.product_colors || designData['product_colors'] || designData.productColors || {}
+    const productEntries = Object.entries(productColorsData)
+    
+    if (productEntries.length === 0) return []
+    
+    // Create index mapping for fast lookup
+    const orderIndex: Record<string, number> = {}
+    PRODUCT_ORDER.forEach((key, index) => {
+      orderIndex[key.toLowerCase()] = index
+    })
+    
+    // Sort products according to questionnaire order
+    return productEntries.sort(([productA], [productB]) => {
+      const indexA = orderIndex[productA.toLowerCase()] ?? orderIndex[productA.replace(/-/g, ' ').toLowerCase()] ?? 999
+      const indexB = orderIndex[productB.toLowerCase()] ?? orderIndex[productB.replace(/-/g, ' ').toLowerCase()] ?? 999
+      
+      if (indexA !== indexB) {
+        return indexA - indexB
+      }
+      
+      // Fallback to alphabetical for unknown products
+      return productA.localeCompare(productB)
+    })
+  }
+
   const hasDesign = designResponse && designData && Object.keys(designData).length > 10
   const productInfo = getProductInfo()
   const currentStepData = timelineSteps[currentStep]
@@ -1167,7 +1374,7 @@ export default function ClientDashboard() {
                         <div className="mt-3">
                           <p className="text-sm text-gray-600 mb-3">Product kleuren:</p>
                           <div className="grid grid-cols-2 gap-2">
-                            {Object.entries(designData.product_colors || designData['product_colors'] || designData.productColors || {}).map(([product, pantoneCode]: [string, any]) => {
+                            {getOrderedProductColors().map(([product, pantoneCode]: [string, any]) => {
                               const hexColor = getPantoneHexColor(pantoneCode as string)
                               return (
                                 <div key={product} className="flex items-center gap-2 text-xs p-1">
