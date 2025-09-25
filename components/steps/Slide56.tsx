@@ -158,6 +158,30 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   // Check order status on mount
   useEffect(() => {
     const checkOrderStatus = async () => {
+      // Check for debug variant first
+      if (process.env.NODE_ENV === 'development' && formData.debugVariant) {
+        console.log('[v0] Slide56: Debug variant detected:', formData.debugVariant)
+        
+        if (formData.debugVariant === 'with-order') {
+          setHasValidOrder(true)
+          setOrderDetails({
+            orderNumber: '#DEBUG-1234',
+            orderId: 'debug-order-id',
+            createdAt: new Date().toISOString(),
+            total: '399.00',
+            currency: 'EUR'
+          })
+          setIsCheckingOrder(false)
+          return
+        } else if (formData.debugVariant === 'without-order') {
+          setHasValidOrder(false)
+          setOrderDetails(null)
+          setIsCheckingOrder(false)
+          return
+        }
+      }
+
+      // Normal order check flow
       setIsCheckingOrder(true)
       
       try {
@@ -180,7 +204,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     }
 
     checkOrderStatus()
-  }, [])
+  }, [formData.debugVariant])
 
   // Submit questionnaire data automatically on component mount
   useEffect(() => {

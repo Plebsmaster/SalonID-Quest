@@ -102,6 +102,30 @@ export function DebugNavigation() {
       case 'slide56':
         return [
           {
+            id: 'with-order',
+            name: '✅ With Valid Order',
+            description: 'Customer has placed a paid order (green theme)',
+            action: () => {
+              updateFormData({ 
+                debugVariant: 'with-order',
+                processCompleted: false,
+                isShopifyCustomer: false 
+              })
+            }
+          },
+          {
+            id: 'without-order',
+            name: '⚠️ Without Order',
+            description: 'Customer has no valid order (orange theme + packages)',
+            action: () => {
+              updateFormData({ 
+                debugVariant: 'without-order',
+                processCompleted: false,
+                isShopifyCustomer: false 
+              })
+            }
+          },
+          {
             id: 'processing',
             name: 'Processing State',
             description: 'Shows loading while submitting data',
