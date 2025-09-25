@@ -1046,6 +1046,12 @@ export default function ClientDashboard() {
                             {(clientData.zip || clientData.city || shopifyCustomer?.zip || shopifyCustomer?.city || designData?.shopifyRegistration?.zip) && (
                               <div>{clientData.zip || shopifyCustomer?.zip || designData?.shopifyRegistration?.zip} {clientData.city || shopifyCustomer?.city || designData?.shopifyRegistration?.city}</div>
                             )}
+                            {(clientData.province || shopifyCustomer?.province) && (
+                              <div>{clientData.province || shopifyCustomer?.province}</div>
+                            )}
+                            {(clientData.country || shopifyCustomer?.country) && (
+                              <div>{clientData.country || shopifyCustomer?.country}</div>
+                            )}
                           </div>
                         </div>
                       )}
