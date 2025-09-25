@@ -74,6 +74,15 @@ interface OrderStatus {
   }
 }
 
+interface ShopifyAddress {
+  address1?: string
+  city?: string
+  province?: string
+  country?: string
+  zip?: string
+  company?: string
+}
+
 interface ShopifyCustomer {
   id: number
   email: string
@@ -84,11 +93,14 @@ interface ShopifyCustomer {
   city?: string
   zip?: string
   country?: string
+  province?: string
   phone?: string
   tax_exempt?: boolean
   accepts_marketing?: boolean
   kvknummertekst?: string
   tax_id?: string
+  default_address?: ShopifyAddress
+  addresses?: ShopifyAddress[]
 }
 
 // Package options from Slide 56
@@ -1046,11 +1058,11 @@ export default function ClientDashboard() {
                             {(clientData.zip || clientData.city || shopifyCustomer?.zip || shopifyCustomer?.city || designData?.shopifyRegistration?.zip) && (
                               <div>{clientData.zip || shopifyCustomer?.zip || designData?.shopifyRegistration?.zip} {clientData.city || shopifyCustomer?.city || designData?.shopifyRegistration?.city}</div>
                             )}
-                            {(clientData.province || shopifyCustomer?.province) && (
-                              <div>{clientData.province || shopifyCustomer?.province}</div>
+                            {(clientData.province || shopifyCustomer?.default_address?.province) && (
+                              <div>{clientData.province || shopifyCustomer?.default_address?.province}</div>
                             )}
-                            {(clientData.country || shopifyCustomer?.country) && (
-                              <div>{clientData.country || shopifyCustomer?.country}</div>
+                            {(clientData.country || shopifyCustomer?.default_address?.country) && (
+                              <div>{clientData.country || shopifyCustomer?.default_address?.country}</div>
                             )}
                           </div>
                         </div>
@@ -1203,7 +1215,20 @@ export default function ClientDashboard() {
                     <div className="flex items-center justify-between py-2 border-b border-gray-100">
                       <span className="text-sm text-gray-600">QR Code</span>
                       <span className="font-medium text-gray-900">
-                        {(designData.QRCode === 'salonid.com' || designData.qrCode === 'ja' || designData.qrCode === 'salonid.com' || designData.qrCode === 'met-qr') ? 'www.salonid.com' : 'Niet toegevoegd'}
+                        {(() => {
+                          // Check if user provided a custom QR code URL
+                          const customQrCode = designData.qrCodeUrl || designData.qr_code_url || designData['qr-code-url']
+                          if (customQrCode && customQrCode !== 'salonid.com') {
+                            return customQrCode.startsWith('http') ? customQrCode : `www.${customQrCode}`
+                          }
+                          
+                          // Fallback to default based on QR code selection
+                          if (designData.QRCode === 'salonid.com' || designData.qrCode === 'ja' || designData.qrCode === 'salonid.com' || designData.qrCode === 'met-qr') {
+                            return 'www.salonid.com'
+                          }
+                          
+                          return 'Niet toegevoegd'
+                        })()}
                       </span>
                     </div>
                   )}

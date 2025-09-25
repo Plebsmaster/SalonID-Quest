@@ -24,6 +24,17 @@ export interface ClientData {
   email: string
   firstName: string
   lastName: string
+  phone?: string
+  company?: string
+  address?: string
+  city?: string
+  zip?: string
+  country?: string
+  province?: string
+  kvk_nummer?: string
+  btw_nummer?: string
+  shopify_customer_id?: string
+  accepts_marketing?: boolean
 }
 
 export interface ValidationErrors {
