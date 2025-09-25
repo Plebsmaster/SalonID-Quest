@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createServiceRoleSupabaseClient } from '@/lib/supabase/service-role'
 
 interface ShopifyAddress {
   address1?: string
@@ -44,15 +45,52 @@ export async function GET(
   request: NextRequest,
   { params }: { params: { customerId: string } }
 ) {
-  console.log('[Shopify Customer] Request received for ID:', params.customerId)
+  console.log('[Shopify Customer] Request received')
 
   try {
+    // Get session cookie for authentication
+    const cookieStore = request.cookies
+    const sessionCookie = cookieStore.get('sid_client')
+    
+    if (!sessionCookie) {
+      console.log('[Shopify Customer] No session cookie, returning 401')
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      )
+    }
+    
     const customerId = params.customerId
     
     if (!customerId) {
       return NextResponse.json(
         { error: 'Customer ID is required' },
         { status: 400 }
+      )
+    }
+    
+    // Verify the session belongs to a client with this Shopify customer ID
+    const supabase = createServiceRoleSupabaseClient()
+    const { data: client, error: clientError } = await supabase
+      .from('clients')
+      .select('id, shopify_customer_id')
+      .eq('id', sessionCookie.value)
+      .single()
+    
+    if (clientError || !client) {
+      console.log('[Shopify Customer] Invalid session')
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      )
+    }
+    
+    // Check if the requested customer ID matches the client's Shopify customer ID
+    if (client.shopify_customer_id !== customerId) {
+      console.log('[Shopify Customer] Customer ID mismatch')
+      return NextResponse.json(
+        { error: 'Forbidden' },
+        { status: 403 }
       )
     }
 
@@ -105,12 +143,7 @@ export async function GET(
     const data: ShopifyResponse = await shopifyResponse.json()
     const customer = data.customer
 
-    console.log('[Shopify Customer] Customer found:', {
-      id: customer.id,
-      email: customer.email,
-      name: `${customer.first_name} ${customer.last_name}`,
-      hasAddresses: customer.addresses ? customer.addresses.length : 0
-    })
+    console.log('[Shopify Customer] Customer found for authorized client')
 
     // Extract KVK/VAT from note or tags if present
     let kvkNummer = ''

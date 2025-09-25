@@ -203,6 +203,8 @@ export default function ClientDashboard() {
           zip: data.zip || prev.zip,
           country: data.country || prev.country,
           phone: data.phone || prev.phone,
+          kvk_nummer: data.kvk_nummer || prev.kvk_nummer,
+          btw_nummer: data.btw_nummer || prev.btw_nummer,
           accepts_marketing: data.accepts_marketing
         } : null)
       }
