@@ -59,6 +59,16 @@ The application uses several database tables (SQL scripts available in `/scripts
 - **Build**: `npm run build`
 - **Start**: `npm start -p $PORT -H 0.0.0.0` (Cloud-compatible)
 
+## Recent Changes (September 25, 2025)
+- **COMPLETED: Enhanced Shopify Integration and Client Data Synchronization**
+  - Created `handle_form_submission` RPC function to properly manage client creation and updates
+  - Enhanced Shopify customer API to sync first_name and last_name fields to clients table
+  - Implemented auto-sync for existing Shopify customers when they enter their email
+  - When an email is entered, system now checks Shopify and auto-populates client data
+  - Fixed authentication flow issues with proper service role key usage in OTP APIs
+  - Ensured complete data population: first_name, last_name, shopify_customer_id, address fields
+  - Improved data consistency between Shopify and local client records
+
 ## Recent Changes (September 24, 2025)
 - **COMPLETED: Database Refactoring to Single Source of Truth**
   - Eliminated redundant form_submissions table completely  
