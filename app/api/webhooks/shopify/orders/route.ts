@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { createServiceRoleClient } from '@/lib/supabase/server'
 import crypto from 'crypto'
 
 // Shopify order webhook types
@@ -192,8 +192,8 @@ export async function POST(request: NextRequest) {
       customerId: order.customer?.id
     })
     
-    // Create Supabase client
-    const supabase = await createClient()
+    // Create Supabase service role client (bypasses RLS)
+    const supabase = createServiceRoleClient()
     
     // First, try to find or create the client
     let clientId = null
