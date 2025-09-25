@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+import { createServiceRoleClient } from "@/lib/supabase/server"
 
 export async function POST(request: NextRequest) {
   try {
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-      const supabase = await createClient()
+      const supabase = createServiceRoleClient()
 
       // First verify that this is an existing user (only existing users should be verifying OTP)
       console.log("[v0] Checking if user exists and is eligible for OTP verification...")

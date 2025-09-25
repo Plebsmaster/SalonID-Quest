@@ -6,6 +6,8 @@ import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { QuoteDisplay } from '@/components/ui/quote-display'
 import { useEffect, useRef, useState, lazy, Suspense } from 'react'
+import { useSearchParams, useRouter } from 'next/navigation'
+import { OTPStep } from '@/components/steps/OTPStep'
 
 // Lazy load debug panel only in development
 const FormDataDebugPanel = process.env.NODE_ENV === 'development' 
@@ -205,8 +207,37 @@ function WizardNavigation() {
   )
 }
 
-// Main page component - Just wraps everything in the WizardProvider
+// Main page component - Handles OTP flow for returning users
 export default function SalonForm() {
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const needsOtp = searchParams.get('needsOtp') === 'true'
+  const email = searchParams.get('email') || ''
+
+  // If returning user needs OTP, show OTP verification instead of wizard
+  if (needsOtp && email) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
+        <OTPStep 
+          email={email}
+          onVerified={() => {
+            // After successful OTP verification, redirect to dashboard
+            router.push('/dashboard')
+          }}
+          onBack={() => {
+            // Go back to regular flow
+            router.push('/')
+          }}
+          formData={{
+            isExistingUser: true,
+            email: email
+          }}
+        />
+      </div>
+    )
+  }
+
+  // Regular wizard flow for new users
   return (
     <WizardProvider>
       <WizardNavigation />
