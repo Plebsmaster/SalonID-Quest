@@ -144,7 +144,9 @@ export function OTPStep({ email = '', onVerified = () => {}, onBack, sendOtp, fo
       const data = await response.json()
 
       if (data.ok) {
-        onVerified()
+        // For existing users logging in via OTP, redirect directly to dashboard
+        // instead of using the wizard navigation flow
+        window.location.href = '/dashboard'
       } else {
         setError(data.error || "Invalid verification code")
         // Clear OTP input on error
