@@ -648,7 +648,45 @@ export default function ClientDashboard() {
       }
     })
     
-    return products
+    // Custom sorting function
+    const sortProducts = (products: Array<{key: string, name: string, ingredient: string, claim: string}>) => {
+      const getProductType = (key: string) => {
+        const lowerKey = key.toLowerCase()
+        // Check for specific types first before generic ones
+        if (lowerKey.includes('droogshampoo') || lowerKey.includes('dry shampoo')) return 'dry_shampoo'
+        if (lowerKey.includes('shampoo')) return 'shampoo'
+        if (lowerKey.includes('conditioner')) return 'conditioner' 
+        if (lowerKey.includes('mask')) return 'mask'
+        if (lowerKey.includes('haarlak') || lowerKey.includes('hairspray')) return 'hairspray'
+        if (lowerKey.includes('mousse')) return 'mousse'
+        return 'other'
+      }
+      
+      const typeOrder = {
+        'shampoo': 1,
+        'conditioner': 2, 
+        'mask': 3,
+        'hairspray': 4,
+        'mousse': 5,
+        'dry_shampoo': 6,
+        'other': 7
+      }
+      
+      return products.sort((a, b) => {
+        const aType = getProductType(a.key)
+        const bType = getProductType(b.key)
+        
+        // First sort by type priority
+        if (typeOrder[aType] !== typeOrder[bType]) {
+          return typeOrder[aType] - typeOrder[bType]
+        }
+        
+        // Within same type, sort alphabetically by name
+        return a.name.localeCompare(b.name)
+      })
+    }
+    
+    return sortProducts(products)
   }
 
   const getSalesCountry = () => {
@@ -1058,8 +1096,8 @@ export default function ClientDashboard() {
                             {(clientData.zip || clientData.city || shopifyCustomer?.zip || shopifyCustomer?.city || designData?.shopifyRegistration?.zip) && (
                               <div>{clientData.zip || shopifyCustomer?.zip || designData?.shopifyRegistration?.zip} {clientData.city || shopifyCustomer?.city || designData?.shopifyRegistration?.city}</div>
                             )}
-                            {(clientData.province || shopifyCustomer?.default_address?.province) && (
-                              <div>{clientData.province || shopifyCustomer?.default_address?.province}</div>
+                            {(shopifyCustomer?.default_address?.province) && (
+                              <div>{shopifyCustomer?.default_address?.province}</div>
                             )}
                             {(clientData.country || shopifyCustomer?.default_address?.country) && (
                               <div>{clientData.country || shopifyCustomer?.default_address?.country}</div>
@@ -1128,7 +1166,7 @@ export default function ClientDashboard() {
                       {(designData.product_colors || designData['product_colors'] || designData.productColors) && (
                         <div className="mt-3">
                           <p className="text-sm text-gray-600 mb-3">Product kleuren:</p>
-                          <div className="grid grid-cols-2 gap-2 max-h-[200px] overflow-y-auto">
+                          <div className="grid grid-cols-2 gap-2">
                             {Object.entries(designData.product_colors || designData['product_colors'] || designData.productColors || {}).map(([product, pantoneCode]: [string, any]) => {
                               const hexColor = getPantoneHexColor(pantoneCode as string)
                               return (
@@ -1167,7 +1205,7 @@ export default function ClientDashboard() {
                   <CardContent>
                     <div className="space-y-4 max-h-[600px] overflow-y-auto">
                       {productInfo.map((product, index) => (
-                        <div key={index} className="border border-gray-200 rounded-lg p-3 hover:bg-blue-50 hover:border-blue-200 transition-all duration-200">
+                        <div key={index} className="border-2 border-gray-200 rounded-lg p-3 hover:border-blue-200 hover:shadow-sm transition-shadow duration-200 will-change-transform">
                           <div className="font-semibold text-gray-900 mb-2">{product.name}</div>
                           <div className="space-y-1 text-sm">
                             {product.ingredient && (
