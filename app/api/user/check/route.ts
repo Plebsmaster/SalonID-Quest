@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
     try {
       const { data: client, error: clientError } = await supabase
         .from("clients")
-        .select("id, email, first_name, last_name, phone, created_at")
+        .select("id, email, first_name, last_name, phone, created_at, shopify_customer_id, company, address, city, zip, country, province")
         .eq("email", email.toLowerCase().trim())
         .maybeSingle()
 
@@ -80,6 +80,68 @@ export async function POST(request: NextRequest) {
       if (clientError) {
         console.error("[v0] Database error during client lookup:", clientError)
         return NextResponse.json({ error: "Database query failed" }, { status: 500 })
+      }
+
+      // Sync Shopify data for existing clients without shopify_customer_id
+      if (client && !client.shopify_customer_id) {
+        console.log("[v0] Client exists but missing Shopify ID - checking Shopify...")
+        
+        try {
+          const shopifyToken = process.env.SHOPIFY_ACCESS_TOKEN
+          const shopDomain = process.env.SHOPIFY_SHOP_DOMAIN
+          
+          if (shopifyToken && shopDomain) {
+            const cleanDomain = shopDomain.replace(/^https?:\/\//, '').replace(/\/$/, '')
+            const searchUrl = `https://${cleanDomain}/admin/api/2024-07/customers/search.json?query=email:"${encodeURIComponent(email)}"`
+            
+            const shopifyResponse = await fetch(searchUrl, {
+              method: 'GET',
+              headers: {
+                'X-Shopify-Access-Token': shopifyToken,
+                'Content-Type': 'application/json',
+              },
+            })
+            
+            if (shopifyResponse.ok) {
+              const data = await shopifyResponse.json()
+              
+              if (data.customers && data.customers.length > 0) {
+                const shopifyCustomer = data.customers[0]
+                console.log("[v0] Found Shopify customer for existing client:", shopifyCustomer.id)
+                
+                // Update existing client with Shopify data and re-fetch
+                const { data: updatedClient, error: updateError } = await supabase
+                  .from("clients")
+                  .update({
+                    first_name: shopifyCustomer.first_name || client.first_name,
+                    last_name: shopifyCustomer.last_name || client.last_name,
+                    phone: shopifyCustomer.phone || client.phone,
+                    shopify_customer_id: shopifyCustomer.id.toString(),
+                    company: shopifyCustomer.default_address?.company || client.company,
+                    address: shopifyCustomer.default_address?.address1 || client.address,
+                    city: shopifyCustomer.default_address?.city || client.city,
+                    zip: shopifyCustomer.default_address?.zip || client.zip,
+                    country: shopifyCustomer.default_address?.country || client.country,
+                    province: shopifyCustomer.default_address?.province || client.province,
+                    updated_at: new Date().toISOString()
+                  })
+                  .eq('id', client.id)
+                  .select("id, email, first_name, last_name, phone, created_at, shopify_customer_id, company, address, city, zip, country, province")
+                  .single()
+                
+                if (!updateError && updatedClient) {
+                  console.log("[v0] Updated existing client with Shopify data")
+                  // Use the updated client for subsequent checks
+                  client = updatedClient
+                } else {
+                  console.error("[v0] Failed to update client with Shopify data:", updateError)
+                }
+              }
+            }
+          }
+        } catch (shopifyError) {
+          console.error("[v0] Shopify sync error (non-fatal):", shopifyError)
+        }
       }
 
       // Check if client has a design_responses entry
@@ -193,6 +255,7 @@ export async function POST(request: NextRequest) {
           user: null 
         })
       }
+
 
       console.log("[v0] Existing user found:", client.email, "but no design")
       return NextResponse.json({ 
