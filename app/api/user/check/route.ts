@@ -28,8 +28,8 @@ export async function POST(request: NextRequest) {
     }
 
     const requiredEnvVars = {
-      SUPABASE_URL: process.env.SUPABASE_URL,
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      SUPABASE_URL: process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL,
+      SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
     }
 
     const missingVars = Object.entries(requiredEnvVars)
@@ -43,10 +43,10 @@ export async function POST(request: NextRequest) {
 
     let supabase
     try {
-      console.log("[v0] Creating Supabase client...")
+      console.log("[v0] Creating Supabase service role client...")
       const cookieStore = await cookies()
 
-      supabase = createServerClient(requiredEnvVars.SUPABASE_URL!, requiredEnvVars.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+      supabase = createServerClient(requiredEnvVars.SUPABASE_URL!, requiredEnvVars.SUPABASE_SERVICE_ROLE_KEY!, {
         cookies: {
           getAll() {
             return cookieStore.getAll()
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
         },
       })
 
-      console.log("[v0] Supabase client created successfully")
+      console.log("[v0] Supabase service role client created successfully")
     } catch (supabaseError) {
       console.error("[v0] Supabase client creation error:", supabaseError)
       return NextResponse.json({ error: "Database connection failed" }, { status: 500 })
