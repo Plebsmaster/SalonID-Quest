@@ -264,7 +264,7 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
               </h3>
               <div className="flex flex-col sm:flex-row gap-3">
                 {/* Modern Country Selector */}
-                <div className="relative z-[1000]" ref={dropdownRef}>
+                <div className="relative z-50" ref={dropdownRef}>
                   <button
                     type="button"
                     onClick={() => setIsCountryDropdownOpen(!isCountryDropdownOpen)}
@@ -281,7 +281,7 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
                   
                   {/* Dropdown */}
                   {isCountryDropdownOpen && (
-                    <div className="absolute z-[999] mt-2 w-64 bg-white border border-gray-200 rounded-2xl shadow-xl overflow-hidden animate-in fade-in slide-in-from-top-1 duration-200">
+                    <div className="absolute z-50 mt-2 w-64 bg-white border border-gray-200 rounded-2xl shadow-xl overflow-hidden animate-in fade-in slide-in-from-top-1 duration-200">
                       <div className="max-h-64 overflow-y-auto">
                         {countries.map((country) => (
                           <button

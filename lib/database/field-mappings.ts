@@ -723,7 +723,7 @@ export function createDesignData(formData: Partial<FormData>): DatabaseRecord {
     'standaardClaimNoYellowShampoo', 'standaardClaimNoYellowConditioner', 'standaardClaimRepairShampoo',
       'standaardClaimRepairConditioner', 'standaardClaimRepairMask', 'standaardClaimColorShampoo', 'standaardClaimColorConditioner',
       'standaardClaimColorMask', 'standaardClaimCurlyGirlShampoo', 'standaardClaimCurlyGirlConditioner', 'standaardClaimCurlyGirlMask',
-      'standaardClaimMannenShampoo', 'standaardClaimHaarserum', 'standaardClaimHaarlak', 'standaardClaimMousse', 'standaardClaimDroogShampoo', 'verkoopland', 'quote', 'qrCode', 'logoOfMerknaam', 'merknaam', 'naamLogo', 'afbeeldingsURL', 'email'
+      'standaardClaimMannenShampoo', 'standaardClaimHaarserum', 'standaardClaimHaarlak', 'standaardClaimMousse', 'standaardClaimDroogShampoo', 'verkoopland', 'quote', 'qrCode', 'logoOfMerknaam', 'merknaam', 'naamLogo', 'afbeeldingsURL', 'email', 'style'
   
 
 
