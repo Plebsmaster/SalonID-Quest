@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
 
     console.log("[v0] Checking if user exists with email:", email.toLowerCase().trim())
     try {
-      const { data: client, error: clientError } = await supabase
+      let { data: client, error: clientError } = await supabase
         .from("clients")
         .select("id, email, first_name, last_name, phone, created_at, shopify_customer_id, company, address, city, zip, country, province")
         .eq("email", email.toLowerCase().trim())
@@ -160,7 +160,7 @@ export async function POST(request: NextRequest) {
       }
 
       // If user has a design, they're a returning user who needs OTP
-      if (designResponse) {
+      if (designResponse && client) {
         console.log("[v0] User has existing design - needs OTP verification")
         return NextResponse.json({ 
           exists: true,
