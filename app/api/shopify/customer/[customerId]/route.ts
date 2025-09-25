@@ -196,10 +196,12 @@ export async function GET(
       tags: customer.tags || ''
     }
 
-    // Update the client record with the Shopify address data
+    // Update the client record with the Shopify customer data including name
     const { error: updateError } = await supabase
       .from('clients')
       .update({
+        first_name: transformedCustomer.first_name,
+        last_name: transformedCustomer.last_name,
         company: transformedCustomer.company,
         address: transformedCustomer.address1,
         city: transformedCustomer.city,

@@ -116,6 +116,77 @@ export async function POST(request: NextRequest) {
       }
 
       if (!client) {
+        console.log("[v0] User not found in database - checking Shopify...")
+        
+        // Check if user exists in Shopify
+        try {
+          const shopifyToken = process.env.SHOPIFY_ACCESS_TOKEN
+          const shopDomain = process.env.SHOPIFY_SHOP_DOMAIN
+          
+          if (shopifyToken && shopDomain) {
+            const cleanDomain = shopDomain.replace(/^https?:\/\//, '').replace(/\/$/, '')
+            const searchUrl = `https://${cleanDomain}/admin/api/2024-07/customers/search.json?query=email:${encodeURIComponent(email)}`
+            
+            const shopifyResponse = await fetch(searchUrl, {
+              method: 'GET',
+              headers: {
+                'X-Shopify-Access-Token': shopifyToken,
+                'Content-Type': 'application/json',
+              },
+            })
+            
+            if (shopifyResponse.ok) {
+              const data = await shopifyResponse.json()
+              
+              if (data.customers && data.customers.length > 0) {
+                const shopifyCustomer = data.customers[0]
+                console.log("[v0] Found Shopify customer:", shopifyCustomer.id)
+                
+                // Create client record with Shopify data
+                const { data: newClient, error: insertError } = await supabase
+                  .from("clients")
+                  .insert({
+                    email: email.toLowerCase().trim(),
+                    first_name: shopifyCustomer.first_name || '',
+                    last_name: shopifyCustomer.last_name || '',
+                    phone: shopifyCustomer.phone || '',
+                    shopify_customer_id: shopifyCustomer.id.toString(),
+                    company: shopifyCustomer.default_address?.company || '',
+                    address: shopifyCustomer.default_address?.address1 || '',
+                    city: shopifyCustomer.default_address?.city || '',
+                    zip: shopifyCustomer.default_address?.zip || '',
+                    country: shopifyCustomer.default_address?.country || '',
+                    province: shopifyCustomer.default_address?.province || '',
+                    created_at: new Date().toISOString(),
+                    updated_at: new Date().toISOString()
+                  })
+                  .select()
+                  .single()
+                
+                if (!insertError && newClient) {
+                  console.log("[v0] Created client from Shopify data")
+                  return NextResponse.json({ 
+                    exists: true,
+                    hasDesign: false,
+                    needsOtp: false,
+                    isShopifyCustomer: true,
+                    user: {
+                      id: newClient.id,
+                      email: newClient.email,
+                      firstName: newClient.first_name || '',
+                      lastName: newClient.last_name || '',
+                      phone: newClient.phone || '',
+                      createdAt: newClient.created_at
+                    }
+                  })
+                }
+              }
+            }
+          }
+        } catch (shopifyError) {
+          console.error("[v0] Shopify lookup error (non-fatal):", shopifyError)
+        }
+        
         console.log("[v0] User not found - new user")
         return NextResponse.json({ 
           exists: false,
