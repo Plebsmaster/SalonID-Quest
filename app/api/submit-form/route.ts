@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient, createServiceRoleClient } from "@/lib/supabase/server"
 import { createDesignData, createSubmissionData } from "@/lib/database/field-mappings"
+import { CustomerFieldsService } from "@/lib/services/customer-fields-service"
 
 const CURRENT_SCHEMA_VERSION = 1
 
@@ -47,11 +48,51 @@ export async function POST(request: NextRequest) {
 
     console.log("[v0] Successfully processed form submission")
 
+    // Handle Shopify customer registration if shopifyRegistration data is present
+    let shopifyCustomerId = null
+    if (formData.shopifyRegistration && transactionResult?.client_id) {
+      console.log("[v0] Processing Shopify customer registration for client:", transactionResult.client_id)
+      
+      try {
+        const customerFieldsService = new CustomerFieldsService()
+        
+        // Create customer through CustomerFields (which creates in Shopify)
+        const shopifyCustomer = await customerFieldsService.createCustomer(formData.shopifyRegistration)
+        shopifyCustomerId = shopifyCustomer.id
+        
+        console.log("[v0] Shopify customer created successfully:", shopifyCustomerId)
+        
+        // Update the clients table with the shopify_customer_id
+        const serviceRoleSupabase = createServiceRoleClient()
+        const { error: updateError } = await serviceRoleSupabase
+          .from('clients')
+          .update({ 
+            shopify_customer_id: shopifyCustomerId,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', transactionResult.client_id)
+        
+        if (updateError) {
+          console.error("[v0] Error updating client with shopify_customer_id:", updateError)
+        } else {
+          console.log("[v0] Successfully updated client with shopify_customer_id:", shopifyCustomerId)
+        }
+        
+      } catch (error) {
+        console.error("[v0] Error creating Shopify customer:", error)
+        // Don't fail the entire submission if Shopify customer creation fails
+        // The form data is already saved, this is just an additional step
+      }
+    }
+
     // Create response
     const response = NextResponse.json({
       success: true,
       message: "Form submitted successfully",
-      data: transactionResult,
+      data: {
+        ...transactionResult,
+        shopify_customer_id: shopifyCustomerId
+      },
     })
 
     // Set session cookie if we have a client_id from the transaction
