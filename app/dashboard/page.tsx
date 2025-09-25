@@ -193,10 +193,24 @@ export default function ClientDashboard() {
 
   const handleLogout = async () => {
     try {
-      document.cookie = "sid_client=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"
+      console.log("[v0] Dashboard: Starting logout process...")
+      
+      // Call the server-side logout endpoint to properly clear cookies
+      const response = await fetch("/api/logout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+
+      const result = await response.json()
+      console.log("[v0] Dashboard: Logout API response:", result)
+
+      // Redirect to home regardless of API response to ensure user is logged out
       window.location.href = "/"
     } catch (error) {
-      console.error("[v0] Logout error:", error)
+      console.error("[v0] Dashboard: Logout error:", error)
+      // Even if API fails, redirect to home to ensure user appears logged out
       window.location.href = "/"
     }
   }
