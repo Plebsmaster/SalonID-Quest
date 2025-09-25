@@ -47,11 +47,43 @@ export async function POST(request: NextRequest) {
 
     console.log("[v0] Successfully processed form submission")
 
-    return NextResponse.json({
+    // Create response
+    const response = NextResponse.json({
       success: true,
       message: "Form submitted successfully",
       data: transactionResult,
     })
+
+    // Set session cookie if we have a client_id from the transaction
+    if (transactionResult?.client_id) {
+      const isProduction = process.env.NODE_ENV === "production"
+      const host = request.headers.get("host") || ""
+      
+      // Logic to determine the correct cookie domain
+      let cookieDomain: string | undefined
+      if (isProduction) {
+        cookieDomain = host.replace(/^www\./, "")
+      } else if (host !== "localhost") {
+        cookieDomain = host
+      }
+
+      console.log(`[v0] Setting session cookie for client: ${transactionResult.client_id}`)
+      response.cookies.set({
+        name: "sid_client",
+        value: transactionResult.client_id,
+        path: "/",
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production", // Only secure in production
+        sameSite: "lax",
+        maxAge: 7 * 24 * 60 * 60, // 7 days
+        domain: cookieDomain,
+      })
+      console.log("[v0] Session cookie set successfully")
+    } else {
+      console.log("[v0] No client_id in transaction result, skipping cookie")
+    }
+
+    return response
   } catch (error) {
     console.error("[v0] Error submitting form:", error)
     return NextResponse.json(

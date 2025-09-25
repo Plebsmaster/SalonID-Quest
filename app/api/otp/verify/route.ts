@@ -104,7 +104,7 @@ export async function POST(request: NextRequest) {
         value: client.id, // The verified client ID
         path: "/",
         httpOnly: true,
-        secure: true, // Should always be true on Vercel (HTTPS)
+        secure: process.env.NODE_ENV === "production", // Only secure in production
         sameSite: "lax" as const,
         maxAge: 7 * 24 * 60 * 60, // 7 days
         domain: cookieDomain, // Apply the dynamic domain
