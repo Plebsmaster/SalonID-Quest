@@ -582,25 +582,26 @@ export default function ClientDashboard() {
     }
     
     const productFields = [
-      { key: 'No Yellow Shampoo', nameKey: 'naamNoYellowShampoo', ingredientKey: 'marketingIngredientenNoYellowShampoo', claimKey: 'standaardClaimNoYellowShampoo' },
-      { key: 'No Yellow Conditioner', nameKey: 'naamNoYellowConditioner', ingredientKey: 'marketingIngredientenNoYellowConditioner', claimKey: 'standaardClaimNoYellowConditioner' },
-      { key: 'Repair Shampoo', nameKey: 'naamRepairShampoo', ingredientKey: 'marketingIngredientenRepairShampoo', claimKey: 'standaardClaimRepairShampoo' },
-      { key: 'Repair Conditioner', nameKey: 'naamRepairConditioner', ingredientKey: 'marketingIngredientenRepairConditioner', claimKey: 'standaardClaimRepairConditioner' },
-      { key: 'Repair Mask', nameKey: 'naamRepairMask', ingredientKey: 'marketingIngredientenRepairMask', claimKey: 'standaardClaimRepairMask' },
-      { key: 'Color Shampoo', nameKey: 'naamColorShampoo', ingredientKey: 'marketingIngredientenColorShampoo', claimKey: 'standaardClaimColorShampoo' },
-      { key: 'Color Conditioner', nameKey: 'naamColorConditioner', ingredientKey: 'marketingIngredientenColorConditioner', claimKey: 'standaardClaimColorConditioner' },
-      { key: 'Color Mask', nameKey: 'naamColorMask', ingredientKey: 'marketingIngredientenColorMask', claimKey: 'standaardClaimColorMask' },
-      { key: 'Curly Girl Shampoo', nameKey: 'naamCurlyGirlShampoo', ingredientKey: 'marketingIngredientenCurlyGirlShampoo', claimKey: 'standaardClaimCurlyGirlShampoo' },
-      { key: 'Curly Girl Conditioner', nameKey: 'naamCurlyGirlConditioner', ingredientKey: 'marketingIngredientenCurlyGirlConditioner', claimKey: 'standaardClaimCurlyGirlConditioner' },
-      { key: 'Curly Girl Mask', nameKey: 'naamCurlyGirlMask', ingredientKey: 'marketingIngredientenCurlyGirlMask', claimKey: 'standaardClaimCurlyGirlMask' },
-      { key: 'Haarlak', nameKey: 'naamHaarlak', ingredientKey: 'marketingIngredientenHaarlak', claimKey: 'standaardClaimHaarlak' },
-      { key: 'Mousse', nameKey: 'naamMousse', ingredientKey: 'marketingIngredientenMousse', claimKey: 'standaardClaimMousse' },
-      { key: 'Droogshampoo', nameKey: 'naamDroogshampoo', ingredientKey: 'marketingIngredientenDroogshampoo', claimKey: 'standaardClaimDroogShampoo' },
-      { key: 'Gel', nameKey: 'naamGel', ingredientKey: 'marketingIngredientenGel', claimKey: 'standaardClaimGel' },
-      { key: 'Clay Paste', nameKey: 'naamClayPaste', ingredientKey: 'marketingIngredientenClayPaste', claimKey: 'standaardClaimClayPaste' },
-      { key: 'Fiber Paste', nameKey: 'naamFiberPaste', ingredientKey: 'marketingIngredientenFiberPaste', claimKey: 'standaardClaimFiberPaste' },
-      { key: 'Mannen Shampoo', nameKey: 'naamMannenShampoo', ingredientKey: 'marketingIngredientenMannenShampoo', claimKey: 'standaardClaimMannenShampoo' },
-      { key: 'Haarserum', nameKey: 'naamHaarserum', ingredientKey: 'marketingIngredientenHaarserum', claimKey: 'standaardClaimHaarserum' },
+      { key: 'No Yellow Shampoo', nameKey: 'Naam No Yellow Shampoo', ingredientKey: 'Marketing ingredienten No Yellow Shampoo', claimKey: 'Standaard Claim No Yellow Shampoo' },
+      { key: 'No Yellow Conditioner', nameKey: 'Naam No Yellow Conditioner', ingredientKey: 'Marketing ingredienten No Yellow Conditioner', claimKey: 'Standaard Claim No Yellow Conditioner' },
+      { key: 'Repair Shampoo', nameKey: 'Naam Repair Shampoo', ingredientKey: 'Marketing ingredienten Repair Shampoo', claimKey: 'Standaard Claim Repair Shampoo' },
+      { key: 'Repair Conditioner', nameKey: 'Naam Repair Conditioner', ingredientKey: 'Marketing ingredienten Repair Conditioner', claimKey: 'Standaard Claim Repair Conditioner' },
+      { key: 'Repair Mask', nameKey: 'Naam Repair Mask', ingredientKey: 'Marketing ingredienten Repair Mask', claimKey: 'Standaard Claim Repair Mask' },
+      { key: 'Color Shampoo', nameKey: 'Naam Color Shampoo', ingredientKey: 'Marketing ingredienten Color Shampoo', claimKey: 'Standaard Claim Color Shampoo' },
+      { key: 'Color Conditioner', nameKey: 'Naam Color Conditioner', ingredientKey: 'Marketing ingredienten Color Conditioner', claimKey: 'Standaard Claim Color Conditioner' },
+      { key: 'Color Mask', nameKey: 'Naam Color Mask', ingredientKey: 'Marketing ingredienten Color Mask', claimKey: 'Standaard Claim Color Mask' },
+      { key: 'Curly Girl Shampoo', nameKey: 'Naam Curly Girl Shampoo', ingredientKey: 'Marketing ingredienten Curly Girl Shampoo', claimKey: 'Standaard Claim Curly Girl Shampoo' },
+      { key: 'Curly Girl Conditioner', nameKey: 'Naam Curly Girl Conditioner', ingredientKey: 'Marketing ingredienten Curly Girl Conditioner', claimKey: 'Standaard Claim Curly Girl Conditioner' },
+      { key: 'Curly Girl Mask', nameKey: 'Naam Curly Girl Mask', ingredientKey: 'Marketing ingredienten Curly Girl Mask', claimKey: 'Standaard Claim Curly Girl Mask' },
+      { key: 'Haarlak', nameKey: 'Naam Haarlak', ingredientKey: 'Marketing ingredienten Haarlak', claimKey: 'Standaard Claim Haarlak' },
+      { key: 'Mousse', nameKey: 'Naam Mousse', ingredientKey: 'Marketing ingredienten Mousse', claimKey: 'Standaard Claim Mousse' },
+      { key: 'Droogshampoo', nameKey: 'Naam Droogshampoo', ingredientKey: 'Marketing ingredienten Droogshampoo', claimKey: 'Standaard Claim Droog Shampoo' },
+      { key: 'Gel', nameKey: 'Naam Gel', ingredientKey: 'Marketing ingredienten Gel', claimKey: 'Standaard Claim Gel' },
+      { key: 'Clay Paste', nameKey: 'Naam Clay Paste', ingredientKey: 'Marketing ingredienten Clay Paste', claimKey: 'Standaard Claim Clay Paste' },
+      { key: 'Fiber Paste', nameKey: 'Naam Fiber Paste', ingredientKey: 'Marketing ingredienten Fiber Paste', claimKey: 'Standaard Claim Fiber Paste' },
+      { key: 'Mannen Shampoo', nameKey: 'Naam Mannen Shampoo', ingredientKey: 'Marketing ingredienten Mannen Shampoo', claimKey: 'Standaard Claim Mannen Shampoo' },
+      { key: 'Haarserum', nameKey: 'Naam Haarserum', ingredientKey: 'Marketing ingredienten Haarserum', claimKey: 'Standaard Claim Haarserum' },
+      { key: 'Cream Paste', nameKey: 'Naam Cream Paste', ingredientKey: 'Marketing ingredienten Cream Paste', claimKey: 'Standaard Claim Cream Paste' },
     ]
     
     productFields.forEach(({ key, nameKey, ingredientKey, claimKey }) => {
@@ -639,7 +640,7 @@ export default function ClientDashboard() {
   }
 
   const getSalesCountry = () => {
-    const country = designData.verkoopland
+    const country = designData.Verkoopland || designData.verkoopland
     const countryMap: { [key: string]: string } = {
       "NL": "Nederland",
       "BE": "België", 
@@ -951,30 +952,26 @@ export default function ClientDashboard() {
                     </div>
                   )}
                   
-                  {designData.color_palette && (
+                  {(designData.colorPalette || designData.color_palette) && (
                     <div className="flex items-center justify-between py-2 border-b border-gray-100">
                       <span className="text-sm text-gray-600">Kleurenpalet</span>
-                      <div className="flex items-center gap-2">
-                        <div 
-                          className="w-6 h-6 rounded border border-gray-300"
-                          style={{ backgroundColor: designData.color_palette }}
-                        />
-                        <span className="font-medium text-gray-900">Aangepast</span>
-                      </div>
+                      <span className="font-medium text-gray-900 capitalize">
+                        {(designData.colorPalette || designData.color_palette || '').replace(/-/g, ' ')}
+                      </span>
                     </div>
                   )}
 
                   <div className="flex items-center justify-between py-2 border-b border-gray-100">
                     <span className="text-sm text-gray-600">Icoon</span>
                     <span className="font-medium text-gray-900">
-                      {hasIcon() ? getIconName() : 'Geen icoon'}
+                      {(designData.Icoon || designData.iconChoice) ? (designData.Icoon || designData.iconChoice) : 'Geen icoon'}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between py-2">
-                    <span className="text-sm text-gray-600">Claim/Slogan</span>
+                    <span className="text-sm text-gray-600">Slogan/Quote</span>
                     <span className="font-medium text-gray-900">
-                      {hasClaim() ? 'Met claim' : 'Zonder claim'}
+                      {(designData.Quote || designData.quote) ? 'Met slogan' : 'Zonder slogan'}
                     </span>
                   </div>
                 </CardContent>
@@ -996,39 +993,39 @@ export default function ClientDashboard() {
                         <span className="text-gray-900">{clientData.email}</span>
                       </div>
                       
-                      {(clientData.phone || shopifyCustomer?.phone) && (
+                      {(clientData.phone || shopifyCustomer?.phone || designData?.phone || designData?.shopifyRegistration?.phone) && (
                         <div className="flex items-center gap-2">
                           <Phone className="w-4 h-4 text-gray-500" />
-                          <span className="text-gray-900">{clientData.phone || shopifyCustomer?.phone}</span>
+                          <span className="text-gray-900">{clientData.phone || shopifyCustomer?.phone || designData?.phone || designData?.shopifyRegistration?.phone}</span>
                         </div>
                       )}
                       
-                      {(clientData.company || shopifyCustomer?.company) && (
+                      {(clientData.company || shopifyCustomer?.company || designData?.shopifyRegistration?.company) && (
                         <div className="flex items-center gap-2">
                           <Building className="w-4 h-4 text-gray-500" />
-                          <span className="text-gray-900">{clientData.company || shopifyCustomer?.company}</span>
+                          <span className="text-gray-900">{clientData.company || shopifyCustomer?.company || designData?.shopifyRegistration?.company}</span>
                         </div>
                       )}
                     </div>
                     
                     <div className="space-y-3">
-                      {(clientData.address || clientData.city || clientData.zip || shopifyCustomer?.address1) && (
+                      {(clientData.address || clientData.city || clientData.zip || shopifyCustomer?.address1 || designData?.shopifyRegistration?.address1) && (
                         <div className="flex items-start gap-2">
                           <MapPin className="w-4 h-4 text-gray-500 mt-0.5" />
                           <div className="text-gray-900">
-                            {(clientData.address || shopifyCustomer?.address1) && <div>{clientData.address || shopifyCustomer?.address1}</div>}
-                            {(clientData.zip || clientData.city || shopifyCustomer?.zip || shopifyCustomer?.city) && (
-                              <div>{clientData.zip || shopifyCustomer?.zip} {clientData.city || shopifyCustomer?.city}</div>
+                            {(clientData.address || shopifyCustomer?.address1 || designData?.shopifyRegistration?.address1) && <div>{clientData.address || shopifyCustomer?.address1 || designData?.shopifyRegistration?.address1}</div>}
+                            {(clientData.zip || clientData.city || shopifyCustomer?.zip || shopifyCustomer?.city || designData?.shopifyRegistration?.zip) && (
+                              <div>{clientData.zip || shopifyCustomer?.zip || designData?.shopifyRegistration?.zip} {clientData.city || shopifyCustomer?.city || designData?.shopifyRegistration?.city}</div>
                             )}
                           </div>
                         </div>
                       )}
                       
-                      {(designData.kvknummertekst || clientData.kvk_nummer || shopifyCustomer?.kvknummertekst) && (
+                      {(designData['kvknummertekst'] || designData.kvknummertekst || designData?.shopifyRegistration?.kvknummertekst || clientData.kvk_nummer || shopifyCustomer?.kvknummertekst) && (
                         <div className="flex items-center gap-2">
                           <FileText className="w-4 h-4 text-gray-500" />
                           <span className="text-gray-900">
-                            KVK: {designData.kvknummertekst || clientData.kvk_nummer || shopifyCustomer?.kvknummertekst}
+                            KVK: {designData['kvknummertekst'] || designData.kvknummertekst || designData?.shopifyRegistration?.kvknummertekst || clientData.kvk_nummer || shopifyCustomer?.kvknummertekst}
                           </span>
                         </div>
                       )}
@@ -1060,7 +1057,7 @@ export default function ClientDashboard() {
               </Card>
               
               {/* Color Palette Display */}
-              {designData.colorPalette && (
+              {(designData.colorPalette || designData.product_colors || designData['product_colors']) && (
                 <Card className="border-gray-200 shadow-sm">
                   <CardHeader>
                     <CardTitle className="text-lg flex items-center gap-2">
@@ -1073,17 +1070,19 @@ export default function ClientDashboard() {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
-                      <div className="py-2 border-b border-gray-100">
-                        <span className="text-sm text-gray-600">Pallet: </span>
-                        <span className="font-medium text-gray-900 capitalize">
-                          {designData.colorPalette.replace(/-/g, ' ')}
-                        </span>
-                      </div>
-                      {designData.productColors && Object.entries(designData.productColors).length > 0 && (
+                      {designData.colorPalette && (
+                        <div className="py-2 border-b border-gray-100">
+                          <span className="text-sm text-gray-600">Pallet: </span>
+                          <span className="font-medium text-gray-900 capitalize">
+                            {designData.colorPalette.replace(/-/g, ' ')}
+                          </span>
+                        </div>
+                      )}
+                      {(designData.product_colors || designData['product_colors'] || designData.productColors) && (
                         <div className="mt-3">
                           <p className="text-sm text-gray-600 mb-3">Product kleuren:</p>
                           <div className="grid grid-cols-2 gap-2 max-h-[200px] overflow-y-auto">
-                            {Object.entries(designData.productColors).slice(0, 10).map(([product, color]: [string, any]) => (
+                            {Object.entries(designData.product_colors || designData['product_colors'] || designData.productColors || {}).slice(0, 10).map(([product, color]: [string, any]) => (
                               <div key={product} className="flex items-center gap-2 text-xs p-1">
                                 <div className="w-4 h-4 rounded border border-gray-300 flex-shrink-0" 
                                      style={{backgroundColor: color?.includes('White') || color?.includes('white') ? '#ffffff' : color?.includes('PANTONE') ? '#e0e0e0' : '#cccccc'}} />
@@ -1150,10 +1149,10 @@ export default function ClientDashboard() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {designData.merknaam && (
+                  {(designData.Merknaam || designData.merknaam) && (
                     <div className="flex items-center justify-between py-2 border-b border-gray-100">
                       <span className="text-sm text-gray-600">Merknaam</span>
-                      <span className="font-medium text-gray-900">{designData.merknaam}</span>
+                      <span className="font-medium text-gray-900">{designData.Merknaam || designData.merknaam}</span>
                     </div>
                   )}
                   
@@ -1162,23 +1161,23 @@ export default function ClientDashboard() {
                     <span className="font-medium text-gray-900">{getSalesCountry()}</span>
                   </div>
 
-                  {designData.qrCode && (
+                  {(designData.QRCode || designData.qrCode) && (
                     <div className="flex items-center justify-between py-2 border-b border-gray-100">
                       <span className="text-sm text-gray-600">QR Code</span>
                       <span className="font-medium text-gray-900">
-                        {designData.qrCode === 'ja' || designData.qrCode === 'salonid.com' || designData.qrCode === 'met-qr' ? 'Toegevoegd' : 'Niet toegevoegd'}
+                        {(designData.QRCode === 'salonid.com' || designData.qrCode === 'ja' || designData.qrCode === 'salonid.com' || designData.qrCode === 'met-qr') ? 'Toegevoegd' : 'Niet toegevoegd'}
                       </span>
                     </div>
                   )}
 
-                  {designData.quote && (
+                  {(designData.Quote || designData.quote) && (
                     <div className="mt-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg p-4 border border-gray-200">
                       <p className="text-sm font-semibold text-gray-600 mb-2 flex items-center gap-2">
                         <Sparkles className="w-4 h-4 text-yellow-500" />
                         Slogan/Quote
                       </p>
                       <p className="font-medium text-gray-900 text-base italic leading-relaxed">
-                        "{designData.quote}"
+                        "{designData.Quote || designData.quote}"
                       </p>
                     </div>
                   )}
@@ -1207,19 +1206,12 @@ export default function ClientDashboard() {
 
         {/* Actions */}
         {hasDesign && (
-          <div className="mt-8 flex flex-wrap gap-4">
-            <Link href="/">
-              <Button className="bg-gray-900 text-white hover:bg-gray-800">
-                <ArrowRight className="w-4 h-4 mr-2" />
-                Vragenlijst Voortzetten
-              </Button>
-            </Link>
+          <div className="mt-8">
             <Button 
               onClick={handleStartNewDesign}
-              variant="outline"
-              className="border-gray-300 hover:bg-gray-50"
+              className="bg-blue-600 text-white hover:bg-blue-700"
             >
-              <RefreshCw className="w-4 h-4 mr-2" />
+              <RefreshCw className="w-4 h-4 mr-2 text-white" />
               Opnieuw Beginnen
             </Button>
           </div>
