@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
     try {
       let { data: client, error: clientError } = await supabase
         .from("clients")
-        .select("id, email, first_name, last_name, phone, created_at, shopify_customer_id, company, address, city, zip, country, province")
+        .select("*")
         .eq("email", email.toLowerCase().trim())
         .maybeSingle()
 
@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
                     updated_at: new Date().toISOString()
                   })
                   .eq('id', client.id)
-                  .select("id, email, first_name, last_name, phone, created_at, shopify_customer_id, company, address, city, zip, country, province")
+                  .select("*")
                   .single()
                 
                 if (!updateError && updatedClient) {
