@@ -58,9 +58,10 @@ export async function POST(request: NextRequest) {
         
         // Create customer through CustomerFields (which creates in Shopify)
         const shopifyCustomer = await customerFieldsService.createCustomer(formData.shopifyRegistration)
-        shopifyCustomerId = shopifyCustomer.id
+        // Use the actual Shopify ID, not the CustomerFields ID
+        shopifyCustomerId = shopifyCustomer.shopify_id?.toString() || null
         
-        console.log("[v0] Shopify customer created successfully:", shopifyCustomerId)
+        console.log("[v0] Shopify customer created successfully - CustomerFields ID:", shopifyCustomer.id, "Shopify ID:", shopifyCustomerId)
         
         // Update the clients table with the shopify_customer_id
         const serviceRoleSupabase = createServiceRoleClient()
