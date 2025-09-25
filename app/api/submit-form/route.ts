@@ -16,17 +16,6 @@ export async function POST(request: NextRequest) {
     const supabase = await createClient()
     console.log("[v0] Supabase client created successfully")
 
-    // Check if client already exists (returning user vs first-time completer)
-    const serviceRoleSupabase = createServiceRoleClient()
-    const { data: existingClient } = await serviceRoleSupabase
-      .from('clients')
-      .select('id')
-      .eq('email', formData.email?.toLowerCase()?.trim())
-      .maybeSingle()
-    
-    const isNewClient = !existingClient
-    console.log("[v0] Is new client:", isNewClient)
-
     // Use centralized mapping system for all form data
     const normalizedData = createDesignData(formData)
     const fullSubmissionData = createSubmissionData(formData)
@@ -59,26 +48,6 @@ export async function POST(request: NextRequest) {
 
     console.log("[v0] Successfully processed form submission")
 
-    // Only mark NEW clients as verified (first-time questionnaire completers)
-    // Returning users must use OTP to verify their identity
-    if (transactionResult?.client_id && isNewClient) {
-      const { error: verifyError } = await serviceRoleSupabase
-        .from('clients')
-        .update({ 
-          email_verified: true,  // Mark as verified for completing questionnaire
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', transactionResult.client_id)
-      
-      if (verifyError) {
-        console.error("[v0] Error marking new client as verified:", verifyError)
-      } else {
-        console.log("[v0] New client marked as verified for completing questionnaire")
-      }
-    } else if (transactionResult?.client_id && !isNewClient) {
-      console.log("[v0] Existing client - NOT setting email_verified, must use OTP")
-    }
-
     // Handle Shopify customer registration if shopifyRegistration data is present
     let shopifyCustomerId = null
     if (formData.shopifyRegistration && transactionResult?.client_id) {
@@ -93,7 +62,7 @@ export async function POST(request: NextRequest) {
         
         console.log("[v0] Shopify customer created successfully:", shopifyCustomerId)
         
-        // Update the clients table with the shopify_customer_id (already marked as verified above)
+        // Update the clients table with the shopify_customer_id
         const serviceRoleSupabase = createServiceRoleClient()
         const { error: updateError } = await serviceRoleSupabase
           .from('clients')
@@ -126,9 +95,8 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    // Only set session cookie for NEW clients (first-time questionnaire completers)
-    // Returning users must use OTP to verify their identity and get a session
-    if (transactionResult?.client_id && isNewClient) {
+    // Set session cookie if we have a client_id from the transaction
+    if (transactionResult?.client_id) {
       const isProduction = process.env.NODE_ENV === "production"
       const host = request.headers.get("host") || ""
       
@@ -140,7 +108,7 @@ export async function POST(request: NextRequest) {
         cookieDomain = host
       }
 
-      console.log(`[v0] Setting session cookie for NEW client: ${transactionResult.client_id}`)
+      console.log(`[v0] Setting session cookie for client: ${transactionResult.client_id}`)
       response.cookies.set({
         name: "sid_client",
         value: transactionResult.client_id,
@@ -151,9 +119,7 @@ export async function POST(request: NextRequest) {
         maxAge: 7 * 24 * 60 * 60, // 7 days
         domain: cookieDomain,
       })
-      console.log("[v0] Session cookie set successfully for new client")
-    } else if (transactionResult?.client_id && !isNewClient) {
-      console.log("[v0] Existing client - NOT setting session cookie, must use OTP to login")
+      console.log("[v0] Session cookie set successfully")
     } else {
       console.log("[v0] No client_id in transaction result, skipping cookie")
     }
