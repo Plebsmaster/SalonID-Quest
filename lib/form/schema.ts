@@ -307,7 +307,7 @@ export const slide43MannenClaimsSchema = z.object({
 
 // Step 44: Hair Serum Claims Selection (Custom claims for self-determined users)
 export const slide44HaarseurumClaimsSchema = z.object({
-  haarseurumClaims: z.object({
+  haarserumClaims: z.object({
     serum: z.string().min(1, 'Selecteer een claim voor Haarserum'),
   }),
   standaardClaimHaarserum: z.string().optional(),
