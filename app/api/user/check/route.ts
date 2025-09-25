@@ -187,7 +187,7 @@ export async function POST(request: NextRequest) {
           
           if (shopifyToken && shopDomain) {
             const cleanDomain = shopDomain.replace(/^https?:\/\//, '').replace(/\/$/, '')
-            const searchUrl = `https://${cleanDomain}/admin/api/2024-07/customers/search.json?query=email:${encodeURIComponent(email)}`
+            const searchUrl = `https://${cleanDomain}/admin/api/2024-07/customers/search.json?query=email:"${encodeURIComponent(email)}"`
             
             const shopifyResponse = await fetch(searchUrl, {
               method: 'GET',
@@ -241,6 +241,8 @@ export async function POST(request: NextRequest) {
                       createdAt: newClient.created_at
                     }
                   })
+                } else if (insertError) {
+                  console.error("[v0] Failed to create client from Shopify data:", insertError)
                 }
               }
             }
