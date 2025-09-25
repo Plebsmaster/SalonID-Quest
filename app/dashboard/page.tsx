@@ -676,6 +676,41 @@ export default function ClientDashboard() {
     )
   }
 
+  // Function to get hex color from Pantone code using Slide8's color mapping
+  const getPantoneHexColor = (pantoneCode: string): string => {
+    // Pantone color mappings from Slide8 (comprehensive color database)
+    const pantoneToHex: Record<string, string> = {
+      // White text palettes (dark backgrounds)
+      "PANTONE 316 C": "#00B2A0", "PANTONE 303 C": "#00BCE3", "PANTONE 188 C": "#7C2935", "PANTONE 187 C": "#AC2B37",
+      "PANTONE 2695 C": "#502C82", "PANTONE 2685 C": "#3D1E76", "PANTONE 476 C": "#5D4E47", "PANTONE 7589 C": "#8B4F39",
+      "PANTONE 282 C": "#041E42", "PANTONE 288 C": "#002F6C", "PANTONE 440 C": "#44693D", "PANTONE 431 C": "#5B626B",
+      "PANTONE 432 C": "#333F48", "PANTONE 3292 C": "#00C7CE", "PANTONE 3282 C": "#008C95", "PANTONE 235 C": "#8B1E56",
+      "PANTONE 234 C": "#A41A67", "PANTONE 2607 C": "#8031A6", "PANTONE 2597 C": "#5E0F8D", "PANTONE 174 C": "#9C4124",
+      "PANTONE 173 C": "#D7572B", "PANTONE 3015 C": "#004C97", "PANTONE 3005 C": "#0072CE", "PANTONE 296 C": "#051536",
+      "PANTONE 448 C": "#4A412A", "PANTONE 7764 C": "#94843B", "PANTONE 7623 C": "#A9431E", "PANTONE 7595 C": "#94401A",
+      "PANTONE 5115 C": "#602144", "PANTONE 5125 C": "#754C77", "PANTONE 4975 C": "#441E19", "PANTONE 1817 C": "#5C2C22",
+      "PANTONE 357 C": "#215732", "PANTONE 349 C": "#00685B", "PANTONE 5467 C": "#19475F", "PANTONE 5477 C": "#3D5E5C",
+      "PANTONE 209 C": "#77253C", "PANTONE 208 C": "#8C2345", "PANTONE 2767 C": "#13294B", "PANTONE 534 C": "#253C5C",
+      "PANTONE Warm Gray 11 C": "#6E4F3E", "PANTONE Warm Gray 10 C": "#796258", "PANTONE Black 6 C": "#101820",
+      "PANTONE Cool Gray 11 C": "#53565A",
+      // Black text palettes (light backgrounds)
+      "PANTONE 3375 C": "#8EE5BD", "PANTONE 9443 C": "#F0F8F4", "PANTONE 692 C": "#E7BAC7", "PANTONE 9260 C": "#FAE2EC",
+      "PANTONE 652 C": "#DCE5F4", "PANTONE 651 C": "#E7E9F3", "PANTONE 7502 C": "#EED9B6", "PANTONE 9163 C": "#FFF8DC",
+      "PANTONE 5513 C": "#C8E9E9", "PANTONE 5523 C": "#B5D6E1", "PANTONE Cool Gray 5 C": "#B1B3B3", "PANTONE Cool Gray 3 C": "#C8C9C7",
+      "PANTONE 7527 C": "#D6CFC7", "PANTONE 375 C": "#86DC3D", "PANTONE 373 C": "#CEEA82", "PANTONE 219 C": "#D73786",
+      "PANTONE 218 C": "#DD81AF", "PANTONE 2655 C": "#A982D8", "PANTONE 2582 C": "#AA4FBE", "PANTONE 137 C": "#FDB71F",
+      "PANTONE 1205 C": "#FDE79E", "PANTONE 306 C": "#00BFDF", "PANTONE 3105 C": "#62D5CC", "PANTONE 291 C": "#9FC9EB",
+      "PANTONE 1777 C": "#FC6F84", "PANTONE 108 C": "#FEDB00", "PANTONE 5773 C": "#9FB9AD", "PANTONE 5793 C": "#C7D6C1",
+      "PANTONE 7514 C": "#F7AA7D", "PANTONE 7506 C": "#FDCEB9", "PANTONE 245 C": "#C987B5", "PANTONE 243 C": "#E3BBD4",
+      "PANTONE 157 C": "#EBA344", "PANTONE 155 C": "#F5D7A5", "PANTONE 5855 C": "#D5C4A1", "PANTONE 5875 C": "#CEB888",
+      "PANTONE 9161 C": "#F5EDE0", "PANTONE 9160 C": "#FAF4E8", "PANTONE 488 C": "#ECBBB3", "PANTONE 9282 C": "#F7DBD7",
+      "PANTONE Warm Gray 3 C": "#CAC0B6", "PANTONE Warm Gray 1 C": "#DFD9D2", "PANTONE 9020 C": "#F9EFE2",
+      "PANTONE 9060 C": "#FBF7F0", "PANTONE 7535 C": "#D1C8BB", "White**": "#FFFFFF"
+    }
+    
+    return pantoneToHex[pantoneCode] || "#e5e7eb" // Default gray if not found
+  }
+
   const hasDesign = designResponse && designData && Object.keys(designData).length > 10
   const productInfo = getProductInfo()
   const currentStepData = timelineSteps[currentStep]
@@ -1082,15 +1117,18 @@ export default function ClientDashboard() {
                         <div className="mt-3">
                           <p className="text-sm text-gray-600 mb-3">Product kleuren:</p>
                           <div className="grid grid-cols-2 gap-2 max-h-[200px] overflow-y-auto">
-                            {Object.entries(designData.product_colors || designData['product_colors'] || designData.productColors || {}).slice(0, 10).map(([product, color]: [string, any]) => (
-                              <div key={product} className="flex items-center gap-2 text-xs p-1">
-                                <div className="w-4 h-4 rounded border border-gray-300 flex-shrink-0" 
-                                     style={{backgroundColor: color?.includes('White') || color?.includes('white') ? '#ffffff' : color?.includes('PANTONE') ? '#e0e0e0' : '#cccccc'}} />
-                                <span className="text-gray-700 truncate">
-                                  {product.replace(/-/g, ' ')}
-                                </span>
-                              </div>
-                            ))}
+                            {Object.entries(designData.product_colors || designData['product_colors'] || designData.productColors || {}).slice(0, 10).map(([product, pantoneCode]: [string, any]) => {
+                              const hexColor = getPantoneHexColor(pantoneCode as string)
+                              return (
+                                <div key={product} className="flex items-center gap-2 text-xs p-1">
+                                  <div className="w-4 h-4 rounded border border-gray-300 flex-shrink-0" 
+                                       style={{backgroundColor: hexColor}} />
+                                  <span className="text-gray-700 truncate">
+                                    {product.replace(/-/g, ' ')}
+                                  </span>
+                                </div>
+                              )
+                            })}
                           </div>
                         </div>
                       )}
