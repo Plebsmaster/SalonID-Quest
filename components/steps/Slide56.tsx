@@ -3,11 +3,12 @@
 import { useEffect, useState, useCallback, useRef } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
-import { CheckCircle, Clock, Phone, Package, Send, Info, Mail, ChevronLeft, ChevronRight, UserCheck, ArrowRight, AlertCircle } from "lucide-react"
+import { CheckCircle, Clock, Phone, Package, Send, Info, Mail, ChevronLeft, ChevronRight, UserCheck, ArrowRight, AlertCircle, ShoppingCart, XCircle } from "lucide-react"
 import ReactCanvasConfetti from "react-canvas-confetti"
 import type { StepProps } from "@/lib/form/steps"
 import { Button } from "@/components/ui/button"
 import { useWizard } from "@/lib/form/wizard-context"
+import { useRouter } from "next/navigation"
 
 const timelineSteps = [
   {
@@ -36,6 +37,34 @@ const timelineSteps = [
   }
 ]
 
+// Package options for customers without orders
+const packages = [
+  {
+    id: 'PAKKET-BASIS',
+    name: 'Basis Pakket',
+    description: 'Perfect voor starters',
+    features: ['3 producten', 'Standaard ontwerp', 'Basis ondersteuning'],
+    price: '€199',
+    popular: false
+  },
+  {
+    id: 'PAKKET-PREMIUM',
+    name: 'Premium Pakket',
+    description: 'Onze meest gekozen optie',
+    features: ['6 producten', 'Custom ontwerp', 'Premium ondersteuning', 'Snelle levering'],
+    price: '€399',
+    popular: true
+  },
+  {
+    id: 'PAKKET-DELUXE',
+    name: 'Deluxe Pakket',
+    description: 'Voor de complete ervaring',
+    features: ['10 producten', 'Volledig custom', 'VIP ondersteuning', 'Express levering', 'Extra revisies'],
+    price: '€599',
+    popular: false
+  }
+]
+
 export default function Slide56({ formData, updateFormData, onNext }: StepProps) {
   const [currentStep, setCurrentStep] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
@@ -43,9 +72,13 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   const [isSubmittingData, setIsSubmittingData] = useState(false)
   const [hasSubmittedData, setHasSubmittedData] = useState(false)
   const [submissionError, setSubmissionError] = useState<string | null>(null)
+  const [hasValidOrder, setHasValidOrder] = useState<boolean | null>(null)
+  const [orderDetails, setOrderDetails] = useState<any>(null)
+  const [isCheckingOrder, setIsCheckingOrder] = useState(true)
+  const [redirectCountdown, setRedirectCountdown] = useState(15)
   const refAnimationInstance = useRef<any>(null)
   const { submitForm } = useWizard()
-
+  const router = useRouter()
 
   // Make confetti shot
   const makeShot = useCallback((particleRatio: number, opts: any) => {
@@ -122,67 +155,44 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     })
   }, [makeShot])
 
-  // Debug variant handling for development testing (moved after fire function definition)
-  const handleDebugVariant = useCallback(() => {
-    if (process.env.NODE_ENV === 'development' && formData.debugVariant) {
-      console.log('[v0] Slide56: Debug variant detected:', formData.debugVariant)
+  // Check order status on mount
+  useEffect(() => {
+    const checkOrderStatus = async () => {
+      setIsCheckingOrder(true)
       
-      switch (formData.debugVariant) {
-        case 'processing':
-          setIsSubmittingData(true)
-          setHasSubmittedData(false)
-          setSubmissionError(null)
-          break
-        case 'success-new':
-        case 'success-existing':
-          setIsSubmittingData(false)
-          setHasSubmittedData(true)
-          setSubmissionError(null)
-          // Trigger confetti for success states
-          setTimeout(() => fire(), 500)
-          break
-        case 'error':
-          setIsSubmittingData(false)
-          setHasSubmittedData(false)
-          setSubmissionError(formData.submissionError || 'Debug error state activated')
-          break
-        case 'reset':
-        default:
-          // Reset to default state for normal flow
-          setIsSubmittingData(false)
-          setHasSubmittedData(false)
-          setSubmissionError(null)
-          break
+      try {
+        const response = await fetch('/api/check-order-status')
+        if (response.ok) {
+          const data = await response.json()
+          setHasValidOrder(data.hasValidOrder)
+          setOrderDetails(data.orderDetails)
+          console.log('[v0] Slide56: Order status:', data)
+        } else {
+          console.error('[v0] Slide56: Failed to check order status')
+          setHasValidOrder(false)
+        }
+      } catch (error) {
+        console.error('[v0] Slide56: Error checking order status:', error)
+        setHasValidOrder(false)
+      } finally {
+        setIsCheckingOrder(false)
       }
     }
-  }, [formData.debugVariant, formData.submissionError, fire])
 
-  // Apply debug variant when it changes
-  useEffect(() => {
-    handleDebugVariant()
-  }, [handleDebugVariant])
+    checkOrderStatus()
+  }, [])
 
   // Submit questionnaire data automatically on component mount
   useEffect(() => {
-    // Skip automatic submission if debug variant is active
-    if (process.env.NODE_ENV === 'development' && formData.debugVariant) {
-      console.log('[v0] Slide56: Skipping automatic submission due to debug variant:', formData.debugVariant)
-      return
-    }
-
     const submitQuestionnaireData = async () => {
-      if (hasSubmittedData) return // Already submitted
+      if (hasSubmittedData || isCheckingOrder || hasValidOrder === null) return // Wait for order check
       
       setIsSubmittingData(true)
       setSubmissionError(null)
       
       try {
         console.log('[v0] Slide56: Auto-submitting questionnaire data to database...')
-        console.log('[v0] Slide56: Current form data:', formData)
-        
-        // Call submitForm which sends SUBMIT event to XState machine
         await submitForm()
-        
         setHasSubmittedData(true)
         console.log('[v0] Slide56: Questionnaire data submitted successfully!')
       } catch (error) {
@@ -193,9 +203,8 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       }
     }
     
-    // Submit data immediately
     submitQuestionnaireData()
-  }, [submitForm, hasSubmittedData, formData.debugVariant])
+  }, [submitForm, hasSubmittedData, isCheckingOrder, hasValidOrder])
 
   // Initialize component state after data submission
   useEffect(() => {
@@ -215,40 +224,96 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       localStorage.setItem("salonid:dateISO", ts)
     } catch {}
 
-    // Fire confetti when page loads for everyone
-    const timer = setTimeout(() => {
-      fire()
-    }, 500) // Small delay for better effect
-    
-    // Auto-redirect for Shopify customers after 30 seconds (only after successful submission)
-    if (formData.isShopifyCustomer) {
-      const redirectTimer = setTimeout(() => {
-        setIsRedirecting(true)
-        // Small delay before actual navigation
-        setTimeout(() => {
-          onNext()
-        }, 500)
-      }, 10000)
+    // Fire confetti only for users with valid orders
+    if (hasValidOrder) {
+      const timer = setTimeout(() => {
+        fire()
+      }, 500) // Small delay for better effect
       
-      return () => {
-        clearTimeout(timer)
-        clearTimeout(redirectTimer)
-      }
+      return () => clearTimeout(timer)
+    }
+  }, [hasSubmittedData, hasValidOrder, updateFormData, fire])
+
+  // Auto-redirect countdown (15 seconds)
+  useEffect(() => {
+    if (!hasSubmittedData || isCheckingOrder || hasValidOrder === null) return
+    
+    const countdownTimer = setInterval(() => {
+      setRedirectCountdown((prev) => {
+        if (prev <= 1) {
+          clearInterval(countdownTimer)
+          handleAutoRedirect()
+          return 0
+        }
+        return prev - 1
+      })
+    }, 1000)
+
+    return () => clearInterval(countdownTimer)
+  }, [hasSubmittedData, isCheckingOrder, hasValidOrder])
+
+  const handleAutoRedirect = () => {
+    setIsRedirecting(true)
+    // Navigate to dashboard with automatic login
+    router.push('/admin/dashboard')
+  }
+
+  const handleContinue = () => {
+    if (isSubmittingData) {
+      console.log('[v0] Slide56: Still submitting data, please wait...')
+      return
     }
 
-    return () => clearTimeout(timer)
-  }, [hasSubmittedData, updateFormData, fire, formData.isShopifyCustomer, onNext])
+    if (submissionError) {
+      console.log('[v0] Slide56: Cannot continue - submission error present.')
+      return
+    }
+    
+    if (!hasSubmittedData) {
+      console.log('[v0] Slide56: Cannot continue - questionnaire data not yet saved')
+      return
+    }
+    
+    handleAutoRedirect()
+  }
+
+  const handleRetrySubmission = async () => {
+    setIsSubmittingData(true)
+    setSubmissionError(null)
+    
+    try {
+      console.log('[v0] Slide56: Retrying questionnaire data submission...')
+      await submitForm()
+      setHasSubmittedData(true)
+      console.log('[v0] Slide56: Questionnaire data submitted successfully on retry!')
+    } catch (error) {
+      console.error('[v0] Slide56: Retry failed:', error)
+      setSubmissionError(error instanceof Error ? error.message : 'Failed to save questionnaire data')
+    } finally {
+      setIsSubmittingData(false)
+    }
+  }
+
+  const handleSelectPackage = (packageId: string) => {
+    // Navigate to Shopify with specific package
+    window.location.href = `https://salonid.com/shop?package=${packageId}`
+  }
+
+  const handleCustomPackage = () => {
+    // Navigate to Shopify for custom selection
+    window.location.href = 'https://salonid.com/shop'
+  }
 
   // Auto-rotate steps
   useEffect(() => {
-    if (isPaused || formData.isShopifyCustomer) return
+    if (isPaused || !hasValidOrder) return
 
     const interval = setInterval(() => {
       setCurrentStep((prev) => (prev + 1) % timelineSteps.length)
     }, 3000) // Change step every 3 seconds
 
     return () => clearInterval(interval)
-  }, [isPaused, formData.isShopifyCustomer])
+  }, [isPaused, hasValidOrder])
 
   const goToStep = (index: number) => {
     setCurrentStep(index)
@@ -269,56 +334,28 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     setTimeout(() => setIsPaused(false), 5000)
   }
 
-  const handleContinue = () => {
-    // 1. Check if submission is still in progress
-    if (isSubmittingData) {
-      console.log('[v0] Slide56: Still submitting data, please wait...')
-      return
-    }
-
-    // 2. Check for errors. If there's an error, no one can proceed.
-    if (submissionError) {
-        console.log('[v0] Slide56: Cannot continue - submission error present. User must retry.')
-        // The button should already be disabled via UI logic, but this is an extra check.
-        return
-    }
-    
-    // 3. Check if data has been successfully saved.
-    if (!hasSubmittedData) {
-      console.log('[v0] Slide56: Cannot continue - questionnaire data not yet saved')
-      return
-    }
-    
-    // 4. Only proceed after successful submission (for all users)
-    console.log('[v0] Slide56: Data submitted successfully, allowing navigation.')
-    setIsRedirecting(true)
-    setTimeout(() => {
-      onNext()
-    }, 300)
-  }
-
-  const handleRetrySubmission = async () => {
-    setIsSubmittingData(true)
-    setSubmissionError(null)
-    
-    try {
-      console.log('[v0] Slide56: Retrying questionnaire data submission...')
-      await submitForm()
-      setHasSubmittedData(true)
-      console.log('[v0] Slide56: Questionnaire data submitted successfully on retry!')
-    } catch (error) {
-      console.error('[v0] Slide56: Retry failed:', error)
-      setSubmissionError(error instanceof Error ? error.message : 'Failed to save questionnaire data')
-    } finally {
-      setIsSubmittingData(false)
-    }
-  }
-
   const currentStepData = timelineSteps[currentStep]
   const Icon = currentStepData.icon
 
-  // Show different content for existing Shopify customers
-  if (formData.isShopifyCustomer) {
+  // Show loading state while checking order
+  if (isCheckingOrder) {
+    return (
+      <SlideContainer width="wide">
+        <section className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-0">
+          <div className="text-center py-20">
+            <div className="w-16 h-16 mx-auto mb-4 bg-gray-200 rounded-full flex items-center justify-center animate-pulse">
+              <Clock className="w-8 h-8 text-gray-400" />
+            </div>
+            <h2 className="text-xl font-semibold text-gray-700">Order status controleren...</h2>
+          </div>
+        </section>
+      </SlideContainer>
+    )
+  }
+
+  // Show different content based on order status
+  if (hasValidOrder) {
+    // Customer HAS a valid order - Show success with green theme
     return (
       <SlideContainer width="wide">
         {/* Confetti Canvas */}
@@ -338,373 +375,316 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         />
 
         <section className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-0">
-          {/* Success Header - For existing customers */}
+          {/* Success Header - Green theme */}
           <div className="text-center mb-8 sm:mb-10 lg:mb-12">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 mx-auto mb-4 sm:mb-6 bg-green-600 rounded-full flex items-center justify-center">
-              <UserCheck className="w-7 h-7 sm:w-8 sm:h-8 lg:w-9 lg:h-9 text-white" strokeWidth={1.5} />
+            <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 mx-auto mb-4 sm:mb-6 bg-green-600 rounded-full flex items-center justify-center animate-pulse-soft">
+              <CheckCircle className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-white" strokeWidth={2} />
             </div>
 
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">
-              Welkom terug!
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-3 sm:mb-4">
+              Wij gaan voor je aan de slag!
             </h1>
             
-            <p className="text-gray-600 text-sm sm:text-base lg:text-lg px-4 sm:px-0">
-              Je hebt al een account bij ons
+            <p className="text-green-600 font-semibold text-lg sm:text-xl lg:text-2xl px-4 sm:px-0 mb-2">
+              ✓ Bestelling ontvangen
             </p>
+
+            {orderDetails && (
+              <p className="text-gray-600 text-sm sm:text-base">
+                Order {orderDetails.orderNumber} - {orderDetails.currency} {orderDetails.total}
+              </p>
+            )}
           </div>
 
-          {/* Information Section - For existing customers */}
-          <div className="bg-white rounded-lg border border-gray-200 p-4 sm:p-6 lg:p-8 mb-6 sm:mb-8 shadow-sm">
+          {/* Success Information - Green accents */}
+          <div className="bg-green-50 border-2 border-green-200 rounded-lg p-4 sm:p-6 lg:p-8 mb-6 sm:mb-8">
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
               <div className="flex-shrink-0">
-                <div className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full bg-green-600 flex items-center justify-center">
-                  <CheckCircle className="w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-5 lg:h-5 text-white" strokeWidth={2} />
+                <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center">
+                  <CheckCircle className="w-5 h-5 text-white" strokeWidth={2} />
                 </div>
               </div>
               <div className="space-y-3 sm:space-y-4">
+                <p className="text-base sm:text-lg text-gray-800 font-semibold">
+                  Bedankt voor je bestelling! We zijn direct begonnen met je ontwerp.
+                </p>
+                
                 <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
-                  Bedankt voor het invullen van de questionnaire! Je gegevens zijn al bij ons bekend.
+                  Je ontwerp wordt binnen 2-3 werkdagen klaargemaakt door onze designer. Zodra het klaar is, nemen we contact met je op voor goedkeuring.
                 </p>
                 
-                <p className="text-xs sm:text-sm lg:text-base text-gray-600 leading-relaxed">
-                  We gaan direct aan de slag met je nieuwe ontwerp. Je hoeft geen nieuwe account aan te maken.
-                </p>
-                
-                <p className="text-xs sm:text-sm lg:text-base text-gray-600 leading-relaxed">
-                  Binnen 2-3 werkdagen ontvang je van ons het ontwerp ter goedkeuring.
-                </p>
-                
-                <p className="font-semibold text-sm sm:text-base text-gray-900 pt-1 sm:pt-2">
-                  Je wordt automatisch doorgestuurd naar de inlog...
-                </p>
+                <div className="bg-white rounded-lg p-3 border border-green-200">
+                  <p className="text-xs sm:text-sm text-gray-600">
+                    💡 <strong>Tip:</strong> Je wordt over {redirectCountdown} seconden automatisch doorgestuurd naar je dashboard waar je de voortgang kunt volgen.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Submission State UI */}
-          <div className="flex flex-col items-center gap-4 mb-6">
-            {submissionError && (
-              <div className="w-full max-w-md bg-red-50 border border-red-200 rounded-lg p-4">
-                <div className="flex items-center gap-2 text-red-800 text-sm font-medium mb-2">
-                  <AlertCircle className="w-4 h-4" />
-                  Er is een fout opgetreden
-                </div>
-                <p className="text-red-700 text-sm mb-3">{submissionError}</p>
-                <Button
-                  onClick={handleRetrySubmission}
-                  disabled={isSubmittingData}
-                  className="w-full bg-red-600 hover:bg-red-700 text-white text-sm"
-                >
-                  {isSubmittingData ? 'Opnieuw proberen...' : 'Opnieuw proberen'}
-                </Button>
-              </div>
-            )}
+          {/* Automated Timeline Slider - Green theme */}
+          <div className="mb-6 sm:mb-8 lg:mb-10">
+            <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4 sm:mb-6">Wat gebeurt er nu?</h3>
             
+            {/* Slider Container */}
+            <div className="bg-white rounded-lg border-2 border-green-200 shadow-sm p-4 sm:p-6 lg:p-8">
+              {/* Progress Dots */}
+              <div className="flex justify-center gap-2 mb-4 sm:mb-6">
+                {timelineSteps.map((_, index) => (
+                  <button
+                    key={index}
+                    onClick={() => goToStep(index)}
+                    className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                      index === currentStep 
+                        ? 'w-6 sm:w-8 bg-green-600' 
+                        : 'bg-gray-300 hover:bg-gray-400'
+                    }`}
+                    aria-label={`Go to step ${index + 1}`}
+                  />
+                ))}
+              </div>
+
+              {/* Step Content with Animation */}
+              <div className="relative h-28 sm:h-32 overflow-hidden">
+                <div className="flex items-center justify-between absolute inset-0">
+                  {/* Previous Button */}
+                  <button
+                    onClick={prevStep}
+                    className="p-1 sm:p-1.5 lg:p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors duration-200 z-10"
+                    aria-label="Previous step"
+                  >
+                    <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 text-gray-700" />
+                  </button>
+
+                  {/* Step Display */}
+                  <div className="flex-1 px-2 sm:px-4 lg:px-8">
+                    <div 
+                      key={currentStep}
+                      className="animate-fadeIn text-center"
+                    >
+                      {/* Step Number and Icon */}
+                      <div className="flex justify-center items-center gap-2 sm:gap-3 lg:gap-4 mb-2 sm:mb-3 lg:mb-4">
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 rounded-full bg-green-600 flex items-center justify-center">
+                          <span className="text-white font-bold text-sm sm:text-base lg:text-lg">{currentStepData.number}</span>
+                        </div>
+                        <div className="w-7 h-7 sm:w-9 sm:h-9 lg:w-10 lg:h-10 rounded-full bg-green-100 flex items-center justify-center">
+                          <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 lg:w-5 lg:h-5 text-green-700" />
+                        </div>
+                      </div>
+                      
+                      {/* Step Text */}
+                      <h4 className="font-semibold text-gray-900 text-sm sm:text-base lg:text-lg mb-1 sm:mb-2">
+                        {currentStepData.title}
+                      </h4>
+                      <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-2 sm:px-0">
+                        {currentStepData.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Next Button */}
+                  <button
+                    onClick={nextStep}
+                    className="p-1 sm:p-1.5 lg:p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors duration-200 z-10"
+                    aria-label="Next step"
+                  >
+                    <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-gray-700" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Progress Bar */}
+              <div className="mt-4 sm:mt-6 h-1 bg-gray-200 rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-green-600 transition-all duration-300"
+                  style={{ width: `${((currentStep + 1) / timelineSteps.length) * 100}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Dashboard Button - Green theme */}
+          <div className="flex flex-col items-center gap-4 mb-6">
             <Button
               onClick={handleContinue}
               disabled={!hasSubmittedData || isSubmittingData || isRedirecting}
               className={`
-                px-6 sm:px-8 py-3 sm:py-4 
-                bg-gray-900 text-white 
-                hover:bg-gray-800 
-                rounded-lg text-base font-medium 
+                px-8 sm:px-12 py-4 sm:py-5 
+                bg-green-600 text-white 
+                hover:bg-green-700 
+                rounded-lg text-lg sm:text-xl font-semibold 
                 transition-all duration-200 
                 disabled:opacity-50 disabled:cursor-not-allowed
-                flex items-center gap-2
+                flex items-center gap-3
+                shadow-lg hover:shadow-xl
               `}
             >
               {isSubmittingData ? (
                 <>Opslaan...</>
               ) : isRedirecting ? (
                 <>Doorsturen...</>
-              ) : hasSubmittedData && !submissionError ? (
-                <>
-                  Doorgaan
-                  <ArrowRight className="w-4 h-4" />
-                </>
               ) : (
-                <>Wachten op opslaan...</>
+                <>
+                  Ga naar Dashboard
+                  <ArrowRight className="w-5 h-5" />
+                </>
               )}
             </Button>
-          </div>
-
-          {/* Contact Section */}
-          <div className="bg-gray-50 rounded-lg border border-gray-200 p-4 sm:p-6 lg:p-8">
-            <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">
-              Direct contact?
-            </h3>
             
-            <div className="space-y-3 sm:space-y-4">
-              <a 
-                href="mailto:info@salonid.com"
-                className="inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-colors duration-200 font-medium text-sm sm:text-base"
-              >
-                <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span className="break-all">info@salonid.com</span>
-              </a>
-            </div>
+            <p className="text-sm text-gray-600">
+              Automatisch doorsturen in <span className="font-bold text-green-600">{redirectCountdown}</span> seconden
+            </p>
           </div>
         </section>
       </SlideContainer>
     )
   }
 
-  // Original content for new customers
+  // Customer has NO valid order - Show warning with package selection
   return (
     <SlideContainer width="wide">
-      {/* Confetti Canvas */}
-      <ReactCanvasConfetti
-        onInit={({ confetti }) => {
-          refAnimationInstance.current = confetti
-        }}
-        style={{
-          position: "fixed",
-          pointerEvents: "none",
-          width: "100%",
-          height: "100%",
-          top: 0,
-          left: 0,
-          zIndex: 100
-        }}
-      />
-
-      <section className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-0">
-        {/* Success Header - Minimal and Corporate */}
+      <section className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-0">
+        {/* Warning Header - Orange/Red theme */}
         <div className="text-center mb-8 sm:mb-10 lg:mb-12">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 mx-auto mb-4 sm:mb-6 bg-gray-900 rounded-full flex items-center justify-center">
-            <CheckCircle className="w-7 h-7 sm:w-8 sm:h-8 lg:w-9 lg:h-9 text-white" strokeWidth={1.5} />
+          <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 mx-auto mb-4 sm:mb-6 bg-orange-500 rounded-full flex items-center justify-center animate-pulse">
+            <AlertCircle className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-white" strokeWidth={2} />
           </div>
 
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">
-            Wij gaan voor je aan de slag!
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-3 sm:mb-4">
+            Je design is klaar!
           </h1>
           
+          <p className="text-orange-600 font-semibold text-lg sm:text-xl lg:text-2xl px-4 sm:px-0 mb-2">
+            ⚠️ Nog geen bestelling geplaatst
+          </p>
+
           <p className="text-gray-600 text-sm sm:text-base lg:text-lg px-4 sm:px-0">
-            Bedankt voor het invullen van de questionnaire
+            Kies een pakket om je custom productlijn te bestellen
           </p>
         </div>
 
-        {/* Information Section - Clean and Minimal */}
-        <div className="bg-white rounded-lg border border-gray-200 p-4 sm:p-6 lg:p-8 mb-6 sm:mb-8 shadow-sm">
+        {/* Warning Information - Orange accents */}
+        <div className="bg-orange-50 border-2 border-orange-200 rounded-lg p-4 sm:p-6 lg:p-8 mb-8">
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
             <div className="flex-shrink-0">
-              <div className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full bg-gray-900 flex items-center justify-center">
-                <Info className="w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-5 lg:h-5 text-white" strokeWidth={2} />
+              <div className="w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center">
+                <ShoppingCart className="w-5 h-5 text-white" strokeWidth={2} />
               </div>
             </div>
-            <div className="space-y-3 sm:space-y-4">
+            <div className="space-y-3">
+              <p className="text-base sm:text-lg text-gray-800 font-semibold">
+                Je ontwerp is opgeslagen, maar we wachten op je bestelling om te starten
+              </p>
+              
               <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
-                We gaan zo snel mogelijk met deze gegevens aan de slag. Wat kun je in de tussentijd van ons verwachten?
-              </p>
-              
-              <p className="text-xs sm:text-sm lg:text-base text-gray-600 leading-relaxed">
-                Zodra de ontwerper de gegevens heeft ontvangen zal hij hiermee aan de slag gaan. Het kan zijn dat er nog vragen zijn, er wordt dan contact met je opgenomen.
-              </p>
-              
-              <p className="text-xs sm:text-sm lg:text-base text-gray-600 leading-relaxed">
-                Wanneer de ontwerper klaar is met het designen van jouw eigen productlijn wordt er ook contact opgenomen voor akkoord.
-              </p>
-              
-              <p className="font-semibold text-sm sm:text-base text-gray-900 pt-1 sm:pt-2">
-                Als alles klaar is zal de bestelling zo snel mogelijk worden verzonden!
+                Zodra je een pakket hebt gekozen en besteld, gaan we direct aan de slag met je custom productlijn. Kies hieronder het pakket dat het beste bij je past.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Login Dashboard Button - Bigger and prominent */}
-        <div className="mb-6 sm:mb-8 lg:mb-10 flex justify-center">
+        {/* Package Selection */}
+        <div className="mb-8">
+          <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-6 text-center">
+            Kies je pakket
+          </h3>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            {packages.map((pkg) => (
+              <div
+                key={pkg.id}
+                className={`
+                  relative rounded-lg border-2 p-6 transition-all duration-200
+                  ${pkg.popular 
+                    ? 'border-orange-500 bg-orange-50 shadow-lg transform scale-105' 
+                    : 'border-gray-200 bg-white hover:border-orange-300 hover:shadow-md'
+                  }
+                `}
+              >
+                {pkg.popular && (
+                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                    <span className="bg-orange-500 text-white px-4 py-1 rounded-full text-sm font-semibold">
+                      POPULAIR
+                    </span>
+                  </div>
+                )}
+                
+                <div className="text-center mb-4">
+                  <h4 className="text-lg font-bold text-gray-900 mb-2">{pkg.name}</h4>
+                  <p className="text-gray-600 text-sm mb-4">{pkg.description}</p>
+                  <div className="text-3xl font-bold text-gray-900 mb-4">{pkg.price}</div>
+                </div>
+                
+                <ul className="space-y-2 mb-6">
+                  {pkg.features.map((feature, index) => (
+                    <li key={index} className="flex items-center text-sm text-gray-700">
+                      <CheckCircle className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+                
+                <Button
+                  onClick={() => handleSelectPackage(pkg.id)}
+                  className={`
+                    w-full py-3 rounded-lg font-semibold transition-all duration-200
+                    ${pkg.popular
+                      ? 'bg-orange-500 text-white hover:bg-orange-600'
+                      : 'bg-gray-900 text-white hover:bg-gray-800'
+                    }
+                  `}
+                >
+                  Kies dit pakket
+                </Button>
+              </div>
+            ))}
+          </div>
+          
+          {/* Custom Package Option */}
+          <div className="text-center">
+            <button
+              onClick={handleCustomPackage}
+              className="inline-flex items-center gap-2 text-gray-700 hover:text-gray-900 font-medium transition-colors duration-200"
+            >
+              <span>Of stel zelf je pakket samen</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Dashboard Access - Still available but less prominent */}
+        <div className="bg-gray-50 rounded-lg border border-gray-200 p-4 sm:p-6 text-center">
+          <p className="text-sm text-gray-600 mb-3">
+            Je design is opgeslagen. Je wordt over <span className="font-bold">{redirectCountdown}</span> seconden doorgestuurd naar je dashboard.
+          </p>
+          
           <Button
             onClick={handleContinue}
             disabled={!hasSubmittedData || isSubmittingData || isRedirecting}
-            className={`
-              px-8 sm:px-12 py-4 sm:py-5 
-              bg-gray-900 text-white 
-              hover:bg-gray-800 
-              rounded-lg text-lg sm:text-xl font-semibold 
-              transition-all duration-200 
-              disabled:opacity-50 disabled:cursor-not-allowed
-              flex items-center gap-3
-              shadow-lg hover:shadow-xl
-            `}
+            variant="outline"
+            className="text-sm"
           >
-            {isSubmittingData ? (
-              <>Opslaan...</>
-            ) : isRedirecting ? (
-              <>Doorsturen...</>
-            ) : hasSubmittedData && !submissionError ? (
-              <>
-                Login op dashboard
-                <ArrowRight className="w-5 h-5" />
-              </>
-            ) : (
-              <>Wachten op opslaan...</>
-            )}
+            {isRedirecting ? 'Doorsturen...' : 'Direct naar dashboard'}
           </Button>
         </div>
 
-        {/* Automated Timeline Slider */}
-        <div className="mb-6 sm:mb-8 lg:mb-10">
-          <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4 sm:mb-6">Wat gebeurt er nu?</h3>
-          
-          {/* Slider Container */}
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4 sm:p-6 lg:p-8">
-            {/* Progress Dots */}
-            <div className="flex justify-center gap-2 mb-4 sm:mb-6">
-              {timelineSteps.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => goToStep(index)}
-                  className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                    index === currentStep 
-                      ? 'w-6 sm:w-8 bg-gray-900' 
-                      : 'bg-gray-300 hover:bg-gray-400'
-                  }`}
-                  aria-label={`Go to step ${index + 1}`}
-                />
-              ))}
+        {/* Submission Error Handling */}
+        {submissionError && (
+          <div className="mt-4 bg-red-50 border border-red-200 rounded-lg p-4">
+            <div className="flex items-center gap-2 text-red-800 text-sm font-medium mb-2">
+              <XCircle className="w-4 h-4" />
+              <span>Er is een fout opgetreden</span>
             </div>
-
-            {/* Step Content with Animation */}
-            <div className="relative h-28 sm:h-32 overflow-hidden">
-              <div className="flex items-center justify-between absolute inset-0">
-                {/* Previous Button */}
-                <button
-                  onClick={prevStep}
-                  className="p-1 sm:p-1.5 lg:p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors duration-200 z-10"
-                  aria-label="Previous step"
-                >
-                  <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 text-gray-700" />
-                </button>
-
-                {/* Step Display */}
-                <div className="flex-1 px-2 sm:px-4 lg:px-8">
-                  <div 
-                    key={currentStep}
-                    className="animate-fadeIn text-center"
-                  >
-                    {/* Step Number and Icon */}
-                    <div className="flex justify-center items-center gap-2 sm:gap-3 lg:gap-4 mb-2 sm:mb-3 lg:mb-4">
-                      <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 rounded-full bg-gray-900 flex items-center justify-center">
-                        <span className="text-white font-bold text-sm sm:text-base lg:text-lg">{currentStepData.number}</span>
-                      </div>
-                      <div className="w-7 h-7 sm:w-9 sm:h-9 lg:w-10 lg:h-10 rounded-full bg-gray-100 flex items-center justify-center">
-                        <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 lg:w-5 lg:h-5 text-gray-700" />
-                      </div>
-                    </div>
-                    
-                    {/* Step Text */}
-                    <h4 className="font-semibold text-gray-900 text-sm sm:text-base lg:text-lg mb-1 sm:mb-2">
-                      {currentStepData.title}
-                    </h4>
-                    <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-2 sm:px-0">
-                      {currentStepData.description}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Next Button */}
-                <button
-                  onClick={nextStep}
-                  className="p-1 sm:p-1.5 lg:p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors duration-200 z-10"
-                  aria-label="Next step"
-                >
-                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-gray-700" />
-                </button>
-              </div>
-            </div>
-
-            {/* Progress Bar */}
-            <div className="mt-4 sm:mt-6 h-1 bg-gray-200 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-gray-900 transition-all duration-300"
-                style={{ width: `${((currentStep + 1) / timelineSteps.length) * 100}%` }}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Contact Section - Clean and Professional */}
-        <div className="bg-gray-50 rounded-lg border border-gray-200 p-4 sm:p-6 lg:p-8">
-          <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">
-            Heb je nog vragen?
-          </h3>
-          <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6">
-            Neem gerust contact met ons op, we helpen je graag verder!
-          </p>
-          
-          <div className="space-y-3 sm:space-y-4">
-            <a 
-              href="mailto:info@salonid.com"
-              className="inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-colors duration-200 font-medium text-sm sm:text-base"
+            <p className="text-red-700 text-sm mb-3">{submissionError}</p>
+            <Button
+              onClick={handleRetrySubmission}
+              disabled={isSubmittingData}
+              className="w-full bg-red-600 hover:bg-red-700 text-white text-sm"
             >
-              <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
-              <span className="break-all">info@salonid.com</span>
-            </a>
-            
-            <div>
-              <p className="text-xs sm:text-sm text-gray-500 mb-0.5 sm:mb-1">Of bel ons op</p>
-              <p className="text-base sm:text-lg font-semibold text-gray-900">+31 (0)20 123 4567</p>
-            </div>
+              {isSubmittingData ? 'Opnieuw proberen...' : 'Opnieuw proberen'}
+            </Button>
           </div>
-        </div>
-
-        {/* Status and Error UI */}
-        <div className="mt-6 sm:mt-8 flex flex-col items-center gap-4 mb-4">
-          {/* Success Indicator - Only when actually submitted */}
-          {hasSubmittedData && !submissionError && (
-            <div className="inline-flex items-center gap-2 text-xs sm:text-sm text-gray-600">
-              <div className="w-2 h-2 rounded-full bg-green-600"></div>
-              <span>Je formulier is succesvol verzonden</span>
-            </div>
-          )}
-
-          {/* Error State with Retry */}
-          {submissionError && (
-            <div className="w-full max-w-md bg-red-50 border border-red-200 rounded-lg p-4">
-              <div className="flex items-center gap-2 text-red-800 text-sm font-medium mb-2">
-                <AlertCircle className="w-4 h-4" />
-                Er is een fout opgetreden
-              </div>
-              <p className="text-red-700 text-sm mb-3">{submissionError}</p>
-              <Button
-                onClick={handleRetrySubmission}
-                disabled={isSubmittingData}
-                className="w-full bg-red-600 hover:bg-red-700 text-white text-sm"
-              >
-                {isSubmittingData ? 'Opnieuw proberen...' : 'Opnieuw proberen'}
-              </Button>
-            </div>
-          )}
-
-          {/* Optional Celebrate Button */}
-          {hasSubmittedData && !submissionError && (
-            <button
-              onClick={fire}
-              className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors duration-200"
-            >
-              🎉 Celebrate Again
-            </button>
-          )}
-        </div>
-
-        {/* Add fade animation styles */}
-        <style jsx>{`
-          @keyframes fadeIn {
-            from {
-              opacity: 0;
-              transform: translateY(10px);
-            }
-            to {
-              opacity: 1;
-              transform: translateY(0);
-            }
-          }
-          
-          .animate-fadeIn {
-            animation: fadeIn 0.5s ease-in-out;
-          }
-        `}</style>
+        )}
       </section>
     </SlideContainer>
   )
