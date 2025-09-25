@@ -6,7 +6,9 @@ import { Badge } from "@/components/ui/badge"
 import {
   Palette,
   ShoppingBag,
+  ShoppingCart,
   CheckCircle2,
+  CheckCircle,
   Clock,
   Package,
   AlertCircle,
@@ -27,10 +29,13 @@ import {
   Image as ImageIcon,
   Tag,
   Star,
+  ChevronLeft,
+  ChevronRight,
+  Send,
+  AlertTriangle,
 } from "lucide-react"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
-import { DebugNavigation } from "@/components/ui/debug-navigation"
 
 interface ClientData {
   id: string
@@ -39,6 +44,15 @@ interface ClientData {
   lastName: string
   phone?: string
   shopify_customer_id?: string
+  // Additional fields from Shopify
+  company?: string
+  address?: string
+  city?: string
+  zip?: string
+  country?: string
+  kvk_nummer?: string
+  btw_nummer?: string
+  accepts_marketing?: boolean
 }
 
 interface DesignResponse {
@@ -55,16 +69,91 @@ interface OrderStatus {
     order_number: string
     created_at: string
     total_price: number
+    currency?: string
     line_items?: any[]
   }
 }
 
+interface ShopifyCustomer {
+  id: number
+  email: string
+  first_name?: string
+  last_name?: string
+  company?: string
+  address1?: string
+  city?: string
+  zip?: string
+  country?: string
+  phone?: string
+  tax_exempt?: boolean
+  accepts_marketing?: boolean
+}
+
+// Package options from Slide 56
+const packages = [
+  {
+    id: 'PAKKET-BASIS',
+    name: 'Basis Pakket',
+    description: 'Perfect voor starters',
+    features: ['3 producten', 'Standaard ontwerp', 'Basis ondersteuning'],
+    price: '€199',
+    popular: false
+  },
+  {
+    id: 'PAKKET-PREMIUM',
+    name: 'Premium Pakket',
+    description: 'Meest gekozen',
+    features: ['6 producten', 'Premium ontwerp', 'Volledige ondersteuning'],
+    price: '€399',
+    popular: true
+  },
+  {
+    id: 'PAKKET-DELUXE',
+    name: 'Deluxe Pakket',
+    description: 'Voor professionals',
+    features: ['Alle producten', 'Custom ontwerp', 'Priority support'],
+    price: '€599',
+    popular: false
+  }
+]
+
+// Timeline steps from Slide 56
+const timelineSteps = [
+  {
+    number: 1,
+    icon: Clock,
+    title: "2-3 werkdagen",
+    description: "Je ontwerp wordt door onze designer klaargemaakt"
+  },
+  {
+    number: 2,
+    icon: Phone,
+    title: "Contact",
+    description: "We nemen contact op voor vragen of goedkeuring"
+  },
+  {
+    number: 3,
+    icon: Package,
+    title: "Productie",
+    description: "Na goedkeuring starten we met de productie"
+  },
+  {
+    number: 4,
+    icon: Send,
+    title: "Verzending",
+    description: "Je bestelling wordt zo snel mogelijk verzonden"
+  }
+]
+
 export default function ClientDashboard() {
   const [clientData, setClientData] = useState<ClientData | null>(null)
+  const [shopifyCustomer, setShopifyCustomer] = useState<ShopifyCustomer | null>(null)
   const [designResponse, setDesignResponse] = useState<DesignResponse | null>(null)
   const [orderStatus, setOrderStatus] = useState<OrderStatus | null>(null)
   const [loading, setLoading] = useState(true)
   const [checkingOrder, setCheckingOrder] = useState(false)
+  const [currentStep, setCurrentStep] = useState(0)
+  const [isPaused, setIsPaused] = useState(false)
   const [showDebug, setShowDebug] = useState(false)
 
   // Development mode detection
@@ -79,6 +168,7 @@ export default function ClientDashboard() {
           const data = await response.json()
           setClientData(data.client)
           await fetchDesignResponse(data.client.id)
+          await fetchShopifyCustomer(data.client.shopify_customer_id)
           checkOrderStatus()
         } else {
           window.location.href = "/"
@@ -93,6 +183,33 @@ export default function ClientDashboard() {
 
     fetchClientData()
   }, [])
+
+  // Fetch Shopify customer details
+  const fetchShopifyCustomer = async (shopifyCustomerId?: string) => {
+    if (!shopifyCustomerId) return
+    
+    try {
+      const response = await fetch(`/api/shopify/customer/${shopifyCustomerId}`)
+      if (response.ok) {
+        const data = await response.json()
+        setShopifyCustomer(data)
+        
+        // Merge Shopify data into client data
+        setClientData(prev => prev ? {
+          ...prev,
+          company: data.company || prev.company,
+          address: data.address1 || prev.address,
+          city: data.city || prev.city,
+          zip: data.zip || prev.zip,
+          country: data.country || prev.country,
+          phone: data.phone || prev.phone,
+          accepts_marketing: data.accepts_marketing
+        } : null)
+      }
+    } catch (err) {
+      console.error("Failed to fetch Shopify customer:", err)
+    }
+  }
 
   // Fetch design response
   const fetchDesignResponse = async (clientId: string) => {
@@ -120,6 +237,35 @@ export default function ClientDashboard() {
     } finally {
       setCheckingOrder(false)
     }
+  }
+
+  // Auto-rotate timeline steps
+  useEffect(() => {
+    if (isPaused || !orderStatus?.hasValidOrder) return
+
+    const interval = setInterval(() => {
+      setCurrentStep((prev) => (prev + 1) % timelineSteps.length)
+    }, 3000)
+
+    return () => clearInterval(interval)
+  }, [isPaused, orderStatus?.hasValidOrder])
+
+  const goToStep = (index: number) => {
+    setCurrentStep(index)
+    setIsPaused(true)
+    setTimeout(() => setIsPaused(false), 5000)
+  }
+
+  const nextStep = () => {
+    setCurrentStep((prev) => (prev + 1) % timelineSteps.length)
+    setIsPaused(true)
+    setTimeout(() => setIsPaused(false), 5000)
+  }
+
+  const prevStep = () => {
+    setCurrentStep((prev) => (prev - 1 + timelineSteps.length) % timelineSteps.length)
+    setIsPaused(true)
+    setTimeout(() => setIsPaused(false), 5000)
   }
 
   const handleLogout = async () => {
@@ -152,6 +298,14 @@ export default function ClientDashboard() {
     } catch (err) {
       console.error("Error starting new design:", err)
     }
+  }
+
+  const handleSelectPackage = (packageId: string) => {
+    window.location.href = `https://salonid.com/shop?package=${packageId}`
+  }
+
+  const handleCustomPackage = () => {
+    window.location.href = 'https://salonid.com/shop'
   }
 
   // Fill test data function for development
@@ -345,37 +499,44 @@ export default function ClientDashboard() {
     return claimChoice === "met" || claimChoice === "with"
   }
 
-  const getProductNames = () => {
+  // Get product info with name, ingredient, and claim
+  const getProductInfo = () => {
     const products = []
     
-    // Check for product names in various formats
     const productFields = [
-      { key: 'Naam No Yellow Shampoo', label: 'No Yellow Shampoo' },
-      { key: 'Naam No Yellow Conditioner', label: 'No Yellow Conditioner' },
-      { key: 'Naam Repair Shampoo', label: 'Repair Shampoo' },
-      { key: 'Naam Repair Conditioner', label: 'Repair Conditioner' },
-      { key: 'Naam Repair Mask', label: 'Repair Mask' },
-      { key: 'Naam Color Shampoo', label: 'Color Shampoo' },
-      { key: 'Naam Color Conditioner', label: 'Color Conditioner' },
-      { key: 'Naam Color Mask', label: 'Color Mask' },
-      { key: 'Naam Curly Girl Shampoo', label: 'Curly Girl Shampoo' },
-      { key: 'Naam Curly Girl Conditioner', label: 'Curly Girl Conditioner' },
-      { key: 'Naam Curly Girl Mask', label: 'Curly Girl Mask' },
-      { key: 'Naam Haarlak', label: 'Haarlak' },
-      { key: 'Naam Mousse', label: 'Mousse' },
-      { key: 'Naam Droogshampoo', label: 'Droogshampoo' },
-      { key: 'Naam Gel', label: 'Gel' },
-      { key: 'Naam Clay Paste', label: 'Clay Paste' },
-      { key: 'Naam Fiber Paste', label: 'Fiber Paste' },
-      { key: 'Naam Cream Paste', label: 'Cream Paste' },
-      { key: 'Naam Mannen Shampoo', label: 'Mannen Shampoo' },
-      { key: 'Naam Haarserum', label: 'Haarserum' },
+      { key: 'No Yellow Shampoo', nameKey: 'Naam No Yellow Shampoo', ingredientKey: 'marketingIngredientenNoYellowShampoo', claimKey: 'standaardClaimNoYellowShampoo' },
+      { key: 'No Yellow Conditioner', nameKey: 'Naam No Yellow Conditioner', ingredientKey: 'marketingIngredientenNoYellowConditioner', claimKey: 'standaardClaimNoYellowConditioner' },
+      { key: 'Repair Shampoo', nameKey: 'Naam Repair Shampoo', ingredientKey: 'marketingIngredientenRepairShampoo', claimKey: 'standaardClaimRepairShampoo' },
+      { key: 'Repair Conditioner', nameKey: 'Naam Repair Conditioner', ingredientKey: 'marketingIngredientenRepairConditioner', claimKey: 'standaardClaimRepairConditioner' },
+      { key: 'Repair Mask', nameKey: 'Naam Repair Mask', ingredientKey: 'marketingIngredientenRepairMask', claimKey: 'standaardClaimRepairMask' },
+      { key: 'Color Shampoo', nameKey: 'Naam Color Shampoo', ingredientKey: 'marketingIngredientenColorShampoo', claimKey: 'standaardClaimColorShampoo' },
+      { key: 'Color Conditioner', nameKey: 'Naam Color Conditioner', ingredientKey: 'marketingIngredientenColorConditioner', claimKey: 'standaardClaimColorConditioner' },
+      { key: 'Color Mask', nameKey: 'Naam Color Mask', ingredientKey: 'marketingIngredientenColorMask', claimKey: 'standaardClaimColorMask' },
+      { key: 'Curly Girl Shampoo', nameKey: 'Naam Curly Girl Shampoo', ingredientKey: 'marketingIngredientenCurlyGirlShampoo', claimKey: 'standaardClaimCurlyGirlShampoo' },
+      { key: 'Curly Girl Conditioner', nameKey: 'Naam Curly Girl Conditioner', ingredientKey: 'marketingIngredientenCurlyGirlConditioner', claimKey: 'standaardClaimCurlyGirlConditioner' },
+      { key: 'Curly Girl Mask', nameKey: 'Naam Curly Girl Mask', ingredientKey: 'marketingIngredientenCurlyGirlMask', claimKey: 'standaardClaimCurlyGirlMask' },
+      { key: 'Haarlak', nameKey: 'Naam Haarlak', ingredientKey: 'marketingIngredientenHaarlak', claimKey: 'standaardClaimHaarlak' },
+      { key: 'Mousse', nameKey: 'Naam Mousse', ingredientKey: 'marketingIngredientenMousse', claimKey: 'standaardClaimMousse' },
+      { key: 'Droogshampoo', nameKey: 'Naam Droogshampoo', ingredientKey: 'marketingIngredientenDroogshampoo', claimKey: 'standaardClaimDroogShampoo' },
+      { key: 'Gel', nameKey: 'Naam Gel', ingredientKey: 'marketingIngredientenGel', claimKey: 'standaardClaimGel' },
+      { key: 'Clay Paste', nameKey: 'Naam Clay Paste', ingredientKey: 'marketingIngredientenClayPaste', claimKey: 'standaardClaimClayPaste' },
+      { key: 'Fiber Paste', nameKey: 'Naam Fiber Paste', ingredientKey: 'marketingIngredientenFiberPaste', claimKey: 'standaardClaimFiberPaste' },
+      { key: 'Mannen Shampoo', nameKey: 'Naam Mannen Shampoo', ingredientKey: 'marketingIngredientenMannenShampoo', claimKey: 'standaardClaimMannenShampoo' },
+      { key: 'Haarserum', nameKey: 'Naam Haarserum', ingredientKey: 'marketingIngredientenHaarserum', claimKey: 'standaardClaimHaarserum' },
     ]
     
-    productFields.forEach(({ key, label }) => {
-      const value = designData[key]
-      if (value && value.trim()) {
-        products.push({ label, value })
+    productFields.forEach(({ key, nameKey, ingredientKey, claimKey }) => {
+      const name = designData[nameKey]
+      const ingredient = designData[ingredientKey]
+      const claim = designData[claimKey]
+      
+      if (name && name.trim()) {
+        products.push({
+          key,
+          name,
+          ingredient: ingredient || '',
+          claim: claim || ''
+        })
       }
     })
     
@@ -420,7 +581,9 @@ export default function ClientDashboard() {
   }
 
   const hasDesign = designResponse && designData && Object.keys(designData).length > 10
-  const productNames = getProductNames()
+  const productInfo = getProductInfo()
+  const currentStepData = timelineSteps[currentStep]
+  const Icon = currentStepData.icon
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
@@ -462,94 +625,208 @@ export default function ClientDashboard() {
         </div>
 
         {/* Order Status Card (Like Slide 56) */}
-        <Card className="mb-6 border-gray-200 shadow-sm">
-          <CardHeader className="bg-gradient-to-r from-gray-50 to-gray-100">
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-xl flex items-center gap-3">
-                  <ShoppingBag className="w-5 h-5" />
-                  Bestelstatus
-                </CardTitle>
-                <CardDescription className="mt-1">
-                  Status van je salon productlijn bestelling
-                </CardDescription>
+        {checkingOrder ? (
+          <Card className="mb-6 border-gray-200 shadow-sm">
+            <CardContent className="py-20 text-center">
+              <div className="w-16 h-16 mx-auto mb-4 bg-gray-200 rounded-full flex items-center justify-center animate-pulse">
+                <Clock className="w-8 h-8 text-gray-400" />
               </div>
-              {checkingOrder && (
-                <RefreshCw className="w-5 h-5 animate-spin text-gray-500" />
-              )}
-            </div>
-          </CardHeader>
-          <CardContent className="pt-6">
-            {orderStatus?.hasValidOrder ? (
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                    <CheckCircle2 className="w-6 h-6 text-green-600" />
+              <h2 className="text-xl font-semibold text-gray-700">Order status controleren...</h2>
+            </CardContent>
+          </Card>
+        ) : orderStatus?.hasValidOrder ? (
+          // Customer HAS valid order - Success variant
+          <div className="mb-8">
+            <Card className="border-green-200 bg-green-50 shadow-sm">
+              <CardContent className="pt-6">
+                <div className="text-center mb-6">
+                  <div className="w-16 h-16 mx-auto mb-4 bg-green-600 rounded-full flex items-center justify-center animate-pulse-soft">
+                    <CheckCircle className="w-10 h-10 text-white" strokeWidth={2} />
                   </div>
-                  <div className="flex-1">
-                    <p className="font-semibold text-gray-900">Bestelling Betaald</p>
-                    <p className="text-sm text-gray-600">
-                      Je hebt toegang tot alle features van je custom productlijn
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                    Wij gaan voor je aan de slag!
+                  </h3>
+                  <p className="text-green-600 font-semibold text-lg mb-1">
+                    ✓ Bestelling ontvangen
+                  </p>
+                  {orderStatus.orderDetails && (
+                    <p className="text-gray-600 text-sm">
+                      Order #{orderStatus.orderDetails.order_number} - €{orderStatus.orderDetails.total_price}
                     </p>
-                  </div>
-                  <Badge className="bg-green-100 text-green-700 border-green-200">
-                    Actief
-                  </Badge>
+                  )}
                 </div>
-                
-                {orderStatus.orderDetails && (
-                  <div className="bg-gray-50 rounded-lg p-4 mt-4">
-                    <div className="grid grid-cols-2 gap-4 text-sm">
-                      <div>
-                        <p className="text-gray-500">Bestelnummer</p>
-                        <p className="font-medium text-gray-900">
-                          #{orderStatus.orderDetails.order_number}
+
+                {/* Timeline Slider */}
+                <div className="bg-white rounded-lg border-2 border-green-200 p-6">
+                  <div className="flex justify-center gap-2 mb-4">
+                    {timelineSteps.map((_, index) => (
+                      <button
+                        key={index}
+                        onClick={() => goToStep(index)}
+                        className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                          index === currentStep 
+                            ? 'w-8 bg-green-600' 
+                            : 'bg-gray-300 hover:bg-gray-400'
+                        }`}
+                      />
+                    ))}
+                  </div>
+
+                  <div className="relative h-32 overflow-hidden">
+                    <div className="flex items-center justify-between absolute inset-0">
+                      <button
+                        onClick={prevStep}
+                        className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors z-10"
+                      >
+                        <ChevronLeft className="w-5 h-5 text-gray-700" />
+                      </button>
+
+                      <div className="flex-1 px-8 text-center">
+                        <div className="flex justify-center items-center gap-3 mb-3">
+                          <div className="w-12 h-12 rounded-full bg-green-600 flex items-center justify-center">
+                            <span className="text-white font-bold text-lg">{currentStepData.number}</span>
+                          </div>
+                          <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                            <Icon className="w-5 h-5 text-green-700" />
+                          </div>
+                        </div>
+                        <h4 className="font-semibold text-gray-900 text-lg mb-1">
+                          {currentStepData.title}
+                        </h4>
+                        <p className="text-gray-600 text-sm">
+                          {currentStepData.description}
                         </p>
                       </div>
-                      <div>
-                        <p className="text-gray-500">Besteldatum</p>
-                        <p className="font-medium text-gray-900">
-                          {formatDate(orderStatus.orderDetails.created_at)}
-                        </p>
-                      </div>
+
+                      <button
+                        onClick={nextStep}
+                        className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors z-10"
+                      >
+                        <ChevronRight className="w-5 h-5 text-gray-700" />
+                      </button>
                     </div>
                   </div>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center">
-                    <Clock className="w-6 h-6 text-amber-600" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-semibold text-gray-900">Wachtend op Bestelling</p>
-                    <p className="text-sm text-gray-600">
-                      Plaats een bestelling om je custom productlijn te activeren
-                    </p>
-                  </div>
-                  <Badge className="bg-amber-100 text-amber-700 border-amber-200">
-                    In afwachting
-                  </Badge>
-                </div>
-                
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                  <div className="flex items-start gap-3">
-                    <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-amber-800">
-                      Je ontwerp is compleet! Plaats een bestelling om je custom salon productlijn te ontvangen.
-                    </p>
+
+                  <div className="mt-4 h-1 bg-gray-200 rounded-full overflow-hidden">
+                    <div 
+                      className="h-full bg-green-600 transition-all duration-300"
+                      style={{ width: `${((currentStep + 1) / timelineSteps.length) * 100}%` }}
+                    />
                   </div>
                 </div>
+              </CardContent>
+            </Card>
+          </div>
+        ) : (
+          // Customer has NO valid order - Package selection variant
+          <div className="mb-8">
+            <Card className="border-orange-200 bg-orange-50 shadow-sm mb-6">
+              <CardContent className="pt-6">
+                <div className="text-center mb-6">
+                  <div className="w-16 h-16 mx-auto mb-4 bg-orange-500 rounded-full flex items-center justify-center animate-pulse">
+                    <AlertCircle className="w-10 h-10 text-white" strokeWidth={2} />
+                  </div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                    Je design is klaar!
+                  </h3>
+                  <p className="text-orange-600 font-semibold text-lg mb-1">
+                    ⚠️ Nog geen bestelling geplaatst
+                  </p>
+                  <p className="text-gray-600 text-sm">
+                    Kies een pakket om je custom productlijn te bestellen
+                  </p>
+                </div>
+
+                <div className="bg-white rounded-lg border border-orange-200 p-4 mb-6">
+                  <div className="flex gap-3">
+                    <ShoppingCart className="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-gray-800 font-semibold mb-1">
+                        Je ontwerp is opgeslagen, maar we wachten op je bestelling om te starten
+                      </p>
+                      <p className="text-gray-700 text-sm">
+                        Zodra je een pakket hebt gekozen en besteld, gaan we direct aan de slag met je custom productlijn.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Package Selection */}
+            <div className="mb-8">
+              <h3 className="text-xl font-bold text-gray-900 mb-6 text-center">
+                Kies je pakket
+              </h3>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {packages.map((pkg) => (
+                  <div
+                    key={pkg.id}
+                    className={`
+                      relative rounded-lg border-2 p-6 transition-all duration-200 bg-white
+                      ${pkg.popular 
+                        ? 'border-orange-500 shadow-lg transform scale-105' 
+                        : 'border-gray-200 hover:border-orange-300 hover:shadow-md'
+                      }
+                    `}
+                  >
+                    {pkg.popular && (
+                      <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                        <span className="bg-orange-500 text-white px-4 py-1 rounded-full text-sm font-semibold">
+                          POPULAIR
+                        </span>
+                      </div>
+                    )}
+                    
+                    <div className="text-center mb-4">
+                      <h4 className="text-lg font-bold text-gray-900 mb-2">{pkg.name}</h4>
+                      <p className="text-gray-600 text-sm mb-4">{pkg.description}</p>
+                      <div className="text-3xl font-bold text-gray-900 mb-4">{pkg.price}</div>
+                    </div>
+                    
+                    <ul className="space-y-2 mb-6">
+                      {pkg.features.map((feature, index) => (
+                        <li key={index} className="flex items-center text-sm text-gray-700">
+                          <CheckCircle className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    
+                    <Button
+                      onClick={() => handleSelectPackage(pkg.id)}
+                      className={`
+                        w-full py-3 rounded-lg font-semibold transition-all duration-200
+                        ${pkg.popular
+                          ? 'bg-orange-500 text-white hover:bg-orange-600'
+                          : 'bg-gray-900 text-white hover:bg-gray-800'
+                        }
+                      `}
+                    >
+                      Kies dit pakket
+                    </Button>
+                  </div>
+                ))}
               </div>
-            )}
-          </CardContent>
-        </Card>
+              
+              <div className="text-center mt-6">
+                <button
+                  onClick={handleCustomPackage}
+                  className="inline-flex items-center gap-2 text-gray-700 hover:text-gray-900 font-medium transition-colors"
+                >
+                  <span>Of stel zelf je pakket samen</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Design Details Card */}
         {hasDesign ? (
           <div className="grid gap-6 md:grid-cols-2">
-            {/* Left Column - Basic Info */}
+            {/* Left Column - Basic Info & Contact */}
             <div className="space-y-6">
               {/* Style & Visual Choices */}
               <Card className="border-gray-200 shadow-sm">
@@ -608,7 +885,127 @@ export default function ClientDashboard() {
                 </CardContent>
               </Card>
 
-              {/* Business Information */}
+              {/* Contact Information */}
+              <Card className="border-gray-200 shadow-sm">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <User className="w-5 h-5 text-gray-700" />
+                    Contactgegevens
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2">
+                        <Mail className="w-4 h-4 text-gray-500" />
+                        <span className="text-gray-900">{clientData.email}</span>
+                      </div>
+                      
+                      {clientData.phone && (
+                        <div className="flex items-center gap-2">
+                          <Phone className="w-4 h-4 text-gray-500" />
+                          <span className="text-gray-900">{clientData.phone}</span>
+                        </div>
+                      )}
+                      
+                      {clientData.company && (
+                        <div className="flex items-center gap-2">
+                          <Building className="w-4 h-4 text-gray-500" />
+                          <span className="text-gray-900">{clientData.company}</span>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="space-y-3">
+                      {(clientData.address || clientData.city || clientData.zip) && (
+                        <div className="flex items-start gap-2">
+                          <MapPin className="w-4 h-4 text-gray-500 mt-0.5" />
+                          <div className="text-gray-900">
+                            {clientData.address && <div>{clientData.address}</div>}
+                            {(clientData.zip || clientData.city) && (
+                              <div>{clientData.zip} {clientData.city}</div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {(designData.kvknummertekst || clientData.kvk_nummer) && (
+                        <div className="flex items-center gap-2">
+                          <FileText className="w-4 h-4 text-gray-500" />
+                          <span className="text-gray-900">
+                            KVK: {designData.kvknummertekst || clientData.kvk_nummer}
+                          </span>
+                        </div>
+                      )}
+                      
+                      {clientData.btw_nummer && (
+                        <div className="flex items-center gap-2">
+                          <CreditCard className="w-4 h-4 text-gray-500" />
+                          <span className="text-gray-900">BTW: {clientData.btw_nummer}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  
+                  {clientData.shopify_customer_id && (
+                    <div className="pt-3 border-t border-gray-100">
+                      <div className="flex items-center gap-2 text-sm">
+                        <ShoppingBag className="w-4 h-4 text-gray-500" />
+                        <span className="text-gray-600">Shopify Klant ID: {clientData.shopify_customer_id}</span>
+                      </div>
+                      {clientData.accepts_marketing && (
+                        <div className="flex items-center gap-2 mt-2 text-sm">
+                          <CheckCircle2 className="w-4 h-4 text-green-500" />
+                          <span className="text-gray-600">Accepteert marketing</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Right Column - Products */}
+            <div className="space-y-6">
+              {/* Product Information */}
+              {productInfo.length > 0 && (
+                <Card className="border-gray-200 shadow-sm">
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <Package className="w-5 h-5 text-gray-700" />
+                      Productinfo
+                    </CardTitle>
+                    <CardDescription>
+                      Naam, ingrediënt en claim per product
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4 max-h-[600px] overflow-y-auto">
+                      {productInfo.map((product, index) => (
+                        <div key={index} className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition-colors">
+                          <div className="font-semibold text-gray-900 mb-2">{product.name}</div>
+                          <div className="space-y-1 text-sm">
+                            {product.ingredient && (
+                              <div className="flex items-start gap-2">
+                                <Droplets className="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" />
+                                <span className="text-gray-700">{product.ingredient}</span>
+                              </div>
+                            )}
+                            {product.claim && (
+                              <div className="flex items-start gap-2">
+                                <Star className="w-3.5 h-3.5 text-yellow-500 mt-0.5 flex-shrink-0" />
+                                <span className="text-gray-700 italic">"{product.claim}"</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Business Info */}
               <Card className="border-gray-200 shadow-sm">
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
@@ -624,15 +1021,6 @@ export default function ClientDashboard() {
                     </div>
                   )}
                   
-                  <div className="flex items-center justify-between py-2 border-b border-gray-100">
-                    <span className="text-sm text-gray-600">Logo/Merknaam</span>
-                    <span className="font-medium text-gray-900">
-                      {designData.logoOfMerknaam === 'logo' ? 'Logo' : 
-                       designData.logoOfMerknaam === 'merknaam' ? 'Merknaam' : 
-                       'Niet geselecteerd'}
-                    </span>
-                  </div>
-
                   <div className="flex items-center justify-between py-2 border-b border-gray-100">
                     <span className="text-sm text-gray-600">Verkoopland</span>
                     <span className="font-medium text-gray-900">{getSalesCountry()}</span>
@@ -651,83 +1039,6 @@ export default function ClientDashboard() {
                     <div className="py-2">
                       <p className="text-sm text-gray-600 mb-1">Quote/Tekst</p>
                       <p className="font-medium text-gray-900 text-sm italic">"{designData.quote}"</p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Right Column - Products */}
-            <div className="space-y-6">
-              {/* Product Names */}
-              {productNames.length > 0 && (
-                <Card className="border-gray-200 shadow-sm">
-                  <CardHeader>
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <Tag className="w-5 h-5 text-gray-700" />
-                      Productnamen
-                    </CardTitle>
-                    <CardDescription>
-                      Je aangepaste productnamen voor de salon lijn
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2 max-h-96 overflow-y-auto">
-                      {productNames.map((product, index) => (
-                        <div key={index} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
-                          <span className="text-sm text-gray-600">{product.label}</span>
-                          <span className="font-medium text-gray-900 text-sm">{product.value}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Ingredients */}
-              {designData.ingredients && designData.ingredients.length > 0 && (
-                <Card className="border-gray-200 shadow-sm">
-                  <CardHeader>
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <Droplets className="w-5 h-5 text-gray-700" />
-                      Geselecteerde Ingrediënten
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex flex-wrap gap-2">
-                      {designData.ingredients.map((ingredient: string, index: number) => (
-                        <Badge key={index} variant="secondary" className="bg-gray-100 text-gray-700">
-                          {ingredient}
-                        </Badge>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Contact Info */}
-              <Card className="border-gray-200 shadow-sm">
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <User className="w-5 h-5 text-gray-700" />
-                    Contactgegevens
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <Mail className="w-4 h-4 text-gray-500" />
-                    <span className="text-sm text-gray-900">{clientData.email}</span>
-                  </div>
-                  {clientData.phone && (
-                    <div className="flex items-center gap-3">
-                      <Phone className="w-4 h-4 text-gray-500" />
-                      <span className="text-sm text-gray-900">{clientData.phone}</span>
-                    </div>
-                  )}
-                  {clientData.shopify_customer_id && (
-                    <div className="flex items-center gap-3">
-                      <CreditCard className="w-4 h-4 text-gray-500" />
-                      <span className="text-sm text-gray-600">Shopify Klant ID: {clientData.shopify_customer_id}</span>
                     </div>
                   )}
                 </CardContent>
@@ -770,15 +1081,6 @@ export default function ClientDashboard() {
               <RefreshCw className="w-4 h-4 mr-2" />
               Opnieuw Beginnen
             </Button>
-            {orderStatus?.hasValidOrder && (
-              <Button 
-                variant="outline"
-                className="border-green-300 text-green-700 hover:bg-green-50"
-              >
-                <Package className="w-4 h-4 mr-2" />
-                Bestelgegevens Bekijken
-              </Button>
-            )}
           </div>
         )}
 
