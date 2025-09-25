@@ -648,40 +648,27 @@ export default function ClientDashboard() {
       }
     })
     
-    // Custom sorting function
+    // Custom sorting function using PRODUCT_ORDER from ProductNamingStep
     const sortProducts = (products: Array<{key: string, name: string, ingredient: string, claim: string}>) => {
-      const getProductType = (key: string) => {
-        const lowerKey = key.toLowerCase()
-        // Check for specific types first before generic ones
-        if (lowerKey.includes('droogshampoo') || lowerKey.includes('dry shampoo')) return 'dry_shampoo'
-        if (lowerKey.includes('shampoo')) return 'shampoo'
-        if (lowerKey.includes('conditioner')) return 'conditioner' 
-        if (lowerKey.includes('mask')) return 'mask'
-        if (lowerKey.includes('haarlak') || lowerKey.includes('hairspray')) return 'hairspray'
-        if (lowerKey.includes('mousse')) return 'mousse'
-        return 'other'
-      }
-      
-      const typeOrder = {
-        'shampoo': 1,
-        'conditioner': 2, 
-        'mask': 3,
-        'hairspray': 4,
-        'mousse': 5,
-        'dry_shampoo': 6,
-        'other': 7
-      }
+      // Create index mapping for fast lookup with normalized keys (reuse same logic as color sorting)
+      const orderIndex: Record<string, number> = {}
+      PRODUCT_ORDER.forEach((key, index) => {
+        const normalizedKey = normalizeProductName(key)
+        orderIndex[normalizedKey] = index
+      })
       
       return products.sort((a, b) => {
-        const aType = getProductType(a.key)
-        const bType = getProductType(b.key)
+        const normalizedA = normalizeProductName(a.name)
+        const normalizedB = normalizeProductName(b.name)
         
-        // First sort by type priority
-        if (typeOrder[aType] !== typeOrder[bType]) {
-          return typeOrder[aType] - typeOrder[bType]
+        const indexA = orderIndex[normalizedA] ?? 999
+        const indexB = orderIndex[normalizedB] ?? 999
+        
+        if (indexA !== indexB) {
+          return indexA - indexB
         }
         
-        // Within same type, sort alphabetically by name
+        // Fallback to alphabetical for unknown products
         return a.name.localeCompare(b.name)
       })
     }
@@ -903,31 +890,41 @@ export default function ClientDashboard() {
     }
   }
 
-  // Product order from Slide8 questionnaire (productCategories)
+  // Product order from ProductNamingStep configuration (exact questionnaire flow)
   const PRODUCT_ORDER = [
-    // Shampoos
-    "repair-shampoo", "Repair Shampoo",
-    "color-shampoo", "Color Shampoo", 
-    "no-yellow-shampoo", "No Yellow Shampoo",
-    "curly-shampoo", "Curly Shampoo", "Curly Girl Shampoo",
-    "sulfaatvrij-shampoo", "Sulfaatvrij Shampoo",
-    "men-shampoo", "Men Shampoo", "Mannen Shampoo",
-    // Conditioners/Masks
-    "repair-conditioner", "Repair Conditioner", "Repair Mask",
-    "color-conditioner", "Color Conditioner", "Color Mask",
-    "no-yellow-conditioner", "No Yellow Conditioner",
-    "curly-conditioner", "Curly Conditioner", "Curly Girl Conditioner", "Curly Girl Mask",
-    "sulfaatvrij-conditioner", "Sulfaatvrij Conditioner",
-    // Styling Aerosol
-    "hairspray", "Hairspray", "Haarlak", 
-    "volume-mousse", "Volume Mousse", "Mousse",
-    "dry-shampoo", "Dry Shampoo", "Droogshampoo",
-    // Styling
-    "volume-gel", "Volume Gel", "Gel",
-    "fiber-paste", "Fiber Paste",
-    "texture-paste", "Texture Paste", "Clay Paste",
-    "control-cream", "Control Cream",
-    "haarserum", "Haarserum", "Keratin Haarserum"
+    // Slide 22 - No Yellow
+    "No Yellow Shampoo", "no-yellow-shampoo", "noyellow-shampoo", "Anti-Yellow Shampoo", "Goodbye Yellow Shampoo", "Silver Shampoo", "Cool Blonde Shampoo",
+    "No Yellow Conditioner", "no-yellow-conditioner", "noyellow-conditioner", "Anti-Yellow Conditioner", "Goodbye Yellow Conditioner", "Silver Conditioner", "Cool Blonde Conditioner",
+    
+    // Slide 23 - Repair
+    "Repair Shampoo", "repair-shampoo", "Deep Care Shampoo", "Reconstruct Shampoo", "Moisturizing Shampoo", "Intense Hydrate Shampoo",
+    "Repair Conditioner", "repair-conditioner", "Deep Care Conditioner", "Reconstruct Conditioner", "Moisturizing Conditioner", "Intense Hydrate Conditioner",
+    "Repair Mask", "repair-mask", "Deep Care Mask", "Reconstruct Mask", "Moisturizing Mask", "Intense Hydrate Mask",
+    
+    // Slide 24 - Color
+    "Color Shampoo", "color-shampoo", "Color Protect Shampoo", "Color Brilliance Shampoo", "Vibrant Color Shampoo", "Color Shine Shampoo",
+    "Color Conditioner", "color-conditioner", "Color Protect Conditioner", "Color Brilliance Conditioner", "Vibrant Color Conditioner", "Color Shine Conditioner",
+    "Color Mask", "color-mask", "Color Protect Mask", "Color Brilliance Mask", "Vibrant Color Mask", "Color Shine Mask",
+    
+    // Slide 25 - Curly Girl
+    "Curly Girl Shampoo", "curly-shampoo", "curly-girl-shampoo", "Curly Care Shampoo", "Curly Balance Shampoo", "Curl Control Shampoo", "Curl Hydrate Shampoo",
+    "Curly Girl Conditioner", "curly-conditioner", "curly-girl-conditioner", "Curly Care Conditioner", "Curly Balance Conditioner", "Curl Control Conditioner", "Curl Hydrate Conditioner",
+    "Curly Girl Mask", "curly-mask", "curly-girl-mask", "Curly Care Mask", "Curly Balance Mask", "Curl Control Mask", "Curl Hydrate Mask",
+    
+    // Slide 26 - Men
+    "Strong Men Shampoo", "men-shampoo", "mannen-shampoo", "Daily Men Shampoo", "Pure Men Shampoo", "Urban Men Shampoo", "Gentlemen's Shampoo", "Mannen Shampoo",
+    
+    // Slide 27 - Serum
+    "Keratin Haarserum", "haarserum", "hair-serum", "Argan Haarserum", "Elixir Haarserum", "Silk & Shine Haarserum", "Crystal Care Haarserum", "Haarserum",
+    
+    // Slide 28 - Styling
+    "Strong Hairspray", "hairspray", "haarlak", "Strong Fix Hairspray", "Extreme Hold Hairspray", "Fix It Spray", "Flexible Hold Hairspray", "Haarlak",
+    "Volume Mousse", "volume-mousse", "mousse", "Full Body Mousse", "Natural Volume Mousse", "Styling Mousse", "Extreme Hold Mousse", "Mousse",
+    "Dry Shampoo", "dry-shampoo", "droogshampoo", "Refreshing Dry Shampoo", "Bodifying Dry Shampoo", "Detox Dry Shampoo", "Fresh Volume Dry Shampoo", "Droogshampoo",
+    "Volume Gel", "volume-gel", "gel", "Volume Boost Gel", "Strong Grip Gel", "Power Hold Gel", "Ultra Hold Gel", "Gel",
+    "Matte Texture Paste", "clay-paste", "texture-paste", "Clay Paste", "Texture Boost Paste", "Urban Control Paste", "Flex Control Paste", "Ultra Flex Paste",
+    "Shaping Fiber", "fiber-paste", "Fiber Paste", "Texture Control Fiber", "Matte Finish Fiber", "Ultimate Hold Fiber", "Flex Style Fiber",
+    "Styling Cream", "control-cream", "Control Cream", "Smooth Control Cream", "Creative Styling Cream", "Flexible Style Cream", "Prestige Styling Cream"
   ]
 
   // Function to get selected palette info from designData
@@ -941,6 +938,16 @@ export default function ClientDashboard() {
     return { textColor, paletteKey, selectedPalette, allPalettes: palettes }
   }
 
+  // Function to normalize product names for consistent matching
+  const normalizeProductName = (name: string): string => {
+    return name
+      .replace(/^\s*\d+\.\s*/, '') // Remove numeric prefixes like "1. ", "2. "
+      .toLowerCase()
+      .trim()
+      .replace(/-/g, ' ')
+      .replace(/\s+/g, ' ')
+  }
+
   // Function to order product colors according to questionnaire sequence
   const getOrderedProductColors = () => {
     const productColorsData = designData.product_colors || designData['product_colors'] || designData.productColors || {}
@@ -948,16 +955,20 @@ export default function ClientDashboard() {
     
     if (productEntries.length === 0) return []
     
-    // Create index mapping for fast lookup
+    // Create index mapping for fast lookup with normalized keys
     const orderIndex: Record<string, number> = {}
     PRODUCT_ORDER.forEach((key, index) => {
-      orderIndex[key.toLowerCase()] = index
+      const normalizedKey = normalizeProductName(key)
+      orderIndex[normalizedKey] = index
     })
     
     // Sort products according to questionnaire order
     return productEntries.sort(([productA], [productB]) => {
-      const indexA = orderIndex[productA.toLowerCase()] ?? orderIndex[productA.replace(/-/g, ' ').toLowerCase()] ?? 999
-      const indexB = orderIndex[productB.toLowerCase()] ?? orderIndex[productB.replace(/-/g, ' ').toLowerCase()] ?? 999
+      const normalizedA = normalizeProductName(productA)
+      const normalizedB = normalizeProductName(productB)
+      
+      const indexA = orderIndex[normalizedA] ?? 999
+      const indexB = orderIndex[normalizedB] ?? 999
       
       if (indexA !== indexB) {
         return indexA - indexB
