@@ -204,7 +204,7 @@ export async function POST(request: NextRequest) {
                 const shopifyCustomer = data.customers[0]
                 console.log("[v0] Found Shopify customer:", shopifyCustomer.id)
                 
-                // Create client record with Shopify data
+                // Create client record with Shopify data (excluding address fields due to schema cache issue)
                 const { data: newClient, error: insertError } = await supabase
                   .from("clients")
                   .insert({
@@ -214,11 +214,6 @@ export async function POST(request: NextRequest) {
                     phone: shopifyCustomer.phone || '',
                     shopify_customer_id: shopifyCustomer.id.toString(),
                     company: shopifyCustomer.default_address?.company || '',
-                    address: shopifyCustomer.default_address?.address1 || '',
-                    city: shopifyCustomer.default_address?.city || '',
-                    zip: shopifyCustomer.default_address?.zip || '',
-                    country: shopifyCustomer.default_address?.country || '',
-                    province: shopifyCustomer.default_address?.province || '',
                     created_at: new Date().toISOString(),
                     updated_at: new Date().toISOString()
                   })
@@ -227,6 +222,27 @@ export async function POST(request: NextRequest) {
                 
                 if (!insertError && newClient) {
                   console.log("[v0] Created client from Shopify data")
+                  
+                  // Try to update address fields separately (best effort)
+                  if (shopifyCustomer.default_address) {
+                    const { error: updateError } = await supabase
+                      .from('clients')
+                      .update({
+                        address: shopifyCustomer.default_address?.address1 || '',
+                        city: shopifyCustomer.default_address?.city || '',
+                        zip: shopifyCustomer.default_address?.zip || '',
+                        country: shopifyCustomer.default_address?.country || '',
+                        province: shopifyCustomer.default_address?.province || ''
+                      })
+                      .eq('id', newClient.id)
+                    
+                    if (updateError) {
+                      console.log('[v0] Warning: Failed to update address fields:', updateError)
+                    } else {
+                      console.log('[v0] Successfully updated address fields')
+                    }
+                  }
+                  
                   return NextResponse.json({ 
                     exists: true,
                     hasDesign: false,
