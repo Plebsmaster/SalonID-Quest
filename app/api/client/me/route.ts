@@ -35,6 +35,15 @@ export async function GET(request: NextRequest) {
         email: client.email,
         firstName: client.first_name,
         lastName: client.last_name,
+        phone: client.phone,
+        company: client.company,
+        address: client.address,
+        city: client.city,
+        zip: client.zip,
+        country: client.country,
+        province: client.province,
+        kvk_nummer: client.kvk_nummer,
+        btw_nummer: client.btw_nummer,
       },
     })
   } catch (error) {

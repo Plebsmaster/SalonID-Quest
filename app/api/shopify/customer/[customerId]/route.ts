@@ -196,6 +196,29 @@ export async function GET(
       tags: customer.tags || ''
     }
 
+    // Update the client record with the Shopify address data
+    const { error: updateError } = await supabase
+      .from('clients')
+      .update({
+        company: transformedCustomer.company,
+        address: transformedCustomer.address1,
+        city: transformedCustomer.city,
+        zip: transformedCustomer.zip,
+        country: transformedCustomer.country,
+        province: transformedCustomer.province,
+        kvk_nummer: transformedCustomer.kvk_nummer,
+        btw_nummer: transformedCustomer.btw_nummer,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', sessionCookie.value)
+
+    if (updateError) {
+      console.error('[Shopify Customer] Failed to update client record:', updateError)
+      // Don't fail the request if update fails, just log it
+    } else {
+      console.log('[Shopify Customer] Updated client record with address data')
+    }
+
     return NextResponse.json(transformedCustomer)
     
   } catch (error) {
