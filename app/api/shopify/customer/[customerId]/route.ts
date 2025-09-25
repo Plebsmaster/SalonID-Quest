@@ -1,0 +1,176 @@
+import { NextRequest, NextResponse } from 'next/server'
+
+interface ShopifyAddress {
+  address1?: string
+  city?: string
+  province?: string
+  country?: string
+  zip?: string
+  company?: string
+}
+
+interface ShopifyMetafield {
+  key: string
+  value: string
+  namespace?: string
+}
+
+interface ShopifyCustomer {
+  id: number
+  email: string
+  first_name?: string
+  last_name?: string
+  phone?: string
+  company?: string
+  addresses?: ShopifyAddress[]
+  default_address?: ShopifyAddress
+  tax_exempt?: boolean
+  accepts_marketing?: boolean
+  created_at?: string
+  updated_at?: string
+  tags?: string
+  note?: string
+  metafields?: ShopifyMetafield[]
+  // CustomerFields specific fields that might be stored
+  kvk_nummer?: string
+  btw_nummer?: string
+}
+
+interface ShopifyResponse {
+  customer: ShopifyCustomer
+}
+
+export async function GET(
+  request: NextRequest,
+  { params }: { params: { customerId: string } }
+) {
+  console.log('[Shopify Customer] Request received for ID:', params.customerId)
+
+  try {
+    const customerId = params.customerId
+    
+    if (!customerId) {
+      return NextResponse.json(
+        { error: 'Customer ID is required' },
+        { status: 400 }
+      )
+    }
+
+    // Get Shopify credentials from environment
+    const shopifyToken = process.env.SHOPIFY_ACCESS_TOKEN
+    const shopDomain = process.env.SHOPIFY_SHOP_DOMAIN
+
+    if (!shopifyToken || !shopDomain) {
+      console.error('[Shopify Customer] Missing Shopify credentials')
+      return NextResponse.json(
+        { error: 'Server configuration error' },
+        { status: 500 }
+      )
+    }
+
+    // Clean up shop domain
+    const cleanDomain = shopDomain
+      .replace(/^https?:\/\//, '')
+      .replace(/\/$/, '')
+
+    // Fetch customer with metafields and addresses
+    const shopifyUrl = `https://${cleanDomain}/admin/api/2024-07/customers/${customerId}.json`
+    
+    console.log('[Shopify Customer] Calling Shopify API...')
+    
+    const shopifyResponse = await fetch(shopifyUrl, {
+      method: 'GET',
+      headers: {
+        'X-Shopify-Access-Token': shopifyToken,
+        'Content-Type': 'application/json',
+      },
+    })
+
+    if (!shopifyResponse.ok) {
+      console.error('[Shopify Customer] Shopify API error:', shopifyResponse.status)
+      
+      if (shopifyResponse.status === 404) {
+        return NextResponse.json(
+          { error: 'Customer not found' },
+          { status: 404 }
+        )
+      }
+      
+      return NextResponse.json(
+        { error: 'Failed to fetch customer data' },
+        { status: shopifyResponse.status }
+      )
+    }
+
+    const data: ShopifyResponse = await shopifyResponse.json()
+    const customer = data.customer
+
+    console.log('[Shopify Customer] Customer found:', {
+      id: customer.id,
+      email: customer.email,
+      name: `${customer.first_name} ${customer.last_name}`,
+      hasAddresses: customer.addresses ? customer.addresses.length : 0
+    })
+
+    // Extract KVK/VAT from note or tags if present
+    let kvkNummer = ''
+    let btwNummer = ''
+    
+    // Check note field for KVK/VAT info (CustomerFields might store it there)
+    if (customer.note) {
+      const kvkMatch = customer.note.match(/KVK:\s*(\d{8})/i)
+      const btwMatch = customer.note.match(/BTW:\s*([A-Z0-9]+)/i)
+      
+      if (kvkMatch) kvkNummer = kvkMatch[1]
+      if (btwMatch) btwNummer = btwMatch[1]
+    }
+    
+    // Check tags for business info
+    if (customer.tags) {
+      const tags = customer.tags.split(', ')
+      tags.forEach(tag => {
+        if (tag.startsWith('KVK:')) {
+          kvkNummer = tag.substring(4).trim()
+        }
+        if (tag.startsWith('BTW:')) {
+          btwNummer = tag.substring(4).trim()
+        }
+      })
+    }
+
+    // Get the default address or first address
+    const address = customer.default_address || (customer.addresses && customer.addresses[0])
+
+    // Transform to our format
+    const transformedCustomer = {
+      id: customer.id,
+      email: customer.email,
+      first_name: customer.first_name || '',
+      last_name: customer.last_name || '',
+      phone: customer.phone || '',
+      company: address?.company || customer.company || '',
+      address1: address?.address1 || '',
+      city: address?.city || '',
+      zip: address?.zip || '',
+      country: address?.country || '',
+      province: address?.province || '',
+      tax_exempt: customer.tax_exempt || false,
+      accepts_marketing: customer.accepts_marketing || false,
+      kvk_nummer: kvkNummer,
+      btw_nummer: btwNummer,
+      created_at: customer.created_at,
+      updated_at: customer.updated_at,
+      tags: customer.tags || ''
+    }
+
+    return NextResponse.json(transformedCustomer)
+    
+  } catch (error) {
+    console.error('[Shopify Customer] Error:', error)
+    
+    return NextResponse.json(
+      { error: 'Failed to fetch customer data' },
+      { status: 500 }
+    )
+  }
+}
