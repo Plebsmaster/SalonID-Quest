@@ -1129,7 +1129,7 @@ export default function ClientDashboard() {
                         <div className="mt-3">
                           <p className="text-sm text-gray-600 mb-3">Product kleuren:</p>
                           <div className="grid grid-cols-2 gap-2 max-h-[200px] overflow-y-auto">
-                            {Object.entries(designData.product_colors || designData['product_colors'] || designData.productColors || {}).slice(0, 10).map(([product, pantoneCode]: [string, any]) => {
+                            {Object.entries(designData.product_colors || designData['product_colors'] || designData.productColors || {}).map(([product, pantoneCode]: [string, any]) => {
                               const hexColor = getPantoneHexColor(pantoneCode as string)
                               return (
                                 <div key={product} className="flex items-center gap-2 text-xs p-1">
@@ -1167,7 +1167,7 @@ export default function ClientDashboard() {
                   <CardContent>
                     <div className="space-y-4 max-h-[600px] overflow-y-auto">
                       {productInfo.map((product, index) => (
-                        <div key={index} className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition-colors">
+                        <div key={index} className="border border-gray-200 rounded-lg p-3 hover:bg-blue-50 hover:border-blue-200 transition-all duration-200">
                           <div className="font-semibold text-gray-900 mb-2">{product.name}</div>
                           <div className="space-y-1 text-sm">
                             {product.ingredient && (
