@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
+import { createServiceRoleClient } from "@/lib/supabase/server"
 
 export async function POST(request: NextRequest) {
   try {
@@ -27,11 +28,11 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-      const supabase = await createClient()
+      const serviceSupabase = createServiceRoleClient()
 
       // First verify that this is an existing user (only existing users should be verifying OTP)
       console.log("[v0] Checking if user exists and is eligible for OTP verification...")
-      const { data: client, error: clientError } = await supabase
+      const { data: client, error: clientError } = await serviceSupabase
         .from("clients")
         .select("id, email, first_name, last_name")
         .eq("email", email.toLowerCase().trim())
@@ -81,6 +82,19 @@ export async function POST(request: NextRequest) {
 
       console.log("[v0] OTP verified successfully via Twilio Verify API for client:", client.id)
 
+      // Mark the client as email verified in the database using service role client
+      console.log("[v0] Updating client email verification status...")
+      const { error: updateError } = await serviceSupabase
+        .from("clients")
+        .update({ email_verified: true })
+        .eq("id", client.id)
+
+      if (updateError) {
+        console.error("[v0] Failed to update email verification status:", updateError)
+        return NextResponse.json({ error: "Verification update failed" }, { status: 500 })
+      }
+
+      console.log("[v0] Client email verification status updated successfully")
       console.log("[v0] Setting session cookie for client:", client.id)
       const response = NextResponse.json({ ok: true })
 
@@ -91,13 +105,14 @@ export async function POST(request: NextRequest) {
       let cookieDomain: string | undefined
       if (isProduction) {
         // For production, scope to the root domain to include all subdomains
-        // Assumes your production host is something like 'www.elixify.com' or 'elixify.com'
-        cookieDomain = host.replace(/^www\./, "")
-      } else if (host !== "localhost") {
-        // For Vercel previews (and other non-localhost dev environments), use the exact host
-        cookieDomain = host
+        // Remove port and www prefix for proper domain handling
+        const baseDomain = host.split(":")[0].replace(/^www\./, "")
+        cookieDomain = baseDomain
+      } else if (!host.includes("localhost") && !host.includes("127.0.0.1")) {
+        // For Vercel previews (and other non-localhost dev environments), use the host without port
+        cookieDomain = host.split(":")[0]
       }
-      // For localhost, cookieDomain remains undefined, which is correct.
+      // For localhost/127.0.0.1, cookieDomain remains undefined, which is correct.
 
       const cookieOptions = {
         name: "sid_client",

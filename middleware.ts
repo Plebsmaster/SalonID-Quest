@@ -5,12 +5,8 @@ import { updateSession } from "@/lib/supabase/middleware"
 
 export async function middleware(request: NextRequest) {
   console.log("[v0] Middleware: Processing request for:", request.nextUrl.pathname)
-  console.log("[v0] Middleware: Request URL:", request.url)
-  console.log("[v0] Middleware: Request headers:", Object.fromEntries(request.headers.entries()))
-  console.log(
-    "[v0] Middleware: All cookies:",
-    request.cookies.getAll().map((c) => `${c.name}=${c.value}`),
-  )
+  const hasClientCookie = request.cookies.has("sid_client")
+  console.log("[v0] Middleware: Client cookie present:", hasClientCookie)
 
   if (request.nextUrl.pathname.startsWith("/admin")) {
     console.log("[v0] Middleware: Admin route detected, using Supabase auth")
@@ -33,7 +29,7 @@ export async function middleware(request: NextRequest) {
       console.log("[v0] Middleware: Creating Supabase service role client...")
       const supabase = createServiceRoleClient()
       console.log("[v0] Middleware: Looking up client with ID:", clientId)
-      const { data: client, error } = await supabase.from("clients").select("id, email").eq("id", clientId).single()
+      const { data: client, error } = await supabase.from("clients").select("id, email, email_verified").eq("id", clientId).single()
 
       if (error || !client) {
         console.log("[v0] Middleware: Client lookup failed:", error?.message || "Client not found")
@@ -41,6 +37,17 @@ export async function middleware(request: NextRequest) {
       }
 
       console.log("[v0] Middleware: Client found:", client.email)
+
+      // Check if email is verified
+      if (!client.email_verified) {
+        console.log("[v0] Middleware: Client email not verified, redirecting to OTP verification")
+        const redirectUrl = new URL("/", request.url)
+        redirectUrl.searchParams.set("email", client.email)
+        redirectUrl.searchParams.set("needsOtp", "true")
+        return NextResponse.redirect(redirectUrl)
+      }
+
+      console.log("[v0] Middleware: Client email verified, proceeding to dashboard")
       // Add client info to headers for the dashboard to use
       const response = NextResponse.next()
       response.headers.set("x-client-id", client.id)
