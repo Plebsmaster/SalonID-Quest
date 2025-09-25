@@ -1,0 +1,371 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
+import crypto from 'crypto'
+
+// Shopify order webhook types
+interface ShopifyAddress {
+  first_name: string
+  last_name: string
+  company?: string
+  address1?: string
+  address2?: string
+  city?: string
+  province?: string
+  country?: string
+  zip?: string
+  phone?: string
+  name?: string
+  province_code?: string
+  country_code?: string
+}
+
+interface ShopifyLineItem {
+  id: number
+  variant_id: number
+  title: string
+  quantity: number
+  sku: string
+  variant_title: string
+  vendor: string
+  fulfillment_service: string
+  product_id: number
+  requires_shipping: boolean
+  taxable: boolean
+  gift_card: boolean
+  name: string
+  variant_inventory_management: string
+  properties: any[]
+  product_exists: boolean
+  fulfillable_quantity: number
+  grams: number
+  price: string
+  total_discount: string
+  fulfillment_status: string | null
+  price_set: any
+  total_discount_set: any
+  discount_allocations: any[]
+  tax_lines: any[]
+}
+
+interface ShopifyOrder {
+  id: number
+  email: string
+  closed_at: string | null
+  created_at: string
+  updated_at: string
+  number: number
+  note: string | null
+  token: string
+  gateway: string
+  test: boolean
+  total_price: string
+  subtotal_price: string
+  total_weight: number
+  total_tax: string
+  taxes_included: boolean
+  currency: string
+  financial_status: string
+  confirmed: boolean
+  total_discounts: string
+  total_line_items_price: string
+  cart_token: string | null
+  buyer_accepts_marketing: boolean
+  name: string
+  referring_site: string | null
+  landing_site: string | null
+  cancelled_at: string | null
+  cancel_reason: string | null
+  total_price_usd: string
+  checkout_token: string | null
+  reference: string | null
+  user_id: number | null
+  location_id: number | null
+  source_identifier: string | null
+  source_url: string | null
+  processed_at: string
+  device_id: number | null
+  phone: string | null
+  customer_locale: string | null
+  app_id: number
+  browser_ip: string | null
+  landing_site_ref: string | null
+  order_number: number
+  discount_codes: any[]
+  note_attributes: any[]
+  payment_gateway_names: string[]
+  processing_method: string
+  checkout_id: number | null
+  source_name: string
+  fulfillment_status: string | null
+  tax_lines: any[]
+  tags: string
+  contact_email: string
+  order_status_url: string
+  presentment_currency: string
+  total_line_items_price_set: any
+  total_discounts_set: any
+  total_shipping_price_set: any
+  subtotal_price_set: any
+  total_price_set: any
+  total_tax_set: any
+  line_items: ShopifyLineItem[]
+  shipping_lines: any[]
+  billing_address: ShopifyAddress
+  shipping_address: ShopifyAddress
+  fulfillments: any[]
+  client_details: any
+  refunds: any[]
+  customer: {
+    id: number
+    email: string
+    accepts_marketing: boolean
+    created_at: string
+    updated_at: string
+    first_name: string
+    last_name: string
+    orders_count: number
+    state: string
+    total_spent: string
+    last_order_id: number
+    note: string | null
+    verified_email: boolean
+    multipass_identifier: string | null
+    tax_exempt: boolean
+    phone: string | null
+    tags: string
+    last_order_name: string
+    currency: string
+    accepts_marketing_updated_at: string
+    marketing_opt_in_level: string | null
+    tax_exemptions: any[]
+    admin_graphql_api_id: string
+    default_address: ShopifyAddress
+  }
+}
+
+// Verify Shopify webhook
+function verifyWebhook(rawBody: string, signature: string | null): boolean {
+  if (!signature) return false
+  
+  const secret = process.env.SHOPIFY_WEBHOOK_SECRET
+  if (!secret) {
+    console.error('[Shopify Webhook] Missing SHOPIFY_WEBHOOK_SECRET')
+    return false
+  }
+  
+  const hash = crypto
+    .createHmac('sha256', secret)
+    .update(rawBody, 'utf8')
+    .digest('base64')
+  
+  return hash === signature
+}
+
+export async function POST(request: NextRequest) {
+  console.log('[Shopify Webhook] Order webhook received')
+  
+  try {
+    // Get raw body for verification
+    const rawBody = await request.text()
+    const signature = request.headers.get('X-Shopify-Hmac-Sha256')
+    
+    // Skip verification in development if secret not set
+    if (process.env.NODE_ENV === 'production') {
+      if (!verifyWebhook(rawBody, signature)) {
+        console.error('[Shopify Webhook] Invalid signature')
+        return NextResponse.json(
+          { error: 'Unauthorized' },
+          { status: 401 }
+        )
+      }
+    } else {
+      console.log('[Shopify Webhook] Skipping signature verification in development')
+    }
+    
+    // Parse order data
+    const order: ShopifyOrder = JSON.parse(rawBody)
+    
+    console.log('[Shopify Webhook] Processing order:', {
+      orderId: order.id,
+      orderNumber: order.name,
+      email: order.email,
+      customerId: order.customer?.id
+    })
+    
+    // Create Supabase client
+    const supabase = await createClient()
+    
+    // First, try to find or create the client
+    let clientId = null
+    const customerEmail = order.email || order.customer?.email
+    const shopifyCustomerId = order.customer?.id
+    
+    if (customerEmail) {
+      // Check if client exists
+      const { data: existingClient } = await supabase
+        .from('clients')
+        .select('id, shopify_customer_id')
+        .eq('email', customerEmail.toLowerCase())
+        .single()
+      
+      if (existingClient) {
+        clientId = existingClient.id
+        
+        // Update Shopify customer ID if not set
+        if (!existingClient.shopify_customer_id && shopifyCustomerId) {
+          await supabase
+            .from('clients')
+            .update({ 
+              shopify_customer_id: shopifyCustomerId,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', clientId)
+          
+          console.log('[Shopify Webhook] Updated client with Shopify customer ID:', shopifyCustomerId)
+        }
+      } else if (order.customer) {
+        // Create new client from order customer data
+        const { data: newClient } = await supabase
+          .from('clients')
+          .insert({
+            email: customerEmail.toLowerCase(),
+            first_name: order.customer.first_name,
+            last_name: order.customer.last_name,
+            phone: order.customer.phone,
+            shopify_customer_id: shopifyCustomerId
+          })
+          .select('id')
+          .single()
+        
+        if (newClient) {
+          clientId = newClient.id
+          console.log('[Shopify Webhook] Created new client:', clientId)
+        }
+      }
+    }
+    
+    // Calculate total shipping from shipping lines
+    const totalShipping = order.shipping_lines?.reduce((sum: number, line: any) => {
+      return sum + parseFloat(line.price || '0')
+    }, 0) || 0
+    
+    // Prepare order data for database
+    const orderData = {
+      shopify_order_id: order.id,
+      shopify_customer_id: shopifyCustomerId || null,
+      client_id: clientId,
+      order_number: order.name,
+      email: customerEmail,
+      
+      // Financial details
+      total_price: parseFloat(order.total_price || '0'),
+      subtotal_price: parseFloat(order.subtotal_price || '0'),
+      total_tax: parseFloat(order.total_tax || '0'),
+      total_discounts: parseFloat(order.total_discounts || '0'),
+      total_shipping: totalShipping,
+      currency: order.currency,
+      
+      // Customer info
+      customer_first_name: order.customer?.first_name || order.billing_address?.first_name,
+      customer_last_name: order.customer?.last_name || order.billing_address?.last_name,
+      customer_phone: order.customer?.phone || order.billing_address?.phone || order.phone,
+      customer_email: order.customer?.email || order.email,
+      
+      // Addresses
+      billing_address: order.billing_address || null,
+      shipping_address: order.shipping_address || null,
+      
+      // Order items and metadata
+      line_items: order.line_items || [],
+      shipping_lines: order.shipping_lines || [],
+      discount_codes: order.discount_codes || [],
+      note: order.note,
+      tags: order.tags ? order.tags.split(',').map(t => t.trim()) : [],
+      
+      // Status
+      financial_status: order.financial_status,
+      fulfillment_status: order.fulfillment_status,
+      processing_method: order.processing_method,
+      cancel_reason: order.cancel_reason,
+      cancelled_at: order.cancelled_at,
+      
+      // Timestamps
+      shopify_created_at: order.created_at,
+      shopify_updated_at: order.updated_at,
+      processed_at: order.processed_at,
+      closed_at: order.closed_at
+    }
+    
+    // Insert or update order in database
+    const { data: savedOrder, error: orderError } = await supabase
+      .from('shopify_orders')
+      .upsert(orderData, {
+        onConflict: 'shopify_order_id',
+        ignoreDuplicates: false
+      })
+      .select()
+      .single()
+    
+    if (orderError) {
+      console.error('[Shopify Webhook] Error saving order:', orderError)
+      throw orderError
+    }
+    
+    console.log('[Shopify Webhook] Order saved successfully:', savedOrder.id)
+    
+    // Update design_responses if client exists and has a design
+    if (clientId && shopifyCustomerId) {
+      const { data: designResponse } = await supabase
+        .from('design_responses')
+        .select('id, data')
+        .eq('client_id', clientId)
+        .single()
+      
+      if (designResponse) {
+        // Add Shopify customer ID to design data if not present
+        const updatedData = {
+          ...designResponse.data,
+          shopify_customer_id: shopifyCustomerId,
+          last_order_id: order.id,
+          last_order_date: order.created_at
+        }
+        
+        await supabase
+          .from('design_responses')
+          .update({ 
+            data: updatedData,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', designResponse.id)
+        
+        console.log('[Shopify Webhook] Updated design response with Shopify data')
+      }
+    }
+    
+    // Return success response
+    return NextResponse.json({
+      success: true,
+      message: 'Order processed successfully',
+      orderId: savedOrder.id,
+      shopifyOrderId: order.id
+    })
+    
+  } catch (error) {
+    console.error('[Shopify Webhook] Error processing order:', error)
+    return NextResponse.json(
+      {
+        error: 'Failed to process order',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      },
+      { status: 500 }
+    )
+  }
+}
+
+// Handle other methods
+export async function GET() {
+  return NextResponse.json({
+    message: 'Shopify order webhook endpoint',
+    status: 'ready'
+  })
+}
