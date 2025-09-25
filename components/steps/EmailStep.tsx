@@ -151,16 +151,24 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
       console.log('[EmailStep] User check result:', userCheckResult)
       console.log('[EmailStep] Shopify check result:', shopifyResult)
       
+      // Check if user has an existing design and needs OTP
+      if (userCheckResult?.hasDesign && userCheckResult?.needsOtp) {
+        console.log('[EmailStep] User has existing design, redirecting to OTP verification')
+        // Redirect to home page with OTP flag for returning users
+        window.location.href = `/?email=${encodeURIComponent(email)}&needsOtp=true`
+        return
+      }
+      
       if (userCheckResult.exists) {
         // Update form data with existing user information
         updateFormData({
           email: email,
           isExistingUser: true,
           isShopifyCustomer: shopifyResult.exists,
-          userId: userCheckResult.user.id,
-          firstName: userCheckResult.user.firstName,
-          lastName: userCheckResult.user.lastName,
-          phone: userCheckResult.user.phone,
+          userId: userCheckResult.user?.id || '',
+          firstName: userCheckResult.user?.firstName || '',
+          lastName: userCheckResult.user?.lastName || '',
+          phone: userCheckResult.user?.phone || '',
         })
       } else {
         // Update form data for new user

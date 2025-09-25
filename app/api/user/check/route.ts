@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Database connection failed" }, { status: 500 })
     }
 
-    console.log("[v0] Checking if user exists...")
+    console.log("[v0] Checking if user exists with email:", email.toLowerCase().trim())
     try {
       const { data: client, error: clientError } = await supabase
         .from("clients")
@@ -75,9 +75,44 @@ export async function POST(request: NextRequest) {
         .eq("email", email.toLowerCase().trim())
         .maybeSingle()
 
+      console.log("[v0] Client lookup result:", client ? `Found client: ${client.email}` : "No client found")
+      
       if (clientError) {
         console.error("[v0] Database error during client lookup:", clientError)
         return NextResponse.json({ error: "Database query failed" }, { status: 500 })
+      }
+
+      // Check if client has a design_responses entry
+      let designResponse = null
+      if (client) {
+        const { data: design, error: designError } = await supabase
+          .from("design_responses")
+          .select("id")
+          .eq("client_id", client.id)
+          .maybeSingle()
+
+        if (designError) {
+          console.error("[v0] Database error during design_responses lookup:", designError)
+        }
+        designResponse = design
+      }
+
+      // If user has a design, they're a returning user who needs OTP
+      if (designResponse) {
+        console.log("[v0] User has existing design - needs OTP verification")
+        return NextResponse.json({ 
+          exists: true,
+          hasDesign: true,
+          needsOtp: true,
+          user: {
+            id: client.id,
+            email: client.email,
+            firstName: client.first_name || '',
+            lastName: client.last_name || '',
+            phone: client.phone || '',
+            createdAt: client.created_at
+          }
+        })
       }
 
       if (!client) {
@@ -88,9 +123,11 @@ export async function POST(request: NextRequest) {
         })
       }
 
-      console.log("[v0] Existing user found:", client.email)
+      console.log("[v0] Existing user found:", client.email, "but no design")
       return NextResponse.json({ 
         exists: true,
+        hasDesign: false,
+        needsOtp: false,
         user: {
           id: client.id,
           email: client.email,
