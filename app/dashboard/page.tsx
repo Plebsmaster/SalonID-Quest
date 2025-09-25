@@ -1003,12 +1003,6 @@ export default function ClientDashboard() {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between py-2">
-                    <span className="text-sm text-gray-600">Slogan/Quote</span>
-                    <span className="font-medium text-gray-900">
-                      {(designData.Quote || designData.quote) ? 'Met slogan' : 'Zonder slogan'}
-                    </span>
-                  </div>
                 </CardContent>
               </Card>
 
@@ -1016,8 +1010,8 @@ export default function ClientDashboard() {
               <Card className="border-gray-200 shadow-sm">
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
-                    <User className="w-5 h-5 text-gray-700" />
-                    Contactgegevens
+                    <Building className="w-5 h-5 text-gray-700" />
+                    Bedrijfsgegevens
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -1182,8 +1176,8 @@ export default function ClientDashboard() {
               <Card className="border-gray-200 shadow-sm">
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
-                    <Building className="w-5 h-5 text-gray-700" />
-                    Bedrijfsgegevens
+                    <Layers className="w-5 h-5 text-gray-700" />
+                    Merkgegevens
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -1202,9 +1196,21 @@ export default function ClientDashboard() {
                   {(designData.QRCode || designData.qrCode) && (
                     <div className="flex items-center justify-between py-2 border-b border-gray-100">
                       <span className="text-sm text-gray-600">QR Code</span>
-                      <span className="font-medium text-gray-900">
-                        {(designData.QRCode === 'salonid.com' || designData.qrCode === 'ja' || designData.qrCode === 'salonid.com' || designData.qrCode === 'met-qr') ? 'Toegevoegd' : 'Niet toegevoegd'}
-                      </span>
+                      <div className="flex flex-col items-end">
+                        {(designData.QRCode === 'salonid.com' || designData.qrCode === 'ja' || designData.qrCode === 'salonid.com' || designData.qrCode === 'met-qr') ? (
+                          <>
+                            <span className="font-medium text-gray-900">Toegevoegd</span>
+                            {clientData?.email && (
+                              <span className="text-xs text-blue-600 underline cursor-pointer" 
+                                    onClick={() => window.open(`https://salonid.com/client/${encodeURIComponent(clientData.email)}`, '_blank')}>
+                                salonid.com/client/{clientData.email}
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          <span className="font-medium text-gray-900">Niet toegevoegd</span>
+                        )}
+                      </div>
                     </div>
                   )}
 
