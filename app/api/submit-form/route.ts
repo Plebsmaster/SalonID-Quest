@@ -12,9 +12,9 @@ export async function POST(request: NextRequest) {
 
     console.log("[v0] Received form data:", JSON.stringify(formData, null, 2))
 
-    // Create Supabase client
-    const supabase = await createClient()
-    console.log("[v0] Supabase client created successfully")
+    // Create Supabase service role client for RPC execution
+    const supabase = createServiceRoleClient()
+    console.log("[v0] Supabase service role client created successfully")
 
     // Use centralized mapping system for all form data
     const normalizedData = createDesignData(formData)
