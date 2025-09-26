@@ -491,7 +491,7 @@ export const FIELD_MAPPINGS: FieldMappings = {
   },
   
   // Leave-in Conditioner Standard Claim
-  standaardClaimLeavein: {
+  standaardClaimLeaveinConditioner: {
     dbField: 'Standaard Claim Leave-in Conditioner',
     defaultValue: null,
     transform: toNullableString,
@@ -640,7 +640,7 @@ export const FIELD_MAPPINGS: FieldMappings = {
   },
   
   // Leave-in Conditioner Marketing Ingredients
-  marketingIngredientenLeavein: {
+  marketingIngredientenLeaveinConditioner: {
     dbField: 'Marketing ingredienten Leave-in Conditioner',
     defaultValue: null,
     transform: toNullableString,
@@ -739,12 +739,12 @@ export function createDesignData(formData: Partial<FormData>): DatabaseRecord {
     'marketingIngredientenRepairConditioner', 'marketingIngredientenRepairMask', 'marketingIngredientenColorShampoo',
     'marketingIngredientenColorConditioner', 'marketingIngredientenColorMask', 'marketingIngredientenCurlyGirlShampoo',
     'marketingIngredientenCurlyGirlConditioner', 'marketingIngredientenCurlyGirlMask', 'marketingIngredientenMannenShampoo',
-    'haarserumIngredient', 'marketingIngredientenHaarserum', 'marketingIngredientenLeavein', 'marketingIngredientenHaarlak', 'marketingIngredientenMousse',
+    'haarserumIngredient', 'marketingIngredientenHaarserum', 'marketingIngredientenLeaveinConditioner', 'marketingIngredientenHaarlak', 'marketingIngredientenMousse',
     'marketingIngredientenDroogshampoo', 'marketingIngredientenGel', 'marketingIngredientenClayPaste', 'marketingIngredientenFiberPaste', 'marketingIngredientenCreamPaste', 'metZonderClaim',
     'standaardClaimNoYellowShampoo', 'standaardClaimNoYellowConditioner', 'standaardClaimRepairShampoo',
       'standaardClaimRepairConditioner', 'standaardClaimRepairMask', 'standaardClaimColorShampoo', 'standaardClaimColorConditioner',
       'standaardClaimColorMask', 'standaardClaimCurlyGirlShampoo', 'standaardClaimCurlyGirlConditioner', 'standaardClaimCurlyGirlMask',
-      'standaardClaimMannenShampoo', 'standaardClaimHaarserum', 'standaardClaimLeavein', 'standaardClaimHaarlak', 'standaardClaimMousse', 'standaardClaimDroogShampoo', 'verkoopland', 'quote', 'qrCode', 'logoOfMerknaam', 'merknaam', 'naamLogo', 'afbeeldingsURL', 'email', 'style'
+      'standaardClaimMannenShampoo', 'standaardClaimHaarserum', 'standaardClaimLeaveinConditioner', 'standaardClaimHaarlak', 'standaardClaimMousse', 'standaardClaimDroogShampoo', 'verkoopland', 'quote', 'qrCode', 'logoOfMerknaam', 'merknaam', 'naamLogo', 'afbeeldingsURL', 'email', 'style'
   
 
 

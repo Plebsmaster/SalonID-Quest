@@ -684,13 +684,8 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           </div>
         </div>
 
-        {/* Package Selection Header */}
-        <h3 className="text-xl font-bold text-gray-900 mb-6 text-center">
-          Kies je pakket
-        </h3>
-
         {/* 3D Carousel */}
-        <div className="relative h-[650px] mb-20" style={{ perspective: '1200px' }}>
+        <div className="relative h-[650px] mt-20 mb-20" style={{ perspective: '1200px' }}>
           {/* Navigation Buttons */}
           <button
             onClick={prevSlide}

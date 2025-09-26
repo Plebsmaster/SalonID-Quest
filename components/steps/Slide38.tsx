@@ -83,7 +83,7 @@ const claimsData: Record<string, Record<string, string>> = {
   },
   "Treatment": {
     "Haarserum": "Geeft directe glans en zachtheid",
-    "Leave-in Conditioner": "Geeft directe glans en zachtheid",
+    "Leave-in Conditioner": "Versterkt de haarvezel en vermindert haarbreuk",
   },
   "Styling": {
     "Haarlak": "Sterk fixerende haarspray voor een natuurlijke uitstraling en langdurige hold",

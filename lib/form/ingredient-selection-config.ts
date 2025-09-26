@@ -285,12 +285,12 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
     id: 'slide35',
     title: 'Treatment - Kies de ingrediënten',
     description: 'Er zijn verschillende ingrediënten die worden gebruikt voor de treatment producten.',
-    instruction: 'Selecteer het ingrediënt dat het beste past bij jouw verzorgingsbehoeften voor elk product.',
+    instruction: 'Selecteer het ingrediënt dat het beste past bij jouw verzorgingsbehoeften.',
     products: [
       {
         key: 'serum',
         title: 'Haarserum',
-        formField: 'treatmentIngredients',
+        formField: 'haarserumIngredient',
         marketingField: 'marketingIngredientenHaarserum',
         storageKey: 'HaarserumIngredient',
         defaultIngredient: 'Vitamine B5'
@@ -298,7 +298,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
       {
         key: 'leavein',
         title: 'Leave-in conditioner',
-        formField: 'treatmentIngredients',
+        formField: 'haarserumIngredient',
         marketingField: 'marketingIngredientenLeaveinConditioner',
         storageKey: 'LeaveinConditionerIngredient',
         defaultIngredient: 'Vitamine B5'
@@ -365,7 +365,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
         key: 'creamPaste',
         title: 'Cream Paste',
         formField: 'stylingProductsIngredients',
-        marketingField: 'marketingIngredientenClayPaste',
+        marketingField: 'marketingIngredientenCreamPaste',
         storageKey: 'CreamPasteIngredient',
         defaultIngredient: 'Vitamine E'
       }

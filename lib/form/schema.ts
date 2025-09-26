@@ -215,6 +215,7 @@ export const slide36StylingProductsIngredientsSchema = z.object({
     gel: z.string().min(1, 'Selecteer een ingrediënt voor Gel'),
     clayPaste: z.string().min(1, 'Selecteer een ingrediënt voor Clay Paste'),
     fiberPaste: z.string().min(1, 'Selecteer een ingrediënt voor Fiber Paste'),
+    CreamPaste: z.string().min(1, 'Selecteer een ingrediënt voor Cream Paste'),
   }),
   marketingIngredientenHaarlak: z.string().optional(),
   marketingIngredientenMousse: z.string().optional(),
@@ -222,6 +223,7 @@ export const slide36StylingProductsIngredientsSchema = z.object({
   marketingIngredientenGel: z.string().optional(),
   marketingIngredientenClayPaste: z.string().optional(),
   marketingIngredientenFiberPaste: z.string().optional(),
+  marketingIngredientenCreamPaste: z.string().optional(),
 })
 
 // Step 37: Met/Zonder Claim Selection
