@@ -663,7 +663,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           </p>
 
           <p className="text-gray-600 text-sm">
-            Kies een pakket om je custom productlijn te bestellen
+            Kies een pakket of bestel een product zodat wij kunnen starten
           </p>
         </div>
 
@@ -678,7 +678,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                 Je ontwerp is opgeslagen, maar we wachten op je bestelling om te starten
               </p>
               <p className="text-sm text-gray-700">
-                Zodra je een pakket hebt gekozen en besteld, gaan we direct aan de slag met je custom productlijn.
+                Zodra je een pakket of een product hebt besteld, gaan we direct aan de slag met jouw eigen merk.
               </p>
             </div>
           </div>
@@ -788,7 +788,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                         </span>
                       </div>
                     )}
-            
+
                     {/* Title */}
                     <div className="text-center mb-4">
                       <h3 className="text-2xl font-bold text-gray-900 mb-1">
@@ -825,7 +825,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                         ))}
                       </ul>
                     </div>
-                    
+
                     {/* Statistieken: Producten & Dozen */}
                     <div className="flex justify-center gap-6 mb-4">
                       <div className="flex items-center gap-1.5">
@@ -881,7 +881,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               className={`
                 rounded-full transition-all duration-300 hover:scale-110
                 ${index === selectedIndex
-                  ? 'w-10 h-3 bg-gradient-to-r from-orange-500 to-orange-600 shadow-md'
+                  ? 'w-10 h-3 bg-gray-900 shadow-md'
                   : 'w-3 h-3 bg-gray-300 hover:bg-gray-400'
                 }
               `}
@@ -936,9 +936,9 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         <div className="flex gap-4 mb-8">
           <button
             onClick={() => window.location.href = 'https://salonid.com/shop'}
-            className="flex-1 group bg-white hover:bg-gray-50 border-2 border-gray-300 hover:border-orange-400 rounded-lg p-4 transition-all duration-300 shadow-sm hover:shadow-md text-center"
+            className="flex-1 group bg-white hover:bg-gray-50 border-2 border-gray-300 hover:border-[#AB8FE9] rounded-lg p-4 transition-all duration-300 shadow-sm hover:shadow-md text-center"
           >
-            <span className="text-lg font-semibold text-gray-900 group-hover:text-orange-600 transition-colors block">
+            <span className="text-lg font-semibold text-gray-900 group-hover:text-[#AB8FE9] transition-colors block">
               Liever zelf samenstellen
             </span>
             <span className="text-sm text-gray-600">
@@ -948,9 +948,9 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
 
           <button
             onClick={() => window.location.href = 'https://salonid.com/products'}
-            className="flex-1 group bg-white hover:bg-gray-50 border-2 border-gray-300 hover:border-orange-400 rounded-lg p-4 transition-all duration-300 shadow-sm hover:shadow-md text-center"
+            className="flex-1 group bg-white hover:bg-gray-50 border-2 border-gray-300 hover:border-[#AB8FE9] rounded-lg p-4 transition-all duration-300 shadow-sm hover:shadow-md text-center"
           >
-            <span className="text-lg font-semibold text-gray-900 group-hover:text-orange-600 transition-colors block">
+            <span className="text-lg font-semibold text-gray-900 group-hover:text-[#AB8FE9] transition-colors block">
               Bekijk onze producten
             </span>
             <span className="text-sm text-gray-600">
@@ -967,7 +967,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           <button 
             onClick={handleContinue}
             disabled={!hasSubmittedData || isSubmittingData || isRedirecting}
-            className="text-orange-600 hover:text-orange-700 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="text-gray-900 hover:text-gray-700 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isRedirecting ? 'Doorsturen...' : 'Direct naar dashboard →'}
           </button>
