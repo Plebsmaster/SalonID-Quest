@@ -7,9 +7,24 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ArrowRight, Mail, Clock, RefreshCw, AlertCircle } from "lucide-react"
 import { getTypographyClasses } from "@/lib/typography"
-import type { StepProps } from "@/lib/form/steps"
+// Define simplified props for OTP verification (for existing users)
+interface OTPStepProps {
+  email: string
+  onVerified?: () => void
+  onBack?: () => void
+  sendOtp?: (email: string) => void
+  formData?: {
+    isExistingUser?: boolean
+    email?: string
+    [key: string]: any  // Allow other properties but don't require them
+  }
+  // Make other StepProps optional
+  onNext?: () => void
+  goToStep?: (stepId: string) => void
+  updateFormData?: (updates: any) => void
+}
 
-export function OTPStep({ email = '', onVerified = () => {}, onBack, sendOtp, formData }: StepProps) {
+export function OTPStep({ email = '', onVerified = () => {}, onBack, sendOtp, formData }: OTPStepProps) {
   const [otpValue, setOtpValue] = useState("") // Single string for OTP
   const [isVerifying, setIsVerifying] = useState(false)
   const [error, setError] = useState("")
@@ -39,7 +54,7 @@ export function OTPStep({ email = '', onVerified = () => {}, onBack, sendOtp, fo
   useEffect(() => {
     const generateInitialOtp = async () => {
       // GUARD: Only generate OTP for existing users
-      if (!formData || !formData.isExistingUser) {
+      if (!formData || !formData?.isExistingUser) {
         return
       }
       

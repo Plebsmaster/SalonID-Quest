@@ -2,7 +2,8 @@ import { lazy, ComponentType } from 'react'
 import { StepProps } from './steps'
 
 // Type for lazy-loaded components that handles both default and named exports
-type LazyStepImport = { default?: ComponentType<StepProps>, [key: string]: any }
+// Note: Components can have either StepProps or compatible subset (e.g., OTPStep has simplified props)
+type LazyStepImport = { default?: ComponentType<any>, [key: string]: any }
 type LazyStepComponent = () => Promise<LazyStepImport>
 
 // Helper to extract component from either default or named export
