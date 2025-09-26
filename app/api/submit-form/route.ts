@@ -48,9 +48,9 @@ export async function POST(request: NextRequest) {
 
     console.log("[v0] Successfully processed form submission")
 
-    // Handle Shopify customer registration if shopifyRegistration data is present
+    // Handle Shopify customer registration if shopifyRegistration data is present and not already completed
     let shopifyCustomerId = null
-    if (formData.shopifyRegistration && transactionResult?.client_id) {
+    if (formData.shopifyRegistration && transactionResult?.client_id && !formData.shopifyRegistrationComplete) {
       console.log("[v0] Processing Shopify customer registration for client:", transactionResult.client_id)
       
       try {
@@ -83,6 +83,29 @@ export async function POST(request: NextRequest) {
         console.error("[v0] Error creating Shopify customer:", error)
         // Don't fail the entire submission if Shopify customer creation fails
         // The form data is already saved, this is just an additional step
+      }
+    } else if (formData.shopifyRegistrationComplete && formData.shopifyCustomerId && transactionResult?.client_id) {
+      // Customer was already created in registration step, just update the clients table with existing ID
+      console.log("[v0] Customer already exists, updating client with existing Shopify customer ID:", formData.shopifyCustomerId)
+      shopifyCustomerId = formData.shopifyCustomerId
+      
+      try {
+        const serviceRoleSupabase = createServiceRoleClient()
+        const { error: updateError } = await serviceRoleSupabase
+          .from('clients')
+          .update({ 
+            shopify_customer_id: shopifyCustomerId,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', transactionResult.client_id)
+        
+        if (updateError) {
+          console.error("[v0] Error updating client with existing shopify_customer_id:", updateError)
+        } else {
+          console.log("[v0] Successfully updated client with existing shopify_customer_id:", shopifyCustomerId)
+        }
+      } catch (error) {
+        console.error("[v0] Error updating client with existing Shopify customer ID:", error)
       }
     }
 
