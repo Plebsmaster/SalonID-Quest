@@ -362,7 +362,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
         defaultIngredient: 'Vitamine E'
       },
       {
-        key: 'creamPaste',
+        key: 'CreamPaste',
         title: 'Cream Paste',
         formField: 'stylingProductsIngredients',
         marketingField: 'marketingIngredientenCreamPaste',
