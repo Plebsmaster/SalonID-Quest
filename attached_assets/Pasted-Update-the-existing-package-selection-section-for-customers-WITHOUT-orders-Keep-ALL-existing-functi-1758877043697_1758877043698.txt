@@ -1,0 +1,136 @@
+Update the existing package selection section for customers WITHOUT orders. Keep ALL existing functionality for customers WITH orders unchanged. Only modify the package selection UI for no-order customers.
+
+=== REQUIREMENTS ===
+
+KEEP EXISTING:
+- All order checking logic
+- Success page for customers with valid orders (green theme, confetti, timeline)
+- Warning header and message for customers without orders (orange theme)
+- Auto-redirect countdown functionality
+- Dashboard access option
+
+REPLACE PACKAGE SELECTION WITH:
+
+=== NEW CAROUSEL LAYOUT ===
+
+1. MARGIN CALCULATOR (moved BELOW carousel)
+   - Position: Below the package carousel
+   - Large, prominent slider (height: 16px track)
+   - Range: 20% - 60% margin
+   - Default: 35%
+   - Full width with minimal padding
+   - Clean design without excessive surrounding elements
+   - Show current percentage value above thumb
+   - Preset buttons: Voorzichtig (25%) | Aanbevolen (35%) | Premium (50%)
+
+2. PACKAGE CAROUSEL (main focus)
+   - Display: 3 packages in horizontal carousel
+   - Desktop: Show all 3 cards simultaneously (1.2 cards visible on sides)
+   - Tablet: Show 2 cards with peek of third
+   - Mobile: Show 1 card with peek of next
+   - Center the "POPULAIR" package by default
+   - Smooth snap scrolling between cards
+   - Touch/swipe enabled on mobile
+   - Arrow navigation buttons on sides (desktop only)
+   - Dot indicators below carousel
+
+=== PACKAGE CARD STRUCTURE (enhanced for carousel) ===
+
+Each card should be larger and more prominent:
+- Min height: 500px
+- Width: Responsive based on viewport
+
+CARD CONTENT:
+- Badge: "POPULAIR" for recommended package
+- Package name (large, bold)
+- Tagline
+- Base price: "Vanaf €XXX"
+- Features list with checkmarks
+- 
+DYNAMIC PROFIT DISPLAY (updates with slider):
+- Green box with gradient background
+- "UW WINST" label
+- Large profit amount (calculated from margin)
+- "bij XX% marge" subtitle
+- Smooth animation when value changes
+
+CTA Button:
+- "Kies dit pakket" (full width at bottom)
+- Sticky positioning within card
+
+=== INTERACTION BEHAVIOR ===
+
+CRITICAL: When margin slider changes:
+- ALL three package cards update their profit display simultaneously
+- Even cards partially visible in carousel should show updating values
+- Use React context or shared state to ensure all cards receive updates
+- Smooth number transitions (300ms)
+- Green intensity increases with higher margins
+
+CAROUSEL INTERACTIONS:
+- Swipe/drag to navigate between packages
+- Click dots to jump to specific package
+- Keyboard arrow key support
+- Smooth momentum scrolling
+- Cards should "snap" to center position
+
+=== VISUAL SPECIFICATIONS ===
+
+CAROUSEL CONTAINER:
+- Background: Subtle gradient or pattern
+- Padding: Generous for visual breathing room
+- Shadow: Soft drop shadow on cards
+- Card spacing: 24px gap between cards
+
+ENHANCED CARD DESIGN:
+- Elevated appearance (shadow-xl)
+- Slight 3D transform on hover
+- Popular card: Scaled 105% with glow effect
+- Border: 2px solid with color matching margin percentage
+  - Low margin (< 30%): gray border
+  - Medium margin (30-45%): light green border  
+  - High margin (> 45%): bright green border with glow
+
+PROFIT DISPLAY ANIMATION:
+- Number counter animation
+- Pulse effect when margin changes
+- Color intensity tied to margin percentage
+- Font size scales slightly with higher margins
+
+=== RESPONSIVE BREAKPOINTS ===
+
+Desktop (1024px+):
+- 3 cards visible
+- Arrow navigation
+- Slider below with 60% width centered
+
+Tablet (768px-1023px):
+- 2 cards visible with peek
+- Touch navigation
+- Slider full width
+
+Mobile (<768px):
+- 1 card visible with peek
+- Touch/swipe only
+- Slider full width with larger thumb
+
+=== IMPLEMENTATION NOTES ===
+
+1. Use Embla Carousel or Swiper.js for carousel functionality
+2. Share margin state at parent component level
+3. Pass margin value to ALL package cards via props or context
+4. Implement smooth scroll behavior with CSS scroll-snap
+5. Ensure accessibility with proper ARIA labels
+6. Add keyboard navigation support
+7. Preload all card content to ensure smooth updates
+
+=== DATA STRUCTURE (keep existing) ===
+
+Use the same package data structure but ensure profit calculation is applied:
+- Basis Pakket: €429.60 base
+- Retail Pakket: €588.00 base (POPULAIR)
+- Compleet Pakket: €1,003.00 base
+
+Calculate profit for each: basePrice * (margin / 100)
+
+REMEMBER: This only applies to customers WITHOUT orders. The existing success flow for customers WITH orders remains completely unchanged.
