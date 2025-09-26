@@ -142,7 +142,7 @@ const ProfitCard = ({ basePrice, isCenter, markup }: { basePrice: number; isCent
   return (
     <div
       className={`
-      relative overflow-hidden rounded-xl p-4
+      relative overflow-hidden rounded-xl p-3 sm:p-4
       bg-gradient-to-br ${colorIntensity}
       ${glowEffect}
       ${isCenter ? "scale-105" : ""}
@@ -153,9 +153,9 @@ const ProfitCard = ({ basePrice, isCenter, markup }: { basePrice: number; isCent
     >
       {/* Animated background elements */}
       <div className="absolute inset-0 opacity-25">
-        <div className="absolute -right-6 -top-6 w-24 h-24 bg-white rounded-full blur-2xl animate-pulse" />
-        <div className="absolute -left-6 -bottom-6 w-24 h-24 bg-white rounded-full blur-2xl animate-pulse" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-gradient-to-r from-emerald-300/20 to-green-300/20 rounded-full blur-3xl" />
+        <div className="absolute -right-6 -top-6 w-16 sm:w-24 h-16 sm:h-24 bg-white rounded-full blur-2xl animate-pulse" />
+        <div className="absolute -left-6 -bottom-6 w-16 sm:w-24 h-16 sm:h-24 bg-white rounded-full blur-2xl animate-pulse" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 sm:w-32 h-24 sm:h-32 bg-gradient-to-r from-emerald-300/20 to-green-300/20 rounded-full blur-3xl" />
       </div>
 
       {/* Premium glow for high markup */}
@@ -166,25 +166,25 @@ const ProfitCard = ({ basePrice, isCenter, markup }: { basePrice: number; isCent
       {/* Content */}
       <div className="relative flex items-center justify-between">
         <div className="flex flex-col">
-          <span className="text-white/95 text-sm font-bold uppercase tracking-wider drop-shadow-sm transform-gpu">
+          <span className="text-white/95 text-xs sm:text-sm font-bold uppercase tracking-wider drop-shadow-sm transform-gpu">
             Je Winst
           </span>
-          <span className="text-white/80 text-xs font-medium transform-gpu">{markup.toFixed(1)}× markup</span>
+          <span className="text-white/80 text-[10px] sm:text-xs font-medium transform-gpu">{markup.toFixed(1)}× markup</span>
         </div>
         <div className="flex items-baseline">
-          <span className="text-3xl font-black text-white mr-1 drop-shadow-sm transform-gpu">€</span>
-          <span className="text-3xl font-black text-white tracking-tight drop-shadow-sm transform-gpu">
+          <span className="text-xl sm:text-2xl lg:text-3xl font-black text-white mr-0.5 sm:mr-1 drop-shadow-sm transform-gpu">€</span>
+          <span className="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight drop-shadow-sm transform-gpu">
             {wholePart.toLocaleString("nl-NL")}
           </span>
-          <span className="text-xl font-bold text-white/95 drop-shadow-sm transform-gpu">
+          <span className="text-sm sm:text-lg lg:text-xl font-bold text-white/95 drop-shadow-sm transform-gpu">
             ,{decimalPart.toString().padStart(2, "0")}
           </span>
         </div>
       </div>
 
       {/* Progress bar */}
-      <div className="mt-2 flex justify-center">
-        <div className="w-3/4 h-1 bg-white/20 rounded-full overflow-hidden">
+      <div className="mt-1.5 sm:mt-2 flex justify-center">
+        <div className="w-3/4 h-0.5 sm:h-1 bg-white/20 rounded-full overflow-hidden">
           <div
             className="h-full bg-white/60 rounded-full transition-all duration-1000 ease-out"
             style={{ width: `${Math.min(((markup - 2.0) / 1.0) * 100, 100)}%` }}
@@ -204,30 +204,43 @@ const useCardTransforms = (selectedIndex: number, packagesLength: number) => {
       if (position > 1) position -= packagesLength
       if (position < -1) position += packagesLength
 
+      // Get screen width for responsive transforms
+      const isMobile = typeof window !== 'undefined' && window.innerWidth < 640
+      const isTablet = typeof window !== 'undefined' && window.innerWidth < 1024
+
       // Center card
-      if (position === 0)
+      if (position === 0) {
+        const scale = isMobile ? 1 : isTablet ? 1.03 : 1.05
+        const translateZ = isMobile ? "50px" : isTablet ? "100px" : "150px"
         return {
-          transform: "translateX(-50%) translateZ(150px) scale(1.05)",
+          transform: `translateX(-50%) translateZ(${translateZ}) scale(${scale})`,
           opacity: 1,
           zIndex: 30,
           pointerEvents: "auto" as const,
         }
+      }
       // Left card
-      if (position === -1)
+      if (position === -1) {
+        const translateX = isMobile ? "-150%" : isTablet ? "-160%" : "-170%"
+        const scale = isMobile ? 0.75 : 0.85
         return {
-          transform: "translateX(-170%) translateZ(-100px) scale(0.85)",
-          opacity: 0.7,
+          transform: `translateX(${translateX}) translateZ(-100px) scale(${scale})`,
+          opacity: isMobile ? 0.5 : 0.7,
           zIndex: 20,
           pointerEvents: "none" as const,
         }
+      }
       // Right card
-      if (position === 1)
+      if (position === 1) {
+        const translateX = isMobile ? "50%" : isTablet ? "60%" : "70%"
+        const scale = isMobile ? 0.75 : 0.85
         return {
-          transform: "translateX(70%) translateZ(-100px) scale(0.85)",
-          opacity: 0.7,
+          transform: `translateX(${translateX}) translateZ(-100px) scale(${scale})`,
+          opacity: isMobile ? 0.5 : 0.7,
           zIndex: 20,
           pointerEvents: "none" as const,
         }
+      }
       // Hidden cards
       return {
         transform: "translateX(-50%) translateZ(-300px) scale(0.5)",
@@ -427,28 +440,28 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         }}
       />
       
-      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-0">
+      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 mx-auto mb-4 bg-[#AB8FE9] rounded-full flex items-center justify-center animate-pulse">
-            <AlertCircle className="w-10 h-10 text-white" strokeWidth={2} />
+        <div className="text-center mb-6 sm:mb-8">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-[#AB8FE9] rounded-full flex items-center justify-center animate-pulse">
+            <AlertCircle className="w-8 h-8 sm:w-10 sm:h-10 text-white" strokeWidth={2} />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">Je design is klaar!</h1>
-          <p className="text-[#AB8FE9] font-semibold text-lg mb-2">⚠️ Nog geen bestelling geplaatst</p>
-          <p className="text-gray-600 text-sm">Kies een pakket of bestel een product zodat wij kunnen starten</p>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Je design is klaar!</h1>
+          <p className="text-[#AB8FE9] font-semibold text-base sm:text-lg mb-1 sm:mb-2">⚠️ Nog geen bestelling geplaatst</p>
+          <p className="text-gray-600 text-xs sm:text-sm px-4 sm:px-0">Kies een pakket of bestel een product zodat wij kunnen starten</p>
         </div>
 
         {/* Info banner */}
-        <div className="bg-violet-50 border-2 border-violet-200 rounded-lg p-4 sm:p-6 mb-8">
+        <div className="bg-violet-50 border-2 border-violet-200 rounded-lg p-4 sm:p-6 mb-6 sm:mb-8">
           <div className="flex gap-3">
             <div className="flex-shrink-0">
-              <ShoppingCart className="w-6 h-6 text-[#AB8FE9]" />
+              <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6 text-[#AB8FE9]" />
             </div>
             <div>
-              <p className="text-base font-semibold text-gray-800 mb-2">
+              <p className="text-sm sm:text-base font-semibold text-gray-800 mb-1 sm:mb-2">
                 Je ontwerp is opgeslagen, maar we wachten op je bestelling om te starten
               </p>
-              <p className="text-sm text-gray-700">
+              <p className="text-xs sm:text-sm text-gray-700">
                 Zodra je een pakket of een product hebt besteld, gaan we direct aan de slag met jouw eigen merk.
               </p>
             </div>
@@ -458,25 +471,25 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
 
         {/* 3D Carousel */}
         <div
-          className="relative h-[650px] mt-24 mb-20"
-          style={{ perspective: "1200px" }}
+          className="relative h-[450px] sm:h-[550px] lg:h-[650px] mt-12 sm:mt-16 lg:mt-24 mb-12 sm:mb-16 lg:mb-20"
+          style={{ perspective: "800px" }}
           role="region"
           aria-label="Pakket selectie carousel"
         >
           {/* Navigation buttons */}
           <button
             onClick={prevSlide}
-            className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-40 bg-gray-900 backdrop-blur rounded-full p-3 shadow-lg hover:shadow-xl hover:scale-110 transition-all focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
+            className="absolute left-2 sm:left-4 md:left-8 top-1/2 -translate-y-1/2 z-40 bg-gray-900 backdrop-blur rounded-full p-2 sm:p-3 shadow-lg hover:shadow-xl hover:scale-110 transition-all focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
             aria-label="Vorig pakket"
           >
-            <ChevronLeft className="w-6 h-6 text-white" />
+            <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
           </button>
           <button
             onClick={nextSlide}
-            className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-40 bg-gray-900 backdrop-blur rounded-full p-3 shadow-lg hover:shadow-xl hover:scale-110 transition-all focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
+            className="absolute right-2 sm:right-4 md:right-8 top-1/2 -translate-y-1/2 z-40 bg-gray-900 backdrop-blur rounded-full p-2 sm:p-3 shadow-lg hover:shadow-xl hover:scale-110 transition-all focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
             aria-label="Volgend pakket"
           >
-            <ChevronRight className="w-6 h-6 text-white" />
+            <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
           </button>
 
           {/* Card container */}
@@ -488,7 +501,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               return (
                 <div
                   key={pkg.id}
-                  className="absolute left-1/2 top-1/2 -translate-y-1/2 w-[360px] transition-all duration-700 ease-out"
+                  className="absolute left-1/2 top-1/2 -translate-y-1/2 w-[280px] sm:w-[320px] lg:w-[360px] transition-all duration-700 ease-out"
                   style={{ ...transforms, transformStyle: "preserve-3d", backfaceVisibility: "hidden" }}
                   role="tabpanel"
                   aria-hidden={!isCenter}
@@ -496,7 +509,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                 >
                   <div className={`relative ${isCenter ? getCardGlowEffect : ""}`}>
                     <div
-                      className={`relative bg-white rounded-2xl border-2 p-6 min-h-[620px] flex flex-col cursor-pointer transform-gpu
+                      className={`relative bg-white rounded-2xl border-2 p-4 sm:p-5 lg:p-6 min-h-[420px] sm:min-h-[520px] lg:min-h-[620px] flex flex-col cursor-pointer transform-gpu
                         ${
                           isCenter
                             ? `border-[#AB8FE9] ring-4 ring-[#AB8FE9]/20`
@@ -530,32 +543,32 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                       )}
                       
                       {/* Package header */}
-                      <div className="text-center mb-4">
-                        <h3 className="text-2xl font-bold text-gray-900 mb-1 transform-gpu">{pkg.name}</h3>
-                        <p className="text-sm text-gray-600 transform-gpu">{pkg.tagline}</p>
+                      <div className="text-center mb-3 sm:mb-4">
+                        <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 mb-1 transform-gpu">{pkg.name}</h3>
+                        <p className="text-xs sm:text-sm text-gray-600 transform-gpu">{pkg.tagline}</p>
                       </div>
                       
                       {/* Price */}
-                      <div className="text-center mb-4">
+                      <div className="text-center mb-3 sm:mb-4">
                         <p className="text-xs text-gray-500 uppercase tracking-wide transform-gpu">Je investering:</p>
-                        <p className="text-2xl font-bold text-gray-900 transform-gpu">
+                        <p className="text-xl sm:text-2xl font-bold text-gray-900 transform-gpu">
                           {formatCurrency(pkg.basePrice)}
                         </p>
                       </div>
                       
                       {/* Highlights */}
-                      <div className="flex-grow mb-6">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3 transform-gpu">
+                      <div className="flex-grow mb-4 sm:mb-6">
+                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2 sm:mb-3 transform-gpu">
                           Inhoud:
                         </p>
-                        <ul className="space-y-1">
+                        <ul className="space-y-0.5 sm:space-y-1">
                           {pkg.highlights.map((highlight, hidx) => (
                             <li key={hidx} className="flex items-start">
                               <Check
-                                className={`w-4 h-4 mr-2 flex-shrink-0 mt-0.5 transform-gpu ${highlight.includes("GRATIS") ? "text-[#AB8FE9]" : "text-green-500"}`}
+                                className={`w-3 h-3 sm:w-4 sm:h-4 mr-1.5 sm:mr-2 flex-shrink-0 mt-0.5 transform-gpu ${highlight.includes("GRATIS") ? "text-[#AB8FE9]" : "text-green-500"}`}
                               />
                               <span
-                                className={`text-xs leading-tight transform-gpu ${highlight.includes("GRATIS") ? "font-semibold text-gray-900" : "text-gray-700"}`}
+                                className={`text-[10px] sm:text-xs leading-tight transform-gpu ${highlight.includes("GRATIS") ? "font-semibold text-gray-900" : "text-gray-700"}`}
                               >
                                 {highlight}
                               </span>
@@ -565,24 +578,24 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                       </div>
                       
                       {/* Product count */}
-                      <div className="flex justify-center gap-6 mb-4">
-                        <div className="flex items-center gap-1.5">
-                          <Milk className="w-4 h-4 text-gray-400 transform-gpu" />
+                      <div className="flex justify-center gap-4 sm:gap-6 mb-3 sm:mb-4">
+                        <div className="flex items-center gap-1 sm:gap-1.5">
+                          <Milk className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 transform-gpu" />
                           <div>
-                            <p className="text-sm font-bold text-gray-900 transform-gpu">{pkg.products}</p>
-                            <p className="text-xs text-gray-500 transform-gpu">producten</p>
+                            <p className="text-xs sm:text-sm font-bold text-gray-900 transform-gpu">{pkg.products}</p>
+                            <p className="text-[10px] sm:text-xs text-gray-500 transform-gpu">producten</p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                          <PackageIcon className="w-4 h-4 text-gray-400 transform-gpu" />
+                        <div className="flex items-center gap-1 sm:gap-1.5">
+                          <PackageIcon className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 transform-gpu" />
                           <div>
-                            <p className="text-sm font-bold text-gray-900 transform-gpu">{pkg.boxes}</p>
-                            <p className="text-xs text-gray-500 transform-gpu">dozen</p>
+                            <p className="text-xs sm:text-sm font-bold text-gray-900 transform-gpu">{pkg.boxes}</p>
+                            <p className="text-[10px] sm:text-xs text-gray-500 transform-gpu">dozen</p>
                           </div>
                         </div>
                       </div>
                       
-                      <p className="text-center text-sm text-gray-600 mb-2 transform-gpu">
+                      <p className="text-center text-xs sm:text-sm text-gray-600 mb-2 transform-gpu">
                         Inclusief design en registratie
                       </p>
 
@@ -591,7 +604,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
 
                       {/* CTA button */}
                       <button
-                        className={`w-full font-bold py-3 rounded-lg transition-all duration-300 mt-8 focus:outline-none focus:ring-2 focus:ring-offset-2 relative overflow-hidden group/btn transform-gpu
+                        className={`w-full font-bold py-2.5 sm:py-3 rounded-lg transition-all duration-300 mt-4 sm:mt-6 lg:mt-8 focus:outline-none focus:ring-2 focus:ring-offset-2 relative overflow-hidden group/btn transform-gpu text-sm sm:text-base
                         ${
                           isCenter
                             ? "bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white shadow-lg hover:shadow-2xl focus:ring-[#AB8FE9] hover:scale-105 hover:-translate-y-1"
@@ -625,14 +638,14 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         </div>
 
         {/* Dots navigation */}
-        <div className="flex justify-center gap-2 mb-8">
+        <div className="flex justify-center gap-2 mb-6 sm:mb-8">
           {packages.map((_, index) => (
             <button
               key={index}
               onClick={() => goToSlide(index)}
               className={`w-2 h-2 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2 ${
                 index === selectedIndex
-                  ? "w-8 bg-gray-900"
+                  ? "w-6 sm:w-8 bg-gray-900"
                   : "bg-gray-300 hover:bg-gray-400"
               }`}
               aria-label={`Ga naar pakket ${index + 1}`}
@@ -641,15 +654,15 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         </div>
 
         {/* Markup slider */}
-        <div className="mb-12 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl p-6">
-          <div className="flex items-center justify-between mb-4">
+        <div className="mb-8 sm:mb-12 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl p-4 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 sm:mb-4 gap-2">
             <div>
-              <label className="text-sm font-semibold text-gray-700">Stel je verkoopprijs in</label>
-              <p className="text-xs text-gray-500">Zie hoeveel winst je maakt</p>
+              <label className="text-xs sm:text-sm font-semibold text-gray-700">Stel je verkoopprijs in</label>
+              <p className="text-[10px] sm:text-xs text-gray-500">Zie hoeveel winst je maakt</p>
             </div>
-            <div className="text-right">
-              <p className="text-lg font-bold text-gray-900">{markup.toFixed(1)}× markup</p>
-              <p className="text-xs text-gray-500">{((markup - 1) * 100).toFixed(0)}% winst</p>
+            <div className="sm:text-right">
+              <p className="text-base sm:text-lg font-bold text-gray-900">{markup.toFixed(1)}× markup</p>
+              <p className="text-[10px] sm:text-xs text-gray-500">{((markup - 1) * 100).toFixed(0)}% winst</p>
             </div>
           </div>
           <div className="relative">
@@ -678,30 +691,30 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         </div>
 
         {/* CTA Buttons */}
-        <div className="flex gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-6 sm:mb-8">
           <button
             onClick={() => (window.location.href = "https://salonid.com/shop")}
-            className="flex-1 group bg-white hover:bg-gray-50 border-2 border-gray-300 hover:border-[#AB8FE9] rounded-lg p-4 transition-all duration-300 shadow-sm hover:shadow-md text-center focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
+            className="flex-1 group bg-white hover:bg-gray-50 border-2 border-gray-300 hover:border-[#AB8FE9] rounded-lg p-3 sm:p-4 transition-all duration-300 shadow-sm hover:shadow-md text-center focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
           >
-            <span className="text-lg font-semibold text-gray-900 group-hover:text-[#AB8FE9] transition-colors block">
+            <span className="text-sm sm:text-base lg:text-lg font-semibold text-gray-900 group-hover:text-[#AB8FE9] transition-colors block">
               Liever zelf samenstellen
             </span>
-            <span className="text-sm text-gray-600">Bekijk onze combipacks vanaf €107,-</span>
+            <span className="text-xs sm:text-sm text-gray-600">Bekijk onze combipacks vanaf €107,-</span>
           </button>
           <button
             onClick={() => (window.location.href = "https://salonid.com/products")}
-            className="flex-1 group bg-white hover:bg-gray-50 border-2 border-gray-300 hover:border-[#AB8FE9] rounded-lg p-4 transition-all duration-300 shadow-sm hover:shadow-md text-center focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
+            className="flex-1 group bg-white hover:bg-gray-50 border-2 border-gray-300 hover:border-[#AB8FE9] rounded-lg p-3 sm:p-4 transition-all duration-300 shadow-sm hover:shadow-md text-center focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
           >
-            <span className="text-lg font-semibold text-gray-900 group-hover:text-[#AB8FE9] transition-colors block">
+            <span className="text-sm sm:text-base lg:text-lg font-semibold text-gray-900 group-hover:text-[#AB8FE9] transition-colors block">
               Bekijk onze producten
             </span>
-            <span className="text-sm text-gray-600">Losse artikelen vanaf €107,-</span>
+            <span className="text-xs sm:text-sm text-gray-600">Losse artikelen vanaf €107,-</span>
           </button>
         </div>
 
         {/* Timer and Dashboard Link */}
         <div className="text-center text-gray-600 mb-6">
-          <p className="mb-3">
+          <p className="text-xs sm:text-sm lg:text-base mb-3 px-4 sm:px-0">
             Je design is opgeslagen. Je wordt over <span className="font-bold">{redirectCountdown}</span> seconden doorgestuurd naar je dashboard.
           </p>
         </div>

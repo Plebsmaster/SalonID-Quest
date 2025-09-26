@@ -162,6 +162,7 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
       if (userCheckResult.exists) {
         // Update form data with existing user information
         updateFormData({
+          ...formData,
           email: email,
           isExistingUser: true,
           needsOtp: userCheckResult.needsOtp || false, // Add needsOtp flag
@@ -174,6 +175,7 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
       } else {
         // Update form data for new user
         updateFormData({
+          ...formData,
           email: email,
           isExistingUser: false,
           isShopifyCustomer: shopifyResult.exists,
