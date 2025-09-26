@@ -22,7 +22,7 @@ type ProductId =
   | "color-shampoo" | "color-conditioner"
   | "no-yellow-shampoo" | "no-yellow-conditioner"
   | "curly-shampoo" | "curly-conditioner"
-  | "sulfaatvrij-shampoo" | "sulfaatvrij-conditioner"
+  | "haarserum" | "leave-in-conditioner"
   | "men-shampoo" | "hairspray" | "volume-mousse"
   | "dry-shampoo" | "volume-gel" | "fiber-paste"
   | "texture-paste" | "control-cream"
@@ -41,14 +41,12 @@ const pairings: Record<string, string> = {
   "repair-conditioner": "repair-shampoo",
   "color-conditioner": "color-shampoo",
   "no-yellow-conditioner": "no-yellow-shampoo",
-  "curly-conditioner": "curly-shampoo",
-  "sulfaatvrij-conditioner": "sulfaatvrij-shampoo",
+  "curly-conditioner": "curly-shampoo"
 }
 const maskPairings: Record<string, string> = {
   "repair-mask": "repair-conditioner",
   "color-mask": "color-conditioner", 
-  "curly-mask": "curly-conditioner",
-  "sulfaatvrij-mask": "sulfaatvrij-conditioner",
+  "curly-mask": "curly-conditioner"
 }
 
 const paletteMapping = {
@@ -261,9 +259,8 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       "curly-shampoo": "PANTONE 476 C",
       "curly-conditioner": "PANTONE 7589 C",
       "curly-mask": "PANTONE 7589 C",
-      "sulfaatvrij-shampoo": "PANTONE 282 C",
-      "sulfaatvrij-conditioner": "PANTONE 288 C",
-      "sulfaatvrij-mask": "PANTONE 288 C",
+      "haarserum": "PANTONE 282 C",
+      "leave-in-conditioner": "PANTONE 288 C",
       "men-shampoo": "PANTONE 440 C",
       "hairspray": "PANTONE 431 C",
       "volume-mousse": "PANTONE 288 C",
@@ -285,9 +282,8 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       "curly-shampoo": "PANTONE 174 C",
       "curly-conditioner": "PANTONE 173 C",
       "curly-mask": "PANTONE 173 C",
-      "sulfaatvrij-shampoo": "PANTONE 3015 C",
-      "sulfaatvrij-conditioner": "PANTONE 3005 C",
-      "sulfaatvrij-mask": "PANTONE 3005 C",
+      "haarserum": "PANTONE 3015 C",
+      "leave-in-conditioner": "PANTONE 3005 C",
       "men-shampoo": "PANTONE 296 C",
         "hairspray": "PANTONE 187 C",
       "volume-mousse": "PANTONE 3005 C",
@@ -309,9 +305,8 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       "curly-shampoo": "PANTONE 4975 C",
       "curly-conditioner": "PANTONE 1817 C",
       "curly-mask": "PANTONE 1817 C",
-      "sulfaatvrij-shampoo": "PANTONE 357 C",
-      "sulfaatvrij-conditioner": "PANTONE 349 C",
-      "sulfaatvrij-mask": "PANTONE 349 C",
+      "haarserum": "PANTONE 357 C",
+      "leave-in-conditioner": "PANTONE 349 C",
       "men-shampoo": "PANTONE 4975 C",
         "hairspray": "PANTONE 1817 C",
       "volume-mousse": "PANTONE 7595 C",
@@ -333,9 +328,8 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       "curly-shampoo": "PANTONE Warm Gray 11 C",
       "curly-conditioner": "PANTONE Warm Gray 10 C",
       "curly-mask": "PANTONE Warm Gray 10 C",
-      "sulfaatvrij-shampoo": "PANTONE 432 C",
-      "sulfaatvrij-conditioner": "PANTONE 431 C",
-      "sulfaatvrij-mask": "PANTONE 431 C",
+      "haarserum": "PANTONE 432 C",
+      "leave-in-conditioner": "PANTONE 431 C",
       "men-shampoo": "PANTONE Black 6 C",
         "hairspray": "PANTONE Black 6 C",
       "volume-mousse": "PANTONE Warm Gray 10 C",
@@ -359,9 +353,8 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       "curly-shampoo": "PANTONE 7502 C",
       "curly-conditioner": "PANTONE 9163 C",
       "curly-mask": "PANTONE 9163 C",
-      "sulfaatvrij-shampoo": "PANTONE 5513 C",
-      "sulfaatvrij-conditioner": "PANTONE 5523 C",
-      "sulfaatvrij-mask": "PANTONE 5523 C",
+      "haarserum": "PANTONE 5513 C",
+      "leave-in-conditioner": "PANTONE 5523 C",
       "men-shampoo": "PANTONE Cool Gray 5 C",
         "hairspray": "PANTONE Cool Gray 3 C",
       "volume-mousse": "PANTONE 5513 C",
@@ -383,9 +376,8 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       "curly-shampoo": "PANTONE 137 C",
       "curly-conditioner": "PANTONE 1205 C",
       "curly-mask": "PANTONE 1205 C",
-      "sulfaatvrij-shampoo": "PANTONE 306 C",
-      "sulfaatvrij-conditioner": "PANTONE 3105 C",
-      "sulfaatvrij-mask": "PANTONE 3105 C",
+      "haarserum": "PANTONE 306 C",
+      "leave-in-conditioner": "PANTONE 3105 C",
       "men-shampoo": "PANTONE 291 C",
         "hairspray": "PANTONE 1777 C",
       "volume-mousse": "PANTONE 306 C",
@@ -407,9 +399,8 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       "curly-shampoo": "PANTONE 157 C",
       "curly-conditioner": "PANTONE 155 C",
       "curly-mask": "PANTONE 155 C",
-      "sulfaatvrij-shampoo": "PANTONE 5855 C",
-      "sulfaatvrij-conditioner": "PANTONE 5875 C",
-      "sulfaatvrij-mask": "PANTONE 5875 C",
+      "haarserum": "PANTONE 5855 C",
+      "leave-in-conditioner": "PANTONE 5875 C",
       "men-shampoo": "PANTONE 7502 C",
         "hairspray": "PANTONE 157 C",
       "volume-mousse": "PANTONE 7514 C",
@@ -431,9 +422,8 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       "curly-shampoo": "PANTONE 9020 C",
       "curly-conditioner": "PANTONE 9060 C",
       "curly-mask": "PANTONE 9060 C",
-      "sulfaatvrij-shampoo": "PANTONE 7527 C",
-      "sulfaatvrij-conditioner": "White**",
-      "sulfaatvrij-mask": "White**",
+      "haarserum": "PANTONE 7527 C",
+      "leave-in-conditioner": "White**",
       "men-shampoo": "PANTONE 7535 C",
         "hairspray": "White**",
       "volume-mousse": "PANTONE Warm Gray 1 C",
@@ -452,7 +442,6 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
         { id: "color-shampoo", name: "Color Shampoo" },
         { id: "no-yellow-shampoo", name: "No Yellow Shampoo" },
         { id: "curly-shampoo", name: "Curly Shampoo" },
-        { id: "sulfaatvrij-shampoo", name: "Sulfaatvrij Shampoo" },
         { id: "men-shampoo", name: "Men Shampoo" },
       ],
     },
@@ -463,7 +452,8 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
         { id: "color-conditioner", name: "Color Conditioner / Mask" },
         { id: "no-yellow-conditioner", name: "No Yellow Conditioner / Mask" },
         { id: "curly-conditioner", name: "Curly Conditioner / Mask" },
-        { id: "sulfaatvrij-conditioner", name: "Sulfaatvrij Conditioner / Mask" },
+        { id: "haarserum", name: "Haarserum" },
+        { id: "leave-in-conditioner", name: "Leave-in Conditioner" },
       ],
     },
     {

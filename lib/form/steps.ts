@@ -21,7 +21,7 @@ import {
   slide32ColorIngredientsSchema,
   slide33CurlyGirlIngredientsSchema,
   slide34MannenShampooIngredientsSchema,
-  slide35HaarserumIngredientsSchema,
+  slide35TreatmentIngredientsSchema,
   slide36StylingProductsIngredientsSchema,
   slide37MetZonderClaimSchema,
   claimChoiceSchema,
@@ -433,7 +433,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   ['slide27', {
     id: 'slide27',
     key: 'slide27Haarserum',
-    title: 'Haarserum - Kies de benaming',
+    title: 'Treatments - Kies de benaming',
     schema: slide27HaarserumSchema,
     componentFile: 'ProductNamingStep.tsx',
     showGlobalNext: true, // Manual continue
@@ -527,8 +527,8 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   ['slide35', {
     id: 'slide35',
     key: 'slide35',
-    title: 'Haarserum - Kies de ingrediënten',
-    schema: slide35HaarserumIngredientsSchema,
+    title: 'Treatment - Kies de ingrediënten',
+    schema: slide35TreatmentIngredientsSchema,
     componentFile: 'UnifiedIngredientStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
@@ -642,7 +642,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   ['slide44', {
     id: 'slide44',
     key: 'slide44HaarseurumClaims',
-    title: 'Haarserum - Kies de claims',
+    title: 'Treatment - Kies de claims',
     schema: slide44HaarseurumClaimsSchema,
     componentFile: 'UnifiedClaimsStep.tsx',
     showGlobalNext: true, // Manual continue

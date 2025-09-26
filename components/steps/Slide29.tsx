@@ -88,6 +88,7 @@ const ingredientsData: Record<string, Record<string, string>> = {
   },
   Treatment: {
     Haarserum: "Vitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
+    "Leave-in Conditioner" : "Vitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
   },
   Styling: {
     Haarlak: "UV Filter - Biedt essentiële bescherming tegen ultraviolette straling, behoudt haarkleur en textuurintegriteit.",
@@ -144,6 +145,7 @@ export default function Slide29({
       updates.marketingIngredientenCurlyGirlMask = "Hyaluronzuur"
       updates.marketingIngredientenMannenShampoo = "Vitamine B5"
       updates.marketingIngredientenHaarserum = "Vitamine B5"
+      updates.marketingIngredientenLeaveinConditioner = "Vitamine B5"
       updates.marketingIngredientenHaarlak = "UV Filter"
       updates.marketingIngredientenMousse = "Vitamine B5"
       updates.marketingIngredientenDroogshampoo = "Arganolie"

@@ -88,7 +88,9 @@ const productsData: Record<string, Record<string, string>> = {
   },
   Treatment: {
     Haarserum: "Keratin Haarserum",
+    "Leave-in Conditioner": "Hydra Leave-In Conditioner",
   },
+  
   Styling: {
     Haarlak: "Strong Hairspray",
     Mousse: "Volume Mousse",
@@ -150,6 +152,7 @@ export default function Slide21({
       updates.naamCreamPaste = "1. Styling Cream"
       updates.naamMannenShampoo = "1. Strong Men Shampoo"
       updates.naamHaarserum = "1. Keratin Haarserum"
+      updates.naamLeavein = "1. Hydra Leave-In Conditioner"
     }
 
     // persist in global form state

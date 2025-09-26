@@ -239,8 +239,8 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
 
   'slide27': {
     id: 'slide27',
-    title: 'Haarserum - Kies de benaming',
-    description: 'Kies de naam voor je Haarserum. Dit product biedt intensieve verzorging en glans voor alle haartypes.',
+    title: 'Treatment - Kies de benaming',
+    description: 'Kies de naam voor je treatment producten. Deze producten bieden intensieve verzorging en glans voor alle haartypes.',
     instruction: 'Selecteer één optie. Na selectie kun je doorgaan naar de volgende stap.',
     sections: [
       {
@@ -255,6 +255,18 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
         ]),
         formField: 'naamHaarserum',
         storageKey: 'Haarserum'
+      },{
+        key: 'leavein',
+        title: 'Leave-in conditioner',
+        options: generateOptions('Leave-in conditioner', [
+          'Hydra Leave-In Conditioner',
+          'Silk & Care Leave-In Conditioner',
+          'Pro Repair Leave-In Conditioner',
+          'Daily Balance Leave-In Conditioner',
+          'Luxury Smooth Leave-In Conditioner'
+        ]),
+        formField: 'naamLeavein',
+        storageKey: 'Leavein'
       }
     ]
   },

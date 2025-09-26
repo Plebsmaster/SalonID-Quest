@@ -305,7 +305,24 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
           'Absorbeert snel zonder vettige residu achter te laten',
           'De ultieme finishing touch voor elk haartype'
         ]
-      }
+      },
+      {
+      key: 'leavein',
+      title: 'Leave-in Conditioner',
+      fieldName: 'standaardClaimLeaveinConditioner',
+      claims: [
+        'Versterkt de haarvezel en vermindert haarbreuk',
+        'Hydrateert het haar intensief zonder uit te spoelen',
+        'Maakt het haar direct glad en pluisvrij',
+        'Beschermt tegen hitte van föhn en stylingtools',
+        'Geeft een zachte, zijdeachtige finish',
+        'Helpt klitten te verminderen en maakt doorkammen makkelijker',
+        'Biedt langdurige voeding en verzorging gedurende de dag',
+        'Creëert een beschermende laag tegen vocht en luchtvochtigheid',
+        'Absorbeert snel zonder het haar te verzwaren',
+        'Ideaal voor dagelijks gebruik op alle haartypes'
+
+      ]}
     ]
   },
 

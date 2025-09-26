@@ -196,10 +196,14 @@ export const slide34MannenShampooIngredientsSchema = z.object({
   marketingIngredientenMannenShampoo: z.string().optional(),
 })
 
-// Step 35: Haarserum Ingredients Selection
-export const slide35HaarserumIngredientsSchema = z.object({
-  haarserumIngredient: z.string().min(1, 'Selecteer een ingrediënt voor Haarserum'),
+// Step 35: Treatment Ingredients Selection
+export const slide35TreatmentIngredientsSchema = z.object({
+  treatmentIngredients: z.object({
+    serum: z.string().min(1, 'Selecteer een ingrediënt voor Haarserum'),
+    leavein: z.string().min(1, 'Selecteer een ingrediënt voor Leave-in Conditioner'),
+  }),
   marketingIngredientenHaarserum: z.string().optional(),
+  marketingIngredientenLeaveinConditioner: z.string().optional(),
 })
 
 // Step 36: Styling Products Ingredients Selection
@@ -548,6 +552,7 @@ export const FormDataSchema = z.object({
   naamCreamPaste: z.string().default(''),
   naamMannenShampoo: z.string().default(''),
   naamHaarserum: z.string().default(''),
+  naamLeavein: z.string().default(''),
   
   // Ingredients
   ingredients: z.array(z.string()).default([]),
@@ -584,9 +589,13 @@ export const FormDataSchema = z.object({
   mannenShampooIngredient: z.string().default(''),
   marketingIngredientenMannenShampoo: z.string().default(''),
   
-  // Haarserum Ingredient
-  haarserumIngredient: z.string().default(''),
-  marketingIngredientenHaarserum: z.string().default(''),
+  // Treatment Ingredients
+  treatmentIngredients: z.object({
+    serum: z.string().default('Vitamine B5'),
+    leavein: z.string().default('Vitamine B5'),
+  }).default({ serum: 'Vitamine B5', leavein: 'Vitamine B5' }),
+  marketingIngredientenHaarserum: z.string().default('Vitamine B5'),
+  marketingIngredientenLeaveinConditioner: z.string().default('Vitamine B5'),
   
   // Styling Products Ingredients
   stylingProductsIngredients: z.object({
@@ -709,7 +718,7 @@ export type Slide31RepairIngredientsData = z.infer<typeof slide31RepairIngredien
 export type Slide32ColorIngredientsData = z.infer<typeof slide32ColorIngredientsSchema>
 export type Slide33CurlyGirlIngredientsData = z.infer<typeof slide33CurlyGirlIngredientsSchema>
 export type Slide34MannenShampooIngredientsData = z.infer<typeof slide34MannenShampooIngredientsSchema>
-export type Slide35HaarserumIngredientsData = z.infer<typeof slide35HaarserumIngredientsSchema>
+export type Slide35TreatmentIngredientsData = z.infer<typeof slide35TreatmentIngredientsSchema>
 export type Slide36StylingProductsIngredientsData = z.infer<typeof slide36StylingProductsIngredientsSchema>
 export type Slide37MetZonderClaimData = z.infer<typeof slide37MetZonderClaimSchema>
 export type ClaimChoiceData = z.infer<typeof claimChoiceSchema>
@@ -840,6 +849,7 @@ export const getDefaultFormData = (): FormData => {
     naamCreamPaste: '',
     naamMannenShampoo: '',
     naamHaarserum: '',
+    naamLeavein: '',
     
     // Ingredients
     ingredients: [],
@@ -865,9 +875,10 @@ export const getDefaultFormData = (): FormData => {
     mannenShampooIngredient: '',
     marketingIngredientenMannenShampoo: '',
     
-    // Haarserum Ingredient
-    haarserumIngredient: '',
-    marketingIngredientenHaarserum: '',
+    // Treatment Ingredients
+    treatmentIngredients: { serum: 'Vitamine B5', leavein: 'Vitamine B5' },
+    marketingIngredientenHaarserum: 'Vitamine B5',
+    marketingIngredientenLeaveinConditioner: 'Vitamine B5',
     
     // Styling Products Ingredients
     stylingProductsIngredients: { 
@@ -963,7 +974,7 @@ export const stepSchemas = {
   slide32ColorIngredients: slide32ColorIngredientsSchema,
   slide33CurlyGirlIngredients: slide33CurlyGirlIngredientsSchema,
   slide34MannenShampooIngredients: slide34MannenShampooIngredientsSchema,
-  slide35HaarserumIngredients: slide35HaarserumIngredientsSchema,
+  slide35TreatmentIngredients: slide35TreatmentIngredientsSchema,
   slide36StylingProductsIngredients: slide36StylingProductsIngredientsSchema,
   slide37MetZonderClaim: slide37MetZonderClaimSchema,
   claimChoice: claimChoiceSchema,

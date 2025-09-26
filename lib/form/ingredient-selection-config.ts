@@ -283,16 +283,24 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
 
   'slide35': {
     id: 'slide35',
-    title: 'Haarserum - Kies het ingrediënt',
-    description: 'Er zijn verschillende ingrediënten die worden gebruikt voor Haarserum.',
-    instruction: 'Selecteer het ingrediënt dat het beste past bij jouw haarserum verzorgingsbehoeften.',
+    title: 'Treatment - Kies de ingrediënten',
+    description: 'Er zijn verschillende ingrediënten die worden gebruikt voor de treatment producten.',
+    instruction: 'Selecteer het ingrediënt dat het beste past bij jouw verzorgingsbehoeften voor elk product.',
     products: [
       {
         key: 'serum',
         title: 'Haarserum',
-        formField: 'haarserumIngredient',
+        formField: 'treatmentIngredients',
         marketingField: 'marketingIngredientenHaarserum',
         storageKey: 'HaarserumIngredient',
+        defaultIngredient: 'Vitamine B5'
+      },
+      {
+        key: 'leavein',
+        title: 'Leave-in conditioner',
+        formField: 'treatmentIngredients',
+        marketingField: 'marketingIngredientenLeaveinConditioner',
+        storageKey: 'LeaveinConditionerIngredient',
         defaultIngredient: 'Vitamine B5'
       }
     ],

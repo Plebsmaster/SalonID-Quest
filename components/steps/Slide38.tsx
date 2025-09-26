@@ -83,6 +83,7 @@ const claimsData: Record<string, Record<string, string>> = {
   },
   "Treatment": {
     "Haarserum": "Geeft directe glans en zachtheid",
+    "Leave-in Conditioner": "Geeft directe glans en zachtheid",
   },
   "Styling": {
     "Haarlak": "Sterk fixerende haarspray voor een natuurlijke uitstraling en langdurige hold",
@@ -137,6 +138,7 @@ export default function Slide38({
       updates.standaardClaimCurlyGirlMask = "1. Intensief herstellend masker dat krullen diep van binnenuit voedt"
       updates.standaardClaimMannenShampoo = "1. Verfrissende shampoo speciaal ontwikkeld voor mannenhaar"
       updates.standaardClaimHaarserum = "1. Geeft directe glans en zachtheid"
+      updates.standaardClaimLeaveinConditioner = "1. Versterkt de haarvezel en vermindert haarbreuk"
       updates.standaardClaimHaarlak = "1. Sterk fixerende haarspray voor een natuurlijke uitstraling en langdurige hold"
       updates.standaardClaimMousse = "1. Geeft fijn futloos haar meer volume en body"
       updates.standaardClaimDroogShampoo = "1. Zorgt direct voor een fris gevoel en geeft het haar extra volume en textuur"
@@ -156,6 +158,7 @@ export default function Slide38({
       updates.standaardClaimCurlyGirlMask = ''
       updates.standaardClaimMannenShampoo = ''
       updates.standaardClaimHaarserum = ''
+      updates.standaardClaimLeaveinConditioner = ''
       updates.standaardClaimHaarlak = ''
       updates.standaardClaimMousse = ''
       updates.standaardClaimDroogShampoo = ''

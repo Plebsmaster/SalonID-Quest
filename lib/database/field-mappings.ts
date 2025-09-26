@@ -70,6 +70,7 @@ export interface DatabaseRecord {
   'Naam Cream Paste'?: string | null
   'Naam Mannen Shampoo'?: string | null
   'Naam Haarserum'?: string | null
+  'Naam Leave-in Conditioner'?: string | null
   claim_choice?: string | null
   'Standaard Claim No Yellow Shampoo'?: string | null
   'Standaard Claim No Yellow Conditioner'?: string | null
@@ -394,6 +395,12 @@ export const FIELD_MAPPINGS: FieldMappings = {
     transform: toNullableString,
   },
   
+  naamLeavein: {
+    dbField: 'Naam Leave-in Conditioner',
+    defaultValue: null,
+    transform: toNullableString,
+  },
+  
   // Claim Choice (Step 38)
   claimChoice: {
     dbField: 'claim_choice',
@@ -712,7 +719,7 @@ export function createDesignData(formData: Partial<FormData>): DatabaseRecord {
     'firstName', 'lastName', 'phone', 'kleurZwartWit', 'icoonJaNee', 'iconChoice', 'productColors', 'styleVariant',
     'agreeTerms', 'subscribeNewsletter', 'naamNoYellowShampoo', 'naamNoYellowConditioner', 'naamRepairShampoo', 'naamRepairConditioner', 'naamRepairMask',
       'naamColorShampoo', 'naamColorConditioner', 'naamColorMask', 'naamCurlyGirlShampoo', 'naamCurlyGirlConditioner', 
-      'naamCurlyGirlMask', 'naamMannenShampoo', 'naamHaarserum', 'naamHaarlak', 'naamMousse', 'naamDroogshampoo',
+      'naamCurlyGirlMask', 'naamMannenShampoo', 'naamHaarserum', 'naamLeavein', 'naamHaarlak', 'naamMousse', 'naamDroogshampoo',
       'naamGel', 'naamClayPaste', 'naamFiberPaste', 'naamCreamPaste',  // Voeg alle ingrediënten velden toe:
     'marketingIngredientenNoYellowShampoo', 'marketingIngredientenNoYellowConditioner', 'marketingIngredientenRepairShampoo',
     'marketingIngredientenRepairConditioner', 'marketingIngredientenRepairMask', 'marketingIngredientenColorShampoo',

@@ -30,9 +30,16 @@ export default function IngredientSelectionStep({ stepKey, updateFormData, formD
   type SelectionKey = string
   type Selections = Record<SelectionKey, string>
 
+  // Helper function to detect if a formField is a single-value field or object-based
+  const isSingleValueField = (formField: keyof FormData): boolean => {
+    // Single-value fields end with "Ingredient" (like mannenShampooIngredient)
+    // Object-based fields end with "Ingredients" (like curlyGirlIngredients, treatmentIngredients)
+    return formField.toString().endsWith('Ingredient')
+  }
+
   // Helper function to get current selection for a product
   const getCurrentSelection = (product: IngredientProduct): string => {
-    if (product.formField === 'mannenShampooIngredient' || product.formField === 'haarserumIngredient') {
+    if (isSingleValueField(product.formField)) {
       // Single value fields
       return (formData as any)[product.formField] || product.defaultIngredient
     } else {
@@ -77,7 +84,7 @@ export default function IngredientSelectionStep({ stepKey, updateFormData, formD
       if (isCurrentlyEmpty) {
         const defaultValue = product.defaultIngredient
         
-        if (product.formField === 'mannenShampooIngredient' || product.formField === 'haarserumIngredient') {
+        if (isSingleValueField(product.formField)) {
           // Single value fields
           updates[product.formField] = defaultValue
           if (product.marketingField) {
@@ -145,7 +152,7 @@ export default function IngredientSelectionStep({ stepKey, updateFormData, formD
       config.products.forEach(product => {
         const currentSelection = selectedChoices[product.key]
         if (currentSelection && currentSelection.trim() !== '') {
-          if (product.formField === 'mannenShampooIngredient' || product.formField === 'haarserumIngredient') {
+          if (isSingleValueField(product.formField)) {
             // Single value fields
             const currentValue = (formData as any)[product.formField]
             if (currentValue !== currentSelection) {
@@ -189,7 +196,7 @@ export default function IngredientSelectionStep({ stepKey, updateFormData, formD
     // Build formData updates
     const updates: any = {}
     
-    if (product.formField === 'mannenShampooIngredient' || product.formField === 'haarserumIngredient') {
+    if (isSingleValueField(product.formField)) {
       // Single value fields
       updates[product.formField] = ingredientName
       if (product.marketingField) {
