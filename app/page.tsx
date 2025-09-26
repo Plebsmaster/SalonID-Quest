@@ -197,11 +197,13 @@ function WizardNavigation() {
         </div>
       )}
       
-      {/* Debug panel in development only */}
+      {/* Debug panel in development only - Hidden on mobile */}
       {process.env.NODE_ENV === 'development' && (
-        <Suspense fallback={null}>
-          <FormDataDebugPanel />
-        </Suspense>
+        <div className="hidden md:block">
+          <Suspense fallback={null}>
+            <FormDataDebugPanel />
+          </Suspense>
+        </div>
       )}
     </div>
   )

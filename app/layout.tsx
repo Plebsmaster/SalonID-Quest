@@ -25,8 +25,10 @@ export default function RootLayout({
           <Suspense fallback={<div>Loading...</div>}>
             <ConnectionStatus />
             {children}
-            <GlobalDebugOverlay />
-            <GlobalDebugToggle />
+            <div className="hidden md:block">
+              <GlobalDebugOverlay />
+              <GlobalDebugToggle />
+            </div>
           </Suspense>
         </ErrorBoundary>
         <Analytics />
