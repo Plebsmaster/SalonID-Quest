@@ -101,14 +101,54 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
 
   // Carousel and margin slider state - Always initialize hooks
   const [emblaRef, emblaApi] = useEmblaCarousel({ 
+    startIndex: 1, // Start at popular package (index 1)
     loop: false, 
     align: 'center',
     skipSnaps: false,
     containScroll: 'trimSnaps'
   })
-  const [selectedIndex, setSelectedIndex] = useState(1) // Start with popular package
+  const [selectedIndex, setSelectedIndex] = useState(0) // Will be set from Embla after init
   const [marginPercentage, setMarginPercentage] = useState(35)
   const [isSliderChanging, setIsSliderChanging] = useState(false)
+
+  // Ensure carousel starts and stays at index 1 (popular package)
+  useEffect(() => {
+    if (!emblaApi) return
+    
+    const ensurePopularPackage = () => {
+      emblaApi.scrollTo(1, true) // true = jump immediately without animation
+      setSelectedIndex(1)
+    }
+    
+    // Set on initialization and re-initialization
+    emblaApi.on('init', ensurePopularPackage)
+    emblaApi.on('reInit', ensurePopularPackage)
+    
+    // Also set it immediately if already initialized
+    if (emblaApi.selectedScrollSnap !== undefined) {
+      ensurePopularPackage()
+    }
+    
+    return () => {
+      emblaApi.off('init', ensurePopularPackage)
+      emblaApi.off('reInit', ensurePopularPackage)
+    }
+  }, [emblaApi])
+
+  // Handle carousel selection changes
+  useEffect(() => {
+    if (!emblaApi) return
+
+    const onSelect = () => {
+      setSelectedIndex(emblaApi.selectedScrollSnap())
+    }
+
+    emblaApi.on('select', onSelect)
+    
+    return () => {
+      emblaApi.off('select', onSelect)
+    }
+  }, [emblaApi])
 
   // Make confetti shot
   const makeShot = useCallback((particleRatio: number, opts: any) => {
@@ -593,29 +633,6 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       </SlideContainer>
     )
   }
-
-  // Initialize carousel to show popular package
-  useEffect(() => {
-    if (emblaApi && !hasValidOrder) {
-      emblaApi.scrollTo(1, false) // Scroll to index 1 (popular package) without animation
-    }
-  }, [emblaApi, hasValidOrder])
-
-  // Handle carousel selection changes
-  useEffect(() => {
-    if (!emblaApi) return
-
-    const onSelect = () => {
-      setSelectedIndex(emblaApi.selectedScrollSnap())
-    }
-
-    emblaApi.on('select', onSelect)
-    onSelect()
-
-    return () => {
-      emblaApi.off('select', onSelect)
-    }
-  }, [emblaApi])
 
   const scrollTo = (index: number) => {
     if (emblaApi) {
