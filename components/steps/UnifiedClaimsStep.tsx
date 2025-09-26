@@ -39,7 +39,7 @@ export default function UnifiedClaimsStep({ updateFormData, formData, ...props }
 
   // Function to create numbered claim format
   const formatClaimWithNumber = (claim: string, index: number): string => {
-    return `"${index + 1}. ${claim}"`
+    return `${index + 1}. ${claim}`
   }
 
   // Initialize state with type based on the config
