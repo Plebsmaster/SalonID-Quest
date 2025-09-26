@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServiceRoleSupabaseClient } from '@/lib/supabase/service-role'
+import { createServiceRoleClient } from '@/lib/supabase/server'
 
 interface ShopifyAddress {
   address1?: string
@@ -70,7 +70,7 @@ export async function GET(
     }
     
     // Verify the session belongs to a client with this Shopify customer ID
-    const supabase = createServiceRoleSupabaseClient()
+    const supabase = createServiceRoleClient()
     const { data: client, error: clientError } = await supabase
       .from('clients')
       .select('id, shopify_customer_id')
