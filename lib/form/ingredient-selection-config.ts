@@ -290,7 +290,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
       {
         key: 'serum',
         title: 'Haarserum',
-        formField: 'haarserumIngredient',
+        formField: 'treatmentIngredients',
         marketingField: 'marketingIngredientenHaarserum',
         storageKey: 'HaarserumIngredient',
         defaultIngredient: 'Vitamine B5'
@@ -298,7 +298,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
       {
         key: 'leavein',
         title: 'Leave-in conditioner',
-        formField: 'haarserumIngredient',
+        formField: 'treatmentIngredients',
         marketingField: 'marketingIngredientenLeaveinConditioner',
         storageKey: 'LeaveinConditionerIngredient',
         defaultIngredient: 'Vitamine B5'

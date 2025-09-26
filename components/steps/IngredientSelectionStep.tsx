@@ -5,6 +5,7 @@ import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
 import { getIngredientSelectionConfig, type IngredientCategoryConfig, type IngredientProduct } from "@/lib/form/ingredient-selection-config"
+import type { FormData } from "@/lib/form/schema"
 
 interface Props extends StepProps {
   stepKey?: string
