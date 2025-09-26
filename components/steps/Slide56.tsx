@@ -3,13 +3,71 @@
 import { useEffect, useState, useCallback, useRef } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
-import { CheckCircle, Clock, Phone, Package, Send, Info, Mail, ChevronLeft, ChevronRight, UserCheck, ArrowRight, AlertCircle, ShoppingCart, XCircle } from "lucide-react"
+import { CheckCircle, Clock, Phone, Package, Send, Info, Mail, ChevronLeft, ChevronRight, UserCheck, ArrowRight, AlertCircle, ShoppingCart, XCircle, Coins, Check } from "lucide-react"
 import ReactCanvasConfetti from "react-canvas-confetti"
 import type { StepProps } from "@/lib/form/steps"
 import { Button } from "@/components/ui/button"
 import { useWizard } from "@/lib/form/wizard-context"
 import { useRouter } from "next/navigation"
 import useEmblaCarousel from "embla-carousel-react"
+
+// Custom hook for animated counter with enhanced effect
+const useAnimatedCounter = (value: number, duration = 1200) => {
+  const [displayValue, setDisplayValue] = useState(value)
+  const previousValue = useRef(value)
+  const animationRef = useRef<number | null>(null)
+  
+  useEffect(() => {
+    const startValue = previousValue.current
+    const endValue = value
+    const startTime = Date.now()
+    
+    // Cancel any existing animation
+    if (animationRef.current) {
+      cancelAnimationFrame(animationRef.current)
+    }
+    
+    const updateCounter = () => {
+      const now = Date.now()
+      const progress = Math.min((now - startTime) / duration, 1)
+      
+      // Custom easing with slight overshoot for dramatic effect
+      let easeValue
+      if (progress < 0.8) {
+        // Fast initial movement
+        easeValue = Math.pow(progress / 0.8, 2) * 0.9
+      } else {
+        // Slow final approach with elastic feel
+        const finalProgress = (progress - 0.8) / 0.2
+        easeValue = 0.9 + (0.1 * (1 - Math.pow(1 - finalProgress, 3)))
+      }
+      
+      const current = startValue + (endValue - startValue) * easeValue
+      
+      // Add slight randomness to last digits for slot machine effect
+      const displayCurrent = current + (progress < 0.95 ? Math.random() * (endValue - startValue) * 0.02 : 0)
+      
+      setDisplayValue(displayCurrent)
+      
+      if (progress < 1) {
+        animationRef.current = requestAnimationFrame(updateCounter)
+      } else {
+        setDisplayValue(endValue)
+        previousValue.current = endValue
+      }
+    }
+    
+    animationRef.current = requestAnimationFrame(updateCounter)
+    
+    return () => {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current)
+      }
+    }
+  }, [value, duration])
+  
+  return displayValue
+}
 
 const timelineSteps = [
   {
@@ -84,6 +142,90 @@ const packages = [
   }
 ]
 
+// Enhanced Animated Profit Card Component
+const ProfitCard = ({ basePrice, isCenter, markup }: { basePrice: number; isCenter: boolean; markup: number }) => {
+  const calculateProfit = (basePrice: number) => basePrice * (markup - 1)
+  const profit = calculateProfit(basePrice)
+  const animatedProfit = useAnimatedCounter(profit)
+  
+  // Dynamic color based on markup - darker, richer greens
+  const getColorIntensity = () => {
+    if (markup < 2.3) return 'from-green-500 to-emerald-600'
+    if (markup < 2.6) return 'from-green-600 to-emerald-700'
+    return 'from-green-700 to-emerald-800'
+  }
+  
+  // Dynamic glow effect based on markup
+  const getGlowEffect = () => {
+    if (markup < 2.3) return 'shadow-lg'
+    if (markup < 2.6) return 'shadow-xl shadow-green-500/30'
+    return 'shadow-2xl shadow-green-600/40'
+  }
+  
+  // Convert markup to margin percentage for display
+  const getMarginPercentage = () => {
+    const margin = ((markup - 1) / markup) * 100
+    return Math.round(margin)
+  }
+  
+  // Split the number for dramatic digit animation
+  const wholePart = Math.floor(animatedProfit)
+  const decimalPart = Math.floor((animatedProfit % 1) * 100)
+  
+  return (
+    <div className={`
+      relative overflow-hidden rounded-xl p-5 
+      bg-gradient-to-br ${getColorIntensity()}
+      ${getGlowEffect()}
+      ${isCenter ? 'scale-105' : ''}
+      transition-all duration-300
+      ${markup >= 2.6 ? 'ring-2 ring-green-400/50' : ''}
+    `}>
+      {/* Background Pattern with enhanced opacity for darker backgrounds */}
+      <div className="absolute inset-0 opacity-20">
+        <div className="absolute -right-8 -top-8 w-32 h-32 bg-white rounded-full blur-xl" />
+        <div className="absolute -left-8 -bottom-8 w-32 h-32 bg-white rounded-full blur-xl" />
+      </div>
+      
+      {/* Animated glow overlay for high markup */}
+      {markup >= 2.6 && (
+        <div className="absolute inset-0 bg-gradient-to-t from-transparent via-green-400/10 to-transparent animate-pulse" />
+      )}
+      
+      {/* Content */}
+      <div className="relative">
+        {/* Profit Label */}
+        <div className="text-white/90 text-xs font-semibold uppercase tracking-wider mb-2">
+          Winst
+        </div>
+        
+        {/* Animated Profit Display */}
+        <div className="flex items-baseline">
+          <span className="text-4xl font-bold text-white mr-1">€</span>
+          <span className="text-4xl font-bold text-white tracking-tight">
+            {wholePart.toLocaleString('nl-NL')}
+          </span>
+          <span className="text-2xl font-semibold text-white/90">
+            ,{decimalPart.toString().padStart(2, '0')}
+          </span>
+        </div>
+        
+        {/* Markup Info */}
+        <div className="mt-3 pt-2 border-t border-white/30">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-white/90 font-medium">
+              {markup.toFixed(1)}× inkoop
+            </span>
+            <span className="text-white/90 font-medium">
+              {getMarginPercentage()}% marge
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function Slide56({ formData, updateFormData, onNext }: StepProps) {
   const [currentStep, setCurrentStep] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
@@ -108,7 +250,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     containScroll: 'trimSnaps'
   })
   const [selectedIndex, setSelectedIndex] = useState(0) // Will be set from Embla after init
-  const [marginPercentage, setMarginPercentage] = useState(35)
+  const [markup, setMarkup] = useState(2.5) // Using markup multiplier (2.5x = 60% margin)
   const [isSliderChanging, setIsSliderChanging] = useState(false)
 
   // Ensure carousel starts and stays at index 1 (popular package)
@@ -125,7 +267,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     emblaApi.on('reInit', ensurePopularPackage)
     
     // Also set it immediately if already initialized
-    if (emblaApi.selectedScrollSnap !== undefined) {
+    if (typeof emblaApi.selectedScrollSnap === 'function') {
       ensurePopularPackage()
     }
     
@@ -641,30 +783,42 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   }
 
   const calculateProfit = (basePrice: number) => {
-    return basePrice * (marginPercentage / 100)
+    // Markup calculation: selling price = basePrice × markup
+    // Profit = selling price - basePrice = basePrice × (markup - 1)
+    return basePrice * (markup - 1)
+  }
+  
+  // Convert markup to margin percentage for display
+  const getMarginPercentage = () => {
+    const margin = ((markup - 1) / markup) * 100
+    return Math.round(margin)
   }
 
   const getBorderColorClass = () => {
-    if (marginPercentage < 30) return 'border-gray-300'
-    if (marginPercentage <= 45) return 'border-green-400'
+    const marginPercent = getMarginPercentage()
+    if (marginPercent < 30) return 'border-gray-300'
+    if (marginPercent <= 45) return 'border-green-400'
     return 'border-green-500 shadow-green-200'
   }
 
   const getProfitIntensityClass = () => {
-    if (marginPercentage < 30) return 'bg-gradient-to-br from-gray-50 to-gray-100 text-gray-700'
-    if (marginPercentage <= 45) return 'bg-gradient-to-br from-green-50 to-green-100 text-green-700'
+    const marginPercent = getMarginPercentage()
+    if (marginPercent < 30) return 'bg-gradient-to-br from-gray-50 to-gray-100 text-gray-700'
+    if (marginPercent <= 45) return 'bg-gradient-to-br from-green-50 to-green-100 text-green-700'
     return 'bg-gradient-to-br from-green-100 to-green-200 text-green-800'
   }
 
   const handleMarginChange = (value: string) => {
     setIsSliderChanging(true)
-    setMarginPercentage(parseInt(value))
+    // Convert markup value to percentage for slider range (2.0-3.0 range)
+    const markupValue = parseFloat(value)
+    setMarkup(markupValue)
     setTimeout(() => setIsSliderChanging(false), 300)
   }
 
   const setPresetMargin = (value: number) => {
     setIsSliderChanging(true)
-    setMarginPercentage(value)
+    setMarkup(value)
     setTimeout(() => setIsSliderChanging(false), 300)
   }
 
@@ -786,14 +940,8 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                           ))}
                         </ul>
 
-                        {/* Dynamic Profit Display */}
-                        <div className={`rounded-lg p-4 mb-4 transition-all duration-300 ${getProfitIntensityClass()}`}>
-                          <p className="text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">Uw Winst</p>
-                          <p className={`text-2xl font-bold transition-all duration-300 ${isSliderChanging ? 'scale-110' : ''}`}>
-                            €{profit.toFixed(2)}
-                          </p>
-                          <p className="text-xs opacity-75 mt-1">bij {marginPercentage}% marge</p>
-                        </div>
+                        {/* Enhanced Animated Profit Display */}
+                        <ProfitCard basePrice={pkg.basePrice} isCenter={isSelected} markup={markup} />
 
                         {/* CTA Button */}
                         <Button
@@ -839,7 +987,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
             <div className="mb-4">
               <div className="flex justify-between items-center mb-2">
                 <h4 className="text-lg font-semibold text-gray-900">Marge Calculator</h4>
-                <span className="text-2xl font-bold text-gray-900">{marginPercentage}%</span>
+                <span className="text-2xl font-bold text-gray-900">{markup.toFixed(1)}×</span>
               </div>
               <p className="text-sm text-gray-600">Bereken je winst met verschillende margepercentages</p>
             </div>
@@ -848,13 +996,14 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
             <div className="relative mb-6">
               <input
                 type="range"
-                min="20"
-                max="60"
-                value={marginPercentage}
+                min="2.0"
+                max="3.0"
+                step="0.1"
+                value={markup}
                 onChange={(e) => handleMarginChange(e.target.value)}
                 className="w-full h-4 bg-gray-200 rounded-full outline-none appearance-none cursor-pointer slider-thumb"
                 style={{
-                  background: `linear-gradient(to right, #10b981 0%, #10b981 ${((marginPercentage - 20) / 40) * 100}%, #e5e7eb ${((marginPercentage - 20) / 40) * 100}%, #e5e7eb 100%)`
+                  background: `linear-gradient(to right, #10b981 0%, #10b981 ${((markup - 2.0) / 1.0) * 100}%, #e5e7eb ${((markup - 2.0) / 1.0) * 100}%, #e5e7eb 100%)`
                 }}
               />
               <style jsx>{`
@@ -897,34 +1046,34 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
             {/* Preset Buttons */}
             <div className="flex gap-2 justify-center">
               <button
-                onClick={() => setPresetMargin(25)}
+                onClick={() => setPresetMargin(2.2)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                  marginPercentage === 25
+                  Math.abs(markup - 2.2) < 0.05
                     ? 'bg-green-500 text-white'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >
-                Voorzichtig (25%)
+                Minimaal (2.2×)
               </button>
               <button
-                onClick={() => setPresetMargin(35)}
+                onClick={() => setPresetMargin(2.5)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                  marginPercentage === 35
+                  Math.abs(markup - 2.5) < 0.05
                     ? 'bg-green-500 text-white'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >
-                Aanbevolen (35%)
+                Gezond (2.5×)
               </button>
               <button
-                onClick={() => setPresetMargin(50)}
+                onClick={() => setPresetMargin(2.8)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                  marginPercentage === 50
+                  Math.abs(markup - 2.8) < 0.05
                     ? 'bg-green-500 text-white'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >
-                Premium (50%)
+                Premium (2.8×)
               </button>
             </div>
           </div>

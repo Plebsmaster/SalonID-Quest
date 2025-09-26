@@ -1,0 +1,507 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { ChevronLeft, ChevronRight, Check, Coins } from 'lucide-react';
+
+// Custom hook for animated counter with enhanced effect
+const useAnimatedCounter = (value, duration = 1200) => {
+  const [displayValue, setDisplayValue] = useState(value);
+  const previousValue = useRef(value);
+  const animationRef = useRef(null);
+  
+  useEffect(() => {
+    const startValue = previousValue.current;
+    const endValue = value;
+    const startTime = Date.now();
+    
+    // Cancel any existing animation
+    if (animationRef.current) {
+      cancelAnimationFrame(animationRef.current);
+    }
+    
+    const updateCounter = () => {
+      const now = Date.now();
+      const progress = Math.min((now - startTime) / duration, 1);
+      
+      // Custom easing with slight overshoot for dramatic effect
+      let easeValue;
+      if (progress < 0.8) {
+        // Fast initial movement
+        easeValue = Math.pow(progress / 0.8, 2) * 0.9;
+      } else {
+        // Slow final approach with elastic feel
+        const finalProgress = (progress - 0.8) / 0.2;
+        easeValue = 0.9 + (0.1 * (1 - Math.pow(1 - finalProgress, 3)));
+      }
+      
+      const current = startValue + (endValue - startValue) * easeValue;
+      
+      // Add slight randomness to last digits for slot machine effect
+      const displayCurrent = current + (progress < 0.95 ? Math.random() * (endValue - startValue) * 0.02 : 0);
+      
+      setDisplayValue(displayCurrent);
+      
+      if (progress < 1) {
+        animationRef.current = requestAnimationFrame(updateCounter);
+      } else {
+        setDisplayValue(endValue);
+        previousValue.current = endValue;
+      }
+    };
+    
+    animationRef.current = requestAnimationFrame(updateCounter);
+    
+    return () => {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+      }
+    };
+  }, [value, duration]);
+  
+  return displayValue;
+};
+
+const SalonPackageCarousel = () => {
+  const [currentIndex, setCurrentIndex] = useState(1); // Start with middle card (Retail)
+  const [markup, setMarkup] = useState(2.5); // Using markup multiplier instead of margin percentage
+  
+  const packages = [
+    {
+      id: 'styling',
+      name: 'Styling Pakket',
+      tagline: 'Complete styling voorraad',
+      basePrice: 429.60,
+      highlights: [
+        '48 styling producten',
+        '4 volle dozen',
+        'Alle styling varianten',
+        'Mousse, Hairspray, Dry Shampoo'
+      ],
+      popular: false
+    },
+    {
+      id: 'retail',
+      name: 'Retail Pakket',
+      tagline: 'Perfect voor doorverkoop',
+      basePrice: 588.00,
+      highlights: [
+        '60 retail producten',
+        '5 volle dozen',
+        'Complete haarverzorging series',
+        'Color, Repair, Curly, No Yellow'
+      ],
+      popular: true
+    },
+    {
+      id: 'complete',
+      name: 'Compleet Pakket',
+      tagline: 'Salon & retail combinatie',
+      basePrice: 1003.00,
+      highlights: [
+        '80 producten totaal',
+        '10 volle dozen',
+        '20 salon liters (1000ml)',
+        '60 retail producten'
+      ],
+      popular: false
+    }
+  ];
+
+  const calculateProfit = (basePrice) => {
+    // Markup calculation: selling price = basePrice × markup
+    // Profit = selling price - basePrice = basePrice × (markup - 1)
+    return basePrice * (markup - 1);
+  };
+
+  const formatCurrency = (amount) => {
+    return new Intl.NumberFormat('nl-NL', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(amount);
+  };
+
+  const nextSlide = () => {
+    setCurrentIndex((prev) => (prev + 1) % packages.length);
+  };
+
+  const prevSlide = () => {
+    setCurrentIndex((prev) => (prev - 1 + packages.length) % packages.length);
+  };
+
+  const goToSlide = (index) => {
+    setCurrentIndex(index);
+  };
+
+  const markupPresets = [
+    { label: 'Minimaal', value: 2.2, description: '22-25% marge' },
+    { label: 'Gezond', value: 2.5, description: '60% marge' },
+    { label: 'Premium', value: 2.8, description: '64% marge' }
+  ];
+
+  // Calculate card position and transforms - NO ROTATION
+  const getCardTransform = (index) => {
+    let position = index - currentIndex;
+    
+    // Handle circular carousel wrapping
+    if (position > 1) position -= packages.length;
+    if (position < -1) position += packages.length;
+    
+    // Center card (position 0)
+    if (position === 0) {
+      return {
+        transform: 'translateX(-50%) translateZ(150px) scale(1.05)',
+        opacity: 1,
+        zIndex: 30,
+        pointerEvents: 'auto' as const
+      };
+    }
+    
+    // Left card (position -1) - NO ROTATION
+    if (position === -1) {
+      return {
+        transform: 'translateX(-170%) translateZ(-100px) scale(0.85)',
+        opacity: 0.7,
+        zIndex: 20,
+        pointerEvents: 'none' as const
+      };
+    }
+    
+    // Right card (position 1) - NO ROTATION
+    if (position === 1) {
+      return {
+        transform: 'translateX(70%) translateZ(-100px) scale(0.85)',
+        opacity: 0.7,
+        zIndex: 20,
+        pointerEvents: 'none' as const
+      };
+    }
+    
+    // Hidden cards
+    return {
+      transform: 'translateX(-50%) translateZ(-300px) scale(0.5)',
+      opacity: 0,
+      zIndex: 10,
+      pointerEvents: 'none' as const
+    };
+  };
+
+  // Animated Profit Card Component
+  const ProfitCard = ({ basePrice, isCenter }) => {
+    const profit = calculateProfit(basePrice);
+    const animatedProfit = useAnimatedCounter(profit);
+    
+    // Dynamic color based on markup - darker, richer greens
+    const getColorIntensity = () => {
+      if (markup < 2.3) return 'from-green-500 to-emerald-600';
+      if (markup < 2.6) return 'from-green-600 to-emerald-700';
+      return 'from-green-700 to-emerald-800';
+    };
+    
+    // Dynamic glow effect based on markup
+    const getGlowEffect = () => {
+      if (markup < 2.3) return 'shadow-lg';
+      if (markup < 2.6) return 'shadow-xl shadow-green-500/30';
+      return 'shadow-2xl shadow-green-600/40';
+    };
+    
+    // Convert markup to margin percentage for display
+    const getMarginPercentage = () => {
+      const margin = ((markup - 1) / markup) * 100;
+      return Math.round(margin);
+    };
+    
+    // Split the number for dramatic digit animation
+    const wholePart = Math.floor(animatedProfit);
+    const decimalPart = Math.floor((animatedProfit % 1) * 100);
+    
+    return (
+      <div className={`
+        relative overflow-hidden rounded-xl p-5 
+        bg-gradient-to-br ${getColorIntensity()}
+        ${getGlowEffect()}
+        ${isCenter ? 'scale-105' : ''}
+        transition-all duration-300
+        ${markup >= 2.6 ? 'ring-2 ring-green-400/50' : ''}
+      `}>
+        {/* Background Pattern with enhanced opacity for darker backgrounds */}
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute -right-8 -top-8 w-32 h-32 bg-white rounded-full blur-xl" />
+          <div className="absolute -left-8 -bottom-8 w-32 h-32 bg-white rounded-full blur-xl" />
+        </div>
+        
+        {/* Animated glow overlay for high markup */}
+        {markup >= 2.6 && (
+          <div className="absolute inset-0 bg-gradient-to-t from-transparent via-green-400/10 to-transparent animate-pulse" />
+        )}
+        
+        {/* Content */}
+        <div className="relative">
+          {/* Profit Label */}
+          <div className="text-white/90 text-xs font-semibold uppercase tracking-wider mb-2">
+            Winst
+          </div>
+          
+          {/* Animated Profit Display */}
+          <div className="flex items-baseline">
+            <span className="text-4xl font-bold text-white mr-1">€</span>
+            <span className="text-4xl font-bold text-white tracking-tight">
+              {wholePart.toLocaleString('nl-NL')}
+            </span>
+            <span className="text-2xl font-semibold text-white/90">
+              ,{decimalPart.toString().padStart(2, '0')}
+            </span>
+          </div>
+          
+          {/* Markup Info */}
+          <div className="mt-3 pt-2 border-t border-white/30">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-white/90 font-medium">
+                {markup.toFixed(1)}× inkoop
+              </span>
+              <span className="text-white/90 font-medium">
+                {getMarginPercentage()}% marge
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="w-full max-w-7xl mx-auto px-4 py-8">
+      {/* Header */}
+      <div className="text-center mb-12">
+        <h2 className="text-3xl font-bold text-gray-900 mb-2">
+          Kies je pakket
+        </h2>
+        <p className="text-gray-600">
+          Selecteer het pakket dat het beste bij je salon past
+        </p>
+      </div>
+
+      {/* 3D Carousel Container */}
+      <div className="relative h-[650px] mb-8" style={{ perspective: '1200px' }}>
+        {/* Navigation Buttons */}
+        <button
+          onClick={prevSlide}
+          className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-40 bg-white/90 backdrop-blur rounded-full p-3 shadow-lg hover:shadow-xl hover:scale-110 transition-all"
+          aria-label="Vorige"
+        >
+          <ChevronLeft className="w-6 h-6 text-gray-700" />
+        </button>
+        
+        <button
+          onClick={nextSlide}
+          className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-40 bg-white/90 backdrop-blur rounded-full p-3 shadow-lg hover:shadow-xl hover:scale-110 transition-all"
+          aria-label="Volgende"
+        >
+          <ChevronRight className="w-6 h-6 text-gray-700" />
+        </button>
+
+        {/* 3D Cards Stage */}
+        <div className="relative w-full h-full" style={{ transformStyle: 'preserve-3d' }}>
+          {packages.map((pkg, index) => {
+            const transforms = getCardTransform(index);
+            const isCenter = index === currentIndex;
+            
+            return (
+              <div
+                key={pkg.id}
+                className="absolute left-1/2 top-1/2 -translate-y-1/2 w-[360px] transition-all duration-700 ease-out"
+                style={{
+                  ...transforms,
+                  transformStyle: 'preserve-3d',
+                  backfaceVisibility: 'hidden'
+                }}
+              >
+                <div className={`
+                  relative bg-white rounded-2xl border-2 p-6 h-[580px] flex flex-col
+                  ${isCenter ? 'shadow-2xl border-orange-400' : 'shadow-xl border-gray-200'}
+                  ${isCenter ? 'ring-4 ring-orange-400/20' : ''}
+                `}>
+                  {/* Popular Badge - Fixed positioning */}
+                  {pkg.popular && (
+                    <div className={`
+                      absolute -top-3 left-1/2 -translate-x-1/2 z-10
+                      transition-all duration-300
+                      ${isCenter ? 'opacity-100 scale-100' : 'opacity-60 scale-90'}
+                    `}>
+                      <span className="bg-gradient-to-r from-orange-500 to-orange-600 text-white px-6 py-1.5 rounded-full text-sm font-bold shadow-lg whitespace-nowrap">
+                        MEEST GEKOZEN
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Package Header */}
+                  <div className="text-center mb-4 pt-3">
+                    <h3 className="text-2xl font-bold text-gray-900 mb-1">
+                      {pkg.name}
+                    </h3>
+                    <p className="text-sm text-gray-600">
+                      {pkg.tagline}
+                    </p>
+                  </div>
+
+                  {/* Base Price */}
+                  <div className="text-center mb-4">
+                    <p className="text-xs text-gray-500 uppercase tracking-wide">Uw investering:</p>
+                    <p className="text-2xl font-bold text-gray-900">
+                      {formatCurrency(pkg.basePrice)}
+                    </p>
+                  </div>
+
+                  {/* Features */}
+                  <ul className="flex-grow space-y-2 mb-6 px-2">
+                    {pkg.highlights.map((highlight, hidx) => (
+                      <li key={hidx} className="flex items-start">
+                        <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0 mt-0.5" />
+                        <span className="text-sm text-gray-700 leading-tight">{highlight}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* Animated Profit Display */}
+                  <ProfitCard basePrice={pkg.basePrice} isCenter={isCenter} />
+
+                  {/* CTA Button */}
+                  <button 
+                    className={`
+                      w-full font-bold py-3 rounded-lg transition-all duration-300 mt-4
+                      ${isCenter 
+                        ? 'bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white shadow-lg hover:shadow-xl transform hover:scale-105' 
+                        : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                      }
+                    `}
+                    disabled={!isCenter}
+                  >
+                    {isCenter ? 'Kies dit pakket' : 'Selecteer eerst'}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Dot Indicators */}
+      <div className="flex justify-center gap-3 mb-8">
+        {packages.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => goToSlide(index)}
+            className={`
+              rounded-full transition-all duration-300 hover:scale-110
+              ${index === currentIndex
+                ? 'w-10 h-3 bg-gradient-to-r from-orange-500 to-orange-600 shadow-md'
+                : 'w-3 h-3 bg-gray-300 hover:bg-gray-400'
+              }
+            `}
+            aria-label={`Ga naar ${packages[index].name}`}
+          />
+        ))}
+      </div>
+
+      {/* Margin Calculator - Clearly Below Cards */}
+      <div className="mt-8 bg-gray-50 rounded-xl p-6 border border-gray-200">
+        <div className="max-w-2xl mx-auto">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold text-gray-800">
+              Pas uw prijsstelling aan
+            </h3>
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-bold text-green-600">
+                {markup.toFixed(1)}×
+              </span>
+              <span className="text-sm text-gray-600">inkoop</span>
+            </div>
+          </div>
+          
+          {/* Slider */}
+          <div className="relative mb-4">
+            <input
+              type="range"
+              min="2.0"
+              max="3.0"
+              step="0.1"
+              value={markup}
+              onChange={(e) => setMarkup(Number(e.target.value))}
+              className="w-full h-3 rounded-full appearance-none cursor-pointer"
+              style={{
+                background: `linear-gradient(to right, 
+                  #10b981 0%, 
+                  #10b981 ${((markup - 2.0) / 1.0) * 100}%, 
+                  #e5e7eb ${((markup - 2.0) / 1.0) * 100}%, 
+                  #e5e7eb 100%)`
+              }}
+            />
+            
+            {/* Labels */}
+            <div className="flex justify-between mt-1">
+              <span className="text-xs text-gray-400">2.0×</span>
+              <span className="text-xs text-gray-400">2.5×</span>
+              <span className="text-xs text-gray-400">3.0×</span>
+            </div>
+          </div>
+
+          {/* Preset Buttons */}
+          <div className="flex gap-2">
+            {markupPresets.map((preset) => (
+              <button
+                key={preset.value}
+                onClick={() => setMarkup(preset.value)}
+                className={`
+                  flex-1 py-2.5 px-3 rounded-lg text-sm transition-all duration-300
+                  ${markup === preset.value
+                    ? 'bg-green-600 text-white shadow-md'
+                    : 'bg-white border border-gray-300 text-gray-600 hover:border-green-400'
+                  }
+                `}
+              >
+                <div className="font-medium">{preset.label}</div>
+                <div className="text-xs opacity-80">{preset.value}×</div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <style jsx>{`
+        input[type="range"]::-webkit-slider-thumb {
+          appearance: none;
+          width: 20px;
+          height: 20px;
+          background: linear-gradient(135deg, #10b981, #059669);
+          border: 3px solid white;
+          border-radius: 50%;
+          cursor: pointer;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+          transition: all 0.2s;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb:hover {
+          transform: scale(1.2);
+          box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+          width: 20px;
+          height: 20px;
+          background: linear-gradient(135deg, #10b981, #059669);
+          border: 3px solid white;
+          border-radius: 50%;
+          cursor: pointer;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+          transition: all 0.2s;
+        }
+        
+        input[type="range"]::-moz-range-thumb:hover {
+          transform: scale(1.2);
+          box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default SalonPackageCarousel;
