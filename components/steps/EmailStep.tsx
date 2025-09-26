@@ -198,7 +198,7 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
   }
 
   const getInputClassName = () => {
-    const baseClass = "w-full h-14 px-4 border rounded-xl transition-all duration-200 text-base sm:text-lg"
+    const baseClass = "w-full h-12 sm:h-14 px-3 sm:px-4 border rounded-xl transition-all duration-200 text-sm sm:text-base md:text-lg"
     const focusClass = "focus:outline-none focus:ring-2 focus:ring-offset-0"
 
     if (validationState === "valid") {
@@ -220,14 +220,14 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
   }
 
   return (
-    <div className="relative h-screen flex items-center justify-center overflow-hidden bg-black">
+    <div className="relative min-h-screen md:h-screen flex items-center justify-center overflow-hidden bg-black">
       {/* 4K Video Background */}
       <video
         autoPlay
         loop
         muted
         playsInline
-        className="fixed inset-0 w-screen h-screen object-cover z-0 pointer-events-none"
+        className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
         style={{ filter: 'brightness(0.7)' }}
         poster="/img/email-background-fallback.jpg"
       >
@@ -237,30 +237,30 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
       </video>
       
       {/* Gradient overlay for better text readability */}
-      <div className="fixed inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40 z-10"></div>
+      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40 z-10"></div>
       
       {/* Content Overlay */}
-      <div className="relative z-20 space-y-6 sm:space-y-8 w-full max-w-2xl mx-auto px-4 sm:px-6">
-        <div className="text-center mb-6 sm:mb-8">
+      <div className="relative z-20 space-y-4 sm:space-y-6 md:space-y-8 w-full max-w-2xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <div className="text-center mb-4 sm:mb-6 md:mb-8">
           {/* Logo - responsive size */}
-          <div className="flex justify-center mb-4 sm:mb-6">
+          <div className="flex justify-center mb-3 sm:mb-4 md:mb-6">
             <Image 
               src="/salonid.svg" 
               alt="SalonID logo" 
               width={220} 
               height={95}
-              className="w-56 sm:w-72 lg:w-80 h-auto"
+              className="w-48 sm:w-56 md:w-72 lg:w-80 h-auto"
               priority
             />
           </div>
-          <p className={`${getTypographyClasses("paragraph", { alignment: "center" })} text-white max-w-md sm:max-w-2xl mx-auto px-2`}>
+          <p className={`${getTypographyClasses("paragraph", { alignment: "center" })} text-white max-w-xs sm:max-w-md md:max-w-2xl mx-auto px-2 text-sm sm:text-base`}>
             Start nu je eigen merk of ga direct naar je dashboard.
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8 max-w-md mx-auto flex flex-col justify-center">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6 md:p-8 max-w-sm sm:max-w-md mx-auto flex flex-col justify-center">
           <div className="relative">
-            <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 z-10" />
+            <Mail className="absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400 z-10" />
             <Input
               type="email"
               inputMode="email"
@@ -269,11 +269,11 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
               onChange={(e) => handleEmailChange(e.target.value)}
               onBlur={() => setTouched(true)}
               onKeyPress={handleKeyPress}
-              className={`${getInputClassName()} pl-11 pr-11`}
+              className={`${getInputClassName()} pl-10 sm:pl-11 pr-10 sm:pr-11`}
               autoFocus
               autoComplete="email"
             />
-            <div className="absolute right-4 top-1/2 transform -translate-y-1/2">{getValidationIcon()}</div>
+            <div className="absolute right-3 sm:right-4 top-1/2 transform -translate-y-1/2">{getValidationIcon()}</div>
           </div>
 
           {error && (
@@ -283,11 +283,11 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
             </p>
           )}
 
-          <div className="mt-6">
+          <div className="mt-4 sm:mt-6">
             <Button
               onClick={handleNext}
               disabled={validationState !== "valid" || isLoading}
-              className="relative w-full h-14 bg-gray-900 text-white hover:bg-gray-800 rounded-xl text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 overflow-hidden shadow-sm hover:shadow-md"
+              className="relative w-full h-12 sm:h-14 bg-gray-900 text-white hover:bg-gray-800 rounded-xl text-sm sm:text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 overflow-hidden shadow-sm hover:shadow-md"
               aria-label="Starten of inloggen"
             >
               {isLoading ? (
