@@ -89,10 +89,10 @@ function PackageCard({ packageType, profit, margin, onSelect }: PackageCardProps
   const [isHovered, setIsHovered] = useState(false)
   const [animatedProfit, setAnimatedProfit] = useState(0)
 
-  // Animate profit number with count-up effect
+  // Animate profit number with count-up effect - neurologically optimized timing
   useEffect(() => {
     const startTime = Date.now()
-    const duration = 300
+    const duration = 600 // Longer duration for better psychological impact
     const startValue = animatedProfit
     const endValue = profit
 
@@ -100,9 +100,13 @@ function PackageCard({ packageType, profit, margin, onSelect }: PackageCardProps
       const now = Date.now()
       const progress = Math.min((now - startTime) / duration, 1)
       
-      // Easing function for smooth animation
-      const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3)
-      const currentValue = startValue + (endValue - startValue) * easeOutCubic(progress)
+      // Spring easing for more satisfying animation
+      const easeOutElastic = (t: number) => {
+        const p = 0.3
+        return Math.pow(2, -10 * t) * Math.sin((t - p / 4) * (2 * Math.PI) / p) + 1
+      }
+      
+      const currentValue = startValue + (endValue - startValue) * easeOutElastic(progress)
       
       setAnimatedProfit(currentValue)
       
@@ -178,26 +182,38 @@ function PackageCard({ packageType, profit, margin, onSelect }: PackageCardProps
         ))}
       </ul>
 
-      {/* Profit Display - Large and Prominent */}
+      {/* Profit Display - Large and Prominent with neurological optimization */}
       <div className={cn(
-        "rounded-xl border-2 p-5 mb-6 text-center transition-all duration-300",
+        "rounded-xl border-2 p-5 mb-6 text-center transition-all duration-500 relative overflow-hidden",
         getGreenIntensity(),
-        isHovered && "transform scale-105"
+        isHovered && "transform scale-105 shadow-2xl"
       )}>
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <TrendingUp className="w-5 h-5" />
-          <p className="text-xs font-bold uppercase tracking-wider">
-            UW WINST
-          </p>
-        </div>
-        <p className="text-4xl font-bold mb-1">
-          {formatCurrency(Math.round(animatedProfit))}
-        </p>
-        <p className="text-sm opacity-90">bij {margin}% marge</p>
+        {/* Animated background gradient for psychological impact */}
+        <div className="absolute inset-0 bg-gradient-to-br from-transparent via-green-400/10 to-transparent animate-shimmer" />
         
-        {/* Selling price hint */}
-        <div className="mt-3 pt-3 border-t border-green-300/50">
-          <p className="text-xs opacity-75">Verkoopprijs: {formatCurrency(sellingPrice)}</p>
+        <div className="relative z-10">
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <TrendingUp className={cn(
+              "w-5 h-5 transition-transform duration-500",
+              isHovered && "rotate-12 scale-110"
+            )} />
+            <p className="text-xs font-bold uppercase tracking-wider">
+              UW WINST
+            </p>
+          </div>
+          <p className={cn(
+            "text-4xl font-bold mb-1 transition-all duration-500",
+            isHovered && "text-5xl",
+            margin >= 45 && "animate-pulse-subtle"
+          )}>
+            {formatCurrency(Math.round(animatedProfit))}
+          </p>
+          <p className="text-sm opacity-90">bij {margin}% marge</p>
+          
+          {/* Selling price hint with emphasis */}
+          <div className="mt-3 pt-3 border-t border-green-300/50">
+            <p className="text-xs opacity-75">Verkoopprijs: <span className="font-semibold">{formatCurrency(sellingPrice)}</span></p>
+          </div>
         </div>
       </div>
 
@@ -444,39 +460,49 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         </div>
       </section>
 
-      {/* Custom CSS for slider */}
+      {/* Custom CSS for slider and animations */}
       <style jsx>{`
         .slider-thumb::-webkit-slider-thumb {
           appearance: none;
-          width: 24px;
-          height: 24px;
-          background: white;
-          border: 3px solid #f97316;
+          width: 28px;
+          height: 28px;
+          background: linear-gradient(135deg, #fff 0%, #fef3c7 100%);
+          border: 4px solid #f97316;
           border-radius: 50%;
           cursor: pointer;
-          box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-          transition: all 0.2s;
+          box-shadow: 0 4px 12px rgba(249,115,22,0.3);
+          transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         
         .slider-thumb::-webkit-slider-thumb:hover {
-          transform: scale(1.2);
-          box-shadow: 0 3px 15px rgba(249,115,22,0.4);
+          transform: scale(1.3) translateY(-2px);
+          box-shadow: 0 6px 20px rgba(249,115,22,0.5);
+          border-color: #ea580c;
+        }
+        
+        .slider-thumb::-webkit-slider-thumb:active {
+          transform: scale(1.15);
         }
         
         .slider-thumb::-moz-range-thumb {
-          width: 24px;
-          height: 24px;
-          background: white;
-          border: 3px solid #f97316;
+          width: 28px;
+          height: 28px;
+          background: linear-gradient(135deg, #fff 0%, #fef3c7 100%);
+          border: 4px solid #f97316;
           border-radius: 50%;
           cursor: pointer;
-          box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-          transition: all 0.2s;
+          box-shadow: 0 4px 12px rgba(249,115,22,0.3);
+          transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         
         .slider-thumb::-moz-range-thumb:hover {
-          transform: scale(1.2);
-          box-shadow: 0 3px 15px rgba(249,115,22,0.4);
+          transform: scale(1.3) translateY(-2px);
+          box-shadow: 0 6px 20px rgba(249,115,22,0.5);
+          border-color: #ea580c;
+        }
+        
+        .slider-thumb::-moz-range-thumb:active {
+          transform: scale(1.15);
         }
         
         @keyframes fadeIn {
@@ -490,8 +516,34 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           }
         }
         
+        @keyframes shimmer {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(200%); }
+        }
+        
+        @keyframes pulse-subtle {
+          0%, 100% { transform: scale(1); opacity: 1; }
+          50% { transform: scale(1.02); opacity: 0.95; }
+        }
+        
         .animate-fadeIn {
-          animation: fadeIn 0.3s ease-out;
+          animation: fadeIn 0.5s ease-out;
+        }
+        
+        .animate-shimmer {
+          animation: shimmer 3s ease-in-out infinite;
+        }
+        
+        .animate-pulse-subtle {
+          animation: pulse-subtle 2s ease-in-out infinite;
+        }
+        
+        /* Neurological color transitions for high margins */
+        .high-margin-glow {
+          box-shadow: 
+            0 0 20px rgba(34, 197, 94, 0.3),
+            0 0 40px rgba(34, 197, 94, 0.2),
+            0 0 60px rgba(34, 197, 94, 0.1);
         }
       `}</style>
     </SlideContainer>
