@@ -164,6 +164,7 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
         updateFormData({
           email: email,
           isExistingUser: true,
+          needsOtp: userCheckResult.needsOtp || false, // Add needsOtp flag
           isShopifyCustomer: shopifyResult.exists,
           userId: userCheckResult.user?.id || '',
           firstName: userCheckResult.user?.firstName || '',

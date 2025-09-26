@@ -122,9 +122,13 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     showGlobalNext: true,  // Manual continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
-      // If existing user, skip name-phone and go directly to OTP
-      if (formData.isExistingUser) {
+      // If existing user needs OTP, go to OTP verification
+      if (formData.isExistingUser && formData.needsOtp) {
         return 'otp-verification'
+      }
+      // If existing user without OTP needed, go directly to welcome
+      if (formData.isExistingUser) {
+        return 'welcome'
       }
       // If Shopify customer, skip name-phone and go directly to welcome
       if (formData.isShopifyCustomer) {
@@ -156,9 +160,9 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     showGlobalNext: false, // Has own button
     showGlobalPrev: true,
     guards: {
-      canEnter: (formData: Partial<FormData>) => formData.isExistingUser === true,
+      canEnter: (formData: Partial<FormData>) => formData.isExistingUser === true && formData.needsOtp === true,
     },
-    skipIf: (formData: Partial<FormData>) => formData.isExistingUser !== true,
+    skipIf: (formData: Partial<FormData>) => formData.needsOtp !== true,
     nextStep: (formData: Partial<FormData>): string => {
       // Existing users redirect back to email for consistent login experience
       return 'email'
