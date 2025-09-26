@@ -649,7 +649,7 @@ export const FIELD_MAPPINGS: FieldMappings = {
   // Styling Products Ingredients
   stylingProductsIngredients: {
     dbField: 'styling_products_ingredients',
-    defaultValue: { haarlak: null, mousse: null, droogshampoo: null, gel: null, clayPaste: null, fiberPaste: null },
+    defaultValue: { haarlak: null, mousse: null, droogshampoo: null, gel: null, clayPaste: null, fiberPaste: null, CreamPaste: null },
     transform: toObject,
   },
   marketingIngredientenHaarlak: {
