@@ -97,7 +97,18 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
   useEffect(() => {
     const dataToSave = { ...registrationData }
     delete (dataToSave as any).passwordConfirm
-    updateFormData({ shopifyRegistration: dataToSave })
+    
+    // CRITICAL FIX: Update both shopifyRegistration AND main form fields
+    // This ensures the main form context has the user data for submission
+    updateFormData({ 
+      shopifyRegistration: dataToSave,
+      // Update main form fields so they're available during submission
+      email: registrationData.email,
+      firstName: registrationData.firstName, 
+      lastName: registrationData.lastName,
+      phone: registrationData.phone
+      // Note: isShopifyCustomer will be set after successful Shopify creation in submit-form API
+    })
   }, [registrationData, updateFormData])
 
   // Check form validity whenever registration data changes

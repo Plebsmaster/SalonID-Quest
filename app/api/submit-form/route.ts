@@ -10,7 +10,15 @@ export async function POST(request: NextRequest) {
     console.log("[v0] Submit form API called")
     const formData = await request.json()
 
-    console.log("[v0] Received form data:", JSON.stringify(formData, null, 2))
+    // Log form data but sanitize sensitive information
+    const sanitizedFormData = { ...formData }
+    if (sanitizedFormData.shopifyRegistration?.password) {
+      sanitizedFormData.shopifyRegistration = { 
+        ...sanitizedFormData.shopifyRegistration, 
+        password: '[REDACTED]' 
+      }
+    }
+    console.log("[v0] Received form data:", JSON.stringify(sanitizedFormData, null, 2))
 
     // Create Supabase service role client for RPC execution
     const supabase = createServiceRoleClient()
