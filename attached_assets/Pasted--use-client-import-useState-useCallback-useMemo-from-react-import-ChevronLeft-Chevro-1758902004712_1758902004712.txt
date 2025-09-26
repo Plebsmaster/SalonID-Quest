@@ -1,0 +1,347 @@
+"use client"
+
+import { useState, useCallback, useMemo } from "react"
+import { ChevronLeft, ChevronRight, Check, Milk, PackageIcon } from "lucide-react"
+
+interface Package {
+  id: string
+  name: string
+  tagline: string
+  basePrice: number
+  highlights: string[]
+  products: number
+  boxes: number
+  popular?: boolean
+  premium?: boolean
+}
+
+interface ProfitCardProps {
+  basePrice: number
+  isCenter: boolean
+  markup: number
+}
+
+interface PackageCarouselProps {
+  packages: Package[]
+  onSelectPackage: (packageId: string) => void
+  formatCurrency: (amount: number) => string
+}
+
+const ProfitCard = ({ basePrice, isCenter, markup }: ProfitCardProps) => {
+  const sellingPrice = basePrice * markup
+  const profit = sellingPrice - basePrice
+
+  return (
+    <div
+      className={`
+      bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-4 border transition-all duration-300
+      ${isCenter ? "border-green-200 shadow-sm" : "border-gray-100 opacity-60"}
+    `}
+    >
+      <div className="flex justify-between items-center mb-2">
+        <span className="text-xs font-medium text-gray-600">Verkoopprijs:</span>
+        <span className="text-lg font-bold text-gray-900">€{sellingPrice.toFixed(2)}</span>
+      </div>
+      <div className="flex justify-between items-center">
+        <span className="text-xs font-medium text-green-700">Je winst:</span>
+        <span className="text-lg font-bold text-green-600">€{profit.toFixed(2)}</span>
+      </div>
+    </div>
+  )
+}
+
+const useCardTransform = () => {
+  return useCallback((position: number) => {
+    if (position === 0) {
+      return {
+        transform: "translateX(-50%) translateZ(150px) scale(1.05)",
+        opacity: 1,
+        zIndex: 30,
+        pointerEvents: "auto" as const,
+      }
+    }
+    if (position === -1) {
+      return {
+        transform: "translateX(-170%) translateZ(-100px) scale(0.85)",
+        opacity: 0.7,
+        zIndex: 20,
+        pointerEvents: "none" as const,
+      }
+    }
+    if (position === 1) {
+      return {
+        transform: "translateX(70%) translateZ(-100px) scale(0.85)",
+        opacity: 0.7,
+        zIndex: 20,
+        pointerEvents: "none" as const,
+      }
+    }
+    return {
+      transform: "translateX(-50%) translateZ(-300px) scale(0.5)",
+      opacity: 0,
+      zIndex: 10,
+      pointerEvents: "none" as const,
+    }
+  }, [])
+}
+
+export default function PackageCarousel({ packages, onSelectPackage, formatCurrency }: PackageCarouselProps) {
+  const [selectedIndex, setSelectedIndex] = useState(0)
+  const [markup, setMarkup] = useState(2.5)
+
+  const getCardTransform = useCardTransform()
+
+  const nextSlide = useCallback(() => {
+    setSelectedIndex((prev) => (prev + 1) % packages.length)
+  }, [packages.length])
+
+  const prevSlide = useCallback(() => {
+    setSelectedIndex((prev) => (prev - 1 + packages.length) % packages.length)
+  }, [packages.length])
+
+  const goToSlide = useCallback((index: number) => {
+    setSelectedIndex(index)
+  }, [])
+
+  const handleSelectPackage = useCallback(
+    (packageId: string) => {
+      onSelectPackage(packageId)
+    },
+    [onSelectPackage],
+  )
+
+  const sliderBackground = useMemo(() => {
+    const percentage = ((markup - 2.0) / 1.0) * 100
+    return `linear-gradient(to right, 
+      #10b981 0%, 
+      #10b981 ${percentage}%, 
+      #e5e7eb ${percentage}%, 
+      #e5e7eb 100%)`
+  }, [markup])
+
+  return (
+    <div className="w-full max-w-7xl mx-auto px-4">
+      {/* 3D Carousel */}
+      <div
+        className="relative h-[650px] mt-20 mb-20"
+        style={{ perspective: "1200px" }}
+        role="region"
+        aria-label="Package selection carousel"
+      >
+        <button
+          onClick={prevSlide}
+          className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-40 bg-white/90 backdrop-blur rounded-full p-3 shadow-lg hover:shadow-xl hover:scale-110 transition-all focus:outline-none focus:ring-2 focus:ring-primary"
+          aria-label="Previous package"
+          type="button"
+        >
+          <ChevronLeft className="w-6 h-6 text-gray-700" />
+        </button>
+        <button
+          onClick={nextSlide}
+          className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-40 bg-white/90 backdrop-blur rounded-full p-3 shadow-lg hover:shadow-xl hover:scale-110 transition-all focus:outline-none focus:ring-2 focus:ring-primary"
+          aria-label="Next package"
+          type="button"
+        >
+          <ChevronRight className="w-6 h-6 text-gray-700" />
+        </button>
+
+        {/* 3D Cards Loop */}
+        <div className="relative w-full h-full" style={{ transformStyle: "preserve-3d" }}>
+          {packages.map((pkg, index) => {
+            let position = index - selectedIndex
+            if (position > 1) position -= packages.length
+            if (position < -1) position += packages.length
+
+            const transforms = getCardTransform(position)
+            const isCenter = position === 0
+
+            return (
+              <div
+                key={pkg.id}
+                className="absolute left-1/2 top-1/2 -translate-y-1/2 w-[360px] transition-all duration-700 ease-out"
+                style={{
+                  ...transforms,
+                  transformStyle: "preserve-3d",
+                  backfaceVisibility: "hidden",
+                }}
+                role="tabpanel"
+                aria-hidden={!isCenter}
+                tabIndex={isCenter ? 0 : -1}
+              >
+                <div
+                  className={`
+                  relative bg-card rounded-2xl border-2 p-6 h-[620px] flex flex-col
+                  ${isCenter ? "shadow-2xl border-primary ring-4 ring-primary/20" : "shadow-xl border-border"}
+                `}
+                >
+                  {/* Popular Badge */}
+                  {pkg.popular && (
+                    <div
+                      className={`
+                      text-center mb-3 transition-all duration-300
+                      ${isCenter ? "opacity-100 scale-100" : "opacity-60 scale-90"}
+                    `}
+                    >
+                      <span className="bg-gradient-to-r from-orange-500 to-orange-600 text-white px-6 py-1.5 rounded-full text-sm font-bold shadow-lg whitespace-nowrap inline-block">
+                        MEEST GEKOZEN
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Premium Badge */}
+                  {pkg.premium && (
+                    <div
+                      className={`
+                      text-center mb-3 transition-all duration-300
+                      ${isCenter ? "opacity-100 scale-100" : "opacity-60 scale-90"}
+                    `}
+                    >
+                      <span className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-6 py-1.5 rounded-full text-sm font-bold shadow-lg whitespace-nowrap inline-block animate-pulse">
+                        💎 MAXIMALE WINST
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Title */}
+                  <div className="text-center mb-4">
+                    <h3 className="text-2xl font-bold text-card-foreground mb-1">{pkg.name}</h3>
+                    <p className="text-sm text-muted-foreground">{pkg.tagline}</p>
+                  </div>
+
+                  {/* Investment Price */}
+                  <div className="text-center mb-4">
+                    <p className="text-xs text-muted-foreground uppercase tracking-wide">Je investering:</p>
+                    <p className="text-2xl font-bold text-card-foreground">{formatCurrency(pkg.basePrice)}</p>
+                  </div>
+
+                  {/* Content Section */}
+                  <div className="flex-grow mb-6">
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Inhoud:</p>
+                    <ul className="space-y-1" role="list">
+                      {pkg.highlights.map((highlight, hidx) => (
+                        <li key={hidx} className="flex items-start">
+                          <Check
+                            className={`w-4 h-4 mr-2 flex-shrink-0 mt-0.5 
+                              ${highlight.includes("GRATIS") ? "text-orange-500" : "text-green-500"}`}
+                            aria-hidden="true"
+                          />
+                          <span
+                            className={`text-sm leading-tight
+                            ${highlight.includes("GRATIS") ? "font-semibold text-card-foreground" : "text-muted-foreground"}`}
+                          >
+                            {highlight}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Statistics: Products & Boxes */}
+                  <div className="flex justify-center gap-6 mb-4">
+                    <div className="flex items-center gap-1.5">
+                      <Milk className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                      <div>
+                        <p className="text-sm font-bold text-card-foreground">{pkg.products}</p>
+                        <p className="text-xs text-muted-foreground">producten</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <PackageIcon className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                      <div>
+                        <p className="text-sm font-bold text-card-foreground">{pkg.boxes}</p>
+                        <p className="text-xs text-muted-foreground">dozen</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Simple text line */}
+                  <p className="text-center text-sm text-muted-foreground mb-2">Inclusief design en registratie</p>
+
+                  {/* Profit Display */}
+                  <ProfitCard basePrice={pkg.basePrice} isCenter={isCenter} markup={markup} />
+
+                  {/* CTA Button */}
+                  <button
+                    className={`
+                      w-full font-bold py-3 rounded-lg transition-all duration-300 mt-4 focus:outline-none focus:ring-2 focus:ring-offset-2
+                      ${
+                        isCenter
+                          ? "bg-gradient-to-r from-primary to-primary/80 hover:brightness-110 text-primary-foreground shadow-lg hover:shadow-xl focus:ring-primary"
+                          : "bg-muted text-muted-foreground cursor-not-allowed"
+                      }
+                    `}
+                    disabled={!isCenter}
+                    onClick={() => isCenter && handleSelectPackage(pkg.id)}
+                    aria-label={isCenter ? `Select ${pkg.name} package` : "Select this package first"}
+                  >
+                    {isCenter ? "Kies dit pakket" : "Selecteer eerst"}
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="flex justify-center gap-3 mb-8" role="tablist" aria-label="Package selection">
+        {packages.map((pkg, index) => (
+          <button
+            key={index}
+            onClick={() => goToSlide(index)}
+            className={`
+              rounded-full transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2
+              ${
+                index === selectedIndex
+                  ? "w-10 h-3 bg-primary shadow-md"
+                  : "w-3 h-3 bg-muted-foreground/30 hover:bg-muted-foreground/50"
+              }
+            `}
+            role="tab"
+            aria-selected={index === selectedIndex}
+            aria-label={`Go to ${pkg.name}`}
+            tabIndex={index === selectedIndex ? 0 : -1}
+          />
+        ))}
+      </div>
+
+      <div className="bg-muted/30 rounded-xl p-6 border border-border mb-6">
+        <div className="max-w-2xl mx-auto">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold text-card-foreground">Pas je prijsstelling aan</h3>
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-bold text-green-600">{markup.toFixed(1)}×</span>
+              <span className="text-sm text-muted-foreground">inkoop</span>
+            </div>
+          </div>
+
+          <div className="relative mb-4">
+            <label htmlFor="markup-slider" className="sr-only">
+              Markup multiplier: {markup.toFixed(1)} times purchase price
+            </label>
+            <input
+              id="markup-slider"
+              type="range"
+              min="2.0"
+              max="3.0"
+              step="0.1"
+              value={markup}
+              onChange={(e) => setMarkup(Number(e.target.value))}
+              className="w-full h-3 rounded-full appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+              style={{ background: sliderBackground }}
+              aria-valuemin={2.0}
+              aria-valuemax={3.0}
+              aria-valuenow={markup}
+              aria-valuetext={`${markup.toFixed(1)} times purchase price`}
+            />
+
+            <div className="flex justify-between mt-1">
+              <span className="text-xs text-muted-foreground">2.0×</span>
+              <span className="text-xs text-muted-foreground">2.5×</span>
+              <span className="text-xs text-muted-foreground">3.0×</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

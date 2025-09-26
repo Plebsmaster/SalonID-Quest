@@ -1,0 +1,625 @@
+"use client"
+
+import { useEffect, useState, useCallback, useRef, useMemo } from "react"
+import { SlideContainer } from "@/components/ui/slide-container"
+import { PackageIcon, ChevronLeft, ChevronRight, AlertCircle, ShoppingCart, Check, Milk } from "lucide-react"
+import type { StepProps } from "@/lib/form/steps"
+import { useWizard } from "@/lib/form/wizard-context"
+import { useRouter } from "next/navigation"
+import ReactCanvasConfetti from "react-canvas-confetti"
+
+const useAnimatedCounter = (value: number, duration = 1200) => {
+  const [displayValue, setDisplayValue] = useState(value)
+  const previousValue = useRef(value)
+  const animationRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    const startValue = previousValue.current
+    const endValue = value
+    const startTime = Date.now()
+
+    if (animationRef.current) {
+      cancelAnimationFrame(animationRef.current)
+    }
+
+    const updateCounter = () => {
+      const now = Date.now()
+      const progress = Math.min((now - startTime) / duration, 1)
+
+      let easeValue
+      if (progress < 0.8) {
+        easeValue = Math.pow(progress / 0.8, 2) * 0.9
+      } else {
+        const finalProgress = (progress - 0.8) / 0.2
+        easeValue = 0.9 + 0.1 * (1 - Math.pow(1 - finalProgress, 3))
+      }
+
+      const current = startValue + (endValue - startValue) * easeValue
+      const displayCurrent = current
+
+      setDisplayValue(displayCurrent)
+
+      if (progress < 1) {
+        animationRef.current = requestAnimationFrame(updateCounter)
+      } else {
+        setDisplayValue(endValue)
+        previousValue.current = endValue
+      }
+    }
+
+    animationRef.current = requestAnimationFrame(updateCounter)
+
+    return () => {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current)
+      }
+    }
+  }, [value, duration])
+
+  return displayValue
+}
+
+const packages = [
+  {
+    id: "styling",
+    name: "Styling Pakket",
+    tagline: "Complete styling voorraad",
+    basePrice: 429.6,
+    boxes: 4,
+    products: 48,
+    url: "https://salonid.com/shop?package=styling", // Added configurable URL
+    highlights: [
+      "Een complete styling voorraad",
+      "8x Volume Mousse 300ml",
+      "8x Hairspray & 8x Dry Shampoo",
+      "6x Texture Paste & 6x Fiber Paste",
+      "6x Control Cream & 6x Volume Gel",
+    ],
+    popular: false,
+  },
+  {
+    id: "retail",
+    name: "Retail Pakket",
+    tagline: "Perfect voor doorverkoop",
+    basePrice: 575.0,
+    boxes: 5,
+    products: 60,
+    url: "https://salonid.com/shop?package=retail", // Added configurable URL
+    highlights: [
+      "Complete collectie voor je winkelschap",
+      "Inbegrepen series: Color, Repair, Curly & No Yellow",
+      "12x Shampoos & 12x Conditioners van deze series",
+      "12x Haarmaskers (voor Color, Repair, Curly)",
+      "Complete stylinglijn (sprays, pastes & gels)",
+    ],
+    popular: true,
+  },
+  {
+    id: "complete",
+    name: "Compleet Pakket",
+    tagline: "Salon & retail combinatie",
+    basePrice: 995.0,
+    boxes: 10,
+    products: 80,
+    url: "https://salonid.com/shop?package=complete", // Added configurable URL
+    highlights: [
+      "Voor salongebruik én doorverkoop",
+      "20x Salonliters (1000ml)",
+      "60x Retailproducten",
+      "Alle 5 haarseries inbegrepen",
+      "Volledige stylinglijn voor verkoop",
+      "10× GRATIS dispensers",
+    ],
+    popular: false,
+    premium: true,
+  },
+]
+
+const ProfitCard = ({ basePrice, isCenter, markup }: { basePrice: number; isCenter: boolean; markup: number }) => {
+  const profit = useMemo(() => basePrice * (markup - 1), [basePrice, markup])
+  const animatedProfit = useAnimatedCounter(profit)
+
+  const colorIntensity = useMemo(() => {
+    if (markup < 2.3) return "from-emerald-500 via-green-600 to-emerald-700"
+    if (markup < 2.6) return "from-emerald-600 via-green-700 to-emerald-800"
+    return "from-emerald-700 via-green-800 to-emerald-900"
+  }, [markup])
+
+  const glowEffect = useMemo(() => {
+    if (markup < 2.3) return "shadow-lg shadow-emerald-500/30"
+    if (markup < 2.6) return "shadow-xl shadow-emerald-600/40"
+    return "shadow-2xl shadow-emerald-700/50"
+  }, [markup])
+
+  const wholePart = Math.floor(animatedProfit)
+  const decimalPart = Math.floor((animatedProfit % 1) * 100)
+
+  return (
+    <div
+      className={`
+      relative overflow-hidden rounded-xl p-4
+      bg-gradient-to-br ${colorIntensity}
+      ${glowEffect}
+      ${isCenter ? "scale-105" : ""}
+      transition-all duration-500 ease-out
+      border border-emerald-400/20
+      hover:shadow-3xl hover:scale-[1.02] hover:border-emerald-300/40
+    `}
+    >
+      <div className="absolute inset-0 opacity-25">
+        <div className="absolute -right-6 -top-6 w-24 h-24 bg-white rounded-full blur-2xl animate-pulse" />
+        <div className="absolute -left-6 -bottom-6 w-24 h-24 bg-white rounded-full blur-2xl animate-pulse" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-gradient-to-r from-emerald-300/20 to-green-300/20 rounded-full blur-3xl" />
+      </div>
+
+      {markup >= 2.6 && (
+        <div className="absolute inset-0 bg-gradient-to-t from-transparent via-emerald-400/15 to-transparent" />
+      )}
+
+      <div className="relative flex items-center justify-between">
+        <div className="flex flex-col">
+          <span className="text-white/95 text-sm font-bold uppercase tracking-wider drop-shadow-sm transform-gpu">
+            Je Winst
+          </span>
+          <span className="text-white/80 text-xs font-medium transform-gpu">{markup.toFixed(1)}× markup</span>
+        </div>
+        <div className="flex items-baseline">
+          <span className="text-3xl font-black text-white mr-1 drop-shadow-sm transform-gpu">€</span>
+          <span className="text-3xl font-black text-white tracking-tight drop-shadow-sm transform-gpu">
+            {wholePart.toLocaleString("nl-NL")}
+          </span>
+          <span className="text-xl font-bold text-white/95 drop-shadow-sm transform-gpu">
+            ,{decimalPart.toString().padStart(2, "0")}
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-2 flex justify-center">
+        <div className="w-3/4 h-1 bg-white/20 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-white/60 rounded-full transition-all duration-1000 ease-out"
+            style={{ width: `${Math.min(((markup - 2.0) / 1.0) * 100, 100)}%` }}
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const useCardTransforms = (selectedIndex: number, packagesLength: number) => {
+  return useMemo(() => {
+    return (index: number) => {
+      let position = index - selectedIndex
+      if (position > 1) position -= packagesLength
+      if (position < -1) position += packagesLength
+
+      if (position === 0)
+        return {
+          transform: "translateX(-50%) translateZ(150px) scale(1.05)",
+          opacity: 1,
+          zIndex: 30,
+          pointerEvents: "auto" as const,
+        }
+      if (position === -1)
+        return {
+          transform: "translateX(-170%) translateZ(-100px) scale(0.85)",
+          opacity: 0.7,
+          zIndex: 20,
+          pointerEvents: "none" as const,
+        }
+      if (position === 1)
+        return {
+          transform: "translateX(70%) translateZ(-100px) scale(0.85)",
+          opacity: 0.7,
+          zIndex: 20,
+          pointerEvents: "none" as const,
+        }
+      return {
+        transform: "translateX(-50%) translateZ(-300px) scale(0.5)",
+        opacity: 0,
+        zIndex: 10,
+        pointerEvents: "none" as const,
+      }
+    }
+  }, [selectedIndex, packagesLength])
+}
+
+export default function Slide56({ formData, updateFormData, onNext }: StepProps) {
+  const [isSubmittingData, setIsSubmittingData] = useState(false)
+  const [isRedirecting, setIsRedirecting] = useState(false)
+  const [hasSubmittedData, setHasSubmittedData] = useState(false)
+  const [submissionError, setSubmissionError] = useState<string | null>(null)
+  const [hasValidOrder, setHasValidOrder] = useState<boolean | null>(null)
+  const [isCheckingOrder, setIsCheckingOrder] = useState(true)
+  const refAnimationInstance = useRef<any>(null)
+  const { submitForm } = useWizard()
+  const router = useRouter()
+
+  const [selectedIndex, setSelectedIndex] = useState(1)
+  const [markup, setMarkup] = useState(2.5)
+
+  const formatCurrency = useCallback((amount: number) => {
+    return new Intl.NumberFormat("nl-NL", {
+      style: "currency",
+      currency: "EUR",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount)
+  }, [])
+
+  const makeShot = useCallback((particleRatio: number, opts: any) => {
+    refAnimationInstance.current &&
+      refAnimationInstance.current({
+        ...opts,
+        origin: { y: 0.7 },
+        particleCount: Math.floor(200 * particleRatio),
+      })
+  }, [])
+
+  useEffect(() => {
+    const checkOrderStatus = async () => {
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 1000))
+        setHasValidOrder(false)
+      } catch (error) {
+        console.error("Error checking order status:", error)
+        setHasValidOrder(false)
+      } finally {
+        setIsCheckingOrder(false)
+      }
+    }
+    checkOrderStatus()
+  }, [])
+
+  useEffect(() => {
+    const submitQuestionnaireData = async () => {
+      if (hasSubmittedData || isCheckingOrder || hasValidOrder === null) return
+
+      try {
+        setIsSubmittingData(true)
+        await submitForm()
+        setHasSubmittedData(true)
+      } catch (error) {
+        console.error("Error submitting form:", error)
+        setSubmissionError("Er is een fout opgetreden bij het verzenden van je gegevens.")
+      } finally {
+        setIsSubmittingData(false)
+      }
+    }
+    submitQuestionnaireData()
+  }, [submitForm, hasSubmittedData, isCheckingOrder, hasValidOrder])
+
+  const handleSelectPackage = useCallback((packageUrl: string) => {
+    window.location.href = packageUrl // Use configurable URL instead of hardcoded one
+  }, [])
+
+  const nextSlide = useCallback(() => {
+    setSelectedIndex((prev) => (prev + 1) % packages.length)
+  }, [])
+
+  const prevSlide = useCallback(() => {
+    setSelectedIndex((prev) => (prev - 1 + packages.length) % packages.length)
+  }, [])
+
+  const goToSlide = useCallback((index: number) => {
+    setSelectedIndex(index)
+  }, [])
+
+  const getCardTransform = useCardTransforms(selectedIndex, packages.length)
+
+  const getCardGlowEffect = useMemo(() => {
+    const intensity = Math.min((markup - 2.0) / 1.0, 1)
+
+    if (intensity < 0.3) {
+      return "before:absolute before:inset-[-2px] before:rounded-2xl before:bg-gradient-to-r before:from-[#AB8FE9]/20 before:to-[#8EBBDD]/20 before:opacity-0 before:transition-opacity before:duration-500 before:z-[-1] hover:before:opacity-100"
+    } else if (intensity < 0.6) {
+      return "before:absolute before:inset-[-3px] before:rounded-2xl before:bg-gradient-to-r before:from-[#AB8FE9]/40 before:to-[#8EBBDD]/40 before:opacity-60 before:transition-all before:duration-500 before:blur-sm before:z-[-1] hover:before:opacity-100 hover:before:blur-md after:absolute after:inset-[-6px] after:rounded-2xl after:bg-gradient-to-r after:from-[#AB8FE9]/20 after:to-[#8EBBDD]/20 after:blur-lg after:opacity-40 after:transition-all after:duration-500 after:z-[-1] hover:after:opacity-60"
+    } else {
+      return "before:absolute before:inset-[-4px] before:rounded-2xl before:bg-gradient-to-r before:from-[#AB8FE9]/60 before:to-[#8EBBDD]/60 before:opacity-80 before:transition-all before:duration-500 before:blur-md before:z-[-1] hover:before:opacity-100 hover:before:blur-lg after:absolute after:inset-[-8px] after:rounded-2xl after:bg-gradient-to-r after:from-[#AB8FE9]/40 after:to-[#8EBBDD]/40 after:blur-xl after:opacity-60 after:transition-all after:duration-500 after:z-[-1] hover:after:opacity-80 hover:after:blur-2xl"
+    }
+  }, [markup])
+
+  const getConstantHoverEffect = () => {
+    return ""
+  }
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "ArrowLeft") {
+        prevSlide()
+      } else if (event.key === "ArrowRight") {
+        nextSlide()
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [nextSlide, prevSlide])
+
+  const handleCardClick = useCallback(
+    (index: number, packageUrl: string) => {
+      // Use packageUrl instead of packageId
+      if (index === selectedIndex) {
+        handleSelectPackage(packageUrl)
+      } else {
+        setSelectedIndex(index)
+      }
+    },
+    [selectedIndex, handleSelectPackage],
+  )
+
+  if (isCheckingOrder) {
+    return (
+      <SlideContainer>
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#AB8FE9] mx-auto mb-4"></div>
+            <p className="text-gray-600">Bestellingsstatus controleren...</p>
+          </div>
+        </div>
+      </SlideContainer>
+    )
+  }
+
+  return (
+    <SlideContainer width="wide">
+      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-0">
+        <div className="text-center mb-8">
+          <div className="w-16 h-16 mx-auto mb-4 bg-[#AB8FE9] rounded-full flex items-center justify-center animate-pulse">
+            <AlertCircle className="w-10 h-10 text-white" strokeWidth={2} />
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">Je design is klaar!</h1>
+          <p className="text-[#AB8FE9] font-semibold text-lg mb-2">⚠️ Nog geen bestelling geplaatst</p>
+          <p className="text-gray-600 text-sm">Kies een pakket of bestel een product zodat wij kunnen starten</p>
+        </div>
+
+        <div className="bg-violet-50 border-2 border-violet-200 rounded-lg p-4 sm:p-6 mb-8">
+          <div className="flex gap-3">
+            <div className="flex-shrink-0">
+              <ShoppingCart className="w-6 h-6 text-[#AB8FE9]" />
+            </div>
+            <div>
+              <p className="text-base font-semibold text-gray-800 mb-2">
+                Je ontwerp is opgeslagen, maar we wachten op je bestelling om te starten
+              </p>
+              <p className="text-sm text-gray-700">
+                Zodra je een pakket of een product hebt besteld, gaan we direct aan de slag met jouw eigen merk.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div
+          className="relative h-[650px] mt-24 mb-20"
+          style={{ perspective: "1200px" }}
+          role="region"
+          aria-label="Pakket selectie carousel"
+        >
+          <button
+            onClick={prevSlide}
+            className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-40 bg-gray-900 backdrop-blur rounded-full p-3 shadow-lg hover:shadow-xl hover:scale-110 transition-all focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
+            aria-label="Vorig pakket"
+          >
+            <ChevronLeft className="w-6 h-6 text-white" />
+          </button>
+          <button
+            onClick={nextSlide}
+            className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-40 bg-gray-900 backdrop-blur rounded-full p-3 shadow-lg hover:shadow-xl hover:scale-110 transition-all focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
+            aria-label="Volgend pakket"
+          >
+            <ChevronRight className="w-6 h-6 text-white" />
+          </button>
+
+          <div className="relative w-full h-full" style={{ transformStyle: "preserve-3d" }}>
+            {packages.map((pkg, index) => {
+              const transforms = getCardTransform(index)
+              const isCenter = index === selectedIndex
+
+              return (
+                <div
+                  key={pkg.id}
+                  className="absolute left-1/2 top-1/2 -translate-y-1/2 w-[360px] transition-all duration-700 ease-out"
+                  style={{ ...transforms, transformStyle: "preserve-3d", backfaceVisibility: "hidden" }}
+                  role="tabpanel"
+                  aria-hidden={!isCenter}
+                  tabIndex={isCenter ? 0 : -1}
+                >
+                  <div className={`relative ${isCenter ? getCardGlowEffect : ""}`}>
+                    <div
+                      className={`relative bg-white rounded-2xl border-2 p-6 min-h-[620px] flex flex-col cursor-pointer transform-gpu
+                        ${
+                          isCenter
+                            ? `border-[#AB8FE9] ring-4 ring-[#AB8FE9]/20`
+                            : `shadow-xl border-gray-200 hover:shadow-2xl hover:border-gray-300`
+                        }
+                        transition-all duration-500 ease-out
+                        group
+                      `}
+                      onClick={() => handleCardClick(index, pkg.url)}
+                    >
+                      {pkg.popular && (
+                        <div
+                          className={`text-center mb-3 transition-all duration-300 transform-gpu ${isCenter ? "opacity-100 scale-100" : "opacity-60 scale-90"}`}
+                        >
+                          <span className="bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white px-6 py-1.5 rounded-full text-sm font-bold shadow-lg whitespace-nowrap inline-block hover:shadow-xl hover:scale-105 transition-all duration-300 transform-gpu">
+                            MEEST GEKOZEN
+                          </span>
+                        </div>
+                      )}
+                      {pkg.premium && (
+                        <div
+                          className={`text-center mb-3 transition-all duration-300 transform-gpu ${isCenter ? "opacity-100 scale-100" : "opacity-60 scale-90"}`}
+                        >
+                          <span className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-6 py-1.5 rounded-full text-sm font-bold shadow-lg whitespace-nowrap inline-block animate-pulse hover:shadow-xl hover:scale-105 transition-all duration-300 transform-gpu">
+                            💎 MAXIMALE WINST
+                          </span>
+                        </div>
+                      )}
+                      <div className="text-center mb-4">
+                        <h3 className="text-2xl font-bold text-gray-900 mb-1 transform-gpu">{pkg.name}</h3>
+                        <p className="text-sm text-gray-600 transform-gpu">{pkg.tagline}</p>
+                      </div>
+                      <div className="text-center mb-4">
+                        <p className="text-xs text-gray-500 uppercase tracking-wide transform-gpu">Je investering:</p>
+                        <p className="text-2xl font-bold text-gray-900 transform-gpu">
+                          {formatCurrency(pkg.basePrice)}
+                        </p>
+                      </div>
+                      <div className="flex-grow mb-6">
+                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3 transform-gpu">
+                          Inhoud:
+                        </p>
+                        <ul className="space-y-1">
+                          {pkg.highlights.map((highlight, hidx) => (
+                            <li key={hidx} className="flex items-start">
+                              <Check
+                                className={`w-4 h-4 mr-2 flex-shrink-0 mt-0.5 transform-gpu ${highlight.includes("GRATIS") ? "text-[#AB8FE9]" : "text-green-500"}`}
+                              />
+                              <span
+                                className={`text-xs leading-tight transform-gpu ${highlight.includes("GRATIS") ? "font-semibold text-gray-900" : "text-gray-700"}`}
+                              >
+                                {highlight}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div className="flex justify-center gap-6 mb-4">
+                        <div className="flex items-center gap-1.5">
+                          <Milk className="w-4 h-4 text-gray-400 transform-gpu" />
+                          <div>
+                            <p className="text-sm font-bold text-gray-900 transform-gpu">{pkg.products}</p>
+                            <p className="text-xs text-gray-500 transform-gpu">producten</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <PackageIcon className="w-4 h-4 text-gray-400 transform-gpu" />
+                          <div>
+                            <p className="text-sm font-bold text-gray-900 transform-gpu">{pkg.boxes}</p>
+                            <p className="text-xs text-gray-500 transform-gpu">dozen</p>
+                          </div>
+                        </div>
+                      </div>
+                      <p className="text-center text-sm text-gray-600 mb-2 transform-gpu">
+                        Inclusief design en registratie
+                      </p>
+
+                      <ProfitCard basePrice={pkg.basePrice} isCenter={isCenter} markup={markup} />
+
+                      <button
+                        className={`w-full font-bold py-3 rounded-lg transition-all duration-300 mt-8 focus:outline-none focus:ring-2 focus:ring-offset-2 relative overflow-hidden group/btn transform-gpu
+                        ${
+                          isCenter
+                            ? "bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white shadow-lg hover:shadow-2xl focus:ring-[#AB8FE9] hover:scale-105 hover:-translate-y-1"
+                            : "bg-gradient-to-r from-gray-100 to-gray-200 text-gray-600 hover:from-[#AB8FE9]/10 hover:to-[#8EBBDD]/10 hover:text-[#AB8FE9] hover:border-[#AB8FE9]/30 border border-transparent hover:scale-102"
+                        }
+                      `}
+                        disabled={false}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleCardClick(index, pkg.url)
+                        }}
+                        aria-label={`${isCenter ? "Kies" : "Selecteer"} ${pkg.name}`}
+                      >
+                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-out" />
+
+                        <span className="relative z-10 transform-gpu">
+                          {isCenter ? "Kies dit pakket" : "Selecteer pakket"}
+                        </span>
+
+                        {isCenter && (
+                          <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-lg opacity-0 group-hover/btn:opacity-20 transition-opacity duration-300" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="flex justify-center gap-3 mb-8" role="tablist" aria-label="Pakket navigatie">
+          {packages.map((pkg, index) => (
+            <button
+              key={index}
+              onClick={() => goToSlide(index)}
+              className={`rounded-full transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2 ${index === selectedIndex ? "w-10 h-3 bg-gray-900 shadow-md" : "w-3 h-3 bg-gray-300 hover:bg-gray-400"}`}
+              aria-label={`Ga naar ${pkg.name}`}
+              role="tab"
+              aria-selected={index === selectedIndex}
+            />
+          ))}
+        </div>
+
+        <div className="bg-gray-50 rounded-xl p-6 border border-gray-200 mb-6">
+          <div className="max-w-2xl mx-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-800">Pas je prijsstelling aan</h3>
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl font-bold text-green-600">{markup.toFixed(1)}×</span>
+                <span className="text-sm text-gray-600">inkoop</span>
+              </div>
+            </div>
+            <div className="relative mb-4">
+              <input
+                type="range"
+                min="2.0"
+                max="3.0"
+                step="0.1"
+                value={markup}
+                onChange={(e) => setMarkup(Number(e.target.value))}
+                className="w-full h-3 rounded-full appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2 transition-all duration-200 ease-out slider-thumb"
+                style={{
+                  background: `linear-gradient(to right, #10b981 0%, #10b981 ${((markup - 2.0) / 1.0) * 100}%, #e5e7eb ${((markup - 2.0) / 1.0) * 100}%, #e5e7eb 100%)`,
+                }}
+                aria-label="Markup instelling"
+              />
+              <div className="flex justify-between mt-1">
+                <span className="text-xs text-gray-400">2.0×</span>
+                <span className="text-xs text-gray-400">2.5×</span>
+                <span className="text-xs text-gray-400">3.0×</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex gap-4 mb-8">
+          <button
+            onClick={() => (window.location.href = "https://salonid.com/shop")}
+            className="flex-1 group bg-white hover:bg-gray-50 border-2 border-gray-300 hover:border-[#AB8FE9] rounded-lg p-4 transition-all duration-300 shadow-sm hover:shadow-md text-center focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
+          >
+            <span className="text-lg font-semibold text-gray-900 group-hover:text-[#AB8FE9] transition-colors block">
+              Liever zelf samenstellen
+            </span>
+            <span className="text-sm text-gray-600">Bekijk onze combipacks vanaf €107,-</span>
+          </button>
+          <button
+            onClick={() => (window.location.href = "https://salonid.com/products")}
+            className="flex-1 group bg-white hover:bg-gray-50 border-2 border-gray-300 hover:border-[#AB8FE9] rounded-lg p-4 transition-all duration-300 shadow-sm hover:shadow-md text-center focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
+          >
+            <span className="text-lg font-semibold text-gray-900 group-hover:text-[#AB8FE9] transition-colors block">
+              Bekijk onze producten
+            </span>
+            <span className="text-sm text-gray-600">Losse artikelen vanaf €107,-</span>
+          </button>
+        </div>
+
+        <ReactCanvasConfetti
+          refConfetti={(instance) => {
+            refAnimationInstance.current = instance
+          }}
+          style={{
+            position: "fixed",
+            pointerEvents: "none",
+            width: "100%",
+            height: "100%",
+            top: 0,
+            left: 0,
+            zIndex: 1000,
+          }}
+        />
+      </section>
+    </SlideContainer>
+  )
+}
