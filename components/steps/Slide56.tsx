@@ -9,6 +9,7 @@ import type { StepProps } from "@/lib/form/steps"
 import { Button } from "@/components/ui/button"
 import { useWizard } from "@/lib/form/wizard-context"
 import { useRouter } from "next/navigation"
+import useEmblaCarousel from "embla-carousel-react"
 
 const timelineSteps = [
   {
@@ -42,25 +43,43 @@ const packages = [
   {
     id: 'PAKKET-BASIS',
     name: 'Basis Pakket',
-    description: 'Perfect voor starters',
-    features: ['3 producten', 'Standaard ontwerp', 'Basis ondersteuning'],
-    price: '€199',
+    tagline: 'Perfect voor starters',
+    features: [
+      'Complete productlijn',
+      'Basis customization',
+      'Standaard support',
+      'Normale levertijd'
+    ],
+    basePrice: 429.60,
     popular: false
   },
   {
-    id: 'PAKKET-PREMIUM',
-    name: 'Premium Pakket',
-    description: 'Onze meest gekozen optie',
-    features: ['6 producten', 'Custom ontwerp', 'Premium ondersteuning', 'Snelle levering'],
-    price: '€399',
+    id: 'PAKKET-RETAIL',
+    name: 'Retail Pakket',
+    tagline: 'Onze meest gekozen optie',
+    features: [
+      'Uitgebreide productlijn',
+      'Premium customization',
+      'Priority support',
+      'Snellere levering',
+      'Marketing materiaal'
+    ],
+    basePrice: 588.00,
     popular: true
   },
   {
-    id: 'PAKKET-DELUXE',
-    name: 'Deluxe Pakket',
-    description: 'Voor de complete ervaring',
-    features: ['10 producten', 'Volledig custom', 'VIP ondersteuning', 'Express levering', 'Extra revisies'],
-    price: '€599',
+    id: 'PAKKET-COMPLEET',
+    name: 'Compleet Pakket',
+    tagline: 'Voor de complete ervaring',
+    features: [
+      'Complete productlijn plus',
+      'Volledig maatwerk',
+      'VIP support',
+      'Express levering',
+      'Marketing pakket',
+      'Extra revisieronden'
+    ],
+    basePrice: 1003.00,
     popular: false
   }
 ]
@@ -564,10 +583,78 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     )
   }
 
+  // Carousel and margin slider state for no-order customers
+  const [emblaRef, emblaApi] = useEmblaCarousel({ 
+    loop: false, 
+    align: 'center',
+    skipSnaps: false,
+    containScroll: 'trimSnaps'
+  })
+  const [selectedIndex, setSelectedIndex] = useState(1) // Start with popular package
+  const [marginPercentage, setMarginPercentage] = useState(35)
+  const [isSliderChanging, setIsSliderChanging] = useState(false)
+
+  // Initialize carousel to show popular package
+  useEffect(() => {
+    if (emblaApi && !hasValidOrder) {
+      emblaApi.scrollTo(1, false) // Scroll to index 1 (popular package) without animation
+    }
+  }, [emblaApi, hasValidOrder])
+
+  // Handle carousel selection changes
+  useEffect(() => {
+    if (!emblaApi) return
+
+    const onSelect = () => {
+      setSelectedIndex(emblaApi.selectedScrollSnap())
+    }
+
+    emblaApi.on('select', onSelect)
+    onSelect()
+
+    return () => {
+      emblaApi.off('select', onSelect)
+    }
+  }, [emblaApi])
+
+  const scrollTo = (index: number) => {
+    if (emblaApi) {
+      emblaApi.scrollTo(index)
+    }
+  }
+
+  const calculateProfit = (basePrice: number) => {
+    return basePrice * (marginPercentage / 100)
+  }
+
+  const getBorderColorClass = () => {
+    if (marginPercentage < 30) return 'border-gray-300'
+    if (marginPercentage <= 45) return 'border-green-400'
+    return 'border-green-500 shadow-green-200'
+  }
+
+  const getProfitIntensityClass = () => {
+    if (marginPercentage < 30) return 'bg-gradient-to-br from-gray-50 to-gray-100 text-gray-700'
+    if (marginPercentage <= 45) return 'bg-gradient-to-br from-green-50 to-green-100 text-green-700'
+    return 'bg-gradient-to-br from-green-100 to-green-200 text-green-800'
+  }
+
+  const handleMarginChange = (value: string) => {
+    setIsSliderChanging(true)
+    setMarginPercentage(parseInt(value))
+    setTimeout(() => setIsSliderChanging(false), 300)
+  }
+
+  const setPresetMargin = (value: number) => {
+    setIsSliderChanging(true)
+    setMarginPercentage(value)
+    setTimeout(() => setIsSliderChanging(false), 300)
+  }
+
   // Customer has NO valid order - Show warning with package selection
   return (
     <SlideContainer width="wide">
-      <section className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-0">
+      <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-0">
         {/* Warning Header - Orange/Red theme */}
         <div className="text-center mb-8 sm:mb-10 lg:mb-12">
           <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 mx-auto mb-4 sm:mb-6 bg-orange-500 rounded-full flex items-center justify-center animate-pulse">
@@ -607,61 +694,222 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           </div>
         </div>
 
-        {/* Package Selection */}
+        {/* Package Carousel Section */}
         <div className="mb-8">
           <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-6 text-center">
             Kies je pakket
           </h3>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-            {packages.map((pkg) => (
-              <div
-                key={pkg.id}
-                className={`
-                  relative rounded-lg border-2 p-6 transition-all duration-200
-                  ${pkg.popular 
-                    ? 'border-orange-500 bg-orange-50 shadow-lg transform scale-105' 
-                    : 'border-gray-200 bg-white hover:border-orange-300 hover:shadow-md'
-                  }
-                `}
-              >
-                {pkg.popular && (
-                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                    <span className="bg-orange-500 text-white px-4 py-1 rounded-full text-sm font-semibold">
-                      POPULAIR
-                    </span>
-                  </div>
-                )}
-                
-                <div className="text-center mb-4">
-                  <h4 className="text-lg font-bold text-gray-900 mb-2">{pkg.name}</h4>
-                  <p className="text-gray-600 text-sm mb-4">{pkg.description}</p>
-                  <div className="text-3xl font-bold text-gray-900 mb-4">{pkg.price}</div>
-                </div>
-                
-                <ul className="space-y-2 mb-6">
-                  {pkg.features.map((feature, index) => (
-                    <li key={index} className="flex items-center text-sm text-gray-700">
-                      <CheckCircle className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-                
-                <Button
-                  onClick={() => handleSelectPackage(pkg.id)}
+          {/* Carousel Container */}
+          <div className="relative bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-4 sm:p-6 lg:p-8 mb-8">
+            {/* Desktop Arrow Navigation */}
+            <button
+              onClick={() => scrollTo(selectedIndex - 1)}
+              className="hidden lg:flex absolute left-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 items-center justify-center rounded-full bg-white shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50"
+              disabled={selectedIndex === 0}
+            >
+              <ChevronLeft className="w-6 h-6 text-gray-700" />
+            </button>
+            <button
+              onClick={() => scrollTo(selectedIndex + 1)}
+              className="hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 items-center justify-center rounded-full bg-white shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50"
+              disabled={selectedIndex === packages.length - 1}
+            >
+              <ChevronRight className="w-6 h-6 text-gray-700" />
+            </button>
+
+            {/* Embla Carousel */}
+            <div className="overflow-hidden" ref={emblaRef}>
+              <div className="flex gap-4 sm:gap-6">
+                {packages.map((pkg, index) => {
+                  const profit = calculateProfit(pkg.basePrice)
+                  const isPopular = pkg.popular
+                  const isSelected = selectedIndex === index
+                  
+                  return (
+                    <div
+                      key={pkg.id}
+                      className="flex-[0_0_100%] sm:flex-[0_0_50%] lg:flex-[0_0_33.333%] min-w-0"
+                    >
+                      <div
+                        className={`
+                          relative h-[500px] rounded-xl border-2 bg-white
+                          transition-all duration-300 p-6 flex flex-col
+                          ${isPopular ? 'scale-105 shadow-2xl' : 'shadow-xl hover:shadow-2xl'}
+                          ${isSelected ? getBorderColorClass() : 'border-gray-200'}
+                          ${isPopular && isSliderChanging ? 'animate-pulse-soft' : ''}
+                        `}
+                      >
+                        {/* Popular Badge */}
+                        {isPopular && (
+                          <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                            <span className="bg-orange-500 text-white px-4 py-1 rounded-full text-sm font-semibold uppercase tracking-wider">
+                              Populair
+                            </span>
+                          </div>
+                        )}
+
+                        {/* Package Header */}
+                        <div className="text-center mb-6">
+                          <h4 className="text-2xl font-bold text-gray-900 mb-2">{pkg.name}</h4>
+                          <p className="text-gray-600">{pkg.tagline}</p>
+                          <div className="mt-4">
+                            <p className="text-sm text-gray-500">Vanaf</p>
+                            <p className="text-3xl font-bold text-gray-900">€{pkg.basePrice.toFixed(2)}</p>
+                          </div>
+                        </div>
+
+                        {/* Features List */}
+                        <ul className="space-y-3 mb-6 flex-grow">
+                          {pkg.features.map((feature, idx) => (
+                            <li key={idx} className="flex items-start text-sm text-gray-700">
+                              <CheckCircle className="w-5 h-5 text-green-500 mr-2 flex-shrink-0 mt-0.5" />
+                              <span>{feature}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        {/* Dynamic Profit Display */}
+                        <div className={`rounded-lg p-4 mb-4 transition-all duration-300 ${getProfitIntensityClass()}`}>
+                          <p className="text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">Uw Winst</p>
+                          <p className={`text-2xl font-bold transition-all duration-300 ${isSliderChanging ? 'scale-110' : ''}`}>
+                            €{profit.toFixed(2)}
+                          </p>
+                          <p className="text-xs opacity-75 mt-1">bij {marginPercentage}% marge</p>
+                        </div>
+
+                        {/* CTA Button */}
+                        <Button
+                          onClick={() => handleSelectPackage(pkg.id)}
+                          className={`
+                            w-full py-3 rounded-lg font-semibold transition-all duration-200
+                            ${isPopular
+                              ? 'bg-orange-500 text-white hover:bg-orange-600 shadow-lg'
+                              : 'bg-gray-900 text-white hover:bg-gray-800'
+                            }
+                          `}
+                        >
+                          Kies dit pakket
+                        </Button>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Dot Navigation */}
+            <div className="flex justify-center gap-2 mt-6">
+              {packages.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => scrollTo(index)}
                   className={`
-                    w-full py-3 rounded-lg font-semibold transition-all duration-200
-                    ${pkg.popular
-                      ? 'bg-orange-500 text-white hover:bg-orange-600'
-                      : 'bg-gray-900 text-white hover:bg-gray-800'
+                    h-2 rounded-full transition-all duration-300
+                    ${index === selectedIndex
+                      ? 'w-8 bg-orange-500'
+                      : 'w-2 bg-gray-300 hover:bg-gray-400'
                     }
                   `}
-                >
-                  Kies dit pakket
-                </Button>
+                  aria-label={`Go to package ${index + 1}`}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Margin Calculator Slider */}
+          <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <div className="mb-4">
+              <div className="flex justify-between items-center mb-2">
+                <h4 className="text-lg font-semibold text-gray-900">Marge Calculator</h4>
+                <span className="text-2xl font-bold text-gray-900">{marginPercentage}%</span>
               </div>
-            ))}
+              <p className="text-sm text-gray-600">Bereken je winst met verschillende margepercentages</p>
+            </div>
+
+            {/* Slider */}
+            <div className="relative mb-6">
+              <input
+                type="range"
+                min="20"
+                max="60"
+                value={marginPercentage}
+                onChange={(e) => handleMarginChange(e.target.value)}
+                className="w-full h-4 bg-gray-200 rounded-full outline-none appearance-none cursor-pointer slider-thumb"
+                style={{
+                  background: `linear-gradient(to right, #10b981 0%, #10b981 ${((marginPercentage - 20) / 40) * 100}%, #e5e7eb ${((marginPercentage - 20) / 40) * 100}%, #e5e7eb 100%)`
+                }}
+              />
+              <style jsx>{`
+                .slider-thumb::-webkit-slider-thumb {
+                  appearance: none;
+                  width: 24px;
+                  height: 24px;
+                  background: white;
+                  border: 3px solid #10b981;
+                  border-radius: 50%;
+                  cursor: pointer;
+                  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+                  transition: all 0.2s;
+                }
+                .slider-thumb::-webkit-slider-thumb:hover {
+                  transform: scale(1.1);
+                  box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+                }
+                .slider-thumb::-moz-range-thumb {
+                  width: 24px;
+                  height: 24px;
+                  background: white;
+                  border: 3px solid #10b981;
+                  border-radius: 50%;
+                  cursor: pointer;
+                  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+                  transition: all 0.2s;
+                }
+                .slider-thumb::-moz-range-thumb:hover {
+                  transform: scale(1.1);
+                  box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+                }
+              `}</style>
+              <div className="flex justify-between text-xs text-gray-500 mt-2">
+                <span>20%</span>
+                <span>60%</span>
+              </div>
+            </div>
+
+            {/* Preset Buttons */}
+            <div className="flex gap-2 justify-center">
+              <button
+                onClick={() => setPresetMargin(25)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  marginPercentage === 25
+                    ? 'bg-green-500 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                Voorzichtig (25%)
+              </button>
+              <button
+                onClick={() => setPresetMargin(35)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  marginPercentage === 35
+                    ? 'bg-green-500 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                Aanbevolen (35%)
+              </button>
+              <button
+                onClick={() => setPresetMargin(50)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  marginPercentage === 50
+                    ? 'bg-green-500 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                Premium (50%)
+              </button>
+            </div>
           </div>
           
           {/* Custom Package Option */}
