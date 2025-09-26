@@ -99,6 +99,17 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   const { submitForm } = useWizard()
   const router = useRouter()
 
+  // Carousel and margin slider state - Always initialize hooks
+  const [emblaRef, emblaApi] = useEmblaCarousel({ 
+    loop: false, 
+    align: 'center',
+    skipSnaps: false,
+    containScroll: 'trimSnaps'
+  })
+  const [selectedIndex, setSelectedIndex] = useState(1) // Start with popular package
+  const [marginPercentage, setMarginPercentage] = useState(35)
+  const [isSliderChanging, setIsSliderChanging] = useState(false)
+
   // Make confetti shot
   const makeShot = useCallback((particleRatio: number, opts: any) => {
     refAnimationInstance.current &&
@@ -582,17 +593,6 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       </SlideContainer>
     )
   }
-
-  // Carousel and margin slider state for no-order customers
-  const [emblaRef, emblaApi] = useEmblaCarousel({ 
-    loop: false, 
-    align: 'center',
-    skipSnaps: false,
-    containScroll: 'trimSnaps'
-  })
-  const [selectedIndex, setSelectedIndex] = useState(1) // Start with popular package
-  const [marginPercentage, setMarginPercentage] = useState(35)
-  const [isSliderChanging, setIsSliderChanging] = useState(false)
 
   // Initialize carousel to show popular package
   useEffect(() => {
