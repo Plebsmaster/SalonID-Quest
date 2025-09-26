@@ -230,7 +230,6 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
         poster="/img/email-background-fallback.jpg"
       >
         <source src="/videos/email-background-4k.mp4" type="video/mp4" />
-        <source src="/videos/email-background-4k.webm" type="video/webm" />
         {/* Fallback for browsers that don't support video */}
         Your browser does not support the video tag.
       </video>
