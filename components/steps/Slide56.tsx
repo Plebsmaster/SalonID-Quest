@@ -437,42 +437,6 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           </div>
         </div>
 
-        {/* Markup slider */}
-        <div className="mb-12 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <label className="text-sm font-semibold text-gray-700">Stel je verkoopprijs in</label>
-              <p className="text-xs text-gray-500">Zie hoeveel winst je maakt</p>
-            </div>
-            <div className="text-right">
-              <p className="text-lg font-bold text-gray-900">{markup.toFixed(1)}× markup</p>
-              <p className="text-xs text-gray-500">{((markup - 1) * 100).toFixed(0)}% winst</p>
-            </div>
-          </div>
-          <div className="relative">
-            <input
-              type="range"
-              min="2"
-              max="3"
-              step="0.1"
-              value={markup}
-              onChange={(e) => setMarkup(parseFloat(e.target.value))}
-              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb"
-              style={{
-                background: `linear-gradient(to right, 
-                  #10b981 0%, 
-                  #10b981 ${((markup - 2.0) / 1.0) * 100}%, 
-                  #e5e7eb ${((markup - 2.0) / 1.0) * 100}%, 
-                  #e5e7eb 100%)`,
-              }}
-            />
-            <div className="flex justify-between text-xs text-gray-500 mt-1">
-              <span>2.0×</span>
-              <span>2.5×</span>
-              <span>3.0×</span>
-            </div>
-          </div>
-        </div>
 
         {/* 3D Carousel */}
         <div
@@ -648,14 +612,81 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
             <button
               key={index}
               onClick={() => goToSlide(index)}
-              className={`w-2 h-2 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2 ${
+              className={`w-2 h-2 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2 ${
                 index === selectedIndex
-                  ? "w-8 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD]"
+                  ? "w-8 bg-gray-900"
                   : "bg-gray-300 hover:bg-gray-400"
               }`}
               aria-label={`Ga naar pakket ${index + 1}`}
             />
           ))}
+        </div>
+
+        {/* Markup slider */}
+        <div className="mb-12 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <label className="text-sm font-semibold text-gray-700">Stel je verkoopprijs in</label>
+              <p className="text-xs text-gray-500">Zie hoeveel winst je maakt</p>
+            </div>
+            <div className="text-right">
+              <p className="text-lg font-bold text-gray-900">{markup.toFixed(1)}× markup</p>
+              <p className="text-xs text-gray-500">{((markup - 1) * 100).toFixed(0)}% winst</p>
+            </div>
+          </div>
+          <div className="relative">
+            <input
+              type="range"
+              min="2"
+              max="3"
+              step="0.1"
+              value={markup}
+              onChange={(e) => setMarkup(parseFloat(e.target.value))}
+              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb"
+              style={{
+                background: `linear-gradient(to right, 
+                  #10b981 0%, 
+                  #10b981 ${((markup - 2.0) / 1.0) * 100}%, 
+                  #e5e7eb ${((markup - 2.0) / 1.0) * 100}%, 
+                  #e5e7eb 100%)`,
+              }}
+            />
+            <div className="flex justify-between text-xs text-gray-500 mt-1">
+              <span>2.0×</span>
+              <span>2.5×</span>
+              <span>3.0×</span>
+            </div>
+          </div>
+        </div>
+
+        {/* CTA Buttons */}
+        <div className="flex gap-4 justify-center mb-6">
+          <button
+            onClick={() => router.push('/dashboard')}
+            className="px-8 py-3 bg-gray-900 text-white rounded-lg font-semibold hover:bg-gray-800 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2"
+          >
+            Naar Dashboard
+          </button>
+          <button
+            onClick={() => window.open('https://salonid.com/contact', '_blank')}
+            className="px-8 py-3 bg-white text-gray-900 border-2 border-gray-900 rounded-lg font-semibold hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2"
+          >
+            Contact
+          </button>
+        </div>
+
+        {/* Dashboard redirect text */}
+        <div className="text-center">
+          <p className="text-sm text-gray-600">
+            Of ga terug naar je{' '}
+            <button
+              onClick={() => router.push('/dashboard')}
+              className="text-[#AB8FE9] hover:text-[#9A7DE8] font-semibold underline focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2 rounded-sm"
+            >
+              dashboard
+            </button>{' '}
+            om je design te bekijken
+          </p>
         </div>
       </section>
     </SlideContainer>
