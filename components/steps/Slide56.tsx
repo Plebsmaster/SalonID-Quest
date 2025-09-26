@@ -257,6 +257,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   // Carousel state
   const [selectedIndex, setSelectedIndex] = useState(1) // Start with popular package (Retail)
   const [markup, setMarkup] = useState(2.5) // 2.5x markup = 60% margin
+  const [redirectCountdown, setRedirectCountdown] = useState(10)
 
   // Format currency
   const formatCurrency = useCallback((amount: number) => {
@@ -319,6 +320,23 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     }
     submitQuestionnaireData()
   }, [submitForm, hasSubmittedData, isCheckingOrder, hasValidOrder, makeShot])
+
+  // Countdown timer for dashboard redirect
+  useEffect(() => {
+    if (hasSubmittedData && !submissionError) {
+      const interval = setInterval(() => {
+        setRedirectCountdown((prev) => {
+          if (prev <= 1) {
+            clearInterval(interval)
+            router.push('/dashboard')
+            return 0
+          }
+          return prev - 1
+        })
+      }, 1000)
+      return () => clearInterval(interval)
+    }
+  }, [hasSubmittedData, submissionError, router])
 
   // Handle package selection
   const handleSelectPackage = useCallback((packageUrl: string) => {
@@ -660,32 +678,31 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         </div>
 
         {/* CTA Buttons */}
-        <div className="flex gap-4 justify-center mb-6">
+        <div className="flex gap-4 mb-8">
           <button
-            onClick={() => router.push('/dashboard')}
-            className="px-8 py-3 bg-gray-900 text-white rounded-lg font-semibold hover:bg-gray-800 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2"
+            onClick={() => (window.location.href = "https://salonid.com/shop")}
+            className="flex-1 group bg-white hover:bg-gray-50 border-2 border-gray-300 hover:border-[#AB8FE9] rounded-lg p-4 transition-all duration-300 shadow-sm hover:shadow-md text-center focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
           >
-            Naar Dashboard
+            <span className="text-lg font-semibold text-gray-900 group-hover:text-[#AB8FE9] transition-colors block">
+              Liever zelf samenstellen
+            </span>
+            <span className="text-sm text-gray-600">Bekijk onze combipacks vanaf €107,-</span>
           </button>
           <button
-            onClick={() => window.open('https://salonid.com/contact', '_blank')}
-            className="px-8 py-3 bg-white text-gray-900 border-2 border-gray-900 rounded-lg font-semibold hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2"
+            onClick={() => (window.location.href = "https://salonid.com/products")}
+            className="flex-1 group bg-white hover:bg-gray-50 border-2 border-gray-300 hover:border-[#AB8FE9] rounded-lg p-4 transition-all duration-300 shadow-sm hover:shadow-md text-center focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
           >
-            Contact
+            <span className="text-lg font-semibold text-gray-900 group-hover:text-[#AB8FE9] transition-colors block">
+              Bekijk onze producten
+            </span>
+            <span className="text-sm text-gray-600">Losse artikelen vanaf €107,-</span>
           </button>
         </div>
 
-        {/* Dashboard redirect text */}
-        <div className="text-center">
-          <p className="text-sm text-gray-600">
-            Of ga terug naar je{' '}
-            <button
-              onClick={() => router.push('/dashboard')}
-              className="text-[#AB8FE9] hover:text-[#9A7DE8] font-semibold underline focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2 rounded-sm"
-            >
-              dashboard
-            </button>{' '}
-            om je design te bekijken
+        {/* Timer and Dashboard Link */}
+        <div className="text-center text-gray-600 mb-6">
+          <p className="mb-3">
+            Je design is opgeslagen. Je wordt over <span className="font-bold">{redirectCountdown}</span> seconden doorgestuurd naar je dashboard.
           </p>
         </div>
       </section>
