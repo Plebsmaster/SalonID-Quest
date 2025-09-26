@@ -94,26 +94,38 @@ export async function POST(request: NextRequest) {
       }
     } else if (formData.shopifyRegistrationComplete && formData.shopifyCustomerId && transactionResult?.client_id) {
       // Customer was already created in registration step, just update the clients table with existing ID
-      console.log("[v0] Customer already exists, updating client with existing Shopify customer ID:", formData.shopifyCustomerId)
-      shopifyCustomerId = formData.shopifyCustomerId
+      console.log("[v0] Customer already exists, checking Shopify customer ID format:", formData.shopifyCustomerId)
       
-      try {
-        const serviceRoleSupabase = createServiceRoleClient()
-        const { error: updateError } = await serviceRoleSupabase
-          .from('clients')
-          .update({ 
-            shopify_customer_id: shopifyCustomerId,
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', transactionResult.client_id)
+      // Check if the ID is numeric (actual Shopify ID) or a string ID (CustomerFields internal ID)
+      const idValue = formData.shopifyCustomerId
+      const numericId = Number(idValue)
+      
+      // Only store if it's a valid numeric Shopify ID
+      if (!isNaN(numericId) && numericId > 0) {
+        shopifyCustomerId = numericId.toString()
+        console.log("[v0] Using numeric Shopify ID:", shopifyCustomerId)
         
-        if (updateError) {
-          console.error("[v0] Error updating client with existing shopify_customer_id:", updateError)
-        } else {
-          console.log("[v0] Successfully updated client with existing shopify_customer_id:", shopifyCustomerId)
+        try {
+          const serviceRoleSupabase = createServiceRoleClient()
+          const { error: updateError } = await serviceRoleSupabase
+            .from('clients')
+            .update({ 
+              shopify_customer_id: shopifyCustomerId,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', transactionResult.client_id)
+          
+          if (updateError) {
+            console.error("[v0] Error updating client with existing shopify_customer_id:", updateError)
+          } else {
+            console.log("[v0] Successfully updated client with existing shopify_customer_id:", shopifyCustomerId)
+          }
+        } catch (error) {
+          console.error("[v0] Error updating client with existing Shopify customer ID:", error)
         }
-      } catch (error) {
-        console.error("[v0] Error updating client with existing Shopify customer ID:", error)
+      } else {
+        console.warn("[v0] Received non-numeric CustomerFields ID:", idValue, "- skipping shopify_customer_id update")
+        console.warn("[v0] The frontend should be sending the numeric shopify_id, not the CustomerFields string ID")
       }
     }
 

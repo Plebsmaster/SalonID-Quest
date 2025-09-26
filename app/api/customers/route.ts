@@ -69,18 +69,22 @@ export async function POST(request: NextRequest) {
     console.log("[v0] DEBUG: Customer created successfully!")
     console.log("[v0] DEBUG: Customer details:", {
       id: customer.id,
+      shopify_id: customer.shopify_id,
       email: customer.email,
       first_name: customer.first_name,
       last_name: customer.last_name
     })
     
     // Return success response
+    // IMPORTANT: Include both IDs - customerId is CustomerFields internal, shopifyCustomerId is the actual Shopify ID
     return NextResponse.json({
       success: true,
       message: 'Account succesvol aangemaakt',
-      customerId: customer.id,
+      customerId: customer.id, // CustomerFields internal ID (string)
+      shopifyCustomerId: customer.shopify_id, // Actual Shopify ID (numeric) - for database storage
       customer: {
         id: customer.id,
+        shopify_id: customer.shopify_id, // Include the numeric Shopify ID
         email: customer.email,
         first_name: customer.first_name,
         last_name: customer.last_name

@@ -62,7 +62,7 @@ export default function Slide58({ updateFormData, formData, onNext, onBack }: St
         throw new Error(data.error || 'Er is een fout opgetreden bij het aanmaken van je account')
       }
 
-      console.log('[v0] Registration successful, customer ID:', data.customerId)
+      console.log('[v0] Registration successful, customer ID:', data.customerId, 'Shopify ID:', data.shopifyCustomerId)
 
       setCustomerId(data.customerId)
       setSuccess(true)
@@ -75,7 +75,7 @@ export default function Slide58({ updateFormData, formData, onNext, onBack }: St
 
       updateFormData({
         shopifyRegistration: registrationDataWithoutPassword,
-        shopifyCustomerId: data.customerId,
+        shopifyCustomerId: data.shopifyCustomerId || data.customerId, // Use numeric Shopify ID if available, fallback to string ID
         shopifyRegistrationComplete: true,
         isShopifyCustomer: true // Mark user as Shopify customer after successful registration
       })
