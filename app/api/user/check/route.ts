@@ -144,24 +144,30 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      // Check if client has a design_responses entry
-      let designResponse = null
+      // Check if client has a COMPLETED/LOCKED design_responses entry
+      // Only require OTP for users with finished designs, not drafts
+      let completedDesignResponse = null
       if (client) {
         const { data: design, error: designError } = await supabase
           .from("design_responses")
-          .select("id")
+          .select("id, status")
           .eq("client_id", client.id)
+          .or("status.in.(submitted,approved,finalized,locked),status.eq.completed")
           .maybeSingle()
 
         if (designError) {
           console.error("[v0] Database error during design_responses lookup:", designError)
         }
-        designResponse = design
+        
+        if (design) {
+          console.log("[v0] Found design response with status:", design.status)
+        }
+        completedDesignResponse = design
       }
 
-      // If user has a design, they're a returning user who needs OTP
-      if (designResponse && client) {
-        console.log("[v0] User has existing design - needs OTP verification")
+      // Only require OTP if user has a COMPLETED design (not just any draft)
+      if (completedDesignResponse && client) {
+        console.log("[v0] User has COMPLETED design - needs OTP verification")
         return NextResponse.json({ 
           exists: true,
           hasDesign: true,
