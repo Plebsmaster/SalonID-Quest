@@ -277,7 +277,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     }
   }, [hasSubmittedData, hasValidOrder, updateFormData, fire])
 
-  // Auto-redirect countdown (15 seconds)
+  // Auto-redirect countdown (120 seconds)
   useEffect(() => {
     if (!hasSubmittedData || isCheckingOrder || hasValidOrder === null) return
     
@@ -718,9 +718,9 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               <ChevronRight className="w-6 h-6 text-gray-700" />
             </button>
 
-            {/* Embla Carousel */}
-            <div className="overflow-hidden" ref={emblaRef}>
-              <div className="flex gap-4 sm:gap-6">
+            {/* Embla Carousel with Peek */}
+            <div className="overflow-hidden px-4 sm:px-6 lg:px-0" ref={emblaRef}>
+              <div className="flex gap-4 sm:gap-6 -mx-4 sm:-mx-6 lg:mx-0">
                 {packages.map((pkg, index) => {
                   const profit = calculateProfit(pkg.basePrice)
                   const isPopular = pkg.popular
@@ -729,7 +729,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                   return (
                     <div
                       key={pkg.id}
-                      className="flex-[0_0_100%] sm:flex-[0_0_50%] lg:flex-[0_0_33.333%] min-w-0"
+                      className="flex-[0_0_calc(100%-2rem)] sm:flex-[0_0_calc(50%-2rem)] lg:flex-[0_0_33.333%] min-w-0"
                     >
                       <div
                         className={`
