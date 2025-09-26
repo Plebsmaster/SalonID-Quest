@@ -249,7 +249,7 @@ export async function POST(request: NextRequest) {
                     }
                   }
                   
-                  return NextResponse.json({ 
+                  const response = { 
                     exists: true,
                     hasDesign: false,
                     needsOtp: false,
@@ -262,7 +262,9 @@ export async function POST(request: NextRequest) {
                       phone: newClient.phone || '',
                       createdAt: newClient.created_at
                     }
-                  })
+                  }
+                  console.log("[v0] RETURNING RESPONSE FOR NEW SHOPIFY CLIENT:", JSON.stringify(response))
+                  return NextResponse.json(response)
                 } else if (insertError) {
                   console.error("[v0] Failed to create client from Shopify data:", insertError)
                 }
