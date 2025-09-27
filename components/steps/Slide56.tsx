@@ -482,7 +482,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
 
         {/* 3D Carousel */}
         <div
-          className="relative h-[450px] sm:h-[550px] lg:h-[650px] mt-12 sm:mt-16 lg:mt-24 mb-12 sm:mb-16 lg:mb-20 overflow-hidden"
+          className="relative h-[500px] sm:h-[550px] lg:h-[650px] mt-12 sm:mt-16 lg:mt-24 mb-12 sm:mb-16 lg:mb-20 overflow-hidden"
           style={{ 
             perspective: "800px",
             touchAction: "pan-y pinch-zoom",
