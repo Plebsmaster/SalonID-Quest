@@ -182,15 +182,6 @@ const ProfitCard = ({ basePrice, isCenter, markup }: { basePrice: number; isCent
         </div>
       </div>
 
-      {/* Progress bar */}
-      <div className="mt-1.5 sm:mt-2 flex justify-center">
-        <div className="w-3/4 h-0.5 sm:h-1 bg-white/20 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-white/60 rounded-full transition-all duration-1000 ease-out"
-            style={{ width: `${Math.min(((markup - 2.0) / 1.0) * 100, 100)}%` }}
-          />
-        </div>
-      </div>
     </div>
   )
 }
