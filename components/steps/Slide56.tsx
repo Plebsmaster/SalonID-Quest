@@ -412,7 +412,17 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     [selectedIndex, handleSelectPackage],
   )
 
-  // Loading state
+  // Add CSS to prevent body horizontal scroll - MOVED BEFORE EARLY RETURN
+  useEffect(() => {
+    const originalOverflow = document.body.style.overflowX
+    document.body.style.overflowX = 'hidden'
+    
+    return () => {
+      document.body.style.overflowX = originalOverflow
+    }
+  }, [])
+
+  // Loading state - EARLY RETURN AFTER ALL HOOKS
   if (isCheckingOrder) {
     return (
       <SlideContainer>
@@ -425,16 +435,6 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       </SlideContainer>
     )
   }
-
-  // Add CSS to prevent body horizontal scroll
-  useEffect(() => {
-    const originalOverflow = document.body.style.overflowX
-    document.body.style.overflowX = 'hidden'
-    
-    return () => {
-      document.body.style.overflowX = originalOverflow
-    }
-  }, [])
 
   return (
     <SlideContainer width="wide">
