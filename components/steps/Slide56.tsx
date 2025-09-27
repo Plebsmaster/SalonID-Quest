@@ -325,7 +325,8 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         makeShot(0.2, { spread: 80, startVelocity: 50, origin: { x: 0.7, y: 0.5 } })
         makeShot(0.25, { spread: 60, startVelocity: 55, origin: { x: 0.9, y: 0.4 } })
       } catch (error) {
-        console.error("Error submitting form:", error)
+        // Handle submission errors gracefully - this is expected if form data is incomplete
+        console.log("Form submission not completed:", error instanceof Error ? error.message : 'Unknown error')
         setSubmissionError("Er is een fout opgetreden bij het verzenden van je gegevens.")
       } finally {
         setIsSubmittingData(false)
