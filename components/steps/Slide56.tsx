@@ -219,9 +219,9 @@ const useCardTransforms = (selectedIndex: number, packagesLength: number) => {
           pointerEvents: "auto" as const,
         }
       }
-      // Left card
+      // Left card - constrained to viewport
       if (position === -1) {
-        const translateX = isMobile ? "-150%" : isTablet ? "-160%" : "-170%"
+        const translateX = isMobile ? "-120%" : isTablet ? "-130%" : "-140%"
         const scale = isMobile ? 0.75 : 0.85
         return {
           transform: `translateX(${translateX}) translateZ(-100px) scale(${scale})`,
@@ -230,9 +230,9 @@ const useCardTransforms = (selectedIndex: number, packagesLength: number) => {
           pointerEvents: "none" as const,
         }
       }
-      // Right card
+      // Right card - constrained to viewport
       if (position === 1) {
-        const translateX = isMobile ? "50%" : isTablet ? "60%" : "70%"
+        const translateX = isMobile ? "20%" : isTablet ? "30%" : "40%"
         const scale = isMobile ? 0.75 : 0.85
         return {
           transform: `translateX(${translateX}) translateZ(-100px) scale(${scale})`,
@@ -425,6 +425,16 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     )
   }
 
+  // Add CSS to prevent body horizontal scroll
+  useEffect(() => {
+    const originalOverflow = document.body.style.overflowX
+    document.body.style.overflowX = 'hidden'
+    
+    return () => {
+      document.body.style.overflowX = originalOverflow
+    }
+  }, [])
+
   return (
     <SlideContainer width="wide">
       <ReactCanvasConfetti
@@ -440,7 +450,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         }}
       />
       
-      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-hidden">
         {/* Header */}
         <div className="text-center mb-6 sm:mb-8">
           <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-[#AB8FE9] rounded-full flex items-center justify-center animate-pulse">
@@ -471,8 +481,12 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
 
         {/* 3D Carousel */}
         <div
-          className="relative h-[450px] sm:h-[550px] lg:h-[650px] mt-12 sm:mt-16 lg:mt-24 mb-12 sm:mb-16 lg:mb-20"
-          style={{ perspective: "800px" }}
+          className="relative h-[450px] sm:h-[550px] lg:h-[650px] mt-12 sm:mt-16 lg:mt-24 mb-12 sm:mb-16 lg:mb-20 overflow-hidden"
+          style={{ 
+            perspective: "800px",
+            touchAction: "pan-y pinch-zoom",
+            WebkitOverflowScrolling: "touch"
+          }}
           role="region"
           aria-label="Pakket selectie carousel"
         >
@@ -493,7 +507,13 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           </button>
 
           {/* Card container */}
-          <div className="relative w-full h-full" style={{ transformStyle: "preserve-3d" }}>
+          <div 
+            className="relative w-full h-full overflow-hidden" 
+            style={{ 
+              transformStyle: "preserve-3d",
+              contain: "layout style"
+            }}
+          >
             {packages.map((pkg, index) => {
               const transforms = getCardTransform(index)
               const isCenter = index === selectedIndex
@@ -501,11 +521,23 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               return (
                 <div
                   key={pkg.id}
-                  className="absolute left-1/2 top-1/2 -translate-y-1/2 w-[280px] sm:w-[320px] lg:w-[360px] transition-all duration-700 ease-out"
-                  style={{ ...transforms, transformStyle: "preserve-3d", backfaceVisibility: "hidden" }}
+                  className="absolute left-1/2 top-1/2 -translate-y-1/2 w-[280px] sm:w-[320px] lg:w-[360px] transition-all duration-700 ease-out select-none"
+                  style={{ 
+                    ...transforms, 
+                    transformStyle: "preserve-3d", 
+                    backfaceVisibility: "hidden",
+                    willChange: "transform",
+                    contain: "layout style paint"
+                  }}
                   role="tabpanel"
                   aria-hidden={!isCenter}
                   tabIndex={isCenter ? 0 : -1}
+                  onTouchStart={(e) => {
+                    // Prevent default touch behavior on side cards
+                    if (!isCenter) {
+                      e.preventDefault()
+                    }
+                  }}
                 >
                   <div className={`relative ${isCenter ? getCardGlowEffect : ""}`}>
                     <div
