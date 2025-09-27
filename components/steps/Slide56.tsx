@@ -169,7 +169,7 @@ const ProfitCard = ({ basePrice, isCenter, markup }: { basePrice: number; isCent
           <span className="text-white/95 text-xs sm:text-sm font-bold uppercase tracking-wider drop-shadow-sm transform-gpu">
             Je Winst
           </span>
-          <span className="text-white/80 text-[10px] sm:text-xs font-medium transform-gpu">{markup.toFixed(1)}× markup</span>
+          <span className="text-white/80 text-[10px] sm:text-xs font-medium transform-gpu hidden sm:block">{markup.toFixed(1)}× markup</span>
         </div>
         <div className="flex items-baseline">
           <span className="text-xl sm:text-2xl lg:text-3xl font-black text-white mr-0.5 sm:mr-1 drop-shadow-sm transform-gpu">€</span>
@@ -576,13 +576,13 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                       )}
                       
                       {/* Package header */}
-                      <div className="text-center mb-3 sm:mb-4">
-                        <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 mb-1 transform-gpu">{pkg.name}</h3>
+                      <div className="text-center mb-2 sm:mb-4">
+                        <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 mb-0.5 sm:mb-1 transform-gpu">{pkg.name}</h3>
                         <p className="text-xs sm:text-sm text-gray-600 transform-gpu">{pkg.tagline}</p>
                       </div>
                       
                       {/* Price */}
-                      <div className="text-center mb-3 sm:mb-4">
+                      <div className="text-center mb-2 sm:mb-4">
                         <p className="text-xs text-gray-500 uppercase tracking-wide transform-gpu">Je investering:</p>
                         <p className="text-xl sm:text-2xl font-bold text-gray-900 transform-gpu">
                           {formatCurrency(pkg.basePrice)}
@@ -591,7 +591,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                       
                       {/* Highlights */}
                       <div className="flex-grow mb-4 sm:mb-6">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2 sm:mb-3 transform-gpu">
+                        <p className="text-[11px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5 sm:mb-3 transform-gpu">
                           Inhoud:
                         </p>
                         <ul className="space-y-0.5 sm:space-y-1">
@@ -601,7 +601,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                                 className={`w-3 h-3 sm:w-4 sm:h-4 mr-1.5 sm:mr-2 flex-shrink-0 mt-0.5 transform-gpu ${highlight.includes("GRATIS") ? "text-[#AB8FE9]" : "text-green-500"}`}
                               />
                               <span
-                                className={`text-[10px] sm:text-xs leading-tight transform-gpu ${highlight.includes("GRATIS") ? "font-semibold text-gray-900" : "text-gray-700"}`}
+                                className={`text-[9px] sm:text-xs leading-tight transform-gpu ${highlight.includes("GRATIS") ? "font-semibold text-gray-900" : "text-gray-700"}`}
                               >
                                 {highlight}
                               </span>
@@ -637,7 +637,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
 
                       {/* CTA button */}
                       <button
-                        className={`w-full font-bold py-2.5 sm:py-3 rounded-lg transition-all duration-300 mt-4 sm:mt-6 lg:mt-8 focus:outline-none focus:ring-2 focus:ring-offset-2 relative overflow-hidden group/btn transform-gpu text-sm sm:text-base
+                        className={`w-full font-bold py-2 sm:py-3 rounded-lg transition-all duration-300 mt-4 sm:mt-6 lg:mt-8 focus:outline-none focus:ring-2 focus:ring-offset-2 relative overflow-hidden group/btn transform-gpu text-sm sm:text-base
                         ${
                           isCenter
                             ? "bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white shadow-lg hover:shadow-2xl focus:ring-[#AB8FE9] hover:scale-105 hover:-translate-y-1"
