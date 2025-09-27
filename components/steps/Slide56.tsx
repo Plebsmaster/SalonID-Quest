@@ -262,6 +262,10 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   const [selectedIndex, setSelectedIndex] = useState(1) // Start with popular package (Retail)
   const [markup, setMarkup] = useState(2.5) // 2.5x markup = 60% margin
   const [redirectCountdown, setRedirectCountdown] = useState(10)
+  
+  // Touch/Swipe state for mobile navigation
+  const [touchStart, setTouchStart] = useState<number | null>(null)
+  const [touchEnd, setTouchEnd] = useState<number | null>(null)
 
   // Format currency
   const formatCurrency = useCallback((amount: number) => {
@@ -391,6 +395,39 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     return () => window.removeEventListener("keydown", handleKeyDown)
   }, [nextSlide, prevSlide])
 
+  // Swipe detection for mobile navigation
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    setTouchEnd(null) // Reset touch end
+    setTouchStart(e.targetTouches[0].clientX)
+  }, [])
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX)
+  }, [])
+
+  const handleTouchEnd = useCallback(() => {
+    if (!touchStart || !touchEnd) return
+
+    const distance = touchStart - touchEnd
+    const isLeftSwipe = distance > 50
+    const isRightSwipe = distance < -50
+
+    // Only handle swipes on mobile devices
+    const isMobile = window.innerWidth < 768
+
+    if (isMobile) {
+      if (isLeftSwipe) {
+        nextSlide() // Swipe left = next slide
+      } else if (isRightSwipe) {
+        prevSlide() // Swipe right = previous slide
+      }
+    }
+
+    // Reset touch state
+    setTouchStart(null)
+    setTouchEnd(null)
+  }, [touchStart, touchEnd, nextSlide, prevSlide])
+
   // Handle card click
   const handleCardClick = useCallback(
     (index: number, packageUrl: string) => {
@@ -481,6 +518,9 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           }}
           role="region"
           aria-label="Pakket selectie carousel"
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
         >
           {/* Navigation buttons */}
           <button
