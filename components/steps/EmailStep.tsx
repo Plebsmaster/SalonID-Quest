@@ -27,10 +27,16 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
   const [currentLabelIndex, setCurrentLabelIndex] = useState(0)
   const [showGlare, setShowGlare] = useState(false)
 
-  // Check for existing session on mount
+  // Check for existing session on mount only if we have indication of auth
   useEffect(() => {
     const checkSession = async () => {
       try {
+        // Only check session if we have cookies that might indicate authentication
+        const hasCookies = document.cookie.includes('session') || document.cookie.includes('auth')
+        if (!hasCookies) {
+          return // No auth cookies, skip API call to avoid 401 errors
+        }
+        
         // Check if user already has a valid session
         const response = await fetch('/api/client/me')
         if (response.ok) {
