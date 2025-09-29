@@ -291,11 +291,11 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         <div className="relative z-20 flex flex-col min-h-screen pt-16">
           <div className="flex-1 flex items-center justify-center">
             <div className="text-center w-full px-4">
-          <div className="mb-8">
-            <div className="w-28 h-28 mx-auto mb-6 bg-gradient-to-br from-[#AB8FE9] to-[#8EBBDD] rounded-full flex items-center justify-center shadow-2xl">
-              <Sparkles className="h-14 w-14 text-white" />
-            </div>
-          </div>
+              <div className="mb-8">
+                <div className="w-28 h-28 mx-auto mb-6 bg-gradient-to-br from-[#AB8FE9] to-[#8EBBDD] rounded-full flex items-center justify-center shadow-2xl">
+                  <Sparkles className="h-14 w-14 text-white" />
+                </div>
+              </div>
 
           <h1 className={cn(
             getTypographyClasses("heroTitle", { alignment: "center", removeSpacing: true }), 
@@ -311,19 +311,19 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
             Welkom bij de SalonID Designvragenlijst – meer dan 1000+ salons gingen je voor. Start nu en zet de stap naar je eigen, exclusieve productlijn.
           </p>
 
-          <div className="mb-8">
-            <Button
-              size="lg"
-              className="text-lg px-10 py-6 mb-4 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-200"
-              onClick={handleCTAClick}
-            >
-              Start mijn designvragenlijst
-            </Button>
-            <div className={cn(getTypographyClasses("label", { removeSpacing: true }), "flex items-center justify-center gap-2 text-slate-500")}>
-              <Clock className="h-4 w-4" />
-              <span>Duurt 10–15 minuten</span>
-            </div>
-          </div>
+              <div className="mb-8">
+                <Button
+                  size="lg"
+                  className="text-lg px-10 py-6 mb-4 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-200"
+                  onClick={handleCTAClick}
+                >
+                  Start mijn designvragenlijst
+                </Button>
+                <div className={cn(getTypographyClasses("label", { removeSpacing: true }), "flex items-center justify-center gap-2 text-slate-500")}>
+                  <Clock className="h-4 w-4" />
+                  <span>Duurt 10–15 minuten</span>
+                </div>
+              </div>
 
               <p className={cn(getTypographyClasses("label", { alignment: "center", removeSpacing: true }), "max-w-2xl mx-auto text-slate-500")}>
                 Je antwoorden bepalen het ontwerp dat wij voor je maken—volledig op maat.
@@ -612,8 +612,8 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </section>
 
-      {/* Urgency section with enhanced background */}
-      <section className="py-16 px-4 bg-gray-900 text-white relative overflow-hidden">
+      {/* Urgency section with enhanced background - TEMPORARILY COMMENTED OUT FOR DEBUGGING */}
+      {/* <section className="py-16 px-4 bg-gray-900 text-white relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900"></div>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_70%,rgba(171,143,233,0.15),transparent_50%)]"></div>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(142,187,221,0.15),transparent_50%)]"></div>
@@ -675,7 +675,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
             Claim jouw plek nu
           </Button>
         </div>
-      </section>
+      </section> */}
 
       {/* Case Story Section */}
       <section className="py-20 px-4">
