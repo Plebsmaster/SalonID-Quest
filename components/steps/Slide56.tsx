@@ -741,13 +741,18 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
             <button
               key={index}
               onClick={() => goToSlide(index)}
-              className="inline-flex items-center justify-center w-8 h-8 rounded-full transition-all duration-200 touch-target focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2"
+              className={`rounded-full transition-all duration-200 touch-target ${
+                index === selectedIndex 
+                  ? 'w-10 h-3 bg-gray-900 shadow-md' 
+                  : 'w-3 h-3 bg-gray-500 hover:bg-gray-700'
+              }`}
+              style={{ minWidth: '32px', minHeight: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               aria-label={`Ga naar pakket ${index + 1}`}
             >
               <span className={`block rounded-full transition-all ${
                 index === selectedIndex 
-                  ? 'w-10 h-3 bg-gray-900 shadow-md' 
-                  : 'w-3 h-3 bg-gray-500 hover:bg-gray-700'
+                  ? 'w-10 h-3 bg-gray-900' 
+                  : 'w-3 h-3 bg-gray-500'
               }`}></span>
             </button>
           ))}
@@ -824,14 +829,14 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               }
               @media (min-width: 768px) {
                 .slider-thumb::-webkit-slider-thumb {
-                  height: 16px;
-                  width: 16px;
-                  border: 2px solid #ffffff;
+                  height: 24px;
+                  width: 24px;
+                  border: 3px solid #ffffff;
                 }
                 .slider-thumb::-moz-range-thumb {
-                  height: 16px;
-                  width: 16px;
-                  border: 2px solid #ffffff;
+                  height: 24px;
+                  width: 24px;
+                  border: 3px solid #ffffff;
                 }
               }
             `}</style>
