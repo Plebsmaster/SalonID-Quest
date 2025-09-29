@@ -294,6 +294,14 @@ export const wizardGuards = {
       return false
     }
     
+    // Special case: Don't immediately validate auto-continue steps on arrival
+    // This prevents validation loops that block transitions
+    const currentStep = getStep(context.currentStepId)
+    if (currentStep?.showGlobalNext === false && !context.visitedSteps.includes(context.currentStepId)) {
+      console.log(`[GUARD DEBUG] Auto-continue step not yet visited, skipping immediate validation`)
+      return false // Let user interact first
+    }
+    
     // Validate current step
     const validation = validateStepData(context.currentStepId, context.formData)
     console.log(`[GUARD DEBUG] Current step validation:`, validation)
