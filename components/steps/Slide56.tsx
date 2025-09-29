@@ -208,24 +208,24 @@ const useCardTransforms = (selectedIndex: number, packagesLength: number) => {
       if (position < -1) position += packagesLength
 
       // Get screen width for responsive transforms
-      const isMobile = typeof window !== 'undefined' && window.innerWidth < 640
-      const isTablet = typeof window !== 'undefined' && window.innerWidth < 1024
+      const isMobile = typeof window !== "undefined" && window.innerWidth < 640
+      const isTablet = typeof window !== "undefined" && window.innerWidth < 1024
 
       // Mobile: Simple horizontal carousel (one card at a time, fully visible)
       if (isMobile) {
         if (position === 0) {
           // Current card - centered and fully visible
           return {
-            transform: `translateX(-50%)`,
+            transform: `translateX(-50%) translateY(-50%)`,
             opacity: 1,
             zIndex: 30,
             pointerEvents: "auto" as const,
           }
         }
-        // Other cards - hidden off-screen
-        const translateX = position < 0 ? "-150%" : "150%"
+        // Push non-active cards far off-screen so no edge shows
+        const offscreen = position < 0 ? "calc(-50% - 120vw)" : "calc(-50% + 120vw)"
         return {
-          transform: `translateX(${translateX})`,
+          transform: `translateX(${offscreen}) translateY(-50%)`,
           opacity: 0,
           zIndex: 10,
           pointerEvents: "none" as const,
@@ -238,7 +238,7 @@ const useCardTransforms = (selectedIndex: number, packagesLength: number) => {
         const scale = isTablet ? 1.03 : 1.05
         const translateZ = isTablet ? "100px" : "150px"
         return {
-          transform: `translateX(-50%) translateZ(${translateZ}) scale(${scale})`,
+          transform: `translateX(-50%) translateY(-50%) translateZ(${translateZ}) scale(${scale})`,
           opacity: 1,
           zIndex: 30,
           pointerEvents: "auto" as const,
@@ -249,7 +249,7 @@ const useCardTransforms = (selectedIndex: number, packagesLength: number) => {
         const translateX = isTablet ? "-130%" : "-140%"
         const scale = 0.85
         return {
-          transform: `translateX(${translateX}) translateZ(-100px) scale(${scale})`,
+          transform: `translateX(${translateX}) translateY(-50%) translateZ(-100px) scale(${scale})`,
           opacity: 0.7,
           zIndex: 20,
           pointerEvents: "none" as const,
@@ -260,7 +260,7 @@ const useCardTransforms = (selectedIndex: number, packagesLength: number) => {
         const translateX = isTablet ? "30%" : "40%"
         const scale = 0.85
         return {
-          transform: `translateX(${translateX}) translateZ(-100px) scale(${scale})`,
+          transform: `translateX(${translateX}) translateY(-50%) translateZ(-100px) scale(${scale})`,
           opacity: 0.7,
           zIndex: 20,
           pointerEvents: "none" as const,
@@ -268,7 +268,7 @@ const useCardTransforms = (selectedIndex: number, packagesLength: number) => {
       }
       // Hidden cards
       return {
-        transform: "translateX(-50%) translateZ(-300px) scale(0.5)",
+        transform: "translateX(-50%) translateY(-50%) translateZ(-300px) scale(0.5)",
         opacity: 0,
         zIndex: 10,
         pointerEvents: "none" as const,
@@ -544,7 +544,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
 
         {/* 3D Carousel (desktop) / Simple Slider (mobile) */}
         <div
-          className="relative h-[450px] sm:h-[550px] lg:h-[650px] mt-8 sm:mt-16 lg:mt-24 mb-8 sm:mb-16 lg:mb-20 overflow-hidden"
+          className="relative h-[520px] sm:h-[550px] lg:h-[650px] mt-8 sm:mt-16 lg:mt-24 mb-8 sm:mb-16 lg:mb-20 overflow-hidden"
           style={{ 
             perspective: "800px",
             touchAction: "pan-y pinch-zoom",
@@ -587,7 +587,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               return (
                 <div
                   key={pkg.id}
-                  className="absolute left-1/2 top-1/2 -translate-y-1/2 w-[90%] sm:w-[320px] lg:w-[360px] max-w-[340px] sm:max-w-none transition-all duration-700 ease-out select-none"
+                  className="absolute left-1/2 top-1/2 w-[90%] sm:w-[320px] lg:w-[360px] max-w-[340px] sm:max-w-none transition-all duration-700 ease-out select-none"
                   style={{ 
                     ...transforms, 
                     transformStyle: "preserve-3d", 
