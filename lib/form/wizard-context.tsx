@@ -265,21 +265,26 @@ export function StepRenderer() {
   // Detect step changes and trigger animation
   React.useEffect(() => {
     if (displayedStepId !== currentStepId) {
+      console.log(`[TRANSITION DEBUG] Step change detected: ${displayedStepId} → ${currentStepId}`)
+      
       // Clear any existing timer
       if (transitionTimerRef.current) {
         clearTimeout(transitionTimerRef.current)
       }
       
       // Start fade out
+      console.log(`[TRANSITION DEBUG] Starting fade out...`)
       setFadeState('fading-out')
       
       // After fade out completes, switch step and fade in
       transitionTimerRef.current = setTimeout(() => {
+        console.log(`[TRANSITION DEBUG] Switching to new step and starting fade in...`)
         setDisplayedStepId(currentStepId)
         setFadeState('fading-in')
         
         // Fix setState during render by using proper async scheduling
         const completeTransition = () => {
+          console.log(`[TRANSITION DEBUG] Transition complete - now visible`)
           setFadeState('visible')
         }
         
