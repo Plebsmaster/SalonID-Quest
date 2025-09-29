@@ -56,7 +56,7 @@ const AnimatedNumber = ({ value, duration = 800 }: { value: number; duration?: n
 }
 
 export default function Slide1({ formData, updateFormData, onNext }: StepProps) {
-  const [userName, setUserName] = useState("Welkom")
+  const [userName, setUserName] = useState(formData.firstName ? `Welkom ${formData.firstName}` : "Welkom")
   const [currentTestimonial, setCurrentTestimonial] = useState(0)
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
   const [remainingSpots, setRemainingSpots] = useState(0)
@@ -255,11 +255,14 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
     if (typeof window !== "undefined" && (window as any).dataLayer) {
       (window as any).dataLayer.push({ event: "start_questionnaire_clicked" })
     }
-    onNext()
+    // Add small delay to ensure smooth transition
+    setTimeout(() => {
+      onNext()
+    }, 150)
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative">
       {/* Add marquee animation CSS */}
       <style jsx>{`
         @keyframes marquee {
@@ -293,7 +296,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         <div className="max-w-4xl mx-auto relative z-10 px-4">
           <div className="mb-8">
             <div className="w-28 h-28 mx-auto mb-6 bg-gradient-to-br from-[#AB8FE9] to-[#8EBBDD] rounded-full flex items-center justify-center shadow-2xl">
-              <Sparkles className="h-14 w-14 text-white" />
+              <img src="/favicon.svg" alt="SalonID" className="h-14 w-14" />
             </div>
           </div>
           <h1
@@ -310,8 +313,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               "mb-10 max-w-3xl mx-auto text-pretty leading-relaxed"
             )}
           >
-            Welkom bij de SalonID Designvragenlijst – meer dan 1000+ salons gingen je voor. Start nu en zet de stap
-            naar je eigen, exclusieve productlijn.
+            Meer dan 1000+ salons gingen je voor. Start nu en zet de stap naar je eigen, exclusieve productlijn.
           </p>
           <div className="mb-8">
             <Button
