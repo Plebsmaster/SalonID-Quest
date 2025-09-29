@@ -245,6 +245,16 @@ export function useWizard() {
   return context
 }
 
+// ===== Smooth Transition Fallback (No Spinner) =====
+function StepTransitionFallback() {
+  return (
+    <div className="animate-pulse">
+      {/* Invisible placeholder to maintain layout during transition */}
+      <div className="min-h-[400px]" />
+    </div>
+  )
+}
+
 // ===== Step Renderer Component with Premium Fade Transitions =====
 export function StepRenderer() {
   const { formData, updateFormData, goToNext, goToPrevious, goToStep, currentStepId, verifyOtp, sendOtp } = useWizard()
@@ -331,11 +341,14 @@ export function StepRenderer() {
     )
   }
   
+  // Determine if this slide needs full viewport height
+  const needsFullHeight = ['email', 'name-phone', 'otp', 'slide1'].includes(displayedStepId)
+  
   // Single layer with proper fade transitions
   return (
     <div className={`transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] ${animationClasses} ${
       fadeState !== 'visible' ? 'pointer-events-none' : ''
-    }`}>
+    } ${needsFullHeight ? 'min-h-screen' : ''}`}>
       <Suspense fallback={<StepTransitionFallback />}>
         <Component
           formData={formData}
@@ -350,16 +363,6 @@ export function StepRenderer() {
           stepId={displayedStepId}
         />
       </Suspense>
-    </div>
-  )
-}
-
-// ===== Smooth Transition Fallback (No Spinner) =====
-function StepTransitionFallback() {
-  return (
-    <div className="animate-pulse">
-      {/* Invisible placeholder to maintain layout during transition */}
-      <div className="min-h-[400px]" />
     </div>
   )
 }
