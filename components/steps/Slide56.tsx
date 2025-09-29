@@ -735,20 +735,19 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           </div>
         </div>
 
-        {/* Dots navigation - Mobile only */}
-        <div className="flex justify-center gap-2 mb-6 sm:mb-8 md:hidden">
+        {/* Pagination Dots - Mobile only, matching elegant-styles pattern */}
+        <div className="flex justify-center gap-2 mt-6 mb-6 sm:mb-8 md:hidden">
           {packages.map((_, index) => (
             <button
               key={index}
               onClick={() => goToSlide(index)}
-              className="rounded-full transition-all duration-200 touch-target focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2"
-              style={{ minWidth: '32px', minHeight: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              className="inline-flex items-center justify-center w-8 h-8 rounded-full transition-all duration-200 touch-target focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2"
               aria-label={`Ga naar pakket ${index + 1}`}
             >
               <span className={`block rounded-full transition-all ${
                 index === selectedIndex 
                   ? 'w-10 h-3 bg-gray-900 shadow-md' 
-                  : 'w-3 h-3 bg-gray-500'
+                  : 'w-3 h-3 bg-gray-500 hover:bg-gray-700'
               }`}></span>
             </button>
           ))}
@@ -783,6 +782,59 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                   #e5e7eb 100%)`,
               }}
             />
+            <style jsx>{`
+              input[type="range"].slider-thumb {
+                appearance: none;
+                -webkit-appearance: none;
+                -moz-appearance: none;
+              }
+              .slider-thumb::-webkit-slider-thumb {
+                appearance: none;
+                -webkit-appearance: none;
+                height: 28px;
+                width: 28px;
+                background: #10b981;
+                cursor: pointer;
+                border-radius: 50%;
+                border: 3px solid #ffffff;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+              }
+              .slider-thumb::-moz-range-thumb {
+                appearance: none;
+                -moz-appearance: none;
+                height: 28px;
+                width: 28px;
+                background: #10b981;
+                cursor: pointer;
+                border-radius: 50%;
+                border: 3px solid #ffffff;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+              }
+              @media (min-width: 640px) {
+                .slider-thumb::-webkit-slider-thumb {
+                  height: 20px;
+                  width: 20px;
+                  border: 2px solid #ffffff;
+                }
+                .slider-thumb::-moz-range-thumb {
+                  height: 20px;
+                  width: 20px;
+                  border: 2px solid #ffffff;
+                }
+              }
+              @media (min-width: 768px) {
+                .slider-thumb::-webkit-slider-thumb {
+                  height: 16px;
+                  width: 16px;
+                  border: 2px solid #ffffff;
+                }
+                .slider-thumb::-moz-range-thumb {
+                  height: 16px;
+                  width: 16px;
+                  border: 2px solid #ffffff;
+                }
+              }
+            `}</style>
             <div className="flex justify-between text-sm sm:text-xs lg:text-sm text-gray-500 mt-3 sm:mt-1">
               <span>2.0×</span>
               <span>2.5×</span>
