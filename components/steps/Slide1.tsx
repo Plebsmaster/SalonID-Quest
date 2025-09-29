@@ -56,7 +56,7 @@ const AnimatedNumber = ({ value, duration = 800 }: { value: number; duration?: n
 }
 
 export default function Slide1({ formData, updateFormData, onNext }: StepProps) {
-  const [userName, setUserName] = useState(formData.firstName ? `Welkom ${formData.firstName}` : "Welkom")
+  const [userName, setUserName] = useState("Welkom")
   const [currentTestimonial, setCurrentTestimonial] = useState(0)
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
   const [remainingSpots, setRemainingSpots] = useState(0)
@@ -252,17 +252,14 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
   }
 
   const handleCTAClick = () => {
-    console.log("[SLIDE1 DEBUG] CTA button clicked!")
     if (typeof window !== "undefined" && (window as any).dataLayer) {
       (window as any).dataLayer.push({ event: "start_questionnaire_clicked" })
     }
-    console.log("[SLIDE1 DEBUG] About to call onNext()")
     onNext()
-    console.log("[SLIDE1 DEBUG] onNext() called")
   }
 
   return (
-    <div className="min-h-screen bg-background relative">
+    <div className="min-h-screen bg-background">
       {/* Add marquee animation CSS */}
       <style jsx>{`
         @keyframes marquee {
@@ -296,7 +293,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         <div className="max-w-4xl mx-auto relative z-10 px-4">
           <div className="mb-8">
             <div className="w-28 h-28 mx-auto mb-6 bg-gradient-to-br from-[#AB8FE9] to-[#8EBBDD] rounded-full flex items-center justify-center shadow-2xl">
-              <img src="/favicon.svg" alt="SalonID" className="w-20 h-20" />
+              <Sparkles className="h-14 w-14 text-white" />
             </div>
           </div>
           <h1
@@ -313,12 +310,13 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               "mb-10 max-w-3xl mx-auto text-pretty leading-relaxed"
             )}
           >
-            Meer dan 1000+ salons gingen je voor. Start nu en zet de stap naar je eigen, exclusieve productlijn.
+            Welkom bij de SalonID Designvragenlijst – meer dan 1000+ salons gingen je voor. Start nu en zet de stap
+            naar je eigen, exclusieve productlijn.
           </p>
           <div className="mb-8">
             <Button
               size="lg"
-              className="text-lg px-10 py-6 mb-4 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] shadow-xl hover:shadow-2xl transform hover:scale-105 active:scale-95 transition-all duration-300 ease-out animate-in fade-in-0 slide-in-from-bottom-4"
+              className="text-lg px-10 py-6 mb-4 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-200"
               onClick={handleCTAClick}
             >
               Start mijn designvragenlijst
@@ -767,11 +765,11 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </section>
 
-      {/* Sticky CTA */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t p-4 z-50 shadow-2xl">
+      {/* Mobile sticky CTA */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t p-4 z-50 md:hidden shadow-2xl">
         <div className="max-w-sm mx-auto">
           <Button
-            className="w-full bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] py-3 text-base font-semibold shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-95 transition-all duration-300 ease-out animate-in fade-in-0 slide-in-from-bottom-2"
+            className="w-full bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] py-3 text-base font-semibold shadow-lg"
             onClick={handleCTAClick}
           >
             Start mijn designvragenlijst
@@ -782,8 +780,8 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </div>
 
-      {/* Bottom spacer */}
-      <div className="h-20" />
+      {/* Bottom spacer for mobile */}
+      <div className="h-20 md:hidden" />
     </div>
   )
 }

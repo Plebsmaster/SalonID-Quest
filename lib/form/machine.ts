@@ -286,44 +286,27 @@ export const wizardActions = {
 // ===== Machine Guards =====
 export const wizardGuards = {
   canMoveForward: ({ context }: { context: WizardContext }) => {
-    console.log(`[GUARD DEBUG] Checking canMoveForward from: ${context.currentStepId}`)
-    
     // Check OTP verification for OTP step
     if (context.currentStepId === 'otp-verification' && !context.otpVerified) {
-      console.log(`[GUARD DEBUG] OTP not verified, blocking navigation`)
       return false
-    }
-    
-    // Special case: Don't immediately validate auto-continue steps on arrival
-    // This prevents validation loops that block transitions
-    const currentStep = getStep(context.currentStepId)
-    if (currentStep?.showGlobalNext === false && !context.visitedSteps.includes(context.currentStepId)) {
-      console.log(`[GUARD DEBUG] Auto-continue step not yet visited, skipping immediate validation`)
-      return false // Let user interact first
     }
     
     // Validate current step
     const validation = validateStepData(context.currentStepId, context.formData)
-    console.log(`[GUARD DEBUG] Current step validation:`, validation)
     
     if (!validation.isValid) {
-      console.log(`[GUARD DEBUG] Current step validation failed, blocking navigation`)
       return false
     }
     
     // Check if there's a next step
     const nextStepId = getNextStepId(context.currentStepId, context.formData)
-    console.log(`[GUARD DEBUG] Next step ID: ${nextStepId}`)
     
     if (!nextStepId) {
-      console.log(`[GUARD DEBUG] No next step found, blocking navigation`)
       return false
     }
     
     // Check if we can enter the next step
-    const canEnter = canEnterStep(nextStepId, context.formData)
-    console.log(`[GUARD DEBUG] Can enter next step (${nextStepId}): ${canEnter}`)
-    return canEnter
+    return canEnterStep(nextStepId, context.formData)
   },
   
   canMoveBackward: ({ context }: { context: WizardContext }) => {
@@ -477,18 +460,15 @@ export const wizardMachine = createMachine({
         
         movingForward: {
           entry: ['moveToNextStep', 'ensureCurrentStepInVisited'],
-          after: {
-            // Small delay to allow transition animation to start
-            50: [
-              {
-                target: 'checkingOtp',
-                guard: 'isOtpStep',
-              },
-              {
-                target: 'idle',
-              },
-            ],
-          },
+          always: [
+            {
+              target: 'checkingOtp',
+              guard: 'isOtpStep',
+            },
+            {
+              target: 'idle',
+            },
+          ],
         },
         
         movingBackward: {

@@ -132,9 +132,7 @@ export function WizardProvider({ children }: { children: ReactNode }) {
   }, [state.context.formData.shopifyRegistrationComplete, state.context.formData.shopifyCustomerId, state.context.formData.afbeeldingsURL, send])
   
   const goToNext = React.useCallback(() => {
-    console.log("[WIZARD DEBUG] goToNext called - sending NEXT event to state machine")
     send({ type: 'NEXT' })
-    console.log("[WIZARD DEBUG] NEXT event sent to state machine")
   }, [send])
   
   const goToPrevious = React.useCallback(() => {
@@ -251,11 +249,10 @@ export function useWizard() {
 export function StepRenderer() {
   const { formData, updateFormData, goToNext, goToPrevious, goToStep, currentStepId, verifyOtp, sendOtp } = useWizard()
   
-  // Track transition state - FIXED: Don't reinitialize displayedStepId on every render
-  const [displayedStepId, setDisplayedStepId] = React.useState(() => currentStepId)
+  // Track transition state
+  const [displayedStepId, setDisplayedStepId] = React.useState(currentStepId)
   const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>('visible')
   const transitionTimerRef = React.useRef<NodeJS.Timeout>()
-  const previousStepIdRef = React.useRef(currentStepId)
   
   // Load component based on displayed step - always call this hook
   const Component = getLazyComponent(displayedStepId)
@@ -265,30 +262,24 @@ export function StepRenderer() {
     verifyOtp() // State machine handles navigation automatically via moveToNextStep action
   }, [verifyOtp])
   
-  // Detect step changes and trigger animation - FIXED: Use ref to track previous step
+  // Detect step changes and trigger animation
   React.useEffect(() => {
-    // Check if currentStepId actually changed (not just re-rendered)
-    if (previousStepIdRef.current !== currentStepId) {
-      console.log(`[TRANSITION DEBUG] Step change detected: ${previousStepIdRef.current} → ${currentStepId}`)
-      
+    if (displayedStepId !== currentStepId) {
       // Clear any existing timer
       if (transitionTimerRef.current) {
         clearTimeout(transitionTimerRef.current)
       }
       
       // Start fade out
-      console.log(`[TRANSITION DEBUG] Starting fade out...`)
       setFadeState('fading-out')
       
       // After fade out completes, switch step and fade in
       transitionTimerRef.current = setTimeout(() => {
-        console.log(`[TRANSITION DEBUG] Switching to new step and starting fade in...`)
         setDisplayedStepId(currentStepId)
         setFadeState('fading-in')
         
         // Fix setState during render by using proper async scheduling
         const completeTransition = () => {
-          console.log(`[TRANSITION DEBUG] Transition complete - now visible`)
           setFadeState('visible')
         }
         
@@ -298,16 +289,13 @@ export function StepRenderer() {
         })
       }, 700) // Match transition duration
       
-      // Update the ref for next comparison
-      previousStepIdRef.current = currentStepId
-      
       return () => {
         if (transitionTimerRef.current) {
           clearTimeout(transitionTimerRef.current)
         }
       }
     }
-  }, [currentStepId])
+  }, [currentStepId, displayedStepId])
   
   // Cleanup timer on unmount
   React.useEffect(() => {

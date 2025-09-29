@@ -16,9 +16,8 @@ const FormDataDebugPanel = process.env.NODE_ENV === 'development'
 
 // Helper function to determine if current step should show sticky navigation
 function shouldShowStickyNavigation(currentStepId: string): boolean {
-  // Registration steps, welcome page, and dashboard login should NOT show sticky navigation
+  // Registration steps and dashboard login should NOT show sticky navigation
   const stepsWithoutNavigation = [
-    'welcome',
     'email',
     'name-phone', 
     'otp-verification',
@@ -180,8 +179,8 @@ function WizardNavigation() {
         )}
       </div>
       
-      {/* Quotes for pages without sticky navigation (except welcome step which has custom CTA) */}
-      {!showStickyNav && currentStepId !== 'welcome' && (
+      {/* Quotes for pages without sticky navigation */}
+      {!showStickyNav && (
         <div className="fixed bottom-8 left-0 right-0 z-10 pointer-events-none">
           <QuoteDisplay textColor={currentStepId === 'email' ? 'text-white' : 'text-gray-600'} />
         </div>
