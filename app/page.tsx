@@ -16,9 +16,8 @@ const FormDataDebugPanel = process.env.NODE_ENV === 'development'
 
 // Helper function to determine if current step should show sticky navigation
 function shouldShowStickyNavigation(currentStepId: string): boolean {
-  // Registration steps, welcome page, and dashboard login should NOT show sticky navigation
+  // Registration steps and dashboard login should NOT show sticky navigation
   const stepsWithoutNavigation = [
-    'welcome',
     'email',
     'name-phone', 
     'otp-verification',

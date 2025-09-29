@@ -350,26 +350,26 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
           </h2>
           <div className="grid md:grid-cols-3 gap-8 mb-16">
             <div className="flex flex-col items-center group">
-              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")}>
+              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform text-[#AB8FE9]")}>
                 {animatedStats.salons}+
               </div>
-              <div className={cn(getTypographyClasses("paragraph", { weight: "medium", alignment: "center" }), "text-slate-600")}>
+              <div className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "text-slate-600")}>
                 salons in Nederland
               </div>
             </div>
             <div className="flex flex-col items-center group">
-              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")}>
+              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform text-[#AB8FE9]")}>
                 Sinds {animatedStats.years || 2017}
               </div>
-              <div className={cn(getTypographyClasses("paragraph", { weight: "medium", alignment: "center" }), "text-slate-600")}>
+              <div className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "text-slate-600")}>
                 actief
               </div>
             </div>
             <div className="flex flex-col items-center group">
-              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")}>
+              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform text-[#AB8FE9]")}>
                 {animatedStats.products.toLocaleString()}+
               </div>
-              <div className={cn(getTypographyClasses("paragraph", { weight: "medium", alignment: "center" }), "text-slate-600")}>
+              <div className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "text-slate-600")}>
                 producten gepersonaliseerd
               </div>
             </div>
