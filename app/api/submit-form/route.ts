@@ -71,20 +71,38 @@ export async function POST(request: NextRequest) {
         
         console.log("[v0] Shopify customer created successfully - CustomerFields ID:", shopifyCustomer.id, "Shopify ID:", shopifyCustomerId)
         
-        // Update the clients table with the shopify_customer_id
+        // Extract address data from Shopify customer response
+        const addressData = {
+          company: shopifyCustomer.default_address?.company || '',
+          address: shopifyCustomer.default_address?.address1 || '',
+          city: shopifyCustomer.default_address?.city || '',
+          zip: shopifyCustomer.default_address?.zip || '',
+          country: shopifyCustomer.default_address?.country || '',
+          province: shopifyCustomer.default_address?.province || ''
+        }
+        
+        console.log("[v0] Extracted address data from Shopify:", addressData)
+        
+        // Update the clients table with the shopify_customer_id AND address data
         const serviceRoleSupabase = createServiceRoleClient()
         const { error: updateError } = await serviceRoleSupabase
           .from('clients')
           .update({ 
             shopify_customer_id: shopifyCustomerId,
+            company: addressData.company,
+            address: addressData.address,
+            city: addressData.city,
+            zip: addressData.zip,
+            country: addressData.country,
+            province: addressData.province,
             updated_at: new Date().toISOString()
           })
           .eq('id', transactionResult.client_id)
         
         if (updateError) {
-          console.error("[v0] Error updating client with shopify_customer_id:", updateError)
+          console.error("[v0] Error updating client with shopify_customer_id and address data:", updateError)
         } else {
-          console.log("[v0] Successfully updated client with shopify_customer_id:", shopifyCustomerId)
+          console.log("[v0] Successfully updated client with shopify_customer_id and address data:", shopifyCustomerId)
         }
         
       } catch (error) {
