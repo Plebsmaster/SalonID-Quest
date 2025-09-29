@@ -288,7 +288,8 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               "mb-6 text-balance bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent"
             )}
           >
-            {userName}, jouw salon. Jouw merk. Vandaag.
+            {userName}<br />
+            Jouw salon. Jouw merk. Vandaag.
           </h1>
 
           <p
