@@ -293,7 +293,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       <section className="py-20 text-center relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-slate-50 to-white"></div>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(171,143,233,0.1),transparent_50%)]"></div>
-        <div className="max-w-4xl mx-auto relative z-10 px-4">
+        <div className="w-full mx-auto relative z-10 px-4">
           <div className="mb-8">
             <div className="w-28 h-28 mx-auto mb-6 bg-gradient-to-br from-[#AB8FE9] to-[#8EBBDD] rounded-full flex items-center justify-center shadow-2xl">
               <Sparkles className="h-14 w-14 text-white" />
@@ -310,7 +310,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
           <p
             className={cn(
               getTypographyClasses("leadParagraph", { alignment: "center" }),
-              "mb-10 max-w-3xl mx-auto text-pretty leading-relaxed"
+              "mb-10 w-full mx-auto text-pretty leading-relaxed"
             )}
           >
             Welkom bij de SalonID Designvragenlijst – meer dan 1000+ salons gingen je voor. Start nu en zet de stap
@@ -347,7 +347,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
 
       {/* Authority & Stats */}
       <section ref={statsRef} className="py-20 bg-slate-50">
-        <div className="max-w-6xl mx-auto text-center px-4">
+        <div className="w-full mx-auto text-center px-4">
           <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-12 text-gray-900")}>
             Waarom salons voor SalonID kiezen
           </h2>
@@ -411,7 +411,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
 
       {/* Testimonials Carousel */}
       <section className="py-20">
-        <div className="max-w-4xl mx-auto px-4">
+        <div className="w-full mx-auto px-4">
           <div className="relative" ref={testimonialRef}>
             <Card className="p-10 shadow-xl border-0 bg-gradient-to-br from-white to-slate-50">
               <CardContent className="text-center">
@@ -466,7 +466,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
 
       {/* How It Works */}
       <section className="py-20 bg-slate-50">
-        <div className="max-w-6xl mx-auto px-4">
+        <div className="w-full mx-auto px-4">
           <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-16 text-gray-900")}>
             Hoe het werkt
           </h2>
@@ -498,7 +498,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
 
       {/* Investment section with 4 benefits */}
       <section className="py-20 bg-gradient-to-br from-[#AB8FE9]/10 via-white to-[#8EBBDD]/10" ref={sliderRef}>
-        <div className="max-w-6xl mx-auto px-4">
+        <div className="w-full mx-auto px-4">
           <div className="text-center mb-16">
             <h2
               className={cn(
@@ -612,7 +612,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900"></div>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_70%,rgba(171,143,233,0.15),transparent_50%)]"></div>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(142,187,221,0.15),transparent_50%)]"></div>
-        <div className="max-w-4xl mx-auto text-center relative z-10 px-4">
+        <div className="w-full mx-auto text-center relative z-10 px-4">
           <div className="mb-8">
             <Badge className="bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white border-0 px-4 py-2 text-sm font-medium shadow-lg">
               ⚡ Beperkte tijd beschikbaar
@@ -715,7 +715,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
 
       {/* FAQ Section */}
       <section className="py-20 bg-slate-50">
-        <div className="max-w-3xl mx-auto px-4">
+        <div className="w-full mx-auto px-4">
           <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-16 text-gray-900")}>
             Veelgestelde vragen
           </h2>
