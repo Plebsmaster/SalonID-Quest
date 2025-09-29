@@ -348,8 +348,8 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               </div>
             </div>
             <div className="flex flex-col items-center group">
-              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")}>
-                Sinds {animatedStats.years || 2017}
+              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")} style={{ color: "#AB8FE9" }}>
+                Sinds 2024
               </div>
               <div className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "text-slate-600 font-medium")}>
                 actief
