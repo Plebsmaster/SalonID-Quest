@@ -76,19 +76,19 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       text: "Binnen twee weken lagen onze eigen flessen in de salon—klanten waren meteen enthousiast.",
       author: "Sanne Jansen",
       salon: "Salon Lumi",
-      image: "/professional-woman-salon-owner.jpg",
+      image: "/slide1/testimonials/professional-woman-salon-owner.png",
     },
     {
       text: "Geen gedoe met ontwerp: ik vulde de vragenlijst in en kreeg een stijl die perfect past.",
       author: "Mehmet Kaya",
       salon: "Studio MK",
-      image: "/professional-man-salon-owner.jpg",
+      image: "/slide1/testimonials/professional-man-salon-owner.png",
     },
     {
       text: "Door mijn eigen merk verkopen klanten minder online—ze komen terug naar míjn salon.",
       author: "Fleur de Vries",
       salon: "Atelier Fleur",
-      image: "/professional-woman-hair-stylist.jpg",
+      image: "/slide1/testimonials/professional-woman-hair-stylist.png",
     },
   ]
 
@@ -259,7 +259,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="relative min-h-screen overflow-hidden bg-background">
       {/* Add marquee animation CSS */}
       <style jsx>{`
         @keyframes marquee {
@@ -271,8 +271,8 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         }
       `}</style>
 
-      {/* Top banner */}
-      <div className="bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white py-3 px-4 text-center text-sm">
+      {/* Full-width top banner - absolute positioning */}
+      <div className="absolute top-0 left-0 right-0 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white py-3 text-center text-sm z-30">
         <div className="flex items-center justify-center gap-2">
           <CheckCircle className="h-4 w-4" />
           <span className="font-medium">
@@ -281,12 +281,16 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </div>
 
-      {/* Hero Section */}
-      <section className="py-20 px-4 text-center relative overflow-hidden">
+      {/* Full-viewport hero section */}
+      <div className="absolute inset-0 pt-12">
+        {/* Full-screen backgrounds */}
         <div className="absolute inset-0 bg-gradient-to-br from-slate-50 to-white"></div>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(171,143,233,0.1),transparent_50%)]"></div>
 
-        <div className="max-w-4xl mx-auto relative z-10">
+        {/* Hero content */}
+        <div className="relative z-20 flex flex-col min-h-screen pt-16">
+          <div className="flex-1 flex items-center justify-center">
+            <div className="text-center w-full px-4">
           <div className="mb-8">
             <div className="w-28 h-28 mx-auto mb-6 bg-gradient-to-br from-[#AB8FE9] to-[#8EBBDD] rounded-full flex items-center justify-center shadow-2xl">
               <Sparkles className="h-14 w-14 text-white" />
@@ -321,22 +325,22 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
             </div>
           </div>
 
-          <p className={cn(getTypographyClasses("label", { alignment: "center", removeSpacing: true }), "max-w-2xl mx-auto text-slate-500")}>
-            Je antwoorden bepalen het ontwerp dat wij voor je maken—volledig op maat.
-          </p>
-        </div>
-      </section>
+              <p className={cn(getTypographyClasses("label", { alignment: "center", removeSpacing: true }), "max-w-2xl mx-auto text-slate-500")}>
+                Je antwoorden bepalen het ontwerp dat wij voor je maken—volledig op maat.
+              </p>
+            </div>
+          </div>
 
-      {/* Authority & Stats */}
-      <section ref={statsRef} className="py-20 px-4 bg-slate-50">
-        <div className="max-w-6xl mx-auto text-center">
-          <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-12 text-gray-900")}>
-            Waarom salons voor SalonID kiezen
-          </h2>
+          {/* Stats section overlaid in hero */}
+          <div ref={statsRef} className="py-20 px-4 bg-slate-50/95 backdrop-blur-sm">
+            <div className="max-w-6xl mx-auto text-center">
+              <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-12 text-gray-900")}>
+                Waarom salons voor SalonID kiezen
+              </h2>
 
           <div className="grid md:grid-cols-3 gap-8 mb-16">
             <div className="flex flex-col items-center group">
-              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")}>
+              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform text-[#AB8FE9]")}>
                 {animatedStats.salons}+
               </div>
               <div className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "font-medium text-slate-600")}>
@@ -344,7 +348,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               </div>
             </div>
             <div className="flex flex-col items-center group">
-              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")}>
+              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform text-[#AB8FE9]")}>
                 Sinds {animatedStats.years || 2017}
               </div>
               <div className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "font-medium text-slate-600")}>
@@ -352,7 +356,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               </div>
             </div>
             <div className="flex flex-col items-center group">
-              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")}>
+              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform text-[#AB8FE9]")}>
                 {animatedStats.products.toLocaleString()}+
               </div>
               <div className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "font-medium text-slate-600")}>
@@ -366,11 +370,11 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
             <div className="flex animate-marquee space-x-16 items-center">
               <div className="flex items-center space-x-16 min-w-max">
                 {[
-                  "/salon-logo-modern.jpg",
-                  "/hair-salon-brand-logo.jpg", 
-                  "/beauty-salon-logo-elegant.jpg",
-                  "/salon-owner-custom-products.jpg",
-                  "/success-story-portrait.jpg"
+                  "/slide1/logos/salon-logo-modern.png",
+                  "/slide1/logos/hair-salon-brand-logo.png", 
+                  "/slide1/logos/beauty-salon-logo-elegant.png",
+                  "/slide1/testimonials/professional-woman-salon-owner.png",
+                  "/slide1/testimonials/professional-man-salon-owner.png"
                 ].map((src, idx) => (
                   <div key={idx} className="hover:scale-105 transition-all duration-300 group">
                     <img
@@ -383,11 +387,11 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               </div>
               <div className="flex items-center space-x-16 min-w-max">
                 {[
-                  "/salon-logo-modern.jpg",
-                  "/hair-salon-brand-logo.jpg",
-                  "/beauty-salon-logo-elegant.jpg", 
-                  "/salon-owner-custom-products.jpg",
-                  "/success-story-portrait.jpg"
+                  "/slide1/logos/salon-logo-modern.png",
+                  "/slide1/logos/hair-salon-brand-logo.png",
+                  "/slide1/logos/beauty-salon-logo-elegant.png", 
+                  "/slide1/testimonials/professional-woman-salon-owner.png",
+                  "/slide1/testimonials/professional-man-salon-owner.png"
                 ].map((src, idx) => (
                   <div key={idx} className="hover:scale-105 transition-all duration-300 group">
                     <img
@@ -403,7 +407,8 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
             <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-slate-50 to-transparent z-10"></div>
           </div>
         </div>
-      </section>
+      </div>
+    </div>
 
       {/* Testimonials Carousel */}
       <section className="py-20 px-4">
