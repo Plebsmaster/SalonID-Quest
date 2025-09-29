@@ -700,9 +700,14 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                       {/* Profit card */}
                       <ProfitCard basePrice={pkg.basePrice} isCenter={isCenter} markup={markup} />
 
+                      {/* Conditional spacer for larger slides when selected to match navigation dots spacing */}
+                      {isCenter && pkg.highlights.length >= 6 && (
+                        <div className="h-6 sm:h-8" />
+                      )}
+
                       {/* CTA button */}
                       <button
-                        className={`w-full font-bold py-2 sm:py-3 rounded-lg transition-all duration-300 mt-6 sm:mt-8 focus:outline-none focus:ring-2 focus:ring-offset-2 relative overflow-hidden group/btn transform-gpu text-sm sm:text-base
+                        className={`w-full font-bold py-2 sm:py-3 rounded-lg transition-all duration-300 ${isCenter && pkg.highlights.length >= 6 ? 'mt-0' : 'mt-4 sm:mt-6 lg:mt-8'} focus:outline-none focus:ring-2 focus:ring-offset-2 relative overflow-hidden group/btn transform-gpu text-sm sm:text-base
                         ${
                           isCenter
                             ? "bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white shadow-lg hover:shadow-2xl focus:ring-[#AB8FE9] hover:scale-105 hover:-translate-y-1"
