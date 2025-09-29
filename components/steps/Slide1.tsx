@@ -316,7 +316,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
           <div className="mb-8">
             <Button
               size="lg"
-              className="text-lg px-10 py-6 mb-4 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-200"
+              className="text-lg px-10 py-6 mb-4 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] shadow-xl hover:shadow-2xl transform hover:scale-105 active:scale-95 transition-all duration-300 ease-out animate-in fade-in-0 slide-in-from-bottom-4"
               onClick={handleCTAClick}
             >
               Start mijn designvragenlijst
@@ -769,7 +769,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t p-4 z-50 shadow-2xl">
         <div className="max-w-sm mx-auto">
           <Button
-            className="w-full bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] py-3 text-base font-semibold shadow-lg"
+            className="w-full bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] py-3 text-base font-semibold shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-95 transition-all duration-300 ease-out animate-in fade-in-0 slide-in-from-bottom-2"
             onClick={handleCTAClick}
           >
             Start mijn designvragenlijst
