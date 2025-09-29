@@ -32,7 +32,8 @@ function shouldShowStickyNavigation(currentStepId: string): boolean {
 function shouldUseFullWidth(currentStepId: string): boolean {
   // Steps that need full viewport width (e.g., for video backgrounds, full-screen experiences)
   const fullWidthSteps = [
-    'email'  // Email step with 4K video background
+    'email',    // Email step with 4K video background
+    'welcome'   // Slide1 with full-width hero background
   ]
   
   return fullWidthSteps.includes(currentStepId)
