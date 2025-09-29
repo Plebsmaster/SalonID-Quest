@@ -286,27 +286,36 @@ export const wizardActions = {
 // ===== Machine Guards =====
 export const wizardGuards = {
   canMoveForward: ({ context }: { context: WizardContext }) => {
+    console.log(`[GUARD DEBUG] Checking canMoveForward from: ${context.currentStepId}`)
+    
     // Check OTP verification for OTP step
     if (context.currentStepId === 'otp-verification' && !context.otpVerified) {
+      console.log(`[GUARD DEBUG] OTP not verified, blocking navigation`)
       return false
     }
     
     // Validate current step
     const validation = validateStepData(context.currentStepId, context.formData)
+    console.log(`[GUARD DEBUG] Current step validation:`, validation)
     
     if (!validation.isValid) {
+      console.log(`[GUARD DEBUG] Current step validation failed, blocking navigation`)
       return false
     }
     
     // Check if there's a next step
     const nextStepId = getNextStepId(context.currentStepId, context.formData)
+    console.log(`[GUARD DEBUG] Next step ID: ${nextStepId}`)
     
     if (!nextStepId) {
+      console.log(`[GUARD DEBUG] No next step found, blocking navigation`)
       return false
     }
     
     // Check if we can enter the next step
-    return canEnterStep(nextStepId, context.formData)
+    const canEnter = canEnterStep(nextStepId, context.formData)
+    console.log(`[GUARD DEBUG] Can enter next step (${nextStepId}): ${canEnter}`)
+    return canEnter
   },
   
   canMoveBackward: ({ context }: { context: WizardContext }) => {
