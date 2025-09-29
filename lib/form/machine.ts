@@ -460,15 +460,18 @@ export const wizardMachine = createMachine({
         
         movingForward: {
           entry: ['moveToNextStep', 'ensureCurrentStepInVisited'],
-          always: [
-            {
-              target: 'checkingOtp',
-              guard: 'isOtpStep',
-            },
-            {
-              target: 'idle',
-            },
-          ],
+          after: {
+            // Small delay to allow transition animation to start
+            50: [
+              {
+                target: 'checkingOtp',
+                guard: 'isOtpStep',
+              },
+              {
+                target: 'idle',
+              },
+            ],
+          },
         },
         
         movingBackward: {
