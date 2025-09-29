@@ -255,10 +255,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
     if (typeof window !== "undefined" && (window as any).dataLayer) {
       (window as any).dataLayer.push({ event: "start_questionnaire_clicked" })
     }
-    // Add small delay to ensure smooth transition
-    setTimeout(() => {
-      onNext()
-    }, 150)
+    onNext()
   }
 
   return (
@@ -296,7 +293,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         <div className="max-w-4xl mx-auto relative z-10 px-4">
           <div className="mb-8">
             <div className="w-28 h-28 mx-auto mb-6 bg-gradient-to-br from-[#AB8FE9] to-[#8EBBDD] rounded-full flex items-center justify-center shadow-2xl">
-              <img src="/favicon.svg" alt="SalonID" className="h-14 w-14" />
+              <img src="/favicon.svg" alt="SalonID" className="w-20 h-20" />
             </div>
           </div>
           <h1
