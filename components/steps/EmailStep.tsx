@@ -226,7 +226,7 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
   }
 
   return (
-    <div className="relative min-h-screen md:h-screen flex items-center justify-center overflow-hidden bg-black">
+    <div className="relative flex items-center justify-center overflow-hidden bg-black h-full">
       {/* 4K Video Background */}
       <video
         autoPlay
