@@ -212,7 +212,7 @@ export function OTPStep({ email = '', onVerified = () => {}, onBack, sendOtp, fo
   }
 
   return (
-    <div className="flex items-center justify-center py-8">
+    <div className="flex items-center justify-center py-8 h-full">
       <div className="space-y-8 w-full max-w-2xl mx-auto px-4 sm:px-6">
         <div className="text-center mb-8">
           {/* Icon */}
