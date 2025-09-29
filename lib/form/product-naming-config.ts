@@ -330,17 +330,17 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
         storageKey: 'VolumeGel'
       },
       {
-        key: 'clayPaste',
-        title: 'Clay Paste',
-        options: generateOptions('Clay Paste', [
+        key: 'texturePaste',
+        title: 'Texture Paste',
+        options: generateOptions('Texture Paste', [
           'Matte Texture Paste',
           'Texture Boost Paste',
           'Urban Control Paste',
           'Flex Control Paste',
           'Ultra Flex Paste'
         ]),
-        formField: 'naamClayPaste',
-        storageKey: 'ClayPaste'
+        formField: 'naamTexturePaste',
+        storageKey: 'TexturePaste'
       },
       {
         key: 'fiberPaste',

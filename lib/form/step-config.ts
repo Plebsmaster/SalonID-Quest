@@ -216,7 +216,7 @@ export const stepConfigurations: Record<string, StepConfiguration> = {
       'Kleur Curly Girl Conditioner',
       'Kleur Curly Girl Mask',
       'Kleur Gel',
-      'Kleur Clay Paste',
+      'Kleur Texture Paste',
       'Kleur Fiber Paste',
       'Kleur Cream Paste',
       'Kleur Mannen Shampoo',

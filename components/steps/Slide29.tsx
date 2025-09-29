@@ -95,7 +95,7 @@ const ingredientsData: Record<string, Record<string, string>> = {
     Mousse: "Vitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
     Droogshampoo: "Arganolie - Een rijke bron van voedende vetzuren, ideaal voor diepe hydratatie en revitalisering van levenloos haar.\nVitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
     Gel: "Vitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
-    "Clay Paste": "Vitamine E - Helpt bij herstellen van schade en verbetert de gezondheid van hoofdhuid en haar.",
+    "Texture Paste": "Vitamine E - Helpt bij herstellen van schade en verbetert de gezondheid van hoofdhuid en haar.",
     "Fiber Paste": "Vitamine E - Helpt bij herstellen van schade en verbetert de gezondheid van hoofdhuid en haar.",
     "Cream Paste": "Vitamine E - Helpt bij herstellen van schade en verbetert de gezondheid van hoofdhuid en haar.",
   },
@@ -150,7 +150,7 @@ export default function Slide29({
       updates.marketingIngredientenMousse = "Vitamine B5"
       updates.marketingIngredientenDroogshampoo = "Arganolie"
       updates.marketingIngredientenGel = "Vitamine B5"
-      updates.marketingIngredientenClayPaste = "Vitamine E"
+      updates.marketingIngredientenTexturePaste = "Vitamine E"
       updates.marketingIngredientenFiberPaste = "Vitamine E"
     }
 

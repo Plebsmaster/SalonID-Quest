@@ -96,7 +96,7 @@ const productsData: Record<string, Record<string, string>> = {
     Mousse: "Volume Mousse",
     Droogshampoo: "Dry Shampoo",
     Gel: "Volume Gel",
-    "Clay Paste": "Matte Texture Paste",
+    "Texture Paste": "Matte Texture Paste",
     "Fiber Paste": "Shaping Fiber",
     "Cream Paste": "Styling Cream",
   },
@@ -147,7 +147,7 @@ export default function Slide21({
       updates.naamCurlyGirlConditioner = "1. Curly Girl Conditioner"
       updates.naamCurlyGirlMask = "1. Curly Girl Mask"
       updates.naamGel = "1. Volume Gel"
-      updates.naamClayPaste = "1. Matte Texture Paste"
+      updates.naamTexturePaste = "1. Matte Texture Paste"
       updates.naamFiberPaste = "1. Shaping Fiber"
       updates.naamCreamPaste = "1. Styling Cream"
       updates.naamMannenShampoo = "1. Strong Men Shampoo"

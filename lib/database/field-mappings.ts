@@ -65,7 +65,7 @@ export interface DatabaseRecord {
   'Naam Curly Girl Conditioner'?: string | null
   'Naam Curly Girl Mask'?: string | null
   'Naam Gel'?: string | null
-  'Naam Clay Paste'?: string | null
+  'Naam Texture Paste'?: string | null
   'Naam Fiber Paste'?: string | null
   'Naam Cream Paste'?: string | null
   'Naam Mannen Shampoo'?: string | null
@@ -369,8 +369,8 @@ export const FIELD_MAPPINGS: FieldMappings = {
     defaultValue: null,
     transform: toNullableString,
   },
-  naamClayPaste: {
-    dbField: 'Naam Clay Paste',
+  naamTexturePaste: {
+    dbField: 'Naam Texture Paste',
     defaultValue: null,
     transform: toNullableString,
   },
@@ -649,7 +649,7 @@ export const FIELD_MAPPINGS: FieldMappings = {
   // Styling Products Ingredients
   stylingProductsIngredients: {
     dbField: 'styling_products_ingredients',
-    defaultValue: { haarlak: null, mousse: null, droogshampoo: null, gel: null, clayPaste: null, fiberPaste: null, CreamPaste: null },
+    defaultValue: { haarlak: null, mousse: null, droogshampoo: null, gel: null, texturePaste: null, fiberPaste: null, creamPaste: null },
     transform: toObject,
   },
   marketingIngredientenHaarlak: {
@@ -672,8 +672,8 @@ export const FIELD_MAPPINGS: FieldMappings = {
     defaultValue: null,
     transform: toNullableString,
   },
-  marketingIngredientenClayPaste: {
-    dbField: 'Marketing ingredienten Clay Paste',
+  marketingIngredientenTexturePaste: {
+    dbField: 'Marketing ingredienten Texture Paste',
     defaultValue: null,
     transform: toNullableString,
   },
@@ -734,13 +734,13 @@ export function createDesignData(formData: Partial<FormData>): DatabaseRecord {
     'agreeTerms', 'subscribeNewsletter', 'naamNoYellowShampoo', 'naamNoYellowConditioner', 'naamRepairShampoo', 'naamRepairConditioner', 'naamRepairMask',
       'naamColorShampoo', 'naamColorConditioner', 'naamColorMask', 'naamCurlyGirlShampoo', 'naamCurlyGirlConditioner', 
       'naamCurlyGirlMask', 'naamMannenShampoo', 'naamHaarserum', 'naamLeavein', 'naamHaarlak', 'naamMousse', 'naamDroogshampoo',
-      'naamGel', 'naamClayPaste', 'naamFiberPaste', 'naamCreamPaste',  // Voeg alle ingrediënten velden toe:
+      'naamGel', 'naamTexturePaste', 'naamFiberPaste', 'naamCreamPaste',  // Voeg alle ingrediënten velden toe:
     'marketingIngredientenNoYellowShampoo', 'marketingIngredientenNoYellowConditioner', 'marketingIngredientenRepairShampoo',
     'marketingIngredientenRepairConditioner', 'marketingIngredientenRepairMask', 'marketingIngredientenColorShampoo',
     'marketingIngredientenColorConditioner', 'marketingIngredientenColorMask', 'marketingIngredientenCurlyGirlShampoo',
     'marketingIngredientenCurlyGirlConditioner', 'marketingIngredientenCurlyGirlMask', 'marketingIngredientenMannenShampoo',
     'haarserumIngredient', 'marketingIngredientenHaarserum', 'marketingIngredientenLeaveinConditioner', 'marketingIngredientenHaarlak', 'marketingIngredientenMousse',
-    'marketingIngredientenDroogshampoo', 'marketingIngredientenGel', 'marketingIngredientenClayPaste', 'marketingIngredientenFiberPaste', 'marketingIngredientenCreamPaste', 'metZonderClaim',
+    'marketingIngredientenDroogshampoo', 'marketingIngredientenGel', 'marketingIngredientenTexturePaste', 'marketingIngredientenFiberPaste', 'marketingIngredientenCreamPaste', 'metZonderClaim',
     'standaardClaimNoYellowShampoo', 'standaardClaimNoYellowConditioner', 'standaardClaimRepairShampoo',
       'standaardClaimRepairConditioner', 'standaardClaimRepairMask', 'standaardClaimColorShampoo', 'standaardClaimColorConditioner',
       'standaardClaimColorMask', 'standaardClaimCurlyGirlShampoo', 'standaardClaimCurlyGirlConditioner', 'standaardClaimCurlyGirlMask',

@@ -346,11 +346,11 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
         defaultIngredient: 'Vitamine B5'
       },
       {
-        key: 'clayPaste',
-        title: 'Clay Paste',
+        key: 'texturePaste',
+        title: 'Texture Paste',
         formField: 'stylingProductsIngredients',
-        marketingField: 'marketingIngredientenClayPaste',
-        storageKey: 'ClayPasteIngredient',
+        marketingField: 'marketingIngredientenTexturePaste',
+        storageKey: 'TexturePasteIngredient',
         defaultIngredient: 'Vitamine E'
       },
       {
@@ -360,6 +360,14 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
         marketingField: 'marketingIngredientenFiberPaste',
         storageKey: 'FiberPasteIngredient',
         defaultIngredient: 'Vitamine E'
+      },
+      {
+        key: 'creamPaste',
+        title: 'Cream Paste',
+        formField: 'stylingProductsIngredients',
+        marketingField: 'marketingIngredientenCreamPaste',
+        storageKey: 'CreamPasteIngredient',
+        defaultIngredient: 'Vitamine B5'
       },
     ],
     availableIngredients: STYLING_INGREDIENTS
