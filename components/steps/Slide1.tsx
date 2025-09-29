@@ -259,19 +259,15 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-background">
-      {/* Add marquee animation CSS */}
-      <style jsx>{`
-        @keyframes marquee {
-          0% { transform: translateX(0%); }
-          100% { transform: translateX(-100%); }
-        }
-        .animate-marquee {
-          animation: marquee 30s linear infinite;
-        }
-      `}</style>
+    <div className="min-h-screen p-4">
+      <h1>Slide 1 - Testing Compilation</h1>
+      <p>Minimal component to test JSX compilation</p>
+    </div>
+  )
+}
 
-      {/* Full-width top banner - absolute positioning */}
+      {/* TEMPORARILY COMMENTED OUT - ALL REMAINING CONTENT
+      Full-width top banner - absolute positioning 
       <div className="absolute top-0 left-0 right-0 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white py-3 text-center text-sm z-30">
         <div className="flex items-center justify-center gap-2">
           <CheckCircle className="h-4 w-4" />
@@ -793,8 +789,8 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </div>
 
-      {/* Bottom spacer for mobile */}
+      Bottom spacer for mobile 
       <div className="h-20 md:hidden" />
     </div>
   )
-}
+} */
