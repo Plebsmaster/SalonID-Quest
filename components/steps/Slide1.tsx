@@ -21,6 +21,7 @@ import {
 import type { StepProps } from "@/lib/form/steps"
 import { getTypographyClasses } from "@/lib/typography"
 import { cn } from "@/lib/utils"
+import { SlideContainer } from "@/components/ui/slide-container"
 
 const AnimatedNumber = ({ value, duration = 800 }: { value: number; duration?: number }) => {
   const [displayValue, setDisplayValue] = useState(value)
@@ -259,7 +260,8 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <SlideContainer>
+      <div className="min-h-screen bg-background">
       {/* Add marquee animation CSS */}
       <style jsx>{`
         @keyframes marquee {
@@ -783,5 +785,6 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       {/* Bottom spacer for mobile */}
       <div className="h-20 md:hidden" />
     </div>
+    </SlideContainer>
   )
 }
