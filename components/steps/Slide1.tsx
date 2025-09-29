@@ -252,10 +252,13 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
   }
 
   const handleCTAClick = () => {
+    console.log("[SLIDE1 DEBUG] CTA button clicked!")
     if (typeof window !== "undefined" && (window as any).dataLayer) {
       (window as any).dataLayer.push({ event: "start_questionnaire_clicked" })
     }
+    console.log("[SLIDE1 DEBUG] About to call onNext()")
     onNext()
+    console.log("[SLIDE1 DEBUG] onNext() called")
   }
 
   return (

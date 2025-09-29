@@ -132,7 +132,9 @@ export function WizardProvider({ children }: { children: ReactNode }) {
   }, [state.context.formData.shopifyRegistrationComplete, state.context.formData.shopifyCustomerId, state.context.formData.afbeeldingsURL, send])
   
   const goToNext = React.useCallback(() => {
+    console.log("[WIZARD DEBUG] goToNext called - sending NEXT event to state machine")
     send({ type: 'NEXT' })
+    console.log("[WIZARD DEBUG] NEXT event sent to state machine")
   }, [send])
   
   const goToPrevious = React.useCallback(() => {
