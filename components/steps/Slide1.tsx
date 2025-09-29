@@ -240,7 +240,7 @@ export function WelcomeStep({ onNext }: StepProps) {
       <section className="py-20 px-4 text-center relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-slate-50 to-white"></div>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(171,143,233,0.1),transparent_50%)]"></div>
-        <div className="max-w-4xl mx-auto relative z-10">
+        <div className="w-full relative z-10">
           <div className="w-28 h-28 mx-auto mb-6 bg-gradient-to-br from-[#AB8FE9] to-[#8EBBDD] rounded-full flex items-center justify-center shadow-2xl">
             <Sparkles className="h-14 w-14 text-white" />
           </div>
@@ -266,7 +266,7 @@ export function WelcomeStep({ onNext }: StepProps) {
       </section>
 
       <section ref={statsRef} className="py-20 px-4 bg-slate-50">
-        <div className="max-w-6xl mx-auto text-center">
+        <div className="w-full text-center">
           <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-12 text-gray-900")}>
             Waarom salons voor SalonID kiezen
           </h2>
@@ -310,7 +310,8 @@ export function WelcomeStep({ onNext }: StepProps) {
       </section>
 
       <section className="py-20 px-4">
-        <div className="max-w-4xl mx-auto">
+        <div className="w-full flex justify-center">
+          <div className="max-w-4xl w-full">
           <div className="relative">
             <Card className="p-10 shadow-xl border-0 bg-gradient-to-br from-white to-slate-50">
               <CardContent className="text-center">
@@ -330,11 +331,12 @@ export function WelcomeStep({ onNext }: StepProps) {
               <Button variant="outline" size="icon" className="rounded-full" onClick={() => setCurrentTestimonial((prev) => (prev + 1) % testimonials.length)}><ChevronRight className="h-4 w-4" /></Button>
             </div>
           </div>
+          </div>
         </div>
       </section>
 
       <section className="py-20 px-4 bg-slate-50">
-        <div className="max-w-6xl mx-auto">
+        <div className="w-full">
           <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-16 text-gray-900")}>Hoe het werkt</h2>
           <div className="grid md:grid-cols-3 gap-8">
             {[{ step: 1, title: "Personaliseer", icon: "✨" }, { step: 2, title: "Bestel", icon: "🛒" }, { step: 3, title: "Ontvang je design", icon: "🚀" }].map((item) => (
@@ -351,7 +353,7 @@ export function WelcomeStep({ onNext }: StepProps) {
       </section>
 
       <section className="py-20 px-4 bg-gradient-to-br from-[#AB8FE9]/10 via-white to-[#8EBBDD]/10" ref={sliderRef}>
-        <div className="max-w-6xl mx-auto">
+        <div className="w-full">
           <div className="text-center mb-16">
             <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-6 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] bg-clip-text text-transparent")}>
               Je start met voorsprong
@@ -402,7 +404,7 @@ export function WelcomeStep({ onNext }: StepProps) {
       </section>
 
       <section className="py-16 px-4 bg-gray-900 text-white relative overflow-hidden">
-        <div className="max-w-4xl mx-auto text-center relative z-10">
+        <div className="w-full text-center relative z-10">
           <div className="mb-8">
             <Badge className="bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white border-0 px-4 py-2 text-sm font-medium shadow-lg">⚡ Beperkte tijd beschikbaar</Badge>
           </div>
@@ -433,27 +435,70 @@ export function WelcomeStep({ onNext }: StepProps) {
       </section>
 
       <section className="py-20 px-4 bg-slate-50">
-        <div className="max-w-3xl mx-auto">
-          <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-16 text-gray-900")}>Veelgestelde vragen</h2>
+        <div className="w-full flex justify-center">
+          <div className="max-w-3xl w-full">
+          <h2 className="text-center mb-16 text-gray-900 text-3xl font-bold">
+            Veelgestelde vragen
+          </h2>
           <Accordion type="single" collapsible className="space-y-4">
             <AccordionItem value="duration" className="bg-white rounded-xl border shadow-sm">
-              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline")}>Hoe lang duurt de vragenlijst?</AccordionTrigger>
-              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4")}>Ongeveer 10–15 minuten. Je gegevens zijn al ingevuld.</AccordionContent>
+              <AccordionTrigger className="px-6 py-4 hover:no-underline">
+                Hoe lang duurt de vragenlijst?
+              </AccordionTrigger>
+              <AccordionContent className="px-6 pb-4">
+                Ongeveer 10–15 minuten. Je gegevens zijn al ingevuld.
+              </AccordionContent>
             </AccordionItem>
+
             <AccordionItem value="design" className="bg-white rounded-xl border shadow-sm">
-              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline")}>Moet ik zelf ontwerpen?</AccordionTrigger>
-              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4")}>Nee. Ons designteam maakt het ontwerp voor jou, op basis van je antwoorden.</AccordionContent>
+              <AccordionTrigger className="px-6 py-4 hover:no-underline">
+                Moet ik zelf ontwerpen?
+              </AccordionTrigger>
+              <AccordionContent className="px-6 pb-4">
+                Nee. Ons designteam maakt het ontwerp voor jou, op basis van je antwoorden.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="timeline" className="bg-white rounded-xl border shadow-sm">
+              <AccordionTrigger className="px-6 py-4 hover:no-underline">
+                Wanneer zie ik mijn design?
+              </AccordionTrigger>
+              <AccordionContent className="px-6 pb-4">
+                Na het invullen van de vragenlijst en het plaatsen van je eerste order gaan wij aan de slag.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="save" className="bg-white rounded-xl border shadow-sm">
+              <AccordionTrigger className="px-6 py-4 hover:no-underline">
+                Kan ik later doorgaan?
+              </AccordionTrigger>
+              <AccordionContent className="px-6 pb-4">
+                Nee, als je begint met de vragenlijst moet je hem helemaal afmaken.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="cost" className="bg-white rounded-xl border shadow-sm">
+              <AccordionTrigger className="px-6 py-4 hover:no-underline">
+                Wat kost het?
+              </AccordionTrigger>
+              <AccordionContent className="px-6 pb-4">
+                Je start voor €107 inclusief design en 12 producten.
+              </AccordionContent>
             </AccordionItem>
           </Accordion>
+          </div>
         </div>
       </section>
 
+
       <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t p-4 z-50 md:hidden shadow-2xl">
-        <div className="max-w-sm mx-auto">
+        <div className="w-full flex justify-center px-4">
+          <div className="max-w-sm w-full">
           <Button className="w-full bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] py-3 text-base font-semibold shadow-lg" onClick={onNext}>
             Start mijn designvragenlijst
           </Button>
           <p className={cn(getTypographyClasses("label", { alignment: "center", removeSpacing: true }), "mt-2 text-slate-500 text-xs")}>Je bent nog maar één stap verwijderd</p>
+          </div>
         </div>
       </div>
 
