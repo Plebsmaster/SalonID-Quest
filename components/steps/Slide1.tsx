@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Slider } from "@/components/ui/slider"
+import { SlideContainer } from "@/components/ui/slide-container"
 import {
   ChevronLeft,
   ChevronRight,
@@ -257,7 +258,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <SlideContainer width="full" className="bg-background">
       {/* Add marquee animation CSS */}
       <style jsx>{`
         @keyframes marquee {
@@ -804,6 +805,6 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
 
       {/* Bottom spacer for mobile */}
       <div className="h-20 md:hidden" />
-    </div>
+    </SlideContainer>
   )
 }

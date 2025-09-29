@@ -5,6 +5,7 @@ export const SLIDE_WIDTHS = {
   ultraWide: "max-w-5xl mx-auto px-4 sm:px-6", // 1024px - Spacious layouts
   extraWide: "max-w-6xl mx-auto px-4 sm:px-6", // 1152px - Complex layouts
   superWide: "max-w-7xl mx-auto px-4 sm:px-6", // 1280px - Very complex layouts with many elements
+  full: "", // Full width - no constraints, for welcome/hero pages
 } as const
 
 export type SlideWidth = keyof typeof SLIDE_WIDTHS
