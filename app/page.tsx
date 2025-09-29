@@ -16,9 +16,8 @@ const FormDataDebugPanel = process.env.NODE_ENV === 'development'
 
 // Helper function to determine if current step should show sticky navigation
 function shouldShowStickyNavigation(currentStepId: string): boolean {
-  // Registration steps, welcome page, and dashboard login should NOT show sticky navigation
+  // Registration steps and dashboard login should NOT show sticky navigation
   const stepsWithoutNavigation = [
-    'welcome',    // Uses its own custom sticky footer
     'email',
     'name-phone', 
     'otp-verification',
@@ -97,10 +96,18 @@ function useMobileScrollFade() {
 
 // Thin wrapper component that provides navigation UI
 function WizardNavigation() {
-  const { currentStepId } = useWizard()
+  const { currentStepId, goToNext } = useWizard()
   const showStickyNav = shouldShowStickyNavigation(currentStepId)
   const useFullWidth = shouldUseFullWidth(currentStepId)
   const { isScrolling, isMobile } = useMobileScrollFade()
+  
+  // Welcome slide CTA handler
+  const handleWelcomeCTA = () => {
+    if (typeof window !== "undefined" && (window as any).dataLayer) {
+      (window as any).dataLayer.push({ event: "start_questionnaire_clicked" })
+    }
+    goToNext()
+  }
 
   // Set CSS variables for dev toolbar offset and footer height
   useEffect(() => {
@@ -189,12 +196,30 @@ function WizardNavigation() {
       
       {/* Sticky Footer with Navigation - Only show for slide steps */}
       {showStickyNav && (
-        <div className={`fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-lg border-t border-gray-200 transition-opacity duration-300 ${
+        <div className={`fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-lg border-t transition-opacity duration-300 ${
           isScrolling ? 'opacity-20' : 'opacity-100'
-        }`}>
-          <div className="max-w-4xl mx-auto px-4 py-3">
-            <StepNavigation />
-          </div>
+        } ${currentStepId === 'welcome' ? 'border-gray-200 shadow-2xl' : 'border-gray-200'}`}>
+          {currentStepId === 'welcome' ? (
+            /* Custom welcome slide footer */
+            <div className="p-4">
+              <div className="max-w-sm mx-auto">
+                <button
+                  className="w-full bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] py-3 text-base font-semibold shadow-lg text-white rounded-xl transition-all duration-200"
+                  onClick={handleWelcomeCTA}
+                >
+                  Start mijn designvragenlijst
+                </button>
+                <p className="mt-2 text-slate-500 text-xs text-center">
+                  Je bent nog maar één stap verwijderd
+                </p>
+              </div>
+            </div>
+          ) : (
+            /* Standard navigation for all other slides */
+            <div className="max-w-4xl mx-auto px-4 py-3">
+              <StepNavigation />
+            </div>
+          )}
         </div>
       )}
       
