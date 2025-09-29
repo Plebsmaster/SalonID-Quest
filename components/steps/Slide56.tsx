@@ -522,7 +522,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
 
         {/* 3D Carousel */}
         <div
-          className="relative h-[500px] sm:h-[550px] lg:h-[650px] mt-12 sm:mt-16 lg:mt-24 mb-12 sm:mb-16 lg:mb-20 overflow-hidden"
+          className="relative h-[400px] sm:h-[550px] lg:h-[650px] mt-8 sm:mt-16 lg:mt-24 mb-8 sm:mb-16 lg:mb-20 overflow-hidden"
           style={{ 
             perspective: "800px",
             touchAction: "pan-y pinch-zoom",
@@ -565,7 +565,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               return (
                 <div
                   key={pkg.id}
-                  className="absolute left-1/2 top-1/2 -translate-y-1/2 w-[280px] sm:w-[320px] lg:w-[360px] transition-all duration-700 ease-out select-none"
+                  className="absolute left-1/2 top-1/2 -translate-y-1/2 w-[260px] sm:w-[320px] lg:w-[360px] transition-all duration-700 ease-out select-none"
                   style={{ 
                     ...transforms, 
                     transformStyle: "preserve-3d", 
@@ -585,7 +585,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                 >
                   <div className={`relative ${isCenter ? getCardGlowEffect : ""}`}>
                     <div
-                      className={`relative bg-white rounded-2xl border-2 p-4 sm:p-5 lg:p-6 min-h-[420px] sm:min-h-[520px] lg:min-h-[620px] flex flex-col cursor-pointer transform-gpu
+                      className={`relative bg-white rounded-2xl border-2 p-3 sm:p-5 lg:p-6 min-h-[380px] sm:min-h-[520px] lg:min-h-[620px] flex flex-col cursor-pointer transform-gpu
                         ${
                           isCenter
                             ? `border-[#AB8FE9] ring-4 ring-[#AB8FE9]/20`
@@ -620,13 +620,13 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                       
                       {/* Package header */}
                       <div className="text-center mb-2 sm:mb-4">
-                        <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 mb-0.5 sm:mb-1 transform-gpu">{pkg.name}</h3>
-                        <p className="text-xs sm:text-sm text-gray-600 transform-gpu">{pkg.tagline}</p>
+                        <h3 className="text-base sm:text-xl lg:text-2xl font-bold text-gray-900 mb-0.5 sm:mb-1 transform-gpu">{pkg.name}</h3>
+                        <p className="text-[11px] sm:text-sm text-gray-600 transform-gpu">{pkg.tagline}</p>
                       </div>
                       
                       {/* Price */}
                       <div className="text-center mb-2 sm:mb-4">
-                        <p className="text-xs text-gray-500 uppercase tracking-wide transform-gpu">Je investering:</p>
+                        <p className="text-[10px] sm:text-xs text-gray-500 uppercase tracking-wide transform-gpu">Je investering:</p>
                         <p className="text-xl sm:text-2xl font-bold text-gray-900 transform-gpu">
                           {formatCurrency(pkg.basePrice)}
                         </p>
@@ -730,7 +730,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         </div>
 
         {/* Markup slider */}
-        <div className="mb-8 sm:mb-12 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl p-4 sm:p-6">
+        <div className="mb-6 sm:mb-12 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg sm:rounded-xl p-3 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 sm:mb-4 gap-2">
             <div>
               <label className="text-xs sm:text-sm font-semibold text-gray-700">Stel je verkoopprijs in</label>
@@ -749,7 +749,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               step="0.1"
               value={markup}
               onChange={(e) => setMarkup(parseFloat(e.target.value))}
-              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb"
+              className="w-full h-3 sm:h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb touch-manipulation"
               style={{
                 background: `linear-gradient(to right, 
                   #10b981 0%, 
@@ -758,7 +758,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                   #e5e7eb 100%)`,
               }}
             />
-            <div className="flex justify-between text-xs text-gray-500 mt-1">
+            <div className="flex justify-between text-[10px] sm:text-xs text-gray-500 mt-2 sm:mt-1">
               <span>2.0×</span>
               <span>2.5×</span>
               <span>3.0×</span>
