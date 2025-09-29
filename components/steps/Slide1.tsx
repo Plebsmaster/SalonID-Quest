@@ -92,13 +92,18 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
   ]
 
   useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search)
-    const nameParam = urlParams.get("name")
-    if (nameParam) {
-      setUserName(nameParam)
+    // Get client name from formData (previous step) or fallback to URL/localStorage
+    if (formData.firstName) {
+      setUserName(formData.firstName)
     } else {
-      const storedName = localStorage.getItem("salonUserName")
-      if (storedName) setUserName(storedName)
+      const urlParams = new URLSearchParams(window.location.search)
+      const nameParam = urlParams.get("name")
+      if (nameParam) {
+        setUserName(nameParam)
+      } else {
+        const storedName = localStorage.getItem("salonUserName")
+        if (storedName) setUserName(storedName)
+      }
     }
 
     const today = new Date().toDateString()
@@ -113,7 +118,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
     } else {
       setRemainingSpots(Number.parseInt(storedSpots))
     }
-  }, [])
+  }, [formData.firstName])
 
   useEffect(() => {
     const calculateTimeLeft = () => {
@@ -277,8 +282,12 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
 
         <div className="relative z-10 max-w-4xl mx-auto px-4">
           <div className="mb-8">
-            <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 mx-auto mb-6 bg-gradient-to-br from-[#AB8FE9] to-[#8EBBDD] rounded-full flex items-center justify-center shadow-2xl">
-              <Sparkles className="h-10 w-10 sm:h-12 sm:w-12 md:h-14 md:w-14 text-white" />
+            <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 mx-auto mb-6 flex items-center justify-center">
+              <img 
+                src="/favicon.svg" 
+                alt="SalonID Logo" 
+                className="h-20 w-20 sm:h-24 sm:w-24 md:h-28 md:w-28"
+              />
             </div>
           </div>
 
@@ -288,7 +297,9 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               "mb-6 text-balance bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent"
             )}
           >
-            {userName}, jouw salon. Jouw merk. Vandaag.
+            {userName}
+            <br />
+            Jouw salon. Jouw merk. Vandaag.
           </h1>
 
           <p
@@ -339,7 +350,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-8 mb-16 text-center">
             <div className="flex flex-col items-center group">
-              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")}>
+              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")} style={{ color: "#AB8FE9" }}>
                 {animatedStats.salons}+
               </div>
               <div className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "text-slate-600 font-medium")}>
@@ -347,8 +358,8 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               </div>
             </div>
             <div className="flex flex-col items-center group">
-              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")}>
-                Sinds {animatedStats.years || 2017}
+              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")} style={{ color: "#AB8FE9" }}>
+                Sinds {animatedStats.years || 2024}
               </div>
               <div className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "text-slate-600 font-medium")}>
                 actief
