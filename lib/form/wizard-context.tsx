@@ -319,6 +319,13 @@ export function StepRenderer() {
     }
   }, [fadeState])
   
+  // Determine if this step needs min-h-screen moved to wrapper for proper transitions
+  // These steps have viewport heights that interfere with fade animations
+  const needsHeightWrapper = React.useMemo(() => {
+    const stepsNeedingHeightWrapper = ['email', 'name-phone', 'otp', 'otp-verification', 'welcome', 'slide1']
+    return stepsNeedingHeightWrapper.includes(displayedStepId)
+  }, [displayedStepId])
+  
   // Handle missing component case WITHOUT early return (to maintain hook order)
   if (!Component) {
     return (
@@ -332,10 +339,11 @@ export function StepRenderer() {
   }
   
   // Single layer with proper fade transitions
+  // Apply min-h-screen to wrapper for specific steps that need it
   return (
     <div className={`transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] ${animationClasses} ${
       fadeState !== 'visible' ? 'pointer-events-none' : ''
-    }`}>
+    } ${needsHeightWrapper ? 'min-h-screen' : ''}`}>
       <Suspense fallback={<StepTransitionFallback />}>
         <Component
           formData={formData}
