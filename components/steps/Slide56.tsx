@@ -735,8 +735,8 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           </div>
         </div>
 
-        {/* Dots navigation */}
-        <div className="flex justify-center gap-2 mb-6 sm:mb-8">
+        {/* Dots navigation - Mobile only */}
+        <div className="flex justify-center gap-2 mb-6 sm:mb-8 md:hidden">
           {packages.map((_, index) => (
             <button
               key={index}
@@ -752,7 +752,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         </div>
 
         {/* Markup slider */}
-        <div className="mb-6 sm:mb-12 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg sm:rounded-xl p-3 sm:p-6">
+        <div className="mb-6 sm:mb-12 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg sm:rounded-xl p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 sm:mb-4 gap-2">
             <div>
               <label className="text-xs sm:text-sm lg:text-base font-semibold text-gray-700">Stel je verkoopprijs in</label>
@@ -763,7 +763,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500">{((markup - 1) * 100).toFixed(0)}% winst</p>
             </div>
           </div>
-          <div className="relative">
+          <div className="relative py-2 sm:py-1">
             <input
               type="range"
               min="2"
@@ -771,7 +771,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               step="0.1"
               value={markup}
               onChange={(e) => setMarkup(parseFloat(e.target.value))}
-              className="w-full h-3 sm:h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb touch-manipulation"
+              className="w-full h-6 sm:h-3 md:h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb touch-manipulation"
               style={{
                 background: `linear-gradient(to right, 
                   #10b981 0%, 
