@@ -251,10 +251,11 @@ export function useWizard() {
 export function StepRenderer() {
   const { formData, updateFormData, goToNext, goToPrevious, goToStep, currentStepId, verifyOtp, sendOtp } = useWizard()
   
-  // Track transition state
-  const [displayedStepId, setDisplayedStepId] = React.useState(currentStepId)
+  // Track transition state - FIXED: Don't reinitialize displayedStepId on every render
+  const [displayedStepId, setDisplayedStepId] = React.useState(() => currentStepId)
   const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>('visible')
   const transitionTimerRef = React.useRef<NodeJS.Timeout>()
+  const previousStepIdRef = React.useRef(currentStepId)
   
   // Load component based on displayed step - always call this hook
   const Component = getLazyComponent(displayedStepId)
@@ -264,10 +265,11 @@ export function StepRenderer() {
     verifyOtp() // State machine handles navigation automatically via moveToNextStep action
   }, [verifyOtp])
   
-  // Detect step changes and trigger animation
+  // Detect step changes and trigger animation - FIXED: Use ref to track previous step
   React.useEffect(() => {
-    if (displayedStepId !== currentStepId) {
-      console.log(`[TRANSITION DEBUG] Step change detected: ${displayedStepId} → ${currentStepId}`)
+    // Check if currentStepId actually changed (not just re-rendered)
+    if (previousStepIdRef.current !== currentStepId) {
+      console.log(`[TRANSITION DEBUG] Step change detected: ${previousStepIdRef.current} → ${currentStepId}`)
       
       // Clear any existing timer
       if (transitionTimerRef.current) {
@@ -296,13 +298,16 @@ export function StepRenderer() {
         })
       }, 700) // Match transition duration
       
+      // Update the ref for next comparison
+      previousStepIdRef.current = currentStepId
+      
       return () => {
         if (transitionTimerRef.current) {
           clearTimeout(transitionTimerRef.current)
         }
       }
     }
-  }, [currentStepId, displayedStepId])
+  }, [currentStepId])
   
   // Cleanup timer on unmount
   React.useEffect(() => {
