@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import React, { useState, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -260,22 +260,23 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
   }
 
   return (
-    <SlideContainer>
-      <div className="min-h-screen bg-background">
-      {/* Add marquee animation CSS */}
-      <style jsx>{`
-        @keyframes marquee {
-          0% {
-            transform: translateX(0%);
+    <React.Fragment>
+      <SlideContainer>
+        <div className="min-h-screen bg-background">
+        {/* Add marquee animation CSS */}
+        <style jsx>{`
+          @keyframes marquee {
+            0% {
+              transform: translateX(0%);
+            }
+            100% {
+              transform: translateX(-100%);
+            }
           }
-          100% {
-            transform: translateX(-100%);
+          .animate-marquee {
+            animation: marquee 30s linear infinite;
           }
-        }
-        .animate-marquee {
-          animation: marquee 30s linear infinite;
-        }
-      `}</style>
+        `}</style>
       {/* Top banner */}
       <div className="bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white py-3 text-center text-sm">
         <div className="mx-auto px-4">
@@ -767,24 +768,25 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </section>
 
-      {/* Bottom spacer for both desktop and mobile */}
-      <div className="h-20" />
-    </div>
-    </SlideContainer>
-    
-    {/* Custom sticky CTA for welcome slide (outside container for proper fixed positioning) */}
-    <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t p-4 z-50 shadow-2xl">
-      <div className="max-w-sm mx-auto">
-        <Button
-          className="w-full bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] py-3 text-base font-semibold shadow-lg"
-          onClick={handleCTAClick}
-        >
-          Start mijn designvragenlijst
-        </Button>
-        <p className={cn(getTypographyClasses("label", { alignment: "center", removeSpacing: true }), "mt-2 text-slate-500 text-xs")}>
-          Je bent nog maar één stap verwijderd
-        </p>
+        {/* Bottom spacer for both desktop and mobile */}
+        <div className="h-20" />
       </div>
-    </div>
+      </SlideContainer>
+      
+      {/* Custom sticky CTA for welcome slide (outside container for proper fixed positioning) */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t p-4 z-50 shadow-2xl">
+        <div className="max-w-sm mx-auto">
+          <Button
+            className="w-full bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] py-3 text-base font-semibold shadow-lg"
+            onClick={handleCTAClick}
+          >
+            Start mijn designvragenlijst
+          </Button>
+          <p className={cn(getTypographyClasses("label", { alignment: "center", removeSpacing: true }), "mt-2 text-slate-500 text-xs")}>
+            Je bent nog maar één stap verwijderd
+          </p>
+        </div>
+      </div>
+    </React.Fragment>
   )
 }
