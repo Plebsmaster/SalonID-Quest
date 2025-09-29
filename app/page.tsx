@@ -151,12 +151,15 @@ function WizardNavigation() {
       
       {/* Main Content - Vertically centered for slides with sticky nav, top-aligned for others */}
       <div 
-        className={showStickyNav 
-          ? "min-h-[calc(100vh-8rem)] flex items-center justify-center pt-12" 
-          : "pt-6"
+        className={
+          showStickyNav 
+            ? (useFullWidth 
+                ? "min-h-[calc(100vh-8rem)]" // No flex centering for full-width
+                : "min-h-[calc(100vh-8rem)] flex items-center justify-center pt-12")
+            : "pt-6"
         }
         style={{
-          paddingBottom: showStickyNav ? 'calc(var(--footer-height) + 2rem)' : '2rem'
+          paddingBottom: showStickyNav && !useFullWidth ? 'calc(var(--footer-height) + 2rem)' : '0'
         }}
       >
         {useFullWidth ? (

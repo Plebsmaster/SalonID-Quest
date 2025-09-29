@@ -276,14 +276,14 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       </div>
 
       {/* Hero Section: full-width background, contained content */}
-      <section className="relative py-20 text-center overflow-hidden">
+      <section className="relative py-12 sm:py-16 md:py-20 text-center overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-slate-50 to-white" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(171,143,233,0.1),transparent_50%)]" />
 
         <div className="relative z-10 max-w-4xl mx-auto px-4">
           <div className="mb-8">
-            <div className="w-28 h-28 mx-auto mb-6 bg-gradient-to-br from-[#AB8FE9] to-[#8EBBDD] rounded-full flex items-center justify-center shadow-2xl">
-              <Sparkles className="h-14 w-14 text-white" />
+            <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 mx-auto mb-6 bg-gradient-to-br from-[#AB8FE9] to-[#8EBBDD] rounded-full flex items-center justify-center shadow-2xl">
+              <Sparkles className="h-10 w-10 sm:h-12 sm:w-12 md:h-14 md:w-14 text-white" />
             </div>
           </div>
 
@@ -308,7 +308,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
           <div className="mb-8">
             <Button
               size="lg"
-              className="text-lg px-10 py-6 mb-4 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-200"
+              className="w-full sm:w-auto text-base sm:text-lg px-6 md:px-10 py-4 md:py-6 mb-4 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-200"
               onClick={handleCTAClick}
             >
               Start mijn designvragenlijst
@@ -336,18 +336,18 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       </section>
 
       {/* Authority & Stats: full-width bg, contained content */}
-      <section ref={statsRef} className="relative py-20 bg-slate-50">
+      <section ref={statsRef} className="relative py-12 sm:py-16 md:py-20 bg-slate-50">
         <div className="max-w-6xl mx-auto px-4">
           <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-12 text-gray-900 text-center")}>
             Waarom salons voor SalonID kiezen
           </h2>
 
-          <div className="grid md:grid-cols-3 gap-8 mb-16 text-center">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-8 mb-16 text-center">
             <div className="flex flex-col items-center group">
               <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")}>
                 {animatedStats.salons}+
               </div>
-              <div className={cn(getTypographyClasses("paragraph", { weight: "medium", alignment: "center" }), "text-slate-600")}>
+              <div className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "text-slate-600 font-medium")}>
                 salons in Nederland
               </div>
             </div>
@@ -355,7 +355,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")}>
                 Sinds {animatedStats.years || 2017}
               </div>
-              <div className={cn(getTypographyClasses("paragraph", { weight: "medium", alignment: "center" }), "text-slate-600")}>
+              <div className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "text-slate-600 font-medium")}>
                 actief
               </div>
             </div>
@@ -363,7 +363,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")}>
                 {animatedStats.products.toLocaleString()}+
               </div>
-              <div className={cn(getTypographyClasses("paragraph", { weight: "medium", alignment: "center" }), "text-slate-600")}>
+              <div className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "text-slate-600 font-medium")}>
                 producten gepersonaliseerd
               </div>
             </div>
@@ -414,7 +414,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       </section>
 
       {/* Testimonials (neutral background) */}
-      <section className="py-20">
+      <section className="py-12 sm:py-16 md:py-20">
         <div className="max-w-4xl mx-auto px-4">
           <div className="relative" ref={testimonialRef}>
             <Card className="p-10 shadow-xl border-0 bg-gradient-to-br from-white to-slate-50">
@@ -475,7 +475,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       </section>
 
       {/* How It Works: full-width bg, contained content */}
-      <section className="relative py-20 bg-slate-50">
+      <section className="relative py-12 sm:py-16 md:py-20 bg-slate-50">
         <div className="max-w-6xl mx-auto px-4">
           <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-16 text-gray-900 text-center")}>
             Hoe het werkt
@@ -508,7 +508,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       </section>
 
       {/* Investment section with 4 benefits: full-width gradient bg + contained content */}
-      <section ref={sliderRef} className="relative py-20 bg-gradient-to-br from-[#AB8FE9]/10 via-white to-[#8EBBDD]/10">
+      <section ref={sliderRef} className="relative py-12 sm:py-16 md:py-20 bg-gradient-to-br from-[#AB8FE9]/10 via-white to-[#8EBBDD]/10">
         <div className="max-w-6xl mx-auto px-4">
           <div className="text-center mb-16">
             <h2
@@ -524,7 +524,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
             </p>
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-12 items-center mb-12">
+          <div className="grid gap-8 lg:grid-cols-2 lg:gap-12 items-center mb-12">
             <div className="space-y-8">
               <div className="flex items-start gap-4 group">
                 <div className="w-12 h-12 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
@@ -625,7 +625,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       </section>
 
       {/* Urgency section: full-width dark bg + contained content */}
-      <section className="relative py-16 bg-gray-900 text-white overflow-hidden">
+      <section className="relative py-12 sm:py-14 md:py-16 bg-gray-900 text-white overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_70%,rgba(171,143,233,0.15),transparent_50%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(142,187,221,0.15),transparent_50%)]" />
@@ -654,7 +654,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
             Mis het niet—start vandaag en claim jouw plek in de exclusieve SalonID community
           </p>
 
-          <div className="flex justify-center gap-4 mb-8">
+          <div className="flex flex-wrap sm:flex-nowrap justify-center gap-2 md:gap-4 mb-8">
             {[
               { value: timeLeft.days, label: "dagen" },
               { value: timeLeft.hours, label: "uren" },
@@ -662,7 +662,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               { value: timeLeft.seconds, label: "seconden" },
             ].map((item, index) => (
               <div key={index} className="relative group">
-                <div className="bg-white/10 backdrop-blur-sm border border-white/20 p-6 rounded-2xl shadow-2xl transform group-hover:scale-105 transition-all duration-300 min-w-[100px] hover:bg-white/15">
+                <div className="bg-white/10 backdrop-blur-sm border border-white/20 p-4 md:p-6 rounded-2xl shadow-2xl transform group-hover:scale-105 transition-all duration-300 min-w-[80px] md:min-w-[100px] hover:bg-white/15">
                   <div className="absolute inset-0 bg-gradient-to-br from-[#AB8FE9]/20 to-[#8EBBDD]/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   <div className="relative z-10">
                     <div className={cn(getTypographyClasses("displayTitle", { alignment: "center", color: "text-white" }), "mb-1")}>
@@ -694,7 +694,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
 
           <Button
             size="lg"
-            className="bg-white text-gray-900 hover:bg-gray-100 px-8 py-4 text-lg font-semibold shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-200"
+            className="w-full sm:w-auto bg-white text-gray-900 hover:bg-gray-100 px-6 md:px-8 py-4 text-base md:text-lg font-semibold shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-200"
             onClick={handleCTAClick}
           >
             Claim jouw plek nu
@@ -703,7 +703,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       </section>
 
       {/* Case Story (neutral) */}
-      <section className="py-20">
+      <section className="py-12 sm:py-16 md:py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-12 text-gray-900")}>
             Van idee naar jouw eigen lijn
@@ -747,7 +747,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       </section>
 
       {/* FAQ: full-width bg + contained content */}
-      <section className="relative py-20 bg-slate-50">
+      <section className="relative py-12 sm:py-16 md:py-20 bg-slate-50">
         <div className="max-w-3xl mx-auto px-4">
           <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-16 text-gray-900 text-center")}>
             Veelgestelde vragen
