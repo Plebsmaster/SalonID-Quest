@@ -41,9 +41,9 @@ export type WizardEvent =
 // ===== Initial Context =====
 const initialContext: WizardContext = {
   formData: getDefaultFormData(),
-  currentStepId: 'welcome',
+  currentStepId: 'email',
   previousStepId: null,
-  visitedSteps: ['welcome'],
+  visitedSteps: ['email'],
   errors: {},
   isSubmitting: false,
   otpEmail: null,
