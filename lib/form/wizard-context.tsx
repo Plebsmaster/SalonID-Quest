@@ -336,7 +336,7 @@ export function StepRenderer() {
     <div className={`transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] ${animationClasses} ${
       fadeState !== 'visible' ? 'pointer-events-none' : ''
     }`}>
-      <Suspense fallback={<StepTransitionFallback />}>
+      <Suspense fallback={<div className="animate-pulse"><div className="min-h-[400px]" /></div>}>
         <Component
           formData={formData}
           updateFormData={updateFormData}
