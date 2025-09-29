@@ -259,15 +259,6 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
 
   return (
     <SlideContainer width="full" className="bg-background">
-      {/* Add marquee animation CSS */}
-      <style jsx>{`
-        @keyframes marquee {
-          0% { transform: translateX(0%); }
-          100% { transform: translateX(-100%); }
-        }
-        .animate-marquee { animation: marquee 30s linear infinite; }
-      `}</style>
-
       {/* Top banner (contained) */}
       <div className="bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white py-3 px-4 text-center text-sm">
         <div className="flex items-center justify-center gap-2">
