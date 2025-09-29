@@ -180,8 +180,8 @@ function WizardNavigation() {
         )}
       </div>
       
-      {/* Quotes for pages without sticky navigation */}
-      {!showStickyNav && (
+      {/* Quotes for pages without sticky navigation (except welcome step which has custom CTA) */}
+      {!showStickyNav && currentStepId !== 'welcome' && (
         <div className="fixed bottom-8 left-0 right-0 z-10 pointer-events-none">
           <QuoteDisplay textColor={currentStepId === 'email' ? 'text-white' : 'text-gray-600'} />
         </div>
