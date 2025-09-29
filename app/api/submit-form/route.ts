@@ -124,19 +124,75 @@ export async function POST(request: NextRequest) {
         console.log("[v0] Using numeric Shopify ID:", shopifyCustomerId)
         
         try {
+          // Fetch the Shopify customer data to extract address information
+          const customerFieldsService = new CustomerFieldsService()
+          let addressData = {
+            company: '',
+            address: '',
+            city: '',
+            zip: '',
+            country: '',
+            province: ''
+          }
+          
+          try {
+            // We need to fetch customer data from Shopify using the numeric ID
+            const shopifyToken = process.env.SHOPIFY_ACCESS_TOKEN
+            const shopDomain = process.env.SHOPIFY_SHOP_DOMAIN
+            
+            if (shopifyToken && shopDomain) {
+              const cleanDomain = shopDomain.replace(/^https?:\/\//, '').replace(/\/$/, '')
+              const customerUrl = `https://${cleanDomain}/admin/api/2024-07/customers/${shopifyCustomerId}.json`
+              
+              const shopifyResponse = await fetch(customerUrl, {
+                method: 'GET',
+                headers: {
+                  'X-Shopify-Access-Token': shopifyToken,
+                  'Content-Type': 'application/json',
+                },
+              })
+              
+              if (shopifyResponse.ok) {
+                const data = await shopifyResponse.json()
+                const customer = data.customer
+                
+                if (customer?.default_address) {
+                  addressData = {
+                    company: customer.default_address.company || '',
+                    address: customer.default_address.address1 || '',
+                    city: customer.default_address.city || '',
+                    zip: customer.default_address.zip || '',
+                    country: customer.default_address.country || '',
+                    province: customer.default_address.province || ''
+                  }
+                  console.log("[v0] Extracted address data from existing Shopify customer:", addressData)
+                }
+              }
+            }
+          } catch (fetchError) {
+            console.warn("[v0] Could not fetch Shopify customer address data:", fetchError)
+            // Continue without address data - non-fatal
+          }
+          
           const serviceRoleSupabase = createServiceRoleClient()
           const { error: updateError } = await serviceRoleSupabase
             .from('clients')
             .update({ 
               shopify_customer_id: shopifyCustomerId,
+              company: addressData.company,
+              address: addressData.address,
+              city: addressData.city,
+              zip: addressData.zip,
+              country: addressData.country,
+              province: addressData.province,
               updated_at: new Date().toISOString()
             })
             .eq('id', transactionResult.client_id)
           
           if (updateError) {
-            console.error("[v0] Error updating client with existing shopify_customer_id:", updateError)
+            console.error("[v0] Error updating client with existing shopify_customer_id and address data:", updateError)
           } else {
-            console.log("[v0] Successfully updated client with existing shopify_customer_id:", shopifyCustomerId)
+            console.log("[v0] Successfully updated client with existing shopify_customer_id and address data:", shopifyCustomerId)
           }
         } catch (error) {
           console.error("[v0] Error updating client with existing Shopify customer ID:", error)
