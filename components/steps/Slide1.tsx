@@ -765,8 +765,8 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </section>
 
-      {/* Mobile sticky CTA */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t p-4 z-50 md:hidden shadow-2xl">
+      {/* Sticky CTA */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t p-4 z-50 shadow-2xl">
         <div className="max-w-sm mx-auto">
           <Button
             className="w-full bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] py-3 text-base font-semibold shadow-lg"
@@ -780,8 +780,8 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </div>
 
-      {/* Bottom spacer for mobile */}
-      <div className="h-20 md:hidden" />
+      {/* Bottom spacer */}
+      <div className="h-20" />
     </div>
   )
 }
