@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
     }
 
     const requiredEnvVars = {
-      SUPABASE_URL: process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL,
+      SUPABASE_URL: process.env.SUPABASE_URL,
       SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
     }
 
@@ -148,19 +148,26 @@ export async function POST(request: NextRequest) {
       // Only require OTP for users with finished designs, not drafts
       let completedDesignResponse = null
       if (client) {
-        const { data: design, error: designError } = await supabase
+        // More robust query: use .in() for status check and handle multiple rows gracefully
+        const { data: designs, error: designError } = await supabase
           .from("design_responses")
           .select("id, status")
           .eq("client_id", client.id)
-          .or("status.in.(submitted,approved,finalized,locked),status.eq.completed")
-          .maybeSingle()
-
+          .in("status", ["submitted", "approved", "finalized", "locked", "completed"])
+          .order("updated_at", { ascending: false })
+          .limit(1)
+        
         if (designError) {
           console.error("[v0] Database error during design_responses lookup:", designError)
         }
         
+        // Get the most recent design if multiple exist
+        const design = designs && designs.length > 0 ? designs[0] : null
+        
         if (design) {
           console.log("[v0] Found design response with status:", design.status)
+        } else {
+          console.log("[v0] No completed design response found for client:", client.id)
         }
         completedDesignResponse = design
       }
