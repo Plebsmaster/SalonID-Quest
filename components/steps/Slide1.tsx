@@ -277,8 +277,8 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
 
         <div className="relative z-10 max-w-4xl mx-auto px-4">
           <div className="mb-8">
-            <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 mx-auto mb-6 bg-gradient-to-br from-[#AB8FE9] to-[#8EBBDD] rounded-full flex items-center justify-center shadow-2xl">
-              <Sparkles className="h-10 w-10 sm:h-12 sm:w-12 md:h-14 md:w-14 text-white" />
+            <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 mx-auto mb-6">
+              <img src="/favicon.svg" alt="SalonID Logo" className="w-full h-full" />
             </div>
           </div>
 
