@@ -741,29 +741,32 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
             <button
               key={index}
               onClick={() => goToSlide(index)}
-              className={`w-2 h-2 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2 ${
-                index === selectedIndex
-                  ? "w-6 sm:w-8 bg-gray-900"
-                  : "bg-gray-300 hover:bg-gray-400"
-              }`}
+              className="rounded-full transition-all duration-200 touch-target focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2"
+              style={{ minWidth: '32px', minHeight: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               aria-label={`Ga naar pakket ${index + 1}`}
-            />
+            >
+              <span className={`block rounded-full transition-all ${
+                index === selectedIndex 
+                  ? 'w-10 h-3 bg-gray-900 shadow-md' 
+                  : 'w-3 h-3 bg-gray-500'
+              }`}></span>
+            </button>
           ))}
         </div>
 
         {/* Markup slider */}
-        <div className="mb-6 sm:mb-12 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg sm:rounded-xl p-4 sm:p-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 sm:mb-4 gap-2">
+        <div className="mb-6 sm:mb-12 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-4 gap-3 sm:gap-2">
             <div>
-              <label className="text-xs sm:text-sm lg:text-base font-semibold text-gray-700">Stel je verkoopprijs in</label>
-              <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500">Zie hoeveel winst je maakt</p>
+              <label className="text-sm sm:text-sm lg:text-base font-semibold text-gray-700">Stel je verkoopprijs in</label>
+              <p className="text-xs sm:text-xs lg:text-sm text-gray-500">Zie hoeveel winst je maakt</p>
             </div>
             <div className="sm:text-right">
-              <p className="text-base sm:text-lg lg:text-xl font-bold text-gray-900">{markup.toFixed(1)}× markup</p>
-              <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500">{((markup - 1) * 100).toFixed(0)}% winst</p>
+              <p className="text-lg sm:text-lg lg:text-xl font-bold text-gray-900">{markup.toFixed(1)}× markup</p>
+              <p className="text-xs sm:text-xs lg:text-sm text-gray-500">{((markup - 1) * 100).toFixed(0)}% winst</p>
             </div>
           </div>
-          <div className="relative py-2 sm:py-1">
+          <div className="relative py-3 sm:py-1">
             <input
               type="range"
               min="2"
@@ -771,7 +774,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               step="0.1"
               value={markup}
               onChange={(e) => setMarkup(parseFloat(e.target.value))}
-              className="w-full h-6 sm:h-3 md:h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb touch-manipulation"
+              className="w-full h-10 sm:h-4 md:h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb touch-manipulation"
               style={{
                 background: `linear-gradient(to right, 
                   #10b981 0%, 
@@ -780,7 +783,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                   #e5e7eb 100%)`,
               }}
             />
-            <div className="flex justify-between text-[10px] sm:text-xs lg:text-sm text-gray-500 mt-2 sm:mt-1">
+            <div className="flex justify-between text-sm sm:text-xs lg:text-sm text-gray-500 mt-3 sm:mt-1">
               <span>2.0×</span>
               <span>2.5×</span>
               <span>3.0×</span>
