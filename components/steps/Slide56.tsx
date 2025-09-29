@@ -211,10 +211,32 @@ const useCardTransforms = (selectedIndex: number, packagesLength: number) => {
       const isMobile = typeof window !== 'undefined' && window.innerWidth < 640
       const isTablet = typeof window !== 'undefined' && window.innerWidth < 1024
 
+      // Mobile: Simple horizontal carousel (one card at a time, fully visible)
+      if (isMobile) {
+        if (position === 0) {
+          // Current card - centered and fully visible
+          return {
+            transform: `translateX(-50%)`,
+            opacity: 1,
+            zIndex: 30,
+            pointerEvents: "auto" as const,
+          }
+        }
+        // Other cards - hidden off-screen
+        const translateX = position < 0 ? "-150%" : "150%"
+        return {
+          transform: `translateX(${translateX})`,
+          opacity: 0,
+          zIndex: 10,
+          pointerEvents: "none" as const,
+        }
+      }
+
+      // Desktop/Tablet: 3D carousel effect (unchanged)
       // Center card
       if (position === 0) {
-        const scale = isMobile ? 1 : isTablet ? 1.03 : 1.05
-        const translateZ = isMobile ? "50px" : isTablet ? "100px" : "150px"
+        const scale = isTablet ? 1.03 : 1.05
+        const translateZ = isTablet ? "100px" : "150px"
         return {
           transform: `translateX(-50%) translateZ(${translateZ}) scale(${scale})`,
           opacity: 1,
@@ -224,22 +246,22 @@ const useCardTransforms = (selectedIndex: number, packagesLength: number) => {
       }
       // Left card - constrained to viewport
       if (position === -1) {
-        const translateX = isMobile ? "-120%" : isTablet ? "-130%" : "-140%"
-        const scale = isMobile ? 0.75 : 0.85
+        const translateX = isTablet ? "-130%" : "-140%"
+        const scale = 0.85
         return {
           transform: `translateX(${translateX}) translateZ(-100px) scale(${scale})`,
-          opacity: isMobile ? 0.5 : 0.7,
+          opacity: 0.7,
           zIndex: 20,
           pointerEvents: "none" as const,
         }
       }
       // Right card - constrained to viewport
       if (position === 1) {
-        const translateX = isMobile ? "20%" : isTablet ? "30%" : "40%"
-        const scale = isMobile ? 0.75 : 0.85
+        const translateX = isTablet ? "30%" : "40%"
+        const scale = 0.85
         return {
           transform: `translateX(${translateX}) translateZ(-100px) scale(${scale})`,
-          opacity: isMobile ? 0.5 : 0.7,
+          opacity: 0.7,
           zIndex: 20,
           pointerEvents: "none" as const,
         }
@@ -520,9 +542,9 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         </div>
 
 
-        {/* 3D Carousel */}
+        {/* 3D Carousel (desktop) / Simple Slider (mobile) */}
         <div
-          className="relative h-[400px] sm:h-[550px] lg:h-[650px] mt-8 sm:mt-16 lg:mt-24 mb-8 sm:mb-16 lg:mb-20 overflow-hidden"
+          className="relative h-[450px] sm:h-[550px] lg:h-[650px] mt-8 sm:mt-16 lg:mt-24 mb-8 sm:mb-16 lg:mb-20 overflow-hidden"
           style={{ 
             perspective: "800px",
             touchAction: "pan-y pinch-zoom",
@@ -565,7 +587,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               return (
                 <div
                   key={pkg.id}
-                  className="absolute left-1/2 top-1/2 -translate-y-1/2 w-[260px] sm:w-[320px] lg:w-[360px] transition-all duration-700 ease-out select-none"
+                  className="absolute left-1/2 top-1/2 -translate-y-1/2 w-[90%] sm:w-[320px] lg:w-[360px] max-w-[340px] sm:max-w-none transition-all duration-700 ease-out select-none"
                   style={{ 
                     ...transforms, 
                     transformStyle: "preserve-3d", 
