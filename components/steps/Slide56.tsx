@@ -166,10 +166,10 @@ const ProfitCard = ({ basePrice, isCenter, markup }: { basePrice: number; isCent
       {/* Content */}
       <div className="relative flex items-center justify-between">
         <div className="flex flex-col">
-          <span className="text-white/95 text-xs sm:text-sm font-bold uppercase tracking-wider drop-shadow-sm transform-gpu">
+          <span className="text-white/95 text-xs sm:text-sm lg:text-base font-bold uppercase tracking-wider drop-shadow-sm transform-gpu">
             Je Winst
           </span>
-          <span className="text-white/80 text-[10px] sm:text-xs font-medium transform-gpu hidden sm:block">{markup.toFixed(1)}× markup</span>
+          <span className="text-white/80 text-[10px] sm:text-xs lg:text-sm font-medium transform-gpu hidden sm:block">{markup.toFixed(1)}× markup</span>
         </div>
         <div className="flex items-baseline">
           <span className="text-xl sm:text-2xl lg:text-3xl font-black text-white mr-0.5 sm:mr-1 drop-shadow-sm transform-gpu">€</span>
@@ -521,7 +521,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           </div>
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Je design is klaar!</h1>
           <p className="text-[#AB8FE9] font-semibold text-base sm:text-lg mb-1 sm:mb-2">⚠️ Nog geen bestelling geplaatst</p>
-          <p className="text-gray-600 text-xs sm:text-sm px-4 sm:px-0">Kies een pakket of bestel een product zodat wij kunnen starten</p>
+          <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">Kies een pakket of bestel een product zodat wij kunnen starten</p>
         </div>
 
         {/* Info banner */}
@@ -531,10 +531,10 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6 text-[#AB8FE9]" />
             </div>
             <div>
-              <p className="text-sm sm:text-base font-semibold text-gray-800 mb-1 sm:mb-2">
+              <p className="text-sm sm:text-base lg:text-lg font-semibold text-gray-800 mb-1 sm:mb-2">
                 Je ontwerp is opgeslagen, maar we wachten op je bestelling om te starten
               </p>
-              <p className="text-xs sm:text-sm text-gray-700">
+              <p className="text-xs sm:text-sm lg:text-base text-gray-700">
                 Zodra je een pakket of een product hebt besteld, gaan we direct aan de slag met jouw eigen merk.
               </p>
             </div>
@@ -544,7 +544,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
 
         {/* 3D Carousel (desktop) / Simple Slider (mobile) */}
         <div
-          className="relative h-[520px] sm:h-[550px] lg:h-[650px] mt-8 sm:mt-16 lg:mt-24 mb-8 sm:mb-16 lg:mb-20 overflow-hidden"
+          className="relative h-[520px] sm:h-[600px] lg:h-[750px] mt-8 sm:mt-16 lg:mt-24 mb-8 sm:mb-16 lg:mb-20 overflow-hidden"
           style={{ 
             perspective: "800px",
             touchAction: "pan-y pinch-zoom",
@@ -607,7 +607,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                 >
                   <div className={`relative ${isCenter ? getCardGlowEffect : ""}`}>
                     <div
-                      className={`relative bg-white rounded-2xl border-2 p-3 sm:p-5 lg:p-6 min-h-[380px] sm:min-h-[520px] lg:min-h-[620px] flex flex-col cursor-pointer transform-gpu
+                      className={`relative bg-white rounded-2xl border-2 p-3 sm:p-5 lg:p-6 min-h-[380px] sm:min-h-[560px] lg:min-h-[680px] flex flex-col cursor-pointer transform-gpu
                         ${
                           isCenter
                             ? `border-[#AB8FE9] ring-4 ring-[#AB8FE9]/20`
@@ -642,21 +642,21 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                       
                       {/* Package header */}
                       <div className="text-center mb-2 sm:mb-4">
-                        <h3 className="text-base sm:text-xl lg:text-2xl font-bold text-gray-900 mb-0.5 sm:mb-1 transform-gpu">{pkg.name}</h3>
-                        <p className="text-[11px] sm:text-sm text-gray-600 transform-gpu">{pkg.tagline}</p>
+                        <h3 className="text-base sm:text-xl lg:text-3xl font-bold text-gray-900 mb-0.5 sm:mb-1 transform-gpu">{pkg.name}</h3>
+                        <p className="text-[11px] sm:text-sm lg:text-base text-gray-600 transform-gpu">{pkg.tagline}</p>
                       </div>
                       
                       {/* Price */}
                       <div className="text-center mb-2 sm:mb-4">
-                        <p className="text-[10px] sm:text-xs text-gray-500 uppercase tracking-wide transform-gpu">Je investering:</p>
-                        <p className="text-xl sm:text-2xl font-bold text-gray-900 transform-gpu">
+                        <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500 uppercase tracking-wide transform-gpu">Je investering:</p>
+                        <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 transform-gpu">
                           {formatCurrency(pkg.basePrice)}
                         </p>
                       </div>
                       
                       {/* Highlights */}
                       <div className="flex-grow mb-4 sm:mb-6">
-                        <p className="text-[11px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5 sm:mb-3 transform-gpu">
+                        <p className="text-[11px] sm:text-xs lg:text-sm font-semibold text-gray-500 uppercase tracking-wide mb-1.5 sm:mb-3 transform-gpu">
                           Inhoud:
                         </p>
                         <ul className="space-y-0.5 sm:space-y-1">
@@ -666,7 +666,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                                 className={`w-3 h-3 sm:w-4 sm:h-4 mr-1.5 sm:mr-2 flex-shrink-0 mt-0.5 transform-gpu ${highlight.includes("GRATIS") ? "text-[#AB8FE9]" : "text-green-500"}`}
                               />
                               <span
-                                className={`text-[9px] sm:text-xs leading-tight transform-gpu ${highlight.includes("GRATIS") ? "font-semibold text-gray-900" : "text-gray-700"}`}
+                                className={`text-[9px] sm:text-xs lg:text-sm leading-tight transform-gpu ${highlight.includes("GRATIS") ? "font-semibold text-gray-900" : "text-gray-700"}`}
                               >
                                 {highlight}
                               </span>
@@ -680,20 +680,20 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                         <div className="flex items-center gap-1 sm:gap-1.5">
                           <Milk className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 transform-gpu" />
                           <div>
-                            <p className="text-xs sm:text-sm font-bold text-gray-900 transform-gpu">{pkg.products}</p>
-                            <p className="text-[10px] sm:text-xs text-gray-500 transform-gpu">producten</p>
+                            <p className="text-xs sm:text-sm lg:text-base font-bold text-gray-900 transform-gpu">{pkg.products}</p>
+                            <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500 transform-gpu">producten</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-1 sm:gap-1.5">
                           <PackageIcon className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 transform-gpu" />
                           <div>
-                            <p className="text-xs sm:text-sm font-bold text-gray-900 transform-gpu">{pkg.boxes}</p>
-                            <p className="text-[10px] sm:text-xs text-gray-500 transform-gpu">dozen</p>
+                            <p className="text-xs sm:text-sm lg:text-base font-bold text-gray-900 transform-gpu">{pkg.boxes}</p>
+                            <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500 transform-gpu">dozen</p>
                           </div>
                         </div>
                       </div>
                       
-                      <p className="text-center text-xs sm:text-sm text-gray-600 mb-2 transform-gpu">
+                      <p className="text-center text-xs sm:text-sm lg:text-base text-gray-600 mb-2 transform-gpu">
                         Inclusief design en registratie
                       </p>
 
@@ -755,12 +755,12 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         <div className="mb-6 sm:mb-12 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg sm:rounded-xl p-3 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 sm:mb-4 gap-2">
             <div>
-              <label className="text-xs sm:text-sm font-semibold text-gray-700">Stel je verkoopprijs in</label>
-              <p className="text-[10px] sm:text-xs text-gray-500">Zie hoeveel winst je maakt</p>
+              <label className="text-xs sm:text-sm lg:text-base font-semibold text-gray-700">Stel je verkoopprijs in</label>
+              <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500">Zie hoeveel winst je maakt</p>
             </div>
             <div className="sm:text-right">
-              <p className="text-base sm:text-lg font-bold text-gray-900">{markup.toFixed(1)}× markup</p>
-              <p className="text-[10px] sm:text-xs text-gray-500">{((markup - 1) * 100).toFixed(0)}% winst</p>
+              <p className="text-base sm:text-lg lg:text-xl font-bold text-gray-900">{markup.toFixed(1)}× markup</p>
+              <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500">{((markup - 1) * 100).toFixed(0)}% winst</p>
             </div>
           </div>
           <div className="relative">
@@ -780,7 +780,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                   #e5e7eb 100%)`,
               }}
             />
-            <div className="flex justify-between text-[10px] sm:text-xs text-gray-500 mt-2 sm:mt-1">
+            <div className="flex justify-between text-[10px] sm:text-xs lg:text-sm text-gray-500 mt-2 sm:mt-1">
               <span>2.0×</span>
               <span>2.5×</span>
               <span>3.0×</span>
@@ -797,7 +797,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
             <span className="text-sm sm:text-base lg:text-lg font-semibold text-gray-900 group-hover:text-[#AB8FE9] transition-colors block">
               Liever zelf samenstellen
             </span>
-            <span className="text-xs sm:text-sm text-gray-600">Bekijk onze combipacks vanaf €107,-</span>
+            <span className="text-xs sm:text-sm lg:text-base text-gray-600">Bekijk onze combipacks vanaf €107,-</span>
           </button>
           <button
             onClick={() => (window.location.href = "https://salonid.com/products")}
@@ -806,7 +806,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
             <span className="text-sm sm:text-base lg:text-lg font-semibold text-gray-900 group-hover:text-[#AB8FE9] transition-colors block">
               Bekijk onze producten
             </span>
-            <span className="text-xs sm:text-sm text-gray-600">Losse artikelen vanaf €107,-</span>
+            <span className="text-xs sm:text-sm lg:text-base text-gray-600">Losse artikelen vanaf €107,-</span>
           </button>
         </div>
 
