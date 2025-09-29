@@ -182,6 +182,18 @@ const ProfitCard = ({ basePrice, isCenter, markup }: { basePrice: number; isCent
         </div>
       </div>
 
+      {/* Progress indicator - Desktop only */}
+      <div className="hidden sm:block mt-2 sm:mt-3">
+        <div className="relative h-1.5 sm:h-2 bg-white/20 rounded-full overflow-hidden">
+          <div
+            className="absolute inset-y-0 left-0 bg-gradient-to-r from-white/60 to-white/80 rounded-full transition-all duration-500 ease-out"
+            style={{
+              width: `${((markup - 2.0) / 1.0) * 100}%`,
+            }}
+          />
+        </div>
+      </div>
+
     </div>
   )
 }
