@@ -252,10 +252,13 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
 
   const handleCTAClick = () => {
     if (typeof window !== "undefined" && (window as any).dataLayer) {
-      ;(window as any).dataLayer.push({ event: "start_questionnaire_clicked" })
+      (window as any).dataLayer.push({ event: "start_questionnaire_clicked" })
     }
+
+    // Use onNext for consistent navigation flow
     onNext()
   }
+
 
   return (
     <SlideContainer width="full" className="bg-background">
