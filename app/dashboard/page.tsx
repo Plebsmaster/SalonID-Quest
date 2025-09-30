@@ -268,7 +268,7 @@ export default function ClientDashboardPage() {
             <Button
               onClick={handleLogout}
               variant="outline"
-              className="gap-2 border-gray-300 hover:bg-gray-50"
+              className="gap-2 border-gray-300 text-gray-700 hover:bg-gray-100 hover:text-gray-900 hover:border-gray-400"
             >
               <LogOut className="w-4 h-4" />
               Uitloggen
