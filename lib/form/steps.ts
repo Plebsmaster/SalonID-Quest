@@ -15,6 +15,8 @@ import {
   modernStyleSchema,
   productNamingChoiceSchema,
   slide27HaarserumSchema,
+  slide28aStylingNamesGroup1Schema,
+  slide28bStylingNamesGroup2Schema,
   slide28StylingProductsSchema,
   slide30NoYellowIngredientsSchema,
   slide31RepairIngredientsSchema,
@@ -22,6 +24,8 @@ import {
   slide33CurlyGirlIngredientsSchema,
   slide34MannenShampooIngredientsSchema,
   slide35TreatmentIngredientsSchema,
+  slide36aStylingIngredientsGroup1Schema,
+  slide36bStylingIngredientsGroup2Schema,
   slide36StylingProductsIngredientsSchema,
   slide37MetZonderClaimSchema,
   claimChoiceSchema,
@@ -438,15 +442,27 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     componentFile: 'ProductNamingStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
-    nextStep: (formData: Partial<FormData>): string => 'slide28',
+    nextStep: (formData: Partial<FormData>): string => 'slide28a',
   }],
 
-  // Styling Products naming (7 products)
-  ['slide28', {
-    id: 'slide28',
-    key: 'slide28StylingProducts',
-    title: 'Styling Producten - Kies de benaming',
-    schema: slide28StylingProductsSchema,
+  // Styling Products naming - Group 1 (Hairspray & Mousse)
+  ['slide28a', {
+    id: 'slide28a',
+    key: 'slide28aStylingNamesGroup1',
+    title: 'Styling – Namen (Hairspray & Mousse)',
+    schema: slide28aStylingNamesGroup1Schema,
+    componentFile: 'ProductNamingStep.tsx',
+    showGlobalNext: true, // Manual continue
+    showGlobalPrev: true,
+    nextStep: (formData: Partial<FormData>): string => 'slide28b',
+  }],
+
+  // Styling Products naming - Group 2 (Dry Shampoo, Gel, Texture Paste, Fiber Paste, Cream Paste)
+  ['slide28b', {
+    id: 'slide28b',
+    key: 'slide28bStylingNamesGroup2',
+    title: 'Styling – Namen (Dry Shampoo, Gel, Texture Paste, Fiber Paste, Cream Paste)',
+    schema: slide28bStylingNamesGroup2Schema,
     componentFile: 'ProductNamingStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
@@ -532,14 +548,27 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     componentFile: 'UnifiedIngredientStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
-    nextStep: (): string => 'slide36',
+    nextStep: (): string => 'slide36a',
   }],
   
-  ['slide36', {
-    id: 'slide36',
-    key: 'slide36',
-    title: 'Styling Products - Kies de ingrediënten',
-    schema: slide36StylingProductsIngredientsSchema,
+  // Styling Products Ingredients - Group 1 (Hairspray & Mousse)
+  ['slide36a', {
+    id: 'slide36a',
+    key: 'slide36a',
+    title: 'Styling – Ingrediënten (Hairspray & Mousse)',
+    schema: slide36aStylingIngredientsGroup1Schema,
+    componentFile: 'UnifiedIngredientStep.tsx',
+    showGlobalNext: true, // Manual continue
+    showGlobalPrev: true,
+    nextStep: (): string => 'slide36b',
+  }],
+
+  // Styling Products Ingredients - Group 2 (Dry Shampoo, Gel, Texture Paste, Fiber Paste, Cream Paste)
+  ['slide36b', {
+    id: 'slide36b',
+    key: 'slide36b',
+    title: 'Styling – Ingrediënten (Dry Shampoo, Gel, Texture Paste, Fiber Paste, Cream Paste)',
+    schema: slide36bStylingIngredientsGroup2Schema,
     componentFile: 'UnifiedIngredientStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
@@ -860,9 +889,9 @@ export function computeSequentialFlow(formData: Partial<FormData>): StepDefiniti
     'color-scheme', 'color-palette',
     'icon-choice-unified', 'icon-selection-unified',
     'slide21', 'slide22', 'slide23', 'slide24', 'slide25',
-    'slide26', 'slide27', 'slide28', 'slide29', 'ingredients',
+    'slide26', 'slide27', 'slide28a', 'slide28b', 'slide29', 'ingredients',
     'slide30', 'slide31', 'slide32', 'slide33', 'slide34',
-    'slide35', 'slide36', 'slide37', 'slide38', 'slide39',
+    'slide35', 'slide36a', 'slide36b', 'slide37', 'slide38', 'slide39',
     'slide40', 'slide41', 'slide42', 'slide43', 'slide44',
     'slide45', 'slide46', 'slide48', 'slide49',
     'slide50', 'slide51', 'slide52', 'slide53', 'slide55',
@@ -988,9 +1017,9 @@ export function calculateStableProgress(currentStepId: string, formData: Partial
     'color-scheme', 'color-palette',
     'icon-choice-unified', 'icon-selection-unified',
     'slide21', 'slide22', 'slide23', 'slide24', 'slide25',
-    'slide26', 'slide27', 'slide28', 'slide29', 'ingredients',
+    'slide26', 'slide27', 'slide28a', 'slide28b', 'slide29', 'ingredients',
     'slide30', 'slide31', 'slide32', 'slide33', 'slide34',
-    'slide35', 'slide36', 'slide37', 'slide38', 'slide39',
+    'slide35', 'slide36a', 'slide36b', 'slide37', 'slide38', 'slide39',
     'slide40', 'slide41', 'slide42', 'slide43', 'slide44',
     'slide45', 'slide46', 'slide48', 'slide49',
     'slide50', 'slide51', 'slide52', 'slide53', 'slide55',

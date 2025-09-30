@@ -79,12 +79,12 @@ const ingredientsData: Record<string, Record<string, string>> = {
     Mask: "Vitamine E - Helpt bij herstellen van schade en verbetert de gezondheid van hoofdhuid en haar.",
   },
   "Curly Girl lijn": {
-    Shampoo: "Hyaluronzuur - Zorgt voor een intensieve hydratatieboost, waardoor het haar luxueus zacht en soepel aanvoelt.",
-    Conditioner: "Hyaluronzuur - Zorgt voor een intensieve hydratatieboost, waardoor het haar luxueus zacht en soepel aanvoelt.",
+    Shampoo: "Aloë Vera - Kalmeert de hoofdhuid en geeft het haar een natuurlijke, stralende glans.",
+    Conditioner: "Sheaboter - Voedt en verzacht intens, helpt vocht vast te houden, vermindert pluis en definieert krul zonder te verzwaren.",
     Mask: "Hyaluronzuur - Zorgt voor een intensieve hydratatieboost, waardoor het haar luxueus zacht en soepel aanvoelt.",
   },
   "Mannen lijn": {
-    "Mannen Shampoo": "Vitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
+    "Mannen Shampoo": "Vitamine B5 - Behoudt vocht in het haar en biedt bescherming tegen haarbreuk voor gezond en sterk haar.",
   },
   Treatment: {
     Haarserum: "Vitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
@@ -93,7 +93,7 @@ const ingredientsData: Record<string, Record<string, string>> = {
   Styling: {
     Haarlak: "UV Filter - Biedt essentiële bescherming tegen ultraviolette straling, behoudt haarkleur en textuurintegriteit.",
     Mousse: "Vitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
-    Droogshampoo: "Arganolie - Een rijke bron van voedende vetzuren, ideaal voor diepe hydratatie en revitalisering van levenloos haar.\nVitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
+    Droogshampoo: "Arganolie - Een rijke bron van voedende vetzuren, ideaal voor diepe hydratatie en revitalisering van levenloos haar.",
     Gel: "Vitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
     "Texture Paste": "Vitamine E - Helpt bij herstellen van schade en verbetert de gezondheid van hoofdhuid en haar.",
     "Fiber Paste": "Vitamine E - Helpt bij herstellen van schade en verbetert de gezondheid van hoofdhuid en haar.",
