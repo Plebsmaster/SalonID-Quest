@@ -3,67 +3,119 @@
 import { useState, useEffect, useMemo } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
-import { Info, Globe, AlertTriangle, CheckCircle, Link, Instagram, Facebook } from "lucide-react"
+import { Info, Globe, AlertTriangle, CheckCircle, Link, Instagram } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
 
-function validateDomain(input: string): boolean {
-  if (!input) return true // optional field
-  
-  // Check for social media URLs
-  const socialPatterns = [
-    /^(https?:\/\/)?(www\.)?(instagram\.com|facebook\.com|twitter\.com|linkedin\.com)\/.+/i,
-    /^(https?:\/\/)?(www\.)?tiktok\.com\/@[a-zA-Z0-9._]+/i,  // TikTok format
-    /^@[a-zA-Z0-9._]+$/  // Social media handle
-  ]
-  
-  for (const pattern of socialPatterns) {
-    if (pattern.test(input)) return true
+// --- URL Normalization & Validation ---------------------------------------
+// Accepts: domain (e.g., salonid.com), full URLs, social URLs, and @handles.
+// Produces: fully-qualified https:// URL suitable for a QR code.
+
+type NormalizeResult =
+  | { ok: true; url: string; source: "domain" | "url" | "social-url" | "handle" }
+  | { ok: false; reason: string }
+
+const SOCIAL_HOSTS = [
+  "instagram.com",
+  "facebook.com",
+  "twitter.com",
+  "x.com",
+  "linkedin.com",
+  "tiktok.com",
+]
+
+function looksLikeSocialUrl(input: string) {
+  return new RegExp(
+    `^(https?:\\/\\/)?(www\\.)?(?:${SOCIAL_HOSTS
+      .map((h) => h.replace(/\./g, "\\."))
+      .join("|")})\\/.+$`,
+    "i"
+  ).test(input)
+}
+
+function normalizeForQr(raw: string): NormalizeResult {
+  const input = (raw || "").trim()
+  if (!input) return { ok: false, reason: "empty" }
+
+  // 1) @handle → default to Instagram (or swap to your preferred network)
+  if (input.startsWith("@")) {
+    const handle = input.slice(1)
+    if (!/^\w[\w._]*$/.test(handle)) return { ok: false, reason: "invalid-handle" }
+    return { ok: true, url: `https://instagram.com/${handle}`, source: "handle" }
   }
-  
-  // strip a leading "www." for validation purposes
-  const urlWithoutWww = input.replace(/^www\./i, "")
-  // basic domain pattern
+
+  // 2) Social URLs (including TikTok @handle URLs)
+  if (looksLikeSocialUrl(input)) {
+    const withScheme = /^https?:\/\//i.test(input) ? input : `https://${input.replace(/^\/\//, "")}`
+    try {
+      const u = new URL(withScheme)
+      if (!/^https?:$/i.test(u.protocol)) return { ok: false, reason: "unsupported-protocol" }
+      return { ok: true, url: u.toString(), source: "social-url" }
+    } catch {
+      return { ok: false, reason: "invalid-social-url" }
+    }
+  }
+
+  // 3) Full URL (non-social)
+  if (/^https?:\/\//i.test(input)) {
+    try {
+      const u = new URL(input)
+      if (!/^https?:$/i.test(u.protocol)) return { ok: false, reason: "unsupported-protocol" }
+      return { ok: true, url: u.toString(), source: "url" }
+    } catch {
+      return { ok: false, reason: "invalid-url" }
+    }
+  }
+
+  // 4) Domain-like input
+  const domainCandidate = input.replace(/^https?:\/\//i, "").replace(/^www\./i, "")
   const domainRegex =
     /^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/
-  return domainRegex.test(urlWithoutWww)
+
+  if (domainRegex.test(domainCandidate)) {
+    const base = /^www\./i.test(input) ? `www.${domainCandidate}` : domainCandidate
+    const httpsUrl = `https://${base}`
+    try {
+      const u = new URL(httpsUrl)
+      return { ok: true, url: u.toString(), source: "domain" }
+    } catch {
+      return { ok: false, reason: "invalid-domain" }
+    }
+  }
+
+  return { ok: false, reason: "unrecognized-format" }
 }
 
-function formatWebsiteDisplay(url: string): string {
-  if (!url) return ""
-  
-  // If it's a social media handle
-  if (url.startsWith('@')) return url
-  
-  // If it's already a full social media URL
-  if (/^(https?:\/\/)?(www\.)?(instagram\.com|facebook\.com|twitter\.com|linkedin\.com)\//i.test(url)) {
-    return url
-  }
-  
-  // Special handling for TikTok format
-  if (/^(https?:\/\/)?(www\.)?tiktok\.com\/@/i.test(url)) {
-    return url
-  }
-  
-  // For regular domains
-  const hasWWW = /^www\./i.test(url)
-  const hasHTTP = /^https?:\/\//i.test(url)
-  if (hasHTTP || hasWWW) return url
-  return `www.${url}`
+function formatForPreview(raw: string): string {
+  const result = normalizeForQr(raw)
+  return result.ok ? result.url : raw
 }
 
-export default function Slide55({ updateFormData, formData, onNext, onBack }: StepProps) {
+// --- Component -------------------------------------------------------------
+export default function Slide55({ updateFormData, formData }: StepProps) {
   const initial = (formData?.qrCode as string | undefined) ?? ""
   const [website, setWebsite] = useState<string>(initial)
-  const isValidUrl = useMemo(() => validateDomain(website), [website])
+
+  const normalized = useMemo(() => normalizeForQr(website), [website])
+  const isValidUrl = normalized.ok
 
   // keep global state & localStorage in sync while typing
   useEffect(() => {
-    updateFormData({ qrCode: website })
+    updateFormData({
+      qrCode: website, // raw input
+      qrCodeNormalized: normalized.ok ? normalized.url : "",
+      qrCodeSource: normalized.ok ? normalized.source : "",
+      qrCodeIsValid: !!normalized.ok,
+      qrCodeError: normalized.ok ? "" : normalized.reason,
+    })
     try {
       localStorage.setItem("salonid:qrCode", website)
+      localStorage.setItem("salonid:qrCodeNormalized", normalized.ok ? normalized.url : "")
+      localStorage.setItem("salonid:qrCodeSource", normalized.ok ? normalized.source : "")
+      localStorage.setItem("salonid:qrCodeIsValid", String(!!normalized.ok))
+      localStorage.setItem("salonid:qrCodeError", normalized.ok ? "" : normalized.reason)
       localStorage.setItem("salonid:dateISO", new Date().toISOString())
     } catch {}
-  }, [website, updateFormData])
+  }, [website, normalized, updateFormData])
 
   return (
     <SlideContainer width="wide">
@@ -112,7 +164,7 @@ export default function Slide55({ updateFormData, formData, onNext, onBack }: St
               </div>
               <h3 className="text-lg sm:text-xl font-bold text-gray-900">Voeg je link toe</h3>
             </div>
-            
+
             <p className="text-gray-600 text-xs sm:text-sm">
               Website domein, Instagram, Facebook, TikTok of andere social media link
             </p>
@@ -129,21 +181,26 @@ export default function Slide55({ updateFormData, formData, onNext, onBack }: St
                 className={`
                   w-full px-3 sm:px-5 py-3 sm:py-4 text-sm sm:text-base lg:text-lg border-2 rounded-lg sm:rounded-xl
                   transition-all duration-200
-                  ${!isValidUrl 
-                    ? "border-red-400 bg-red-50 focus:border-red-500 focus:bg-red-50" 
-                    : "border-gray-200 bg-white hover:border-gray-300 focus:border-gray-900 focus:bg-gray-50"
+                  ${!isValidUrl && website
+                    ? "border-red-400 bg-red-50 focus:border-red-500 focus:bg-red-50"
+                    : "border-gray-2 00 bg-white hover:border-gray-300 focus:border-gray-900 focus:bg-gray-50"
                   }
                   focus:outline-none focus:ring-4 focus:ring-opacity-10
-                  ${!isValidUrl ? "focus:ring-red-500" : "focus:ring-gray-900"}
+                  ${!isValidUrl && website ? "focus:ring-red-500" : "focus:ring-gray-900"}
                 `}
+                aria-invalid={!isValidUrl && !!website}
+                aria-describedby={!isValidUrl && website ? "qr-url-error" : undefined}
               />
-              
+
               {/* Error Message */}
               {!isValidUrl && website && (
-                <div className="flex items-start gap-2 mt-3">
+                <div className="flex items-start gap-2 mt-3" id="qr-url-error" role="alert">
                   <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
                   <p className="text-sm text-red-600 font-medium">
                     Vul een geldige website URL of social media link in
+                    {normalized && !normalized.ok && normalized.reason ? (
+                      <span className="ml-1 text-red-500/80">({normalized.reason})</span>
+                    ) : null}
                   </p>
                 </div>
               )}
@@ -157,7 +214,7 @@ export default function Slide55({ updateFormData, formData, onNext, onBack }: St
                   <div className="flex-1">
                     <p className="text-xs sm:text-sm font-medium text-green-800 mb-1">QR-code zal linken naar:</p>
                     <p className="text-xs sm:text-sm lg:text-base font-mono text-gray-900 bg-white px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-green-200 break-all">
-                      {formatWebsiteDisplay(website)}
+                      {formatForPreview(website)}
                     </p>
                   </div>
                 </div>
@@ -174,12 +231,9 @@ export default function Slide55({ updateFormData, formData, onNext, onBack }: St
                 </div>
               </div>
               <div>
-                <p className="text-xs sm:text-sm font-semibold text-amber-900 mb-1">
-                  Belangrijk
-                </p>
+                <p className="text-xs sm:text-sm font-semibold text-amber-900 mb-1">Belangrijk</p>
                 <p className="text-xs sm:text-sm text-amber-800 leading-relaxed">
-                  SalonID is niet verantwoordelijk voor het plaatsen van foutieve links. 
-                  Controleer je link zorgvuldig voordat je doorgaat.
+                  SalonID is niet verantwoordelijk voor het plaatsen van foutieve links. Controleer je link zorgvuldig voordat je doorgaat.
                 </p>
               </div>
             </div>
@@ -199,9 +253,7 @@ export default function Slide55({ updateFormData, formData, onNext, onBack }: St
                 </div>
                 <div>
                   <p className="text-sm sm:text-base font-semibold text-blue-900 mb-0.5 sm:mb-1">Website Verkeer</p>
-                  <p className="text-xs sm:text-sm text-blue-700 leading-relaxed">
-                    Leid klanten direct naar je website voor boekingen en informatie
-                  </p>
+                  <p className="text-xs sm:text-sm text-blue-700 leading-relaxed">Leid klanten direct naar je website voor boekingen en informatie</p>
                 </div>
               </div>
             </div>
@@ -215,9 +267,7 @@ export default function Slide55({ updateFormData, formData, onNext, onBack }: St
                 </div>
                 <div>
                   <p className="text-sm sm:text-base font-semibold text-purple-900 mb-0.5 sm:mb-1">Social Media</p>
-                  <p className="text-xs sm:text-sm text-purple-700 leading-relaxed">
-                    Vergroot je Instagram, Facebook of TikTok volgers met elke fles
-                  </p>
+                  <p className="text-xs sm:text-sm text-purple-700 leading-relaxed">Vergroot je Instagram, Facebook of TikTok volgers met elke fles</p>
                 </div>
               </div>
             </div>
@@ -231,9 +281,7 @@ export default function Slide55({ updateFormData, formData, onNext, onBack }: St
                 </div>
                 <div>
                   <p className="text-sm sm:text-base font-semibold text-green-900 mb-0.5 sm:mb-1">Marketing Boost</p>
-                  <p className="text-xs sm:text-sm text-green-700 leading-relaxed">
-                    Elke fles wordt een marketing tool voor je salon
-                  </p>
+                  <p className="text-xs sm:text-sm text-green-700 leading-relaxed">Elke fles wordt een marketing tool voor je salon</p>
                 </div>
               </div>
             </div>

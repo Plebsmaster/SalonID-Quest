@@ -14,9 +14,9 @@ export async function GET(request: NextRequest) {
   console.log('[check-order-status] Request received');
 
   try {
-    // Get session from cookie
+    // Get session from cookie (check both possible cookie names)
     const cookieStore = cookies();
-    const sessionCookie = cookieStore.get('client-session');
+    const sessionCookie = cookieStore.get('sid_client') || cookieStore.get('client-session');
     
     if (!sessionCookie) {
       console.log('[check-order-status] No session cookie found');
