@@ -206,44 +206,82 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
     setSelectedIndex(index)
   }, [])
 
-  // Get card transform styles
-  const getCardTransform = (index: number) => {
-    const diff = index - selectedIndex
-    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768
-    
-    if (isMobile) {
-      // Mobile: Simple slide effect
+  // Get card transform styles - Circular carousel logic from Slide56
+  const getCardTransform = useMemo(() => {
+    return (index: number) => {
+      let position = index - selectedIndex
+      // Handle wrap-around for circular carousel
+      if (position > 1) position -= packages.length
+      if (position < -1) position += packages.length
+
+      // Get screen width for responsive transforms
+      const isMobile = typeof window !== "undefined" && window.innerWidth < 640
+      const isTablet = typeof window !== "undefined" && window.innerWidth < 1024
+
+      // Mobile: Simple horizontal carousel (one card at a time, fully visible)
+      if (isMobile) {
+        if (position === 0) {
+          // Current card - centered and fully visible
+          return {
+            transform: `translateX(-50%) translateY(-50%)`,
+            opacity: 1,
+            zIndex: 30,
+            pointerEvents: "auto" as const,
+          }
+        }
+        // Push non-active cards far off-screen so no edge shows
+        const offscreen = position < 0 ? "calc(-50% - 120vw)" : "calc(-50% + 120vw)"
+        return {
+          transform: `translateX(${offscreen}) translateY(-50%)`,
+          opacity: 0,
+          zIndex: 10,
+          pointerEvents: "none" as const,
+        }
+      }
+
+      // Desktop/Tablet: 3D carousel effect
+      // Center card
+      if (position === 0) {
+        const scale = isTablet ? 1.03 : 1.05
+        const translateZ = isTablet ? "100px" : "150px"
+        return {
+          transform: `translateX(-50%) translateY(-50%) translateZ(${translateZ}) scale(${scale})`,
+          opacity: 1,
+          zIndex: 30,
+          pointerEvents: "auto" as const,
+        }
+      }
+      // Left card - constrained to viewport
+      if (position === -1) {
+        const translateX = isTablet ? "-130%" : "-140%"
+        const scale = 0.85
+        return {
+          transform: `translateX(${translateX}) translateY(-50%) translateZ(-100px) scale(${scale})`,
+          opacity: 0.7,
+          zIndex: 20,
+          pointerEvents: "none" as const,
+        }
+      }
+      // Right card - constrained to viewport
+      if (position === 1) {
+        const translateX = isTablet ? "30%" : "40%"
+        const scale = 0.85
+        return {
+          transform: `translateX(${translateX}) translateY(-50%) translateZ(-100px) scale(${scale})`,
+          opacity: 0.7,
+          zIndex: 20,
+          pointerEvents: "none" as const,
+        }
+      }
+      // Hidden cards
       return {
-        transform: `translateX(${diff * 100}%) translateY(-50%) translateZ(0)`,
-        opacity: Math.abs(diff) <= 1 ? 1 : 0,
-        zIndex: index === selectedIndex ? 20 : 10 - Math.abs(diff),
-        pointerEvents: index === selectedIndex ? 'auto' : 'none',
-      } as const
+        transform: "translateX(-50%) translateY(-50%) translateZ(-300px) scale(0.5)",
+        opacity: 0,
+        zIndex: 10,
+        pointerEvents: "none" as const,
+      }
     }
-    
-    // Desktop: 3D carousel effect
-    const absOffset = Math.abs(diff)
-    const isCenter = index === selectedIndex
-    
-    // Position calculations
-    const xOffset = diff * 280
-    const zOffset = isCenter ? 0 : -150
-    const rotateY = diff * -25
-    const scale = isCenter ? 1.05 : 0.9 - absOffset * 0.05
-    
-    return {
-      transform: `
-        translateX(calc(-50% + ${xOffset}px))
-        translateY(-50%)
-        translateZ(${zOffset}px)
-        rotateY(${rotateY}deg)
-        scale(${scale})
-      `,
-      opacity: absOffset <= 1 ? 1 : 0.5,
-      zIndex: isCenter ? 30 : 20 - absOffset,
-      pointerEvents: isCenter ? 'auto' : absOffset <= 1 ? 'auto' : 'none',
-    } as const
-  }
+  }, [selectedIndex])
 
   // Handle package selection
   const handleSelectPackage = useCallback((packageUrl: string) => {
