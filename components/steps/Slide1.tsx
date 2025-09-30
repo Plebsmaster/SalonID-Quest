@@ -75,19 +75,19 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       text: "Binnen twee weken lagen onze eigen flessen in de salon—klanten waren meteen enthousiast.",
       author: "Sanne Jansen",
       salon: "Salon Lumi",
-      image: "/professional-woman-salon-owner.jpg",
+      image: "/img/slide1/testimonials/salon-owner-woman-portrait.jpg",
     },
     {
       text: "Geen gedoe met ontwerp: ik vulde de vragenlijst in en kreeg een stijl die perfect past.",
       author: "Mehmet Kaya",
       salon: "Studio MK",
-      image: "/professional-man-salon-owner.jpg",
+      image: "/img/slide1/testimonials/salon-owner-man-portrait.jpg",
     },
     {
       text: "Door mijn eigen merk verkopen klanten minder online—ze komen terug naar míjn salon.",
       author: "Fleur de Vries",
       salon: "Atelier Fleur",
-      image: "/professional-woman-hair-stylist.jpg",
+      image: "/img/slide1/testimonials/hair-stylist-woman-portrait.jpg",
     },
   ]
 
@@ -370,11 +370,11 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
             <div className="flex animate-marquee space-x-16 items-center">
               <div className="flex items-center space-x-16 min-w-max">
                 {[
-                  "/salon-logo-modern.jpg",
-                  "/hair-salon-brand-logo.jpg",
-                  "/beauty-salon-logo-elegant.jpg",
-                  "/salon-owner-custom-products.jpg",
-                  "/success-story-portrait.jpg",
+                  "/img/slide1/logos/salon-logo-modern.jpg",
+                  "/img/slide1/logos/hair-salon-brand-logo.jpg",
+                  "/img/slide1/logos/beauty-salon-logo-elegant.jpg",
+                  "/img/slide1/logos/modern-hair-studio-logo.jpg",
+                  "/img/slide1/logos/luxury-salon-branding.jpg",
                 ].map((src, idx) => (
                   <div key={idx} className="hover:scale-105 transition-all duration-300 group">
                     <img
@@ -387,11 +387,11 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               </div>
               <div className="flex items-center space-x-16 min-w-max">
                 {[
-                  "/salon-logo-modern.jpg",
-                  "/hair-salon-brand-logo.jpg",
-                  "/beauty-salon-logo-elegant.jpg",
-                  "/salon-owner-custom-products.jpg",
-                  "/success-story-portrait.jpg",
+                  "/img/slide1/logos/salon-logo-modern.jpg",
+                  "/img/slide1/logos/hair-salon-brand-logo.jpg",
+                  "/img/slide1/logos/beauty-salon-logo-elegant.jpg",
+                  "/img/slide1/logos/modern-hair-studio-logo.jpg",
+                  "/img/slide1/logos/luxury-salon-branding.jpg",
                 ].map((src, idx) => (
                   <div key={idx} className="hover:scale-105 transition-all duration-300 group">
                     <img
@@ -432,7 +432,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
 
                 <div className="flex items-center justify-center gap-4">
                   <img
-                    src={testimonials[currentTestimonial].image || "/placeholder.svg"}
+                    src={testimonials[currentTestimonial].image || "/img/slide1/testimonials/placeholder-portrait.svg"}
                     alt={testimonials[currentTestimonial].author}
                     className="w-16 h-16 rounded-full border-4 border-white shadow-lg"
                   />
@@ -707,7 +707,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
 
           <div className="relative mb-12">
             <img
-              src="/salon-owner-holding-custom-branded-hair-products-b.jpg"
+              src="/img/slide1/success-stories/salon-owner-with-custom-products.jpg"
               alt="Salon owner with custom products"
               className="w-full max-w-2xl mx-auto rounded-2xl shadow-2xl"
             />
@@ -725,7 +725,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
                 "Ik wilde al jaren een eigen merk, maar dacht dat het te veel werk was. Met SalonID vulde ik één vragenlijst in. Twee weken later stonden mijn eigen flessen klaar—met precies de uitstraling die ik voor ogen had."
               </blockquote>
               <div className="flex items-center justify-center gap-4">
-                <img src="/professional-salon-owner-portrait.jpg" alt="Success story" className="w-12 h-12 rounded-full" />
+                <img src="/img/slide1/success-stories/success-story-portrait.jpg" alt="Success story" className="w-12 h-12 rounded-full" />
                 <div>
                   <div className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }))}>Lisa van der Berg</div>
                   <div className={cn(getTypographyClasses("cardDescription", { removeSpacing: true }))}>
