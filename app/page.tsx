@@ -148,7 +148,7 @@ function WizardNavigation() {
             <div className="flex items-center gap-4">
               {/* Logo on the left */}
               <img 
-                src="/salonid.svg" 
+                src="/salonidz.svg" 
                 alt="SalonID" 
                 className="h-10 w-auto flex-shrink-0"
               />
