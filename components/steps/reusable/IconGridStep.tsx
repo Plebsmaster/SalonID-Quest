@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
+import { Check } from "lucide-react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
@@ -67,23 +68,39 @@ export default function IconGridStep({
             <button
               key={icon.key}
               type="button"
-              className={`
-                relative group cursor-pointer transition-all duration-300
-                ${selectedIcon === icon.key 
-                  ? 'scale-110 transform' 
-                  : 'hover:scale-105'
-                }
-              `}
+              className="relative group cursor-pointer transition-all duration-300 hover:scale-105"
               onClick={() => handleIconSelect(icon)}
               aria-label={icon.text}
             >
               <div className={`
-                aspect-square rounded-2xl overflow-hidden border-4 transition-all duration-300
+                relative aspect-square rounded-xl overflow-hidden transition-all duration-300
                 ${selectedIcon === icon.key 
-                  ? 'border-black shadow-xl' 
-                  : 'border-gray-200 hover:border-gray-400 hover:shadow-lg'
+                  ? 'md:ring-4 md:ring-gray-900 md:ring-offset-2' 
+                  : ''
                 }
               `}>
+                {/* Mobile selection overlay - internal border that won't get clipped */}
+                {selectedIcon === icon.key && (
+                  <div className="md:hidden absolute inset-0 z-10 pointer-events-none">
+                    <div className="absolute inset-0 rounded-xl ring-2 ring-gray-900/90"></div>
+                  </div>
+                )}
+
+                {/* Desktop selection indicator - only show on larger screens */}
+                {selectedIcon === icon.key && (
+                  <div className="hidden md:flex absolute top-4 right-4 z-20 items-center justify-center w-8 h-8 bg-white rounded-full shadow-lg">
+                    <div className="w-4 h-4 bg-gray-900 rounded-full"></div>
+                  </div>
+                )}
+
+                {/* Mobile selection badge - clear and prominent at bottom */}
+                {selectedIcon === icon.key && (
+                  <div className="md:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-30 bg-black/90 text-white text-xs font-medium px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                    <Check className="w-3.5 h-3.5" />
+                    <span>GESELECTEERD</span>
+                  </div>
+                )}
+
                 {/* Icon image or placeholder */}
                 {icon.imageSrc ? (
                   <img 
@@ -93,17 +110,6 @@ export default function IconGridStep({
                   />
                 ) : (
                   <IconPlaceholder number={icon.text.replace('Icoon ', '')} />
-                )}
-                
-                {/* Selection indicator */}
-                {selectedIcon === icon.key && (
-                  <div className="absolute inset-0 bg-black bg-opacity-20 flex items-center justify-center">
-                    <div className="bg-white rounded-full p-2">
-                      <svg className="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                      </svg>
-                    </div>
-                  </div>
                 )}
               </div>
               
