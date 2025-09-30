@@ -23,9 +23,6 @@ interface OTPStepProps {
 }
 
 export function OTPStep({ email = '', onVerified = () => {}, onBack, sendOtp, formData }: OTPStepProps) {
-  // Fade animation state
-  const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>('fading-in')
-  
   const [otpValue, setOtpValue] = useState("") // Single string for OTP
   const [isVerifying, setIsVerifying] = useState(false)
   const [error, setError] = useState("")
@@ -35,14 +32,6 @@ export function OTPStep({ email = '', onVerified = () => {}, onBack, sendOtp, fo
   const [isGeneratingInitial, setIsGeneratingInitial] = useState(false)
   const [initialOtpGenerated, setInitialOtpGenerated] = useState(false)
   const singleInputRef = useRef<HTMLInputElement | null>(null)
-  
-  // Play initial entrance animation once
-  React.useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      requestAnimationFrame(() => setFadeState('visible'))
-    })
-    return () => cancelAnimationFrame(id)
-  }, [])
 
   // Countdown timer
   useEffect(() => {
@@ -220,24 +209,10 @@ export function OTPStep({ email = '', onVerified = () => {}, onBack, sendOtp, fo
     }
   }
 
-  // Determine animation classes based on fade state
-  const animationClasses = React.useMemo(() => {
-    switch (fadeState) {
-      case 'fading-out':
-        return 'opacity-0 scale-98 blur-sm'
-      case 'fading-in':
-        return 'opacity-0 scale-102 blur-sm'
-      case 'visible':
-      default:
-        return 'opacity-100 scale-100 blur-0'
-    }
-  }, [fadeState])
-
   return (
-    <div className={`transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] ${animationClasses}`}>
-      <div className="min-h-[calc(100vh-12rem)] flex items-center justify-center py-8">
-        <div className="space-y-8 w-full max-w-2xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-8">
+    <div className="min-h-[calc(100vh-12rem)] flex items-center justify-center py-8">
+      <div className="space-y-8 w-full max-w-2xl mx-auto px-4 sm:px-6">
+        <div className="text-center mb-8">
           {/* Icon */}
           <div className="flex justify-center mb-8">
             <div className="w-20 h-20 bg-gradient-to-br from-gray-700 to-black rounded-full flex items-center justify-center">
@@ -376,7 +351,6 @@ export function OTPStep({ email = '', onVerified = () => {}, onBack, sendOtp, fo
           </div>
         </div>
       </div>
-    </div>
     </div>
   )
 }

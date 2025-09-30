@@ -249,11 +249,17 @@ export function useWizard() {
 export function StepRenderer() {
   const { formData, updateFormData, goToNext, goToPrevious, goToStep, currentStepId, verifyOtp, sendOtp } = useWizard()
   
-  // Track transition state
+  // Get current step definition to check animateEnter flag
+  const currentStepDef = getStep(currentStepId)
+  const shouldAnimateInitial = currentStepDef?.animateEnter ?? true
+  
+  // Track transition state - start with fading-in if animateEnter is true
   const [displayedStepId, setDisplayedStepId] = React.useState(currentStepId)
-  const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>('visible')
+  const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>(
+    shouldAnimateInitial ? 'fading-in' : 'visible'
+  )
   const transitionTimerRef = React.useRef<NodeJS.Timeout>()
-  const previousStepIdRef = React.useRef<string>(currentStepId)
+  const hasInitialAnimationPlayed = React.useRef(false)
   
   // Load component based on displayed step - always call this hook
   const Component = getLazyComponent(displayedStepId)
@@ -263,6 +269,17 @@ export function StepRenderer() {
     verifyOtp() // State machine handles navigation automatically via moveToNextStep action
   }, [verifyOtp])
   
+  // Play initial entrance animation once on mount
+  React.useEffect(() => {
+    if (shouldAnimateInitial && !hasInitialAnimationPlayed.current) {
+      hasInitialAnimationPlayed.current = true
+      const id = requestAnimationFrame(() => {
+        requestAnimationFrame(() => setFadeState('visible'))
+      })
+      return () => cancelAnimationFrame(id)
+    }
+  }, [shouldAnimateInitial])
+  
   // Detect step changes and trigger animation
   React.useEffect(() => {
     if (displayedStepId !== currentStepId) {
@@ -271,23 +288,18 @@ export function StepRenderer() {
         clearTimeout(transitionTimerRef.current)
       }
       
-      // Special case: welcome -> style-selection uses simple fade-in only
-      if (previousStepIdRef.current === 'welcome' && currentStepId === 'style-selection') {
-        // Switch step immediately and use simple fade-in
+      // Check if the destination step should animate
+      const toStep = getStep(currentStepId)
+      const shouldAnimateToStep = toStep?.animateEnter ?? true
+      
+      if (!shouldAnimateToStep) {
+        // No animation - instant switch
         setDisplayedStepId(currentStepId)
-        setFadeState('fading-in')
-        
-        // Use double RAF to ensure smooth transition to visible
-        const id = requestAnimationFrame(() => {
-          requestAnimationFrame(() => setFadeState('visible'))
-        })
-        
-        previousStepIdRef.current = currentStepId
-        return () => cancelAnimationFrame(id)
+        setFadeState('visible')
+        return
       }
       
-      // All other transitions: use existing 3-phase system
-      // Start fade out
+      // Standard 3-phase transition: fade out -> switch -> fade in
       setFadeState('fading-out')
       
       // After fade out completes, switch step and fade in
@@ -305,8 +317,6 @@ export function StepRenderer() {
           requestAnimationFrame(completeTransition)
         })
       }, 700) // Match transition duration
-      
-      previousStepIdRef.current = currentStepId
       
       return () => {
         if (transitionTimerRef.current) {

@@ -29,9 +29,6 @@ const countries = COUNTRY_PHONE_CONFIG.map(config => ({
 }))
 
 export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
-  // Fade animation state
-  const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>('fading-in')
-  
   const [countryCode, setCountryCode] = useState("+31")
   const [errors, setErrors] = useState<ValidationErrors>({})
   const [validationState, setValidationState] = useState<ValidationState>({
@@ -43,14 +40,6 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
   const [showPhoneField, setShowPhoneField] = useState(false)
   const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
-  
-  // Play initial entrance animation once
-  React.useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      requestAnimationFrame(() => setFadeState('visible'))
-    })
-    return () => cancelAnimationFrame(id)
-  }, [])
 
   // Auto-show phone field if names are complete
   useEffect(() => {
@@ -194,25 +183,11 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
     }
   }
 
-  // Determine animation classes based on fade state
-  const animationClasses = React.useMemo(() => {
-    switch (fadeState) {
-      case 'fading-out':
-        return 'opacity-0 scale-98 blur-sm'
-      case 'fading-in':
-        return 'opacity-0 scale-102 blur-sm'
-      case 'visible':
-      default:
-        return 'opacity-100 scale-100 blur-0'
-    }
-  }, [fadeState])
-
   return (
-    <div className={`transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] ${animationClasses}`}>
-      <div className="min-h-[calc(100vh-12rem)] flex items-center justify-center py-8">
-        <div className="space-y-6 w-full max-w-2xl mx-auto px-4 sm:px-6">
-          {/* Floating email badge */}
-          <div className="flex justify-center">
+    <div className="min-h-[calc(100vh-12rem)] flex items-center justify-center py-8">
+      <div className="space-y-6 w-full max-w-2xl mx-auto px-4 sm:px-6">
+        {/* Floating email badge */}
+        <div className="flex justify-center">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 rounded-full text-sm text-gray-700">
             <Mail className="w-4 h-4" />
             <span>{formData.email}</span>
@@ -392,7 +367,6 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
           </div>
         </div>
       </div>
-    </div>
     </div>
   )
 }
