@@ -45,6 +45,18 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Hide scrollbar while keeping scroll functionality */
+html,
+body {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
 .dark {
   --background: #0f172a;
   --foreground: #e2e8f0;
