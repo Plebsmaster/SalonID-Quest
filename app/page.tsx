@@ -179,7 +179,9 @@ function WizardNavigation() {
             <StepRenderer />
             {/* Quotes for full-width steps without sticky navigation */}
             {showStickyNav && (
-              <div className="fixed bottom-20 left-0 right-0 z-30 pointer-events-none">
+              <div className={`fixed left-0 right-0 z-30 pointer-events-none ${
+                currentStepId === 'welcome' ? 'bottom-32' : 'bottom-20'
+              }`}>
                 <div className="max-w-4xl mx-auto px-4">
                   <QuoteDisplay textColor={currentStepId === 'email' ? 'text-white' : 'text-gray-600'} />
                 </div>
