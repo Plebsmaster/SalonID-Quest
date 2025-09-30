@@ -253,16 +253,26 @@ export function StepRenderer() {
   const currentStepDef = getStep(currentStepId)
   const shouldAnimateInitial = currentStepDef?.animateEnter ?? true
   
-  // Track transition state - start with fading-in if animateEnter is true
+  // Track transition state - start with visible for immediate display
   const [displayedStepId, setDisplayedStepId] = React.useState(currentStepId)
-  const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>(
-    shouldAnimateInitial ? 'fading-in' : 'visible'
-  )
+  const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>('visible')
   const transitionTimerRef = React.useRef<NodeJS.Timeout>()
   const hasInitialAnimationPlayed = React.useRef(false)
+  const isFirstRender = React.useRef(true)
   
   // Load component based on displayed step - always call this hook
   const Component = getLazyComponent(displayedStepId)
+  
+  // Debug logging
+  React.useEffect(() => {
+    console.log('[StepRenderer] Current state:', {
+      displayedStepId,
+      fadeState,
+      shouldAnimateInitial,
+      componentExists: !!Component,
+      currentStepId
+    })
+  }, [displayedStepId, fadeState, shouldAnimateInitial, Component, currentStepId])
   
   // Handle OTP verification
   const handleOtpVerified = React.useCallback(() => {
@@ -271,14 +281,17 @@ export function StepRenderer() {
   
   // Play initial entrance animation once on mount
   React.useEffect(() => {
-    if (shouldAnimateInitial && !hasInitialAnimationPlayed.current) {
-      hasInitialAnimationPlayed.current = true
-      const id = requestAnimationFrame(() => {
-        requestAnimationFrame(() => setFadeState('visible'))
-      })
-      return () => cancelAnimationFrame(id)
+    if (isFirstRender.current && shouldAnimateInitial) {
+      isFirstRender.current = false
+      // Start with a fade-in animation
+      setFadeState('fading-in')
+      const timer = setTimeout(() => {
+        setFadeState('visible')
+      }, 50) // Small delay to allow CSS to register the initial state
+      return () => clearTimeout(timer)
     }
-  }, [shouldAnimateInitial])
+    isFirstRender.current = false
+  }, [])
   
   // Detect step changes and trigger animation
   React.useEffect(() => {
@@ -339,12 +352,12 @@ export function StepRenderer() {
   const animationClasses = React.useMemo(() => {
     switch (fadeState) {
       case 'fading-out':
-        return 'opacity-0 scale-98 blur-sm'
+        return 'opacity-0 scale-98'
       case 'fading-in':
-        return 'opacity-0 scale-102 blur-sm'
+        return 'opacity-0 scale-102'
       case 'visible':
       default:
-        return 'opacity-100 scale-100 blur-0'
+        return 'opacity-100 scale-100'
     }
   }, [fadeState])
   
@@ -362,9 +375,7 @@ export function StepRenderer() {
   
   // Single layer with proper fade transitions
   return (
-    <div className={`transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] ${animationClasses} ${
-      fadeState !== 'visible' ? 'pointer-events-none' : ''
-    }`}>
+    <div className={`transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] ${animationClasses}`}>
       <Suspense fallback={<div className="animate-pulse"><div className="min-h-[400px]" /></div>}>
         <Component
           formData={formData}
