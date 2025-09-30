@@ -729,7 +729,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       </section>
 
       {/* FAQ: full-width bg + contained content */}
-      <section className="relative py-12 sm:py-16 md:py-20 pb-48 bg-slate-50">
+      <section className="relative py-12 sm:py-16 md:py-20 bg-slate-50">
         <div className="max-w-3xl mx-auto px-4">
           <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-16 text-gray-900 text-center")}>
             Veelgestelde vragen
@@ -784,8 +784,8 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </section>
 
-      {/* Bottom spacer for mobile */}
-      <div className="h-20 md:hidden" />
+      {/* Bottom spacer to prevent sticky footer overlay */}
+      <div className="h-40 bg-slate-50" />
     </SlideContainer>
   )
 }
