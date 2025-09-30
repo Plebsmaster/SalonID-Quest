@@ -251,8 +251,16 @@ export function StepRenderer() {
   
   // Track transition state
   const [displayedStepId, setDisplayedStepId] = React.useState(currentStepId)
-  const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>('visible')
+  const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>('fading-in')
   const transitionTimerRef = React.useRef<NodeJS.Timeout>()
+  
+  // Play initial entrance animation once
+  React.useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      requestAnimationFrame(() => setFadeState('visible'))
+    })
+    return () => cancelAnimationFrame(id)
+  }, [])
   
   // Load component based on displayed step - always call this hook
   const Component = getLazyComponent(displayedStepId)
