@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
 import { Check } from "lucide-react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
@@ -25,7 +25,23 @@ export default function IconGridStep({
   formData,
   config
 }: IconGridStepProps) {
-  const [selectedIcon, setSelectedIcon] = useState<string | null>(null)
+  // Initialize with previously selected icon from formData (lazy initialization)
+  const [selectedIcon, setSelectedIcon] = useState<string | null>(() => {
+    if (formData.iconChoice) {
+      // Find the icon that matches the saved dbValue
+      const savedIcon = config.icons.find(icon => icon.dbValue === formData.iconChoice)
+      return savedIcon ? savedIcon.key : null
+    }
+    return null
+  })
+  
+  // Sync selectedIcon with formData when it changes (for robustness if component doesn't unmount)
+  useEffect(() => {
+    const savedIcon = formData.iconChoice 
+      ? config.icons.find(icon => icon.dbValue === formData.iconChoice)
+      : undefined
+    setSelectedIcon(savedIcon ? savedIcon.key : null)
+  }, [formData.iconChoice, config.icons])
   
   const handleIconSelect = (icon: typeof config.icons[0]) => {
     setSelectedIcon(icon.key)
