@@ -111,8 +111,6 @@ const stepComponents: Record<string, LazyStepComponent> = {
   'slide34': () => import('@/components/steps/UnifiedIngredientStep'),
   'slide35': () => import('@/components/steps/UnifiedIngredientStep'),
   'slide36': () => import('@/components/steps/UnifiedIngredientStep'),
-  'slide36a': () => import('@/components/steps/UnifiedIngredientStep'),
-  'slide36b': () => import('@/components/steps/UnifiedIngredientStep'),
   
   // Product Naming Steps - Using unified product naming component
   'slide22': () => import('@/components/steps/UnifiedProductNamingStep'),
@@ -122,8 +120,6 @@ const stepComponents: Record<string, LazyStepComponent> = {
   'slide26': () => import('@/components/steps/UnifiedProductNamingStep'),
   'slide27': () => import('@/components/steps/UnifiedProductNamingStep'),
   'slide28': () => import('@/components/steps/UnifiedProductNamingStep'),
-  'slide28a': () => import('@/components/steps/UnifiedProductNamingStep'),
-  'slide28b': () => import('@/components/steps/UnifiedProductNamingStep'),
   
   // Claims Steps - Using unified claims component
   'slide39': () => import('@/components/steps/UnifiedClaimsStep'),

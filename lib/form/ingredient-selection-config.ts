@@ -44,8 +44,8 @@ export const STANDARD_INGREDIENTS: IngredientOption[] = [
     icon: Droplets 
   },
   { 
-    name: "Ceramide", 
-    description: "Herstelt de natuurlijke beschermlaag van het haar, voor gladder haar met minder breuk.", 
+    name: "Biotine", 
+    description: "Versterkt het haar van wortel tot punt, waardoor het krachtiger en elastischer wordt.", 
     icon: Shield 
   },
   { 
@@ -85,58 +85,6 @@ export const STANDARD_INGREDIENTS: IngredientOption[] = [
   },
 ]
 
-export const CURLY_STANDARD_INGREDIENTS: IngredientOption[] = [
-  { 
-    name: "Aloë Vera", 
-    description: "Kalmeert de hoofdhuid en geeft het haar een natuurlijke, stralende glans.", 
-    icon: Leaf 
-  },
-  { 
-    name: "Arganolie", 
-    description: "Bevat essentiële vetzuren die zorgen voor diepe hydratie en verhoogde vitaliteit.", 
-    icon: Droplets 
-  },
-  { 
-    name: "Ceramide", 
-    description: "Herstelt de natuurlijke beschermlaag van het haar, voor gladder haar met minder breuk.", 
-    icon: Shield 
-  },
-  { 
-    name: "Druivenpit Extract", 
-    description: "Bevat krachtige antioxidanten die het haar voeden en beschermen.", 
-    icon: Grape 
-  },
-  { 
-    name: "Gehydrolyseerd Tarweproteïne", 
-    description: "Versterkt elke haarlok van binnenuit voor sterker en gezonder haar.", 
-    icon: Wheat 
-  },
-  { 
-    name: "Sheaboter", 
-    description: "Voedt en verzacht intens, helpt vocht vast te houden, vermindert pluis en definieert krul zonder te verzwaren.", 
-    icon: Sparkles 
-  },
-  { 
-    name: "Hyaluronzuur", 
-    description: "Zorgt voor een intensieve hydratatieboost, waardoor het haar luxueus zacht en soepel aanvoelt.", 
-    icon: Droplet 
-  },
-  { 
-    name: "Vitamine B5", 
-    description: "Behoudt vocht in het haar en biedt bescherming tegen haarbreuk, voor gezond en sterk haar.", 
-    icon: Heart 
-  },
-  { 
-    name: "Vitamine C", 
-    description: "Stimuleert de collageenproductie en verbetert de natuurlijke elasticiteit, voor veerkrachtiger haar.", 
-    icon: Zap 
-  },
-  { 
-    name: "Vitamine E", 
-    description: "Bevordert de haargroei en geeft het haar een natuurlijke, gezonde glans.", 
-    icon: Sun 
-  },
-]
 // Reduced ingredient set for men's products and specific categories
 export const MEN_INGREDIENTS: IngredientOption[] = [
   { 
@@ -225,7 +173,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
         formField: 'repairIngredients',
         marketingField: 'marketingIngredientenRepairShampoo',
         storageKey: 'Repair ShampooIngredient',
-        defaultIngredient: 'Gehydrolyseerd Tarweproteïne'
+        defaultIngredient: 'Biotine'
       },
       {
         key: 'conditioner',
@@ -233,7 +181,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
         formField: 'repairIngredients',
         marketingField: 'marketingIngredientenRepairConditioner',
         storageKey: 'Repair ConditionerIngredient',
-        defaultIngredient: 'Vitamine E'
+        defaultIngredient: 'Arganolie'
       },
       {
         key: 'mask',
@@ -241,7 +189,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
         formField: 'repairIngredients',
         marketingField: 'marketingIngredientenRepairMask',
         storageKey: 'Repair MaskIngredient',
-        defaultIngredient: 'Vitamine B5'
+        defaultIngredient: 'Gehydrolyseerd Tarweproteïne'
       }
     ],
     availableIngredients: STANDARD_INGREDIENTS
@@ -267,7 +215,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
         formField: 'colorIngredients',
         marketingField: 'marketingIngredientenColorConditioner',
         storageKey: 'Color ConditionerIngredient',
-        defaultIngredient: 'Arganolie'
+        defaultIngredient: 'Vitamine E'
       },
       {
         key: 'mask',
@@ -275,7 +223,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
         formField: 'colorIngredients',
         marketingField: 'marketingIngredientenColorMask',
         storageKey: 'Color MaskIngredient',
-        defaultIngredient: 'Vitamine E'
+        defaultIngredient: 'Druivenpit Extract'
       }
     ],
     availableIngredients: STANDARD_INGREDIENTS
@@ -301,7 +249,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
         formField: 'curlyGirlIngredients',
         marketingField: 'marketingIngredientenCurlyGirlConditioner',
         storageKey: 'Curly Girl ConditionerIngredient',
-        defaultIngredient: 'Sheaboter'
+        defaultIngredient: 'Jojoba-olie'
       },
       {
         key: 'mask',
@@ -312,7 +260,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
         defaultIngredient: 'Hyaluronzuur'
       }
     ],
-    availableIngredients: CURLY_STANDARD_INGREDIENTS
+    availableIngredients: STANDARD_INGREDIENTS
   },
 
   'slide34': {
@@ -330,7 +278,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
         defaultIngredient: 'Vitamine B5'
       }
     ],
-    availableIngredients: STANDARD_INGREDIENTS
+    availableIngredients: MEN_INGREDIENTS
   },
 
   'slide35': {
@@ -426,7 +374,6 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
   }
 }
 
-  
 /**
  * Get configuration for a specific step
  */

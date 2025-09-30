@@ -133,22 +133,7 @@ export const slide27HaarserumSchema = z.object({
   naamHaarserum: z.string().min(1, 'Selecteer een Haarserum productnaam'),
 })
 
-// Step 28a: Styling Products Naming Selection - Group 1 (Hairspray & Mousse)
-export const slide28aStylingNamesGroup1Schema = z.object({
-  naamHaarlak: z.string().min(1, 'Selecteer een Haarspray productnaam'),
-  naamMousse: z.string().min(1, 'Selecteer een Mousse productnaam'),
-})
-
-// Step 28b: Styling Products Naming Selection - Group 2 (Dry Shampoo, Gel, Texture Paste, Fiber Paste, Cream Paste)
-export const slide28bStylingNamesGroup2Schema = z.object({
-  naamDroogshampoo: z.string().min(1, 'Selecteer een Droogshampoo productnaam'),
-  naamGel: z.string().min(1, 'Selecteer een Gel productnaam'),
-  naamTexturePaste: z.string().min(1, 'Selecteer een Texture Paste productnaam'),
-  naamFiberPaste: z.string().min(1, 'Selecteer een Fiber Paste productnaam'),
-  naamCreamPaste: z.string().min(1, 'Selecteer een Cream Paste productnaam'),
-})
-
-// Legacy schema for backward compatibility - will be removed
+// Step 28: Styling Products Naming Selection (7 products)
 export const slide28StylingProductsSchema = z.object({
   naamHaarlak: z.string().min(1, 'Selecteer een Haarspray productnaam'),
   naamMousse: z.string().min(1, 'Selecteer een Mousse productnaam'),
@@ -221,33 +206,7 @@ export const slide35TreatmentIngredientsSchema = z.object({
   marketingIngredientenLeaveinConditioner: z.string().optional(),
 })
 
-// Step 36a: Styling Products Ingredients Selection - Group 1 (Hairspray & Mousse)
-export const slide36aStylingIngredientsGroup1Schema = z.object({
-  stylingProductsIngredientsGroup1: z.object({
-    haarlak: z.string().min(1, 'Selecteer een ingrediënt voor Haarlak'),
-    mousse: z.string().min(1, 'Selecteer een ingrediënt voor Mousse'),
-  }),
-  marketingIngredientenHaarlak: z.string().optional(),
-  marketingIngredientenMousse: z.string().optional(),
-})
-
-// Step 36b: Styling Products Ingredients Selection - Group 2 (Dry Shampoo, Gel, Texture Paste, Fiber Paste, Cream Paste)
-export const slide36bStylingIngredientsGroup2Schema = z.object({
-  stylingProductsIngredientsGroup2: z.object({
-    droogshampoo: z.string().min(1, 'Selecteer een ingrediënt voor Droogshampoo'),
-    gel: z.string().min(1, 'Selecteer een ingrediënt voor Gel'),
-    texturePaste: z.string().min(1, 'Selecteer een ingrediënt voor Texture Paste'),
-    fiberPaste: z.string().min(1, 'Selecteer een ingrediënt voor Fiber Paste'),
-    creamPaste: z.string().min(1, 'Selecteer een ingrediënt voor Cream Paste'),
-  }),
-  marketingIngredientenDroogshampoo: z.string().optional(),
-  marketingIngredientenGel: z.string().optional(),
-  marketingIngredientenTexturePaste: z.string().optional(),
-  marketingIngredientenFiberPaste: z.string().optional(),
-  marketingIngredientenCreamPaste: z.string().optional(),
-})
-
-// Legacy schema for backward compatibility - will be removed
+// Step 36: Styling Products Ingredients Selection
 export const slide36StylingProductsIngredientsSchema = z.object({
   stylingProductsIngredients: z.object({
     haarlak: z.string().min(1, 'Selecteer een ingrediënt voor Haarlak'),
@@ -256,7 +215,7 @@ export const slide36StylingProductsIngredientsSchema = z.object({
     gel: z.string().min(1, 'Selecteer een ingrediënt voor Gel'),
     texturePaste: z.string().min(1, 'Selecteer een ingrediënt voor Texture Paste'),
     fiberPaste: z.string().min(1, 'Selecteer een ingrediënt voor Fiber Paste'),
-    creamPaste: z.string().min(1, 'Selecteer een ingrediënt voor Cream Paste'),
+    CreamPaste: z.string().min(1, 'Selecteer een ingrediënt voor Cream Paste'),
   }),
   marketingIngredientenHaarlak: z.string().optional(),
   marketingIngredientenMousse: z.string().optional(),
@@ -640,22 +599,7 @@ export const FormDataSchema = z.object({
   marketingIngredientenHaarserum: z.string().default('Vitamine B5'),
   marketingIngredientenLeaveinConditioner: z.string().default('Vitamine B5'),
   
-  // Styling Products Ingredients - Group 1 (Hairspray & Mousse)
-  stylingProductsIngredientsGroup1: z.object({
-    haarlak: z.string().default('UV Filter'),
-    mousse: z.string().default('Vitamine B5'),
-  }).default({ haarlak: 'UV Filter', mousse: 'Vitamine B5' }),
-  
-  // Styling Products Ingredients - Group 2 (Dry Shampoo, Gel, Texture Paste, Fiber Paste, Cream Paste)
-  stylingProductsIngredientsGroup2: z.object({
-    droogshampoo: z.string().default('Arganolie'),
-    gel: z.string().default('Vitamine B5'),
-    texturePaste: z.string().default('Vitamine E'),
-    fiberPaste: z.string().default('Vitamine E'),
-    creamPaste: z.string().default('Vitamine E'),
-  }).default({ droogshampoo: 'Arganolie', gel: 'Vitamine B5', texturePaste: 'Vitamine E', fiberPaste: 'Vitamine E', creamPaste: 'Vitamine E' }),
-  
-  // Legacy field - will be removed
+  // Styling Products Ingredients
   stylingProductsIngredients: z.object({
     haarlak: z.string().default('UV Filter'),
     mousse: z.string().default('Vitamine B5'),
@@ -940,22 +884,7 @@ export const getDefaultFormData = (): FormData => {
     marketingIngredientenHaarserum: 'Vitamine B5',
     marketingIngredientenLeaveinConditioner: 'Vitamine B5',
     
-    // Styling Products Ingredients - Group 1
-    stylingProductsIngredientsGroup1: { 
-      haarlak: 'UV Filter', 
-      mousse: 'Vitamine B5'
-    },
-    
-    // Styling Products Ingredients - Group 2
-    stylingProductsIngredientsGroup2: {
-      droogshampoo: 'Arganolie', 
-      gel: 'Vitamine B5', 
-      texturePaste: 'Vitamine E', 
-      fiberPaste: 'Vitamine E',
-      creamPaste: 'Vitamine E'
-    },
-    
-    // Legacy field - will be removed
+    // Styling Products Ingredients
     stylingProductsIngredients: { 
       haarlak: 'UV Filter', 
       mousse: 'Vitamine B5', 
