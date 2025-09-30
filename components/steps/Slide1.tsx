@@ -729,7 +729,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       </section>
 
       {/* FAQ: full-width bg + contained content */}
-      <section className="relative py-12 sm:py-16 md:py-20 bg-slate-50">
+      <section className="relative py-12 sm:py-16 md:py-20 pb-32 bg-slate-50">
         <div className="max-w-3xl mx-auto px-4">
           <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-16 text-gray-900 text-center")}>
             Veelgestelde vragen
