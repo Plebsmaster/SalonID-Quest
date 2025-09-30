@@ -433,7 +433,7 @@ export function StepNavigation() {
         <div className="min-w-[100px]" /> // Consistent spacer width
       )}
       
-      {(showGlobalNext || (isChoiceStep && hasChoice)) && (
+      {(showGlobalNext || (isChoiceStep && hasChoice)) ? (
         <button
           onClick={goToNext}
           disabled={!canGoNext()}
@@ -441,6 +441,8 @@ export function StepNavigation() {
         >
           Doorgaan
         </button>
+      ) : (
+        <div className="min-w-[100px]" /> // Consistent spacer width
       )}
     </div>
   )
