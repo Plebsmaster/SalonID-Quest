@@ -455,7 +455,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                   >
                     <div className={`relative ${isCenter ? getCardGlowEffect : ""}`}>
                       <div
-                        className={`relative bg-white rounded-2xl border-2 p-3 sm:p-5 lg:p-6 h-[520px] sm:h-[600px] lg:h-[720px] flex flex-col cursor-pointer transform-gpu
+                        className={`relative bg-white rounded-2xl border-2 p-3 sm:p-5 lg:p-6 h-[520px] sm:h-[600px] lg:h-[720px] flex flex-col overflow-y-auto cursor-pointer transform-gpu
                           ${
                             isCenter
                               ? `border-[#AB8FE9] ring-4 ring-[#AB8FE9]/20`
@@ -464,6 +464,10 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                           transition-all duration-500 ease-out
                           group
                         `}
+                        style={{
+                          scrollbarWidth: 'thin',
+                          scrollbarColor: '#AB8FE9 transparent',
+                        }}
                         onClick={() => handleCardClick(index, pkg.url)}
                       >
                         {/* Popular badge */}
