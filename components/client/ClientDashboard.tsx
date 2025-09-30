@@ -323,7 +323,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
       
       <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-hidden">
         {/* Header based on order status */}
-        <div className="text-center mb-6 sm:mb-8">
+        <div className="text-center mb-6 sm:mb-8 mt-8 sm:mt-12 lg:mt-16">
           {hasOrder ? (
             <>
               <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-green-500 rounded-full flex items-center justify-center animate-bounce">
@@ -380,9 +380,9 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                 step="0.1"
                 value={markup}
                 onChange={(e) => setMarkup(parseFloat(e.target.value))}
-                className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                className="flex-1 slider-thumb"
                 style={{
-                  background: `linear-gradient(to right, #AB8FE9 0%, #AB8FE9 ${((markup - 2.0) / 1.5) * 100}%, #E5E7EB ${((markup - 2.0) / 1.5) * 100}%, #E5E7EB 100%)`
+                  background: `linear-gradient(to right, #AB8FE9 0%, #AB8FE9 ${((markup - 2.0) / 1.5) * 100}%, #E5E7EB ${((markup - 2.0) / 1.5) * 100}%, #E5E7EB 100%)`,
                 }}
               />
               <span className="text-sm text-gray-600 w-12">{markup.toFixed(1)}x</span>
@@ -398,7 +398,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
         {/* Package Carousel */}
         {!hasOrder && (
           <div
-            className="relative h-[520px] sm:h-[600px] lg:h-[750px] mt-8 sm:mt-16 lg:mt-24 mb-0 sm:mb-16 lg:mb-20 overflow-hidden"
+            className="relative h-[580px] sm:h-[660px] lg:h-[800px] mt-8 sm:mt-16 lg:mt-24 mb-0 sm:mb-16 lg:mb-20 overflow-hidden"
             style={{ 
               perspective: "800px",
               touchAction: "pan-y pinch-zoom",
@@ -455,7 +455,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                   >
                     <div className={`relative ${isCenter ? getCardGlowEffect : ""}`}>
                       <div
-                        className={`relative bg-white rounded-2xl border-2 p-3 sm:p-5 lg:p-6 min-h-[380px] sm:min-h-[560px] lg:min-h-[680px] flex flex-col cursor-pointer transform-gpu
+                        className={`relative bg-white rounded-2xl border-2 p-3 sm:p-5 lg:p-6 h-[520px] sm:h-[600px] lg:h-[720px] flex flex-col cursor-pointer transform-gpu
                           ${
                             isCenter
                               ? `border-[#AB8FE9] ring-4 ring-[#AB8FE9]/20`
