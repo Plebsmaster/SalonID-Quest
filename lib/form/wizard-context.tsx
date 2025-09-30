@@ -437,7 +437,7 @@ export function StepNavigation() {
         <button
           onClick={goToNext}
           disabled={!canGoNext()}
-          className="px-6 py-2.5 bg-gray-900 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-800 transition-colors text-base font-medium"
+          className="px-6 py-2.5 bg-gray-900 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-800 transition-colors text-base font-medium min-w-[100px]"
         >
           Doorgaan
         </button>
