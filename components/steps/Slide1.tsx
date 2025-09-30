@@ -55,6 +55,9 @@ const AnimatedNumber = ({ value, duration = 800 }: { value: number; duration?: n
 }
 
 export default function Slide1({ formData, updateFormData, onNext }: StepProps) {
+  // Fade animation state
+  const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>('fading-in')
+  
   const [userName, setUserName] = useState("Welkom")
   const [currentTestimonial, setCurrentTestimonial] = useState(0)
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
@@ -62,6 +65,14 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
   const [animatedStats, setAnimatedStats] = useState({ salons: 0, years: 2017, products: 0 })
   const [markup, setMarkup] = useState([2.5])
   const [animatingNumbers, setAnimatingNumbers] = useState(false)
+  
+  // Play initial entrance animation once
+  React.useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      requestAnimationFrame(() => setFadeState('visible'))
+    })
+    return () => cancelAnimationFrame(id)
+  }, [])
 
   const testimonialRef = useRef<HTMLDivElement>(null)
   const statsRef = useRef<HTMLDivElement>(null)
@@ -260,10 +271,24 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
   }
 
 
+  // Determine animation classes based on fade state
+  const animationClasses = React.useMemo(() => {
+    switch (fadeState) {
+      case 'fading-out':
+        return 'opacity-0 scale-98 blur-sm'
+      case 'fading-in':
+        return 'opacity-0 scale-102 blur-sm'
+      case 'visible':
+      default:
+        return 'opacity-100 scale-100 blur-0'
+    }
+  }, [fadeState])
+
   return (
-    <SlideContainer width="full" className="bg-background">
-      {/* Top banner (contained) */}
-      <div className="bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white py-3 px-4 text-center text-sm">
+    <div className={`transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] ${animationClasses}`}>
+      <SlideContainer width="full" className="bg-background">
+        {/* Top banner (contained) */}
+        <div className="bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white py-3 px-4 text-center text-sm">
         <div className="flex items-center justify-center gap-2">
           <CheckCircle className="h-4 w-4" />
           <span className="font-medium">Exclusief voor salons · Geen online concurrentie · Gratis design inbegrepen</span>
@@ -787,5 +812,6 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       {/* Bottom spacer to prevent sticky footer overlay */}
       <div className="h-40 bg-slate-50" />
     </SlideContainer>
+    </div>
   )
 }

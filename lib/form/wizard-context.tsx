@@ -249,49 +249,19 @@ export function useWizard() {
 export function StepRenderer() {
   const { formData, updateFormData, goToNext, goToPrevious, goToStep, currentStepId, verifyOtp, sendOtp } = useWizard()
   
-  // Get current step definition to check animateEnter flag
-  const currentStepDef = getStep(currentStepId)
-  const shouldAnimateInitial = currentStepDef?.animateEnter ?? true
-  
-  // Track transition state - start with visible for immediate display
+  // Track transition state
   const [displayedStepId, setDisplayedStepId] = React.useState(currentStepId)
   const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>('visible')
   const transitionTimerRef = React.useRef<NodeJS.Timeout>()
-  const hasInitialAnimationPlayed = React.useRef(false)
-  const isFirstRender = React.useRef(true)
+  const previousStepIdRef = React.useRef<string>(currentStepId)
   
   // Load component based on displayed step - always call this hook
   const Component = getLazyComponent(displayedStepId)
-  
-  // Debug logging
-  React.useEffect(() => {
-    console.log('[StepRenderer] Current state:', {
-      displayedStepId,
-      fadeState,
-      shouldAnimateInitial,
-      componentExists: !!Component,
-      currentStepId
-    })
-  }, [displayedStepId, fadeState, shouldAnimateInitial, Component, currentStepId])
   
   // Handle OTP verification
   const handleOtpVerified = React.useCallback(() => {
     verifyOtp() // State machine handles navigation automatically via moveToNextStep action
   }, [verifyOtp])
-  
-  // Play initial entrance animation once on mount
-  React.useEffect(() => {
-    if (isFirstRender.current && shouldAnimateInitial) {
-      isFirstRender.current = false
-      // Start with a fade-in animation
-      setFadeState('fading-in')
-      const timer = setTimeout(() => {
-        setFadeState('visible')
-      }, 50) // Small delay to allow CSS to register the initial state
-      return () => clearTimeout(timer)
-    }
-    isFirstRender.current = false
-  }, [])
   
   // Detect step changes and trigger animation
   React.useEffect(() => {
@@ -301,18 +271,23 @@ export function StepRenderer() {
         clearTimeout(transitionTimerRef.current)
       }
       
-      // Check if the destination step should animate
-      const toStep = getStep(currentStepId)
-      const shouldAnimateToStep = toStep?.animateEnter ?? true
-      
-      if (!shouldAnimateToStep) {
-        // No animation - instant switch
+      // Special case: welcome -> style-selection uses simple fade-in only
+      if (previousStepIdRef.current === 'welcome' && currentStepId === 'style-selection') {
+        // Switch step immediately and use simple fade-in
         setDisplayedStepId(currentStepId)
-        setFadeState('visible')
-        return
+        setFadeState('fading-in')
+        
+        // Use double RAF to ensure smooth transition to visible
+        const id = requestAnimationFrame(() => {
+          requestAnimationFrame(() => setFadeState('visible'))
+        })
+        
+        previousStepIdRef.current = currentStepId
+        return () => cancelAnimationFrame(id)
       }
       
-      // Standard 3-phase transition: fade out -> switch -> fade in
+      // All other transitions: use existing 3-phase system
+      // Start fade out
       setFadeState('fading-out')
       
       // After fade out completes, switch step and fade in
@@ -330,6 +305,8 @@ export function StepRenderer() {
           requestAnimationFrame(completeTransition)
         })
       }, 700) // Match transition duration
+      
+      previousStepIdRef.current = currentStepId
       
       return () => {
         if (transitionTimerRef.current) {
@@ -352,12 +329,12 @@ export function StepRenderer() {
   const animationClasses = React.useMemo(() => {
     switch (fadeState) {
       case 'fading-out':
-        return 'opacity-0 scale-98'
+        return 'opacity-0 scale-98 blur-sm'
       case 'fading-in':
-        return 'opacity-0 scale-102'
+        return 'opacity-0 scale-102 blur-sm'
       case 'visible':
       default:
-        return 'opacity-100 scale-100'
+        return 'opacity-100 scale-100 blur-0'
     }
   }, [fadeState])
   
@@ -375,7 +352,9 @@ export function StepRenderer() {
   
   // Single layer with proper fade transitions
   return (
-    <div className={`transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] ${animationClasses}`}>
+    <div className={`transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] ${animationClasses} ${
+      fadeState !== 'visible' ? 'pointer-events-none' : ''
+    }`}>
       <Suspense fallback={<div className="animate-pulse"><div className="min-h-[400px]" /></div>}>
         <Component
           formData={formData}

@@ -83,7 +83,6 @@ export interface StepDefinition {
   // Remove Component property - will be loaded via lazy-step-loader
   schema?: z.ZodSchema<Partial<FormData>>
   componentFile?: string  // TSX filename for debug navigation
-  animateEnter?: boolean  // Whether to animate when entering this step (default: true)
   guards?: {
     canEnter?: (formData: Partial<FormData>) => boolean
     canLeave?: (formData: Partial<FormData>) => boolean
@@ -109,7 +108,6 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'welcome',
     title: 'Welkom',
     schema: welcomeSchema,
-    animateEnter: true,  // Animate on initial entry
     showGlobalNext: true,  // Manual continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => 'style-selection',
@@ -121,7 +119,6 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'email',
     title: 'E-mail',
     schema: emailStepSchema,
-    animateEnter: true,  // Animate on initial entry
     showGlobalNext: true,  // Manual continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
@@ -147,7 +144,6 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'namePhone',
     title: 'Gegevens',
     schema: namePhoneSchema,
-    animateEnter: true,  // Animate on initial entry
     showGlobalNext: true,  // Manual continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
@@ -161,7 +157,6 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'otp',
     title: 'Verificatie',
     schema: otpSchema,
-    animateEnter: true,  // Animate on initial entry
     showGlobalNext: false, // Has own button
     showGlobalPrev: true,
     guards: {
