@@ -273,26 +273,6 @@ body::-webkit-scrollbar {
   -webkit-backface-visibility: hidden;
 }
 
-/* Custom scrollbar for package cards */
-.overflow-y-auto::-webkit-scrollbar {
-  width: 6px;
-}
-
-.overflow-y-auto::-webkit-scrollbar-track {
-  background: transparent;
-  border-radius: 10px;
-}
-
-.overflow-y-auto::-webkit-scrollbar-thumb {
-  background: #AB8FE9;
-  border-radius: 10px;
-  transition: background 0.2s ease;
-}
-
-.overflow-y-auto::-webkit-scrollbar-thumb:hover {
-  background: #8E73C3;
-}
-
 /* Enhanced shadow utilities for Slide56 */
 .shadow-3xl {
   box-shadow: 0 35px 60px -15px rgba(0, 0, 0, 0.3);
