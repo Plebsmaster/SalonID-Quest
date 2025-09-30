@@ -285,7 +285,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
           <h1
             className={cn(
               getTypographyClasses("heroTitle", { alignment: "center", removeSpacing: true }),
-              "mb-6 text-balance bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent"
+              "mb-6 pb-2 text-balance bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent leading-relaxed"
             )}
           >
             {userName}<br />
@@ -340,7 +340,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-8 mb-16 text-center">
             <div className="flex flex-col items-center group">
-              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")}>
+              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")} style={{ color: "#AB8FE9" }}>
                 {animatedStats.salons}+
               </div>
               <div className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "text-slate-600 font-medium")}>
@@ -356,7 +356,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               </div>
             </div>
             <div className="flex flex-col items-center group">
-              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")}>
+              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")} style={{ color: "#AB8FE9" }}>
                 {animatedStats.products.toLocaleString()}+
               </div>
               <div className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "text-slate-600 font-medium")}>
@@ -368,40 +368,26 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
           {/* Logo marquee with hover effects */}
           <div className="relative overflow-hidden py-8">
             <div className="flex animate-marquee space-x-16 items-center">
-              <div className="flex items-center space-x-16 min-w-max">
-                {[
-                  "/img/slide1/logos/salon-logo-modern.jpg",
-                  "/img/slide1/logos/hair-salon-brand-logo.jpg",
-                  "/img/slide1/logos/beauty-salon-logo-elegant.jpg",
-                  "/img/slide1/logos/modern-hair-studio-logo.jpg",
-                  "/img/slide1/logos/luxury-salon-branding.jpg",
-                ].map((src, idx) => (
-                  <div key={idx} className="hover:scale-105 transition-all duration-300 group">
-                    <img
-                      src={src}
-                      alt="Salon Logo"
-                      className="h-16 w-32 object-contain opacity-60 group-hover:opacity-100 transition-opacity filter grayscale group-hover:grayscale-0"
-                    />
-                  </div>
-                ))}
-              </div>
-              <div className="flex items-center space-x-16 min-w-max">
-                {[
-                  "/img/slide1/logos/salon-logo-modern.jpg",
-                  "/img/slide1/logos/hair-salon-brand-logo.jpg",
-                  "/img/slide1/logos/beauty-salon-logo-elegant.jpg",
-                  "/img/slide1/logos/modern-hair-studio-logo.jpg",
-                  "/img/slide1/logos/luxury-salon-branding.jpg",
-                ].map((src, idx) => (
-                  <div key={idx} className="hover:scale-105 transition-all duration-300 group">
-                    <img
-                      src={src}
-                      alt="Salon Logo"
-                      className="h-16 w-32 object-contain opacity-60 group-hover:opacity-100 transition-opacity filter grayscale group-hover:grayscale-0"
-                    />
-                  </div>
-                ))}
-              </div>
+              {/* Duplicate logos 4 times for seamless infinite scroll */}
+              {[...Array(4)].map((_, groupIdx) => (
+                <div key={groupIdx} className="flex items-center space-x-16 min-w-max">
+                  {[
+                    "/img/slide1/logos/salon-logo-modern.jpg",
+                    "/img/slide1/logos/hair-salon-brand-logo.jpg",
+                    "/img/slide1/logos/beauty-salon-logo-elegant.jpg",
+                    "/img/slide1/logos/modern-hair-studio-logo.jpg",
+                    "/img/slide1/logos/luxury-salon-branding.jpg",
+                  ].map((src, idx) => (
+                    <div key={`${groupIdx}-${idx}`} className="hover:scale-105 transition-all duration-300 group">
+                      <img
+                        src={src}
+                        alt="Salon Logo"
+                        className="h-16 w-32 object-contain opacity-60 group-hover:opacity-100 transition-opacity filter grayscale group-hover:grayscale-0"
+                      />
+                    </div>
+                  ))}
+                </div>
+              ))}
             </div>
             <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-slate-50 to-transparent z-10" />
             <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-slate-50 to-transparent z-10" />
