@@ -18,7 +18,6 @@ const FormDataDebugPanel = process.env.NODE_ENV === 'development'
 function shouldShowStickyNavigation(currentStepId: string): boolean {
   // Registration steps and dashboard login should NOT show sticky navigation
   const stepsWithoutNavigation = [
-    'welcome',
     'email',
     'name-phone', 
     'otp-verification',
@@ -26,6 +25,16 @@ function shouldShowStickyNavigation(currentStepId: string): boolean {
   ]
   
   return !stepsWithoutNavigation.includes(currentStepId)
+}
+
+// Helper function to determine if current step should show the progress bar
+function shouldShowProgressBar(currentStepId: string): boolean {
+  // Welcome slide should NOT show the progress bar (but still shows navigation)
+  const stepsWithoutProgressBar = [
+    'welcome'
+  ]
+  
+  return !stepsWithoutProgressBar.includes(currentStepId)
 }
 
 // Helper function to determine if current step should use full width (no max-width constraint)
@@ -99,6 +108,7 @@ function useMobileScrollFade() {
 function WizardNavigation() {
   const { currentStepId, goToNext } = useWizard()
   const showStickyNav = shouldShowStickyNavigation(currentStepId)
+  const showProgressBar = shouldShowProgressBar(currentStepId)
   const useFullWidth = shouldUseFullWidth(currentStepId)
   const { isScrolling, isMobile } = useMobileScrollFade()
   
@@ -143,8 +153,8 @@ function WizardNavigation() {
                 className="h-10 w-auto flex-shrink-0"
               />
               
-              {/* Progress Bar with percentage */}
-              <WizardProgressBar />
+              {/* Progress Bar with percentage (hidden on welcome slide) */}
+              {showProgressBar && <WizardProgressBar />}
             </div>
           </div>
         </div>
