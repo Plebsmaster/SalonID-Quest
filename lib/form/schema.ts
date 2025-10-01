@@ -210,25 +210,18 @@ export const slide35TreatmentIngredientsSchema = z.object({
   marketingIngredientenLeaveinConditioner: z.string().optional(),
 })
 
-// Step 36: Styling Products Ingredients Selection
+// Step 36a: Styling Products Ingredients Selection (First 3 products)
+// Validation handled by component - schema allows passthrough
 export const slide36aStylingProductsIngredientsSchema = z.object({
-  stylingProductsIngredients: z.object({
-    haarlak: z.string().min(1, 'Selecteer een ingrediënt voor Haarlak'),
-    mousse: z.string().min(1, 'Selecteer een ingrediënt voor Mousse'),
-    droogshampoo: z.string().min(1, 'Selecteer een ingrediënt voor Droogshampoo'),
-  }),
+  stylingProductsIngredients: z.any().optional(),
   marketingIngredientenHaarlak: z.string().optional(),
   marketingIngredientenMousse: z.string().optional(),
   marketingIngredientenDroogshampoo: z.string().optional(),
 })
-// Step 36: Styling Products Ingredients Selection
+// Step 36b: Styling Products Ingredients Selection (Last 4 products)
+// Validation handled by component - schema allows passthrough
 export const slide36bStylingProductsIngredientsSchema = z.object({
-  stylingProductsIngredients: z.object({
-    gel: z.string().min(1, 'Selecteer een ingrediënt voor Gel'),
-    texturePaste: z.string().min(1, 'Selecteer een ingrediënt voor Texture Paste'),
-    fiberPaste: z.string().min(1, 'Selecteer een ingrediënt voor Fiber Paste'),
-    creamPaste: z.string().min(1, 'Selecteer een ingrediënt voor Cream Paste'),
-  }),
+  stylingProductsIngredients: z.any().optional(),
   marketingIngredientenGel: z.string().optional(),
   marketingIngredientenTexturePaste: z.string().optional(),
   marketingIngredientenFiberPaste: z.string().optional(),
@@ -491,6 +484,10 @@ export const FormDataSchema = z.object({
   
   // QR-Code Website Input (Slide 55)
   qrCode: z.string().default(''),
+  qrCodeNormalized: z.string().default(''),
+  qrCodeSource: z.string().default(''),
+  qrCodeIsValid: z.boolean().default(false),
+  qrCodeError: z.string().default(''),
   
   // Shopify Registration (Slide 57)
   shopifyRegistration: z.object({
@@ -809,6 +806,10 @@ export const getDefaultFormData = (): FormData => {
     
     // QR-Code Website Input (Slide 55)
     qrCode: '',
+    qrCodeNormalized: '',
+    qrCodeSource: '',
+    qrCodeIsValid: false,
+    qrCodeError: '',
     
     // Shopify Registration (Slide 57)
     shopifyRegistration: {
