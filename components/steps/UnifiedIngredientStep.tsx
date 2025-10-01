@@ -30,7 +30,7 @@ export default function UnifiedIngredientStep(props: StepProps & { stepId?: stri
   
   if (stepIdFromProps === 'ingredients') {
     effectiveStepKey = 'slide30'
-  } else if (stepIdFromProps && stepIdFromProps.startsWith('slide3') && ['slide31', 'slide32', 'slide33', 'slide34', 'slide35', 'slide36'].includes(stepIdFromProps)) {
+  } else if (stepIdFromProps && stepIdFromProps.startsWith('slide3') && ['slide31', 'slide32', 'slide33', 'slide34', 'slide35', 'slide36a', 'slide36b'].includes(stepIdFromProps)) {
     effectiveStepKey = stepIdFromProps
   }
   

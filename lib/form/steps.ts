@@ -22,7 +22,8 @@ import {
   slide33CurlyGirlIngredientsSchema,
   slide34MannenShampooIngredientsSchema,
   slide35TreatmentIngredientsSchema,
-  slide36StylingProductsIngredientsSchema,
+  slide36aStylingProductsIngredientsSchema,
+  slide36bStylingProductsIngredientsSchema,
   slide37MetZonderClaimSchema,
   claimChoiceSchema,
   slide39NoYellowClaimsSchema,
@@ -532,14 +533,25 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     componentFile: 'UnifiedIngredientStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
-    nextStep: (): string => 'slide36',
+    nextStep: (): string => 'slide36a',
   }],
   
-  ['slide36', {
-    id: 'slide36',
-    key: 'slide36',
+  ['slide36a', {
+    id: 'slide36a',
+    key: 'slide36a',
     title: 'Styling Products - Kies de ingrediënten',
-    schema: slide36StylingProductsIngredientsSchema,
+    schema: slide36aStylingProductsIngredientsSchema,
+    componentFile: 'UnifiedIngredientStep.tsx',
+    showGlobalNext: true, // Manual continue
+    showGlobalPrev: true,
+    nextStep: (): string => 'slide36b',
+  }],
+
+  ['slide36b', {
+    id: 'slide36b',
+    key: 'slide36b',
+    title: 'Styling Products - Kies de ingrediënten',
+    schema: slide36bStylingProductsIngredientsSchema,
     componentFile: 'UnifiedIngredientStep.tsx',
     showGlobalNext: true, // Manual continue
     showGlobalPrev: true,
@@ -862,7 +874,7 @@ export function computeSequentialFlow(formData: Partial<FormData>): StepDefiniti
     'slide21', 'slide22', 'slide23', 'slide24', 'slide25',
     'slide26', 'slide27', 'slide28', 'slide29', 'ingredients',
     'slide30', 'slide31', 'slide32', 'slide33', 'slide34',
-    'slide35', 'slide36', 'slide37', 'slide38', 'slide39',
+    'slide35', 'slide36a', 'slide36b','slide37', 'slide38', 'slide39',
     'slide40', 'slide41', 'slide42', 'slide43', 'slide44',
     'slide45', 'slide46', 'slide48', 'slide49',
     'slide50', 'slide51', 'slide52', 'slide53', 'slide55',
@@ -990,7 +1002,7 @@ export function calculateStableProgress(currentStepId: string, formData: Partial
     'slide21', 'slide22', 'slide23', 'slide24', 'slide25',
     'slide26', 'slide27', 'slide28', 'slide29', 'ingredients',
     'slide30', 'slide31', 'slide32', 'slide33', 'slide34',
-    'slide35', 'slide36', 'slide37', 'slide38', 'slide39',
+    'slide35', 'slide36a', 'slide36b', 'slide37', 'slide38', 'slide39',
     'slide40', 'slide41', 'slide42', 'slide43', 'slide44',
     'slide45', 'slide46', 'slide48', 'slide49',
     'slide50', 'slide51', 'slide52', 'slide53', 'slide55',

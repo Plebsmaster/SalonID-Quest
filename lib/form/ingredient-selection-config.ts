@@ -307,8 +307,74 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
     availableIngredients: MEN_INGREDIENTS
   },
 
-  'slide36': {
-    id: 'slide36',
+  'slide36a': {
+    id: 'slide36a',
+    title: 'Styling Products - Kies de ingrediënten',
+    description: 'Er zijn verschillende ingrediënten die worden gebruikt voor de diverse styling producten.',
+    instruction: 'Selecteer het ingrediënt dat het beste past bij jouw styling behoeften voor elk product.',
+    products: [
+      {
+        key: 'haarlak',
+        title: 'Haarlak',
+        formField: 'stylingProductsIngredients',
+        marketingField: 'marketingIngredientenHaarlak',
+        storageKey: 'HaarlakIngredient',
+        defaultIngredient: 'UV Filter'
+      },
+      {
+        key: 'mousse',
+        title: 'Mousse',
+        formField: 'stylingProductsIngredients',
+        marketingField: 'marketingIngredientenMousse',
+        storageKey: 'MousseIngredient',
+        defaultIngredient: 'Vitamine B5'
+      },
+      {
+        key: 'droogshampoo',
+        title: 'Droogshampoo',
+        formField: 'stylingProductsIngredients',
+        marketingField: 'marketingIngredientenDroogshampoo',
+        storageKey: 'DroogshampooIngredient',
+        defaultIngredient: 'Arganolie'
+      },
+      {
+        key: 'gel',
+        title: 'Gel',
+        formField: 'stylingProductsIngredients',
+        marketingField: 'marketingIngredientenGel',
+        storageKey: 'GelIngredient',
+        defaultIngredient: 'Vitamine B5'
+      },
+      {
+        key: 'texturePaste',
+        title: 'Texture Paste',
+        formField: 'stylingProductsIngredients',
+        marketingField: 'marketingIngredientenTexturePaste',
+        storageKey: 'TexturePasteIngredient',
+        defaultIngredient: 'Vitamine E'
+      },
+      {
+        key: 'fiberPaste',
+        title: 'Fiber Paste',
+        formField: 'stylingProductsIngredients',
+        marketingField: 'marketingIngredientenFiberPaste',
+        storageKey: 'FiberPasteIngredient',
+        defaultIngredient: 'Vitamine E'
+      },
+      {
+        key: 'creamPaste',
+        title: 'Cream Paste',
+        formField: 'stylingProductsIngredients',
+        marketingField: 'marketingIngredientenCreamPaste',
+        storageKey: 'CreamPasteIngredient',
+        defaultIngredient: 'Vitamine B5'
+      },
+    ],
+    availableIngredients: STYLING_INGREDIENTS
+  },
+
+  'slide36b': {
+    id: 'slide36b',
     title: 'Styling Products - Kies de ingrediënten',
     description: 'Er zijn verschillende ingrediënten die worden gebruikt voor de diverse styling producten.',
     instruction: 'Selecteer het ingrediënt dat het beste past bij jouw styling behoeften voor elk product.',

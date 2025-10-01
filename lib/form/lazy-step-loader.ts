@@ -110,7 +110,8 @@ const stepComponents: Record<string, LazyStepComponent> = {
   'slide33': () => import('@/components/steps/UnifiedIngredientStep'),
   'slide34': () => import('@/components/steps/UnifiedIngredientStep'),
   'slide35': () => import('@/components/steps/UnifiedIngredientStep'),
-  'slide36': () => import('@/components/steps/UnifiedIngredientStep'),
+  'slide36a': () => import('@/components/steps/UnifiedIngredientStep'),
+  'slide36b': () => import('@/components/steps/UnifiedIngredientStep'),
   
   // Product Naming Steps - Using unified product naming component
   'slide22': () => import('@/components/steps/UnifiedProductNamingStep'),

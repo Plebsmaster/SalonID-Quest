@@ -207,7 +207,26 @@ export const slide35TreatmentIngredientsSchema = z.object({
 })
 
 // Step 36: Styling Products Ingredients Selection
-export const slide36StylingProductsIngredientsSchema = z.object({
+export const slide36aStylingProductsIngredientsSchema = z.object({
+  stylingProductsIngredients: z.object({
+    haarlak: z.string().min(1, 'Selecteer een ingrediënt voor Haarlak'),
+    mousse: z.string().min(1, 'Selecteer een ingrediënt voor Mousse'),
+    droogshampoo: z.string().min(1, 'Selecteer een ingrediënt voor Droogshampoo'),
+    gel: z.string().min(1, 'Selecteer een ingrediënt voor Gel'),
+    texturePaste: z.string().min(1, 'Selecteer een ingrediënt voor Texture Paste'),
+    fiberPaste: z.string().min(1, 'Selecteer een ingrediënt voor Fiber Paste'),
+    CreamPaste: z.string().min(1, 'Selecteer een ingrediënt voor Cream Paste'),
+  }),
+  marketingIngredientenHaarlak: z.string().optional(),
+  marketingIngredientenMousse: z.string().optional(),
+  marketingIngredientenDroogshampoo: z.string().optional(),
+  marketingIngredientenGel: z.string().optional(),
+  marketingIngredientenTexturePaste: z.string().optional(),
+  marketingIngredientenFiberPaste: z.string().optional(),
+  marketingIngredientenCreamPaste: z.string().optional(),
+})
+// Step 36: Styling Products Ingredients Selection
+export const slide36bStylingProductsIngredientsSchema = z.object({
   stylingProductsIngredients: z.object({
     haarlak: z.string().min(1, 'Selecteer een ingrediënt voor Haarlak'),
     mousse: z.string().min(1, 'Selecteer een ingrediënt voor Mousse'),
@@ -723,7 +742,8 @@ export type Slide32ColorIngredientsData = z.infer<typeof slide32ColorIngredients
 export type Slide33CurlyGirlIngredientsData = z.infer<typeof slide33CurlyGirlIngredientsSchema>
 export type Slide34MannenShampooIngredientsData = z.infer<typeof slide34MannenShampooIngredientsSchema>
 export type Slide35TreatmentIngredientsData = z.infer<typeof slide35TreatmentIngredientsSchema>
-export type Slide36StylingProductsIngredientsData = z.infer<typeof slide36StylingProductsIngredientsSchema>
+export type Slide36aStylingProductsIngredientsData = z.infer<typeof slide36aStylingProductsIngredientsSchema>
+export type Slide36bStylingProductsIngredientsData = z.infer<typeof slide36bStylingProductsIngredientsSchema>
 export type Slide37MetZonderClaimData = z.infer<typeof slide37MetZonderClaimSchema>
 export type ClaimChoiceData = z.infer<typeof claimChoiceSchema>
 export type Slide39NoYellowClaimsData = z.infer<typeof slide39NoYellowClaimsSchema>
@@ -981,7 +1001,8 @@ export const stepSchemas = {
   slide33CurlyGirlIngredients: slide33CurlyGirlIngredientsSchema,
   slide34MannenShampooIngredients: slide34MannenShampooIngredientsSchema,
   slide35TreatmentIngredients: slide35TreatmentIngredientsSchema,
-  slide36StylingProductsIngredients: slide36StylingProductsIngredientsSchema,
+  slide36aStylingProductsIngredients: slide36aStylingProductsIngredientsSchema,
+  slide36bStylingProductsIngredients: slide36bStylingProductsIngredientsSchema,
   slide37MetZonderClaim: slide37MetZonderClaimSchema,
   claimChoice: claimChoiceSchema,
   slide39NoYellowClaims: slide39NoYellowClaimsSchema,
