@@ -133,11 +133,15 @@ export const slide27HaarserumSchema = z.object({
   naamHaarserum: z.string().min(1, 'Selecteer een Haarserum productnaam'),
 })
 
-// Step 28: Styling Products Naming Selection (7 products)
-export const slide28StylingProductsSchema = z.object({
+// Step 28a: Styling Products Naming Selection (7 products)
+export const slide28aStylingProductsSchema = z.object({
   naamHaarlak: z.string().min(1, 'Selecteer een Haarspray productnaam'),
   naamMousse: z.string().min(1, 'Selecteer een Mousse productnaam'),
   naamDroogshampoo: z.string().min(1, 'Selecteer een Droogshampoo productnaam'),
+})
+
+// Step 28b: Styling Products Naming Selection (7 products)
+export const slide28bStylingProductsSchema = z.object({
   naamGel: z.string().min(1, 'Selecteer een Gel productnaam'),
   naamTexturePaste: z.string().min(1, 'Selecteer een Texture Paste productnaam'),
   naamFiberPaste: z.string().min(1, 'Selecteer een Fiber Paste productnaam'),
@@ -212,33 +216,19 @@ export const slide36aStylingProductsIngredientsSchema = z.object({
     haarlak: z.string().min(1, 'Selecteer een ingrediënt voor Haarlak'),
     mousse: z.string().min(1, 'Selecteer een ingrediënt voor Mousse'),
     droogshampoo: z.string().min(1, 'Selecteer een ingrediënt voor Droogshampoo'),
-    gel: z.string().min(1, 'Selecteer een ingrediënt voor Gel'),
-    texturePaste: z.string().min(1, 'Selecteer een ingrediënt voor Texture Paste'),
-    fiberPaste: z.string().min(1, 'Selecteer een ingrediënt voor Fiber Paste'),
-    CreamPaste: z.string().min(1, 'Selecteer een ingrediënt voor Cream Paste'),
   }),
   marketingIngredientenHaarlak: z.string().optional(),
   marketingIngredientenMousse: z.string().optional(),
   marketingIngredientenDroogshampoo: z.string().optional(),
-  marketingIngredientenGel: z.string().optional(),
-  marketingIngredientenTexturePaste: z.string().optional(),
-  marketingIngredientenFiberPaste: z.string().optional(),
-  marketingIngredientenCreamPaste: z.string().optional(),
 })
 // Step 36: Styling Products Ingredients Selection
 export const slide36bStylingProductsIngredientsSchema = z.object({
   stylingProductsIngredients: z.object({
-    haarlak: z.string().min(1, 'Selecteer een ingrediënt voor Haarlak'),
-    mousse: z.string().min(1, 'Selecteer een ingrediënt voor Mousse'),
-    droogshampoo: z.string().min(1, 'Selecteer een ingrediënt voor Droogshampoo'),
     gel: z.string().min(1, 'Selecteer een ingrediënt voor Gel'),
     texturePaste: z.string().min(1, 'Selecteer een ingrediënt voor Texture Paste'),
     fiberPaste: z.string().min(1, 'Selecteer een ingrediënt voor Fiber Paste'),
-    CreamPaste: z.string().min(1, 'Selecteer een ingrediënt voor Cream Paste'),
+    creamPaste: z.string().min(1, 'Selecteer een ingrediënt voor Cream Paste'),
   }),
-  marketingIngredientenHaarlak: z.string().optional(),
-  marketingIngredientenMousse: z.string().optional(),
-  marketingIngredientenDroogshampoo: z.string().optional(),
   marketingIngredientenGel: z.string().optional(),
   marketingIngredientenTexturePaste: z.string().optional(),
   marketingIngredientenFiberPaste: z.string().optional(),
@@ -735,7 +725,8 @@ export type Slide19IconData = z.infer<typeof slide19IconSchema>
 export type IconChoiceData = z.infer<typeof iconChoiceSchema>
 export type ProductNamingChoiceData = z.infer<typeof productNamingChoiceSchema>
 export type Slide27HaarserumData = z.infer<typeof slide27HaarserumSchema>
-export type Slide28StylingProductsData = z.infer<typeof slide28StylingProductsSchema>
+export type Slide28aStylingProductsData = z.infer<typeof slide28aStylingProductsSchema>
+export type Slide28bStylingProductsData = z.infer<typeof slide28bStylingProductsSchema>
 export type Slide30NoYellowIngredientsData = z.infer<typeof slide30NoYellowIngredientsSchema>
 export type Slide31RepairIngredientsData = z.infer<typeof slide31RepairIngredientsSchema>
 export type Slide32ColorIngredientsData = z.infer<typeof slide32ColorIngredientsSchema>
@@ -994,7 +985,8 @@ export const stepSchemas = {
   iconChoice: iconChoiceSchema,
   productNamingChoice: productNamingChoiceSchema,
   slide27Haarserum: slide27HaarserumSchema,
-  slide28StylingProducts: slide28StylingProductsSchema,
+  slide28aStylingProductsSchema: slide28aStylingProductsSchema,
+  slide28bStylingProducts: slide28bStylingProductsSchema,
   slide30NoYellowIngredients: slide30NoYellowIngredientsSchema,
   slide31RepairIngredients: slide31RepairIngredientsSchema,
   slide32ColorIngredients: slide32ColorIngredientsSchema,

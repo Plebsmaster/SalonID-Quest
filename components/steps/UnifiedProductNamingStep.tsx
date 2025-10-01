@@ -23,7 +23,7 @@ export default function UnifiedProductNamingStep(props: StepProps & { stepId?: s
   let effectiveStepKey = 'slide22'
   
   // Check if it's one of the product naming slides
-  const productNamingSlides = ['slide22', 'slide23', 'slide24', 'slide25', 'slide26', 'slide27', 'slide28']
+  const productNamingSlides = ['slide22', 'slide23', 'slide24', 'slide25', 'slide26', 'slide27', 'slide28a', 'slide28b']
   if (stepIdFromProps && productNamingSlides.includes(stepIdFromProps)) {
     effectiveStepKey = stepIdFromProps
   }

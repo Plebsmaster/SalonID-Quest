@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
-import { getIngredientSelectionConfig, type IngredientCategoryConfig, type IngredientProduct } from "@/lib/form/ingredient-selection-config"
+import { getIngredientSelectionConfig, type IngredientCategoryConfig, type IngredientProduct, type IngredientOption } from "@/lib/form/ingredient-selection-config"
 import type { FormData } from "@/lib/form/schema"
 
 interface Props extends StepProps {
@@ -25,6 +25,14 @@ export default function IngredientSelectionStep({ stepKey, updateFormData, formD
         </div>
       </SlideContainer>
     )
+  }
+
+  // Helper function to get the correct ingredients for a product
+  const getIngredientsForProduct = (
+    product: IngredientProduct, 
+    categoryIngredients: IngredientOption[]
+  ): IngredientOption[] => {
+    return product.availableIngredients || categoryIngredients;
   }
 
   // Create dynamic selections type based on config
@@ -74,17 +82,17 @@ export default function IngredientSelectionStep({ stepKey, updateFormData, formD
   useEffect(() => {
     const updates: any = {}
     const localStorageUpdates: Array<{key: string, value: string}> = []
-    
+
     let hasUpdates = false
-    
+
     // Check each product individually and only set defaults for missing ones
     config.products.forEach(product => {
       const currentValue = getCurrentSelection(product)
       const isCurrentlyEmpty = !currentValue || currentValue === ''
-      
+
       if (isCurrentlyEmpty) {
         const defaultValue = product.defaultIngredient
-        
+
         if (isSingleValueField(product.formField)) {
           // Single value fields
           updates[product.formField] = defaultValue
@@ -97,12 +105,12 @@ export default function IngredientSelectionStep({ stepKey, updateFormData, formD
             updates[product.formField] = { ...((formData as any)[product.formField] || {}) }
           }
           updates[product.formField][product.key] = defaultValue
-          
+
           if (product.marketingField) {
             updates[product.marketingField] = defaultValue
           }
         }
-        
+
         localStorageUpdates.push({
           key: `salonid:${product.storageKey}`,
           value: defaultValue
@@ -110,11 +118,11 @@ export default function IngredientSelectionStep({ stepKey, updateFormData, formD
         hasUpdates = true
       }
     })
-    
+
     // Only update if there are actual changes needed
     if (hasUpdates) {
       updateFormData(updates)
-      
+
       // Only set localStorage keys for fields that were updated
       try {
         localStorageUpdates.forEach(({key, value}) => {
@@ -124,7 +132,7 @@ export default function IngredientSelectionStep({ stepKey, updateFormData, formD
       } catch (error) {
         // localStorage not available, continue silently
       }
-      
+
       // Sync selectedChoices state with final values (existing + applied defaults)
       const finalSelections: Selections = {}
       config.products.forEach(product => {
@@ -148,7 +156,7 @@ export default function IngredientSelectionStep({ stepKey, updateFormData, formD
     if (isComplete) {
       const updates: any = {}
       let hasUpdates = false
-      
+
       // Ensure all current selections are properly reflected in formData
       config.products.forEach(product => {
         const currentSelection = selectedChoices[product.key]
@@ -179,7 +187,7 @@ export default function IngredientSelectionStep({ stepKey, updateFormData, formD
           }
         }
       })
-      
+
       // Only update if there are changes needed
       if (hasUpdates) {
         updateFormData(updates)
@@ -196,7 +204,7 @@ export default function IngredientSelectionStep({ stepKey, updateFormData, formD
 
     // Build formData updates
     const updates: any = {}
-    
+
     if (isSingleValueField(product.formField)) {
       // Single value fields
       updates[product.formField] = ingredientName
@@ -212,13 +220,13 @@ export default function IngredientSelectionStep({ stepKey, updateFormData, formD
         }
       })
       updates[product.formField] = categoryUpdates
-      
+
       // Update marketing fields individually
       if (product.marketingField) {
         updates[product.marketingField] = ingredientName
       }
     }
-    
+
     updateFormData(updates)
 
     // Persist to localStorage
@@ -267,43 +275,48 @@ export default function IngredientSelectionStep({ stepKey, updateFormData, formD
         </div>
 
         <div className="space-y-8">
-          {config.products.map((product) => (
-            <div key={product.key}>
-              <h3 className="text-xl font-bold text-gray-900 text-left mb-4">{product.title}</h3>
-              
-              <div className="space-y-3 mt-4">
-                {config.availableIngredients.map((ingredient) => {
-                  const selected = selectedChoices[product.key] === ingredient.name
-                  const IconComponent = ingredient.icon
-                  
-                  return (
-                    <div
-                      key={ingredient.name}
-                      className={`p-4 rounded-lg border cursor-pointer transition-all hover:shadow-sm hover:scale-105 ${
-                        selected ? "border-black bg-gray-50" : "border-gray-300 hover:border-gray-400"
-                      }`}
-                      onClick={() => handleOptionSelect(product.key, ingredient.name)}
-                    >
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center space-x-4">
-                          <div className="flex-shrink-0">
-                            <IconComponent className="w-6 h-6 text-gray-600" />
+          {config.products.map((product) => {
+            // Get the correct ingredients for this specific product
+            const ingredients = getIngredientsForProduct(product, config.availableIngredients)
+
+            return (
+              <div key={product.key}>
+                <h3 className="text-xl font-bold text-gray-900 text-left mb-4">{product.title}</h3>
+
+                <div className="space-y-3 mt-4">
+                  {ingredients.map((ingredient) => {
+                    const selected = selectedChoices[product.key] === ingredient.name
+                    const IconComponent = ingredient.icon
+
+                    return (
+                      <div
+                        key={ingredient.name}
+                        className={`p-4 rounded-lg border cursor-pointer transition-all hover:shadow-sm hover:scale-105 ${
+                          selected ? "border-black bg-gray-50" : "border-gray-300 hover:border-gray-400"
+                        }`}
+                        onClick={() => handleOptionSelect(product.key, ingredient.name)}
+                      >
+                        <div className="flex justify-between items-center">
+                          <div className="flex items-center space-x-4">
+                            <div className="flex-shrink-0">
+                              <IconComponent className="w-6 h-6 text-gray-600" />
+                            </div>
+                            <div className="flex-1">
+                              <div className="text-gray-800 font-medium mb-1">{ingredient.name}</div>
+                              <p className="text-sm text-gray-600">{ingredient.description}</p>
+                            </div>
                           </div>
-                          <div className="flex-1">
-                            <div className="text-gray-800 font-medium mb-1">{ingredient.name}</div>
-                            <p className="text-sm text-gray-600">{ingredient.description}</p>
-                          </div>
+                          {selected && (
+                            <div className="w-3 h-3 rounded-full bg-black flex-shrink-0" />
+                          )}
                         </div>
-                        {selected && (
-                          <div className="w-3 h-3 rounded-full bg-black flex-shrink-0" />
-                        )}
                       </div>
-                    </div>
-                  )
-                })}
+                    )
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
 
         {/* Progress indicator */}

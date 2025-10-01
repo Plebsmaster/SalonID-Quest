@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
         .from("design_responses")
         .insert({
           client_id: clientId,
-          status: 'completed',
+          status: 'unlocked',
           data: updateData,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()

@@ -271,10 +271,10 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
     ]
   },
 
-  'slide28': {
-    id: 'slide28',
-    title: 'Styling Products - Kies je productnamen',
-    description: 'Kies de namen voor je Styling producten. Deze producten bieden verschillende styling opties voor elke gewenste look.',
+  'slide28a': {
+    id: 'slide28a',
+    title: 'Styling Sprays - Kies je productnamen',
+    description: 'Kies de namen voor je Styling Spray producten. Deze producten bieden verschillende styling opties voor elke gewenste look.',
     instruction: 'Selecteer één optie voor elk product. Nadat alle producten zijn geselecteerd, kun je doorgaan naar de volgende stap.',
     sections: [
       {
@@ -315,7 +315,15 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
         ]),
         formField: 'naamDroogshampoo',
         storageKey: 'Droogshampoo'
-      },
+      }
+    ]
+  },
+  'slide28b': {
+    id: 'slide28b',
+    title: 'Styling Products - Kies je productnamen',
+    description: 'Kies de namen voor je Styling producten. Deze producten bieden verschillende styling opties voor elke gewenste look.',
+    instruction: 'Selecteer één optie voor elk product. Nadat alle producten zijn geselecteerd, kun je doorgaan naar de volgende stap.',
+    sections: [
       {
         key: 'gel',
         title: 'Volume Gel',

@@ -91,10 +91,13 @@ const productsData: Record<string, Record<string, string>> = {
     "Leave-in Conditioner": "Hydra Leave-In Conditioner",
   },
   
-  Styling: {
+  "Styling Sprays": {
     Haarlak: "Strong Hairspray",
     Mousse: "Volume Mousse",
     Droogshampoo: "Dry Shampoo",
+  },
+
+  "Styling Products": {
     Gel: "Volume Gel",
     "Texture Paste": "Matte Texture Paste",
     "Fiber Paste": "Shaping Fiber",

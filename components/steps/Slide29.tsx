@@ -79,8 +79,8 @@ const ingredientsData: Record<string, Record<string, string>> = {
     Mask: "Vitamine E - Helpt bij herstellen van schade en verbetert de gezondheid van hoofdhuid en haar.",
   },
   "Curly Girl lijn": {
-    Shampoo: "Hyaluronzuur - Zorgt voor een intensieve hydratatieboost, waardoor het haar luxueus zacht en soepel aanvoelt.",
-    Conditioner: "Hyaluronzuur - Zorgt voor een intensieve hydratatieboost, waardoor het haar luxueus zacht en soepel aanvoelt.",
+    Shampoo: "Aloë Vera - Kalmeert de hoofdhuid en geeft het haar een natuurlijke, stralende glans.",
+    Conditioner: "Sheaboter - Voedt en verzacht intens, helpt vocht vast te houden, vermindert pluis en definieert krul zonder te verzwaren.",
     Mask: "Hyaluronzuur - Zorgt voor een intensieve hydratatieboost, waardoor het haar luxueus zacht en soepel aanvoelt.",
   },
   "Mannen lijn": {
@@ -90,14 +90,16 @@ const ingredientsData: Record<string, Record<string, string>> = {
     Haarserum: "Vitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
     "Leave-in Conditioner" : "Vitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
   },
-  Styling: {
+  "Styling Sprays": {
     Haarlak: "UV Filter - Biedt essentiële bescherming tegen ultraviolette straling, behoudt haarkleur en textuurintegriteit.",
     Mousse: "Vitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
-    Droogshampoo: "Arganolie - Een rijke bron van voedende vetzuren, ideaal voor diepe hydratatie en revitalisering van levenloos haar.\nVitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
-    Gel: "Vitamine B5 - Versterkt de haarsterkte en zorgt voor vochtinbrenging, waardoor de lokken zachter en flexibeler worden.",
-    "Texture Paste": "Vitamine E - Helpt bij herstellen van schade en verbetert de gezondheid van hoofdhuid en haar.",
-    "Fiber Paste": "Vitamine E - Helpt bij herstellen van schade en verbetert de gezondheid van hoofdhuid en haar.",
-    "Cream Paste": "Vitamine E - Helpt bij herstellen van schade en verbetert de gezondheid van hoofdhuid en haar.",
+    Droogshampoo: "Arganolie - Een rijke bron van voedende vetzuren, ideaal voor diepe hydratatie en revitalisering van levenloos haar.",
+  },
+  "Styling Products": {
+    Gel: "Vitamine B5 - Bindt vocht voor voller ogend haar, verbetert grip en houdt volume langer vast.",
+    "Texture Paste": "Kaolien - Voegt grip en volume toe met een droge, matte finish.",
+    "Fiber Paste": "Keratine - Versterkt de haarvezel voor voller ogende textuur en betere definitie.",
+    "Cream Paste": "Sheaboter - Maakt de pasta kneedbaar voor herwerkbare hold met een zachte, matte look.",
   },
 }
 
@@ -134,14 +136,14 @@ export default function Slide29({
       // Marketing ingredient fields auto-fill based on provided mapping
       updates.marketingIngredientenNoYellowShampoo = "Hyaluronzuur"
       updates.marketingIngredientenNoYellowConditioner = "Jojoba-olie"
-      updates.marketingIngredientenRepairShampoo = "Gehydrolyseerd Tarweproteïne"
+      updates.marketingIngredientenRepairShampoo = "Gehydrolyseerd Tarweproteïne" 
       updates.marketingIngredientenRepairConditioner = "Vitamine E"
       updates.marketingIngredientenRepairMask = "Vitamine B5"
       updates.marketingIngredientenColorShampoo = "Vitamine C"
       updates.marketingIngredientenColorConditioner = "Arganolie"
       updates.marketingIngredientenColorMask = "Vitamine E"
-      updates.marketingIngredientenCurlyGirlShampoo = "Hyaluronzuur"
-      updates.marketingIngredientenCurlyGirlConditioner = "Hyaluronzuur"
+      updates.marketingIngredientenCurlyGirlShampoo = "Aloë Vera"
+      updates.marketingIngredientenCurlyGirlConditioner = "Sheaboter"
       updates.marketingIngredientenCurlyGirlMask = "Hyaluronzuur"
       updates.marketingIngredientenMannenShampoo = "Vitamine B5"
       updates.marketingIngredientenHaarserum = "Vitamine B5"
@@ -150,8 +152,9 @@ export default function Slide29({
       updates.marketingIngredientenMousse = "Vitamine B5"
       updates.marketingIngredientenDroogshampoo = "Arganolie"
       updates.marketingIngredientenGel = "Vitamine B5"
-      updates.marketingIngredientenTexturePaste = "Vitamine E"
-      updates.marketingIngredientenFiberPaste = "Vitamine E"
+      updates.marketingIngredientenTexturePaste = "Kaolien"
+      updates.marketingIngredientenFiberPaste = "Keratine"
+      updates.marketingIngredientenCreamPaste = "Sheaboter"
     }
 
     // persist in global form state

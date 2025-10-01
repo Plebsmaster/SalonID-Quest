@@ -271,21 +271,6 @@ export function StepRenderer() {
         clearTimeout(transitionTimerRef.current)
       }
       
-      // Special case: welcome -> style-selection uses simple fade-in only
-      if (previousStepIdRef.current === 'welcome' && currentStepId === 'style-selection') {
-        // Switch step immediately and use simple fade-in
-        setDisplayedStepId(currentStepId)
-        setFadeState('fading-in')
-        
-        // Use double RAF to ensure smooth transition to visible
-        const id = requestAnimationFrame(() => {
-          requestAnimationFrame(() => setFadeState('visible'))
-        })
-        
-        previousStepIdRef.current = currentStepId
-        return () => cancelAnimationFrame(id)
-      }
-      
       // All other transitions: use existing 3-phase system
       // Start fade out
       setFadeState('fading-out')

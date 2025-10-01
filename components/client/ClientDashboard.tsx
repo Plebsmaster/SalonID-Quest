@@ -1,770 +1,788 @@
-"use client"
+        "use client"
 
-import { useEffect, useState, useCallback, useRef, useMemo } from "react"
-import { SlideContainer } from "@/components/ui/slide-container"
-import { PackageIcon, ChevronLeft, ChevronRight, AlertCircle, ShoppingCart, Check, Milk } from "lucide-react"
-import ReactCanvasConfetti from "react-canvas-confetti"
+        import { useEffect, useState, useCallback, useRef, useMemo } from "react"
+        import { SlideContainer } from "@/components/ui/slide-container"
+        import { PackageIcon, ChevronLeft, ChevronRight, AlertCircle, ShoppingCart, Check, Milk } from "lucide-react"
+        import ReactCanvasConfetti from "react-canvas-confetti"
 
-// Custom hook for animated counter with enhanced smooth effect
-const useAnimatedCounter = (value: number, duration = 1200) => {
-  const [displayValue, setDisplayValue] = useState(value)
-  const previousValue = useRef(value)
-  const animationRef = useRef<number | null>(null)
+        // Custom hook for animated counter with enhanced smooth effect
+        const useAnimatedCounter = (value: number, duration = 1200) => {
+          const [displayValue, setDisplayValue] = useState(value)
+          const previousValue = useRef(value)
+          const animationRef = useRef<number | null>(null)
 
-  useEffect(() => {
-    const startValue = previousValue.current
-    const endValue = value
-    const startTime = Date.now()
+          useEffect(() => {
+            const startValue = previousValue.current
+            const endValue = value
+            const startTime = Date.now()
 
-    if (animationRef.current) {
-      cancelAnimationFrame(animationRef.current)
-    }
+            if (animationRef.current) {
+              cancelAnimationFrame(animationRef.current)
+            }
 
-    const updateCounter = () => {
-      const now = Date.now()
-      const progress = Math.min((now - startTime) / duration, 1)
+            const updateCounter = () => {
+              const now = Date.now()
+              const progress = Math.min((now - startTime) / duration, 1)
 
-      // Enhanced easing function for smoother animation
-      let easeValue
-      if (progress < 0.8) {
-        easeValue = Math.pow(progress / 0.8, 2) * 0.9
-      } else {
-        const finalProgress = (progress - 0.8) / 0.2
-        easeValue = 0.9 + 0.1 * (1 - Math.pow(1 - finalProgress, 3))
-      }
+              let easeValue
+              if (progress < 0.8) {
+                easeValue = Math.pow(progress / 0.8, 2) * 0.9
+              } else {
+                const finalProgress = (progress - 0.8) / 0.2
+                easeValue = 0.9 + 0.1 * (1 - Math.pow(1 - finalProgress, 3))
+              }
 
-      const current = startValue + (endValue - startValue) * easeValue
-      const displayCurrent = current
+              const current = startValue + (endValue - startValue) * easeValue
+              setDisplayValue(current)
 
-      setDisplayValue(displayCurrent)
+              if (progress < 1) {
+                animationRef.current = requestAnimationFrame(updateCounter)
+              } else {
+                setDisplayValue(endValue)
+                previousValue.current = endValue
+              }
+            }
 
-      if (progress < 1) {
-        animationRef.current = requestAnimationFrame(updateCounter)
-      } else {
-        setDisplayValue(endValue)
-        previousValue.current = endValue
-      }
-    }
+            animationRef.current = requestAnimationFrame(updateCounter)
 
-    animationRef.current = requestAnimationFrame(updateCounter)
+            return () => {
+              if (animationRef.current) {
+                cancelAnimationFrame(animationRef.current)
+              }
+            }
+          }, [value, duration])
 
-    return () => {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current)
-      }
-    }
-  }, [value, duration])
+          return displayValue
+        }
 
-  return displayValue
-}
+        // Package options with configurable URLs
+        const packages = [
+          {
+            id: "styling",
+            name: "Styling Pakket",
+            tagline: "Complete styling voorraad",
+            basePrice: 425.00,
+            boxes: 4,
+            products: 48,
+            url: "https://salonid.com/shop?package=styling",
+            highlights: [
+              "Een complete styling voorraad",
+              "8x Volume Mousse 300ml",
+              "8x Hairspray & 8x Dry Shampoo",
+              "6x Texture Paste & 6x Fiber Paste",
+              "6x Control Cream & 6x Volume Gel",
+            ],
+            popular: false,
+          },
+          {
+            id: "retail",
+            name: "Retail Pakket",
+            tagline: "Perfect voor doorverkoop",
+            basePrice: 575.00,
+            boxes: 5,
+            products: 60,
+            url: "https://salonid.com/shop?package=retail",
+            highlights: [
+              "Complete collectie voor je winkelschap",
+              "Color, Repair, Curly & No Yellow",
+              "12x Shampoos van deze series",
+              "12x Conditioners van deze series",
+              "12x Haarmaskers van deze series",
+              "Complete stylinglijn (sprays, pastes & gels)",
+            ],
+            popular: true,
+          },
+          {
+            id: "complete",
+            name: "Compleet Pakket",
+            tagline: "Salon & retail combinatie",
+            basePrice: 995.00,
+            boxes: 10,
+            products: 80,
+            url: "https://salonid.com/shop?package=complete",
+            highlights: [
+              "Voor salongebruik én doorverkoop",
+              "20x Salonliters (1000ml)",
+              "60x Retailproducten",
+              "Alle 5 haarseries inbegrepen",
+              "Volledige stylinglijn voor verkoop",
+              "10× GRATIS dispensers",
+            ],
+            popular: false,
+            premium: true,
+          },
+        ]
 
-// Package options with configurable URLs
-const packages = [
-  {
-    id: "styling",
-    name: "Styling Pakket",
-    tagline: "Complete styling voorraad",
-    basePrice: 425.00,
-    boxes: 4,
-    products: 48,
-    url: "https://salonid.com/shop?package=styling",
-    highlights: [
-      "Een complete styling voorraad",
-      "8x Volume Mousse 300ml",
-      "8x Hairspray & 8x Dry Shampoo",
-      "6x Texture Paste & 6x Fiber Paste",
-      "6x Control Cream & 6x Volume Gel",
-    ],
-    popular: false,
-  },
-  {
-    id: "retail",
-    name: "Retail Pakket",
-    tagline: "Perfect voor doorverkoop",
-    basePrice: 575.00,
-    boxes: 5,
-    products: 60,
-    url: "https://salonid.com/shop?package=retail",
-    highlights: [
-      "Complete collectie voor je winkelschap",
-      "Color, Repair, Curly & No Yellow",
-      "12x Shampoos van deze series",
-      "12x Conditioners van deze series",
-      "12x Haarmaskers van deze series",
-      "Complete stylinglijn (sprays, pastes & gels)",
-    ],
-    popular: true,
-  },
-  {
-    id: "complete",
-    name: "Compleet Pakket",
-    tagline: "Salon & retail combinatie",
-    basePrice: 995.00,
-    boxes: 10,
-    products: 80,
-    url: "https://salonid.com/shop?package=complete",
-    highlights: [
-      "Voor salongebruik én doorverkoop",
-      "20x Salonliters (1000ml)",
-      "60x Retailproducten",
-      "Alle 5 haarseries inbegrepen",
-      "Volledige stylinglijn voor verkoop",
-      "10× GRATIS dispensers",
-    ],
-    popular: false,
-    premium: true,
-  },
-]
+        // Enhanced Profit Card with smooth animations
+        const ProfitCard = ({ basePrice, isCenter, markup }: { basePrice: number; isCenter: boolean; markup: number }) => {
+          const profit = useMemo(() => basePrice * (markup - 1), [basePrice, markup])
+          const animatedProfit = useAnimatedCounter(profit)
 
-// Enhanced Profit Card with smooth animations
-const ProfitCard = ({ basePrice, isCenter, markup }: { basePrice: number; isCenter: boolean; markup: number }) => {
-  const profit = useMemo(() => basePrice * (markup - 1), [basePrice, markup])
-  const animatedProfit = useAnimatedCounter(profit)
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('nl-NL', {
-      style: 'currency',
-      currency: 'EUR',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount)
-  }
-
-  return (
-    <div className={`mt-4 sm:mt-6 transition-all duration-500 ${isCenter ? 'opacity-100 scale-100' : 'opacity-80 scale-95'}`}>
-      <div className="bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 rounded-lg p-3 sm:p-4 border border-[#AB8FE9]/20">
-        <div className="text-center">
-          <p className="text-[10px] sm:text-xs text-gray-600 mb-0.5">Jouw winst bij {markup.toFixed(1)}x markup:</p>
-          <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#AB8FE9]">
-            {formatCurrency(animatedProfit)}
-          </p>
-          <p className="text-[9px] sm:text-xs text-gray-500 mt-1">per pakket</p>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-interface ClientDashboardProps {
-  clientData: any
-  orderStatus: any
-  designResponse: any
-}
-
-export function ClientDashboard({ clientData, orderStatus, designResponse }: ClientDashboardProps) {
-  const [selectedIndex, setSelectedIndex] = useState(1) // Start with middle package (Retail)
-  const [markup, setMarkup] = useState(2.5)
-  const [touchStart, setTouchStart] = useState<number | null>(null)
-  const [touchEnd, setTouchEnd] = useState<number | null>(null)
-  const [confettiInstance, setConfettiInstance] = useState<any>(null)
-
-  const hasOrder = orderStatus?.hasValidOrder || false
-
-  // Format currency helper
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('nl-NL', {
-      style: 'currency',
-      currency: 'EUR',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount)
-  }
-
-  // Confetti instance
-  const getInstance = useCallback((instance: any) => {
-    setConfettiInstance(instance)
-  }, [])
-
-  // Fire confetti when client has order
-  useEffect(() => {
-    if (hasOrder && confettiInstance) {
-      const fire = () => {
-        confettiInstance({
-          particleCount: 100,
-          spread: 70,
-          origin: { y: 0.6 },
-          colors: ['#AB8FE9', '#8EBBDD', '#FF69B4', '#FFD700'],
-        })
-      }
-      
-      setTimeout(fire, 500)
-      setTimeout(fire, 1200)
-      setTimeout(fire, 2000)
-    }
-  }, [hasOrder, confettiInstance])
-
-  // Carousel navigation
-  const nextSlide = useCallback(() => {
-    setSelectedIndex((prev) => (prev + 1) % packages.length)
-  }, [])
-
-  const prevSlide = useCallback(() => {
-    setSelectedIndex((prev) => (prev - 1 + packages.length) % packages.length)
-  }, [])
-
-  const goToSlide = useCallback((index: number) => {
-    setSelectedIndex(index)
-  }, [])
-
-  // Get card transform styles - Circular carousel logic from Slide56
-  const getCardTransform = useMemo(() => {
-    return (index: number) => {
-      let position = index - selectedIndex
-      // Handle wrap-around for circular carousel
-      if (position > 1) position -= packages.length
-      if (position < -1) position += packages.length
-
-      // Get screen width for responsive transforms
-      const isMobile = typeof window !== "undefined" && window.innerWidth < 640
-      const isTablet = typeof window !== "undefined" && window.innerWidth < 1024
-
-      // Mobile: Simple horizontal carousel (one card at a time, fully visible)
-      if (isMobile) {
-        if (position === 0) {
-          // Current card - centered and fully visible
-          return {
-            transform: `translateX(-50%) translateY(-50%)`,
-            opacity: 1,
-            zIndex: 30,
-            pointerEvents: "auto" as const,
+          const formatCurrency = (amount: number) => {
+            return new Intl.NumberFormat('nl-NL', {
+              style: 'currency',
+              currency: 'EUR',
+              minimumFractionDigits: 0,
+              maximumFractionDigits: 0,
+            }).format(amount)
           }
-        }
-        // Push non-active cards far off-screen so no edge shows
-        const offscreen = position < 0 ? "calc(-50% - 120vw)" : "calc(-50% + 120vw)"
-        return {
-          transform: `translateX(${offscreen}) translateY(-50%)`,
-          opacity: 0,
-          zIndex: 10,
-          pointerEvents: "none" as const,
-        }
-      }
 
-      // Desktop/Tablet: 3D carousel effect
-      // Center card
-      if (position === 0) {
-        const scale = isTablet ? 1.03 : 1.05
-        const translateZ = isTablet ? "100px" : "150px"
-        return {
-          transform: `translateX(-50%) translateY(-50%) translateZ(${translateZ}) scale(${scale})`,
-          opacity: 1,
-          zIndex: 30,
-          pointerEvents: "auto" as const,
-        }
-      }
-      // Left card - constrained to viewport
-      if (position === -1) {
-        const translateX = isTablet ? "-130%" : "-140%"
-        const scale = 0.85
-        return {
-          transform: `translateX(${translateX}) translateY(-50%) translateZ(-100px) scale(${scale})`,
-          opacity: 0.7,
-          zIndex: 20,
-          pointerEvents: "none" as const,
-        }
-      }
-      // Right card - constrained to viewport
-      if (position === 1) {
-        const translateX = isTablet ? "30%" : "40%"
-        const scale = 0.85
-        return {
-          transform: `translateX(${translateX}) translateY(-50%) translateZ(-100px) scale(${scale})`,
-          opacity: 0.7,
-          zIndex: 20,
-          pointerEvents: "none" as const,
-        }
-      }
-      // Hidden cards
-      return {
-        transform: "translateX(-50%) translateY(-50%) translateZ(-300px) scale(0.5)",
-        opacity: 0,
-        zIndex: 10,
-        pointerEvents: "none" as const,
-      }
-    }
-  }, [selectedIndex])
-
-  // Handle package selection
-  const handleSelectPackage = useCallback((packageUrl: string) => {
-    window.location.href = packageUrl
-  }, [])
-
-  // Handle card click
-  const handleCardClick = useCallback(
-    (index: number, packageUrl: string) => {
-      if (index === selectedIndex) {
-        handleSelectPackage(packageUrl)
-      } else {
-        setSelectedIndex(index)
-      }
-    },
-    [selectedIndex, handleSelectPackage],
-  )
-
-  // Swipe detection for mobile navigation
-  const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    setTouchEnd(null)
-    setTouchStart(e.targetTouches[0].clientX)
-  }, [])
-
-  const handleTouchMove = useCallback((e: React.TouchEvent) => {
-    setTouchEnd(e.targetTouches[0].clientX)
-  }, [])
-
-  const handleTouchEnd = useCallback(() => {
-    if (!touchStart || !touchEnd) return
-
-    const distance = touchStart - touchEnd
-    const isLeftSwipe = distance > 50
-    const isRightSwipe = distance < -50
-
-    const isMobile = window.innerWidth < 768
-
-    if (isMobile) {
-      if (isLeftSwipe) {
-        nextSlide()
-      } else if (isRightSwipe) {
-        prevSlide()
-      }
-    }
-
-    setTouchStart(null)
-    setTouchEnd(null)
-  }, [touchStart, touchEnd, nextSlide, prevSlide])
-
-  // Dynamic card glow effect based on markup
-  const getCardGlowEffect = useMemo(() => {
-    const intensity = Math.min((markup - 2.0) / 1.0, 1)
-
-    if (intensity < 0.3) {
-      return "before:absolute before:inset-[-2px] before:rounded-2xl before:bg-gradient-to-r before:from-[#AB8FE9]/20 before:to-[#8EBBDD]/20 before:opacity-0 before:transition-opacity before:duration-500 before:z-[-1] hover:before:opacity-100"
-    } else if (intensity < 0.6) {
-      return "before:absolute before:inset-[-3px] before:rounded-2xl before:bg-gradient-to-r before:from-[#AB8FE9]/40 before:to-[#8EBBDD]/40 before:opacity-60 before:transition-all before:duration-500 before:blur-sm before:z-[-1] hover:before:opacity-100 hover:before:blur-md after:absolute after:inset-[-6px] after:rounded-2xl after:bg-gradient-to-r after:from-[#AB8FE9]/20 after:to-[#8EBBDD]/20 after:blur-lg after:opacity-40 after:transition-all after:duration-500 after:z-[-1] hover:after:opacity-60"
-    } else {
-      return "before:absolute before:inset-[-4px] before:rounded-2xl before:bg-gradient-to-r before:from-[#AB8FE9]/60 before:to-[#8EBBDD]/60 before:opacity-80 before:transition-all before:duration-500 before:blur-md before:z-[-1] hover:before:opacity-100 hover:before:blur-lg after:absolute after:inset-[-8px] after:rounded-2xl after:bg-gradient-to-r after:from-[#AB8FE9]/40 after:to-[#8EBBDD]/40 after:blur-xl after:opacity-60 after:transition-all after:duration-500 after:z-[-1] hover:after:opacity-80 hover:after:blur-2xl"
-    }
-  }, [markup])
-
-  return (
-    <div className="w-full">
-      <ReactCanvasConfetti
-        onInit={getInstance}
-        style={{
-          position: "fixed",
-          pointerEvents: "none",
-          width: "100%",
-          height: "100%",
-          top: 0,
-          left: 0,
-          zIndex: 9999,
-        }}
-      />
-      
-      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-hidden">
-        {/* Header based on order status */}
-        <div className="text-center mb-6 sm:mb-8 mt-8 sm:mt-12 lg:mt-16">
-          {hasOrder ? (
-            <>
-              <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-green-500 rounded-full flex items-center justify-center animate-bounce">
-                <Check className="w-8 h-8 sm:w-10 sm:h-10 text-white" strokeWidth={3} />
-              </div>
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Bedankt voor je bestelling!</h1>
-              <p className="text-green-600 font-semibold text-base sm:text-lg mb-1 sm:mb-2">✅ Bestelling ontvangen</p>
-              <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">We zijn begonnen met de productie van jouw eigen merk</p>
-            </>
-          ) : (
-            <>
-              <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-[#AB8FE9] rounded-full flex items-center justify-center animate-pulse">
-                <AlertCircle className="w-8 h-8 sm:w-10 sm:h-10 text-white" strokeWidth={2} />
-              </div>
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Je design is klaar!</h1>
-              <p className="text-[#AB8FE9] font-semibold text-base sm:text-lg mb-1 sm:mb-2">⚠️ Nog geen bestelling geplaatst</p>
-              <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">Kies een pakket of bestel een product zodat wij kunnen starten</p>
-            </>
-          )}
-        </div>
-
-        {/* Info banner */}
-        {!hasOrder && (
-          <div className="bg-violet-50 border-2 border-violet-200 rounded-lg p-4 sm:p-6 mb-6 sm:mb-8">
-            <div className="flex gap-3">
-              <div className="flex-shrink-0">
-                <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6 text-[#AB8FE9]" />
-              </div>
-              <div>
-                <p className="text-sm sm:text-base lg:text-lg font-semibold text-gray-800 mb-1 sm:mb-2">
-                  Je ontwerp is opgeslagen, maar we wachten op je bestelling om te starten
-                </p>
-                <p className="text-xs sm:text-sm lg:text-base text-gray-700">
-                  Zodra je een pakket of een product hebt besteld, gaan we direct aan de slag met jouw eigen merk.
-                </p>
+          return (
+            <div className={`mt-4 sm:mt-6 transition-all duration-500 ${isCenter ? 'opacity-100 scale-100' : 'opacity-80 scale-95'}`}>
+              <div className="bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 rounded-lg p-3 sm:p-4 border border-[#AB8FE9]/20">
+                <div className="text-center">
+                  <p className="text-[10px] sm:text-xs text-gray-600 mb-0.5">Jouw winst bij {markup.toFixed(1)}x markup:</p>
+                  <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#AB8FE9]">
+                    {formatCurrency(animatedProfit)}
+                  </p>
+                  <p className="text-[9px] sm:text-xs text-gray-500 mt-1">per pakket</p>
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )
+        }
 
-        {/* Markup slider */}
-        {!hasOrder && (
-          <div className="mb-8 sm:mb-12 max-w-xl mx-auto">
-            <div className="text-center mb-4">
-              <p className="text-sm font-semibold text-gray-700">Bereken je winst</p>
-              <p className="text-xs text-gray-500">Stel je verkoopprijs in (markup)</p>
-            </div>
-            <div className="flex items-center gap-4">
-              <span className="text-sm text-gray-600 w-12 text-right">2.0x</span>
-              <input
-                type="range"
-                min="2.0"
-                max="3.5"
-                step="0.1"
-                value={markup}
-                onChange={(e) => setMarkup(parseFloat(e.target.value))}
-                className="flex-1 slider-thumb"
+        interface ClientDashboardProps {
+          clientData: any
+          orderStatus: any
+          designResponse: any
+        }
+
+        export function ClientDashboard({ clientData, orderStatus, designResponse }: ClientDashboardProps) {
+          const [selectedIndex, setSelectedIndex] = useState(1)
+          const [markup, setMarkup] = useState(2.5)
+          const [showAllOrders, setShowAllOrders] = useState(false)
+          const [touchStart, setTouchStart] = useState<number | null>(null)
+          const [touchEnd, setTouchEnd] = useState<number | null>(null)
+          const [confettiInstance, setConfettiInstance] = useState<any>(null)
+
+          const isLoadingOrder = orderStatus === null || orderStatus === undefined
+          const hasOrder = orderStatus?.hasValidOrder || false
+
+          const formatCurrency = (amount: number) => {
+            return new Intl.NumberFormat('nl-NL', {
+              style: 'currency',
+              currency: 'EUR',
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }).format(amount)
+          }
+
+          const getInstance = useCallback((instance: any) => {
+            setConfettiInstance(instance)
+          }, [])
+
+          useEffect(() => {
+            if (hasOrder && confettiInstance) {
+              const fireConfetti = () => {
+                if (confettiInstance.confetti) {
+                  confettiInstance.confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#AB8FE9', '#8EBBDD', '#FF69B4', '#FFD700'],
+                  })
+                }
+              }
+
+              setTimeout(fireConfetti, 500)
+              setTimeout(fireConfetti, 1200)
+              setTimeout(fireConfetti, 2000)
+            }
+          }, [hasOrder, confettiInstance])
+
+          const nextSlide = useCallback(() => {
+            setSelectedIndex((prev) => (prev + 1) % packages.length)
+          }, [])
+
+          const prevSlide = useCallback(() => {
+            setSelectedIndex((prev) => (prev - 1 + packages.length) % packages.length)
+          }, [])
+
+          const goToSlide = useCallback((index: number) => {
+            setSelectedIndex(index)
+          }, [])
+
+          const getCardTransform = useMemo(() => {
+            return (index: number) => {
+              let position = index - selectedIndex
+              if (position > 1) position -= packages.length
+              if (position < -1) position += packages.length
+
+              const isMobile = typeof window !== "undefined" && window.innerWidth < 640
+              const isTablet = typeof window !== "undefined" && window.innerWidth < 1024
+
+              if (isMobile) {
+                if (position === 0) {
+                  return {
+                    transform: `translateX(-50%) translateY(-50%)`,
+                    opacity: 1,
+                    zIndex: 30,
+                    pointerEvents: "auto" as const,
+                  }
+                }
+                const offscreen = position < 0 ? "calc(-50% - 120vw)" : "calc(-50% + 120vw)"
+                return {
+                  transform: `translateX(${offscreen}) translateY(-50%)`,
+                  opacity: 0,
+                  zIndex: 10,
+                  pointerEvents: "none" as const,
+                }
+              }
+
+              if (position === 0) {
+                const scale = isTablet ? 1.03 : 1.05
+                const translateZ = isTablet ? "100px" : "150px"
+                return {
+                  transform: `translateX(-50%) translateY(-50%) translateZ(${translateZ}) scale(${scale})`,
+                  opacity: 1,
+                  zIndex: 30,
+                  pointerEvents: "auto" as const,
+                }
+              }
+              if (position === -1) {
+                const translateX = isTablet ? "-130%" : "-140%"
+                const scale = 0.85
+                return {
+                  transform: `translateX(${translateX}) translateY(-50%) translateZ(-100px) scale(${scale})`,
+                  opacity: 0.7,
+                  zIndex: 20,
+                  pointerEvents: "none" as const,
+                }
+              }
+              if (position === 1) {
+                const translateX = isTablet ? "30%" : "40%"
+                const scale = 0.85
+                return {
+                  transform: `translateX(${translateX}) translateY(-50%) translateZ(-100px) scale(${scale})`,
+                  opacity: 0.7,
+                  zIndex: 20,
+                  pointerEvents: "none" as const,
+                }
+              }
+              return {
+                transform: "translateX(-50%) translateY(-50%) translateZ(-300px) scale(0.5)",
+                opacity: 0,
+                zIndex: 10,
+                pointerEvents: "none" as const,
+              }
+            }
+          }, [selectedIndex])
+
+          const handleSelectPackage = useCallback((packageUrl: string) => {
+            window.location.href = packageUrl
+          }, [])
+
+          const handleCardClick = useCallback(
+            (index: number, packageUrl: string) => {
+              if (index === selectedIndex) {
+                handleSelectPackage(packageUrl)
+              } else {
+                setSelectedIndex(index)
+              }
+            },
+            [selectedIndex, handleSelectPackage],
+          )
+
+          const handleTouchStart = useCallback((e: React.TouchEvent) => {
+            setTouchEnd(null)
+            setTouchStart(e.targetTouches[0].clientX)
+          }, [])
+
+          const handleTouchMove = useCallback((e: React.TouchEvent) => {
+            setTouchEnd(e.targetTouches[0].clientX)
+          }, [])
+
+          const handleTouchEnd = useCallback(() => {
+            if (!touchStart || !touchEnd) return
+
+            const distance = touchStart - touchEnd
+            const isLeftSwipe = distance > 50
+            const isRightSwipe = distance < -50
+            const isMobile = window.innerWidth < 768
+
+            if (isMobile) {
+              if (isLeftSwipe) {
+                nextSlide()
+              } else if (isRightSwipe) {
+                prevSlide()
+              }
+            }
+
+            setTouchStart(null)
+            setTouchEnd(null)
+          }, [touchStart, touchEnd, nextSlide, prevSlide])
+
+          const getCardGlowEffect = useMemo(() => {
+            const intensity = Math.min((markup - 2.0) / 1.0, 1)
+
+            if (intensity < 0.3) {
+              return "before:absolute before:inset-[-2px] before:rounded-2xl before:bg-gradient-to-r before:from-[#AB8FE9]/20 before:to-[#8EBBDD]/20 before:opacity-0 before:transition-opacity before:duration-500 before:z-[-1] hover:before:opacity-100"
+            } else if (intensity < 0.6) {
+              return "before:absolute before:inset-[-3px] before:rounded-2xl before:bg-gradient-to-r before:from-[#AB8FE9]/40 before:to-[#8EBBDD]/40 before:opacity-60 before:transition-all before:duration-500 before:blur-sm before:z-[-1] hover:before:opacity-100 hover:before:blur-md after:absolute after:inset-[-6px] after:rounded-2xl after:bg-gradient-to-r after:from-[#AB8FE9]/20 after:to-[#8EBBDD]/20 after:blur-lg after:opacity-40 after:transition-all after:duration-500 after:z-[-1] hover:after:opacity-60"
+            } else {
+              return "before:absolute before:inset-[-4px] before:rounded-2xl before:bg-gradient-to-r before:from-[#AB8FE9]/60 before:to-[#8EBBDD]/60 before:opacity-80 before:transition-all before:duration-500 before:blur-md before:z-[-1] hover:before:opacity-100 hover:before:blur-lg after:absolute after:inset-[-8px] after:rounded-2xl after:bg-gradient-to-r after:from-[#AB8FE9]/40 after:to-[#8EBBDD]/40 after:blur-xl after:opacity-60 after:transition-all after:duration-500 after:z-[-1] hover:after:opacity-80 hover:after:blur-2xl"
+            }
+          }, [markup])
+
+          return (
+            <div className="w-full">
+              <ReactCanvasConfetti
+                onInit={getInstance}
                 style={{
-                  background: `linear-gradient(to right, #AB8FE9 0%, #AB8FE9 ${((markup - 2.0) / 1.5) * 100}%, #E5E7EB ${((markup - 2.0) / 1.5) * 100}%, #E5E7EB 100%)`,
+                  position: "fixed",
+                  pointerEvents: "none",
+                  width: "100%",
+                  height: "100%",
+                  top: 0,
+                  left: 0,
+                  zIndex: 9999,
                 }}
               />
-              <span className="text-sm text-gray-600 w-12">{markup.toFixed(1)}x</span>
-            </div>
-            <div className="text-center mt-2">
-              <p className="text-xs text-gray-500">
-                Verkoop voor <span className="font-semibold text-[#AB8FE9]">{markup.toFixed(1)}x</span> je inkoop
-              </p>
-            </div>
-          </div>
-        )}
 
-        {/* Package Carousel */}
-        {!hasOrder && (
-          <div
-            className="relative h-[580px] sm:h-[660px] lg:h-[800px] mt-8 sm:mt-16 lg:mt-24 mb-0 sm:mb-16 lg:mb-20 overflow-hidden"
-            style={{ 
-              perspective: "800px",
-              touchAction: "pan-y pinch-zoom",
-              WebkitOverflowScrolling: "touch"
-            }}
-            role="region"
-            aria-label="Pakket selectie carousel"
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-          >
-            {/* Navigation buttons */}
-            <button
-              onClick={prevSlide}
-              className="absolute left-2 sm:left-4 md:left-8 top-1/2 -translate-y-1/2 z-40 bg-gray-900 backdrop-blur rounded-full p-2 sm:p-3 shadow-lg hover:shadow-xl hover:scale-110 transition-all focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
-              aria-label="Vorig pakket"
-            >
-              <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-            </button>
-            <button
-              onClick={nextSlide}
-              className="absolute right-2 sm:right-4 md:right-8 top-1/2 -translate-y-1/2 z-40 bg-gray-900 backdrop-blur rounded-full p-2 sm:p-3 shadow-lg hover:shadow-xl hover:scale-110 transition-all focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
-              aria-label="Volgend pakket"
-            >
-              <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-            </button>
-
-            {/* Card container */}
-            <div 
-              className="relative w-full h-full overflow-hidden" 
-              style={{ 
-                transformStyle: "preserve-3d",
-                contain: "layout style"
-              }}
-            >
-              {packages.map((pkg, index) => {
-                const transforms = getCardTransform(index)
-                const isCenter = index === selectedIndex
-
-                return (
-                  <div
-                    key={pkg.id}
-                    className="absolute left-1/2 top-1/2 w-[90%] sm:w-[320px] lg:w-[360px] max-w-[340px] sm:max-w-none transition-all duration-700 ease-out select-none"
-                    style={{ 
-                      ...transforms, 
-                      transformStyle: "preserve-3d", 
-                      backfaceVisibility: "hidden",
-                      willChange: "transform",
-                      contain: "layout style paint"
-                    }}
-                    role="tabpanel"
-                    aria-hidden={!isCenter}
-                    tabIndex={isCenter ? 0 : -1}
-                  >
-                    <div className={`relative ${isCenter ? getCardGlowEffect : ""}`}>
-                      <div
-                        className={`relative bg-white rounded-2xl border-2 p-3 sm:p-5 lg:p-6 min-h-[380px] sm:min-h-[560px] lg:min-h-[680px] flex flex-col cursor-pointer transform-gpu
-                          ${
-                            isCenter
-                              ? `border-[#AB8FE9] ring-4 ring-[#AB8FE9]/20`
-                              : `shadow-xl border-gray-200 hover:shadow-2xl hover:border-gray-300`
-                          }
-                          transition-all duration-500 ease-out
-                          group
-                        `}
-                        onClick={() => handleCardClick(index, pkg.url)}
-                      >
-                        {/* Popular badge */}
-                        {pkg.popular && (
-                          <div
-                            className={`text-center mb-3 transition-all duration-300 transform-gpu ${isCenter ? "opacity-100 scale-100" : "opacity-60 scale-90"}`}
-                          >
-                            <span className="bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white px-6 py-1.5 rounded-full text-sm font-bold shadow-lg whitespace-nowrap inline-block hover:shadow-xl hover:scale-105 transition-all duration-300 transform-gpu">
-                              MEEST GEKOZEN
-                            </span>
-                          </div>
-                        )}
-                        
-                        {/* Premium badge */}
-                        {pkg.premium && (
-                          <div
-                            className={`text-center mb-3 transition-all duration-300 transform-gpu ${isCenter ? "opacity-100 scale-100" : "opacity-60 scale-90"}`}
-                          >
-                            <span className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-6 py-1.5 rounded-full text-sm font-bold shadow-lg whitespace-nowrap inline-block animate-pulse hover:shadow-xl hover:scale-105 transition-all duration-300 transform-gpu">
-                              💎 MAXIMALE WINST
-                            </span>
-                          </div>
-                        )}
-                        
-                        {/* Package header */}
-                        <div className="text-center mb-2 sm:mb-4">
-                          <h3 className="text-base sm:text-xl lg:text-3xl font-bold text-gray-900 mb-0.5 sm:mb-1 transform-gpu">{pkg.name}</h3>
-                          <p className="text-[11px] sm:text-sm lg:text-base text-gray-600 transform-gpu">{pkg.tagline}</p>
-                        </div>
-                        
-                        {/* Price */}
-                        <div className="text-center mb-2 sm:mb-4">
-                          <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500 uppercase tracking-wide transform-gpu">Je investering:</p>
-                          <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 transform-gpu">
-                            {formatCurrency(pkg.basePrice)}
-                          </p>
-                        </div>
-                        
-                        {/* Highlights */}
-                        <div className="flex-grow mb-4 sm:mb-6">
-                          <p className="text-[11px] sm:text-xs lg:text-sm font-semibold text-gray-500 uppercase tracking-wide mb-1.5 sm:mb-3 transform-gpu">
-                            Inhoud:
-                          </p>
-                          <ul className="space-y-0.5 sm:space-y-1">
-                            {pkg.highlights.map((highlight, hidx) => (
-                              <li key={hidx} className="flex items-start">
-                                <Check
-                                  className={`w-3 h-3 sm:w-4 sm:h-4 mr-1.5 sm:mr-2 flex-shrink-0 mt-0.5 transform-gpu ${highlight.includes("GRATIS") ? "text-[#AB8FE9]" : "text-green-500"}`}
-                                />
-                                <span
-                                  className={`text-[9px] sm:text-xs lg:text-sm leading-tight transform-gpu ${highlight.includes("GRATIS") ? "font-semibold text-gray-900" : "text-gray-700"}`}
-                                >
-                                  {highlight}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                        
-                        {/* Product count */}
-                        <div className="flex justify-center gap-4 sm:gap-6 mb-3 sm:mb-4">
-                          <div className="flex items-center gap-1 sm:gap-1.5">
-                            <Milk className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 transform-gpu" />
-                            <div>
-                              <p className="text-xs sm:text-sm lg:text-base font-bold text-gray-900 transform-gpu">{pkg.products}</p>
-                              <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500 transform-gpu">producten</p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-1 sm:gap-1.5">
-                            <PackageIcon className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 transform-gpu" />
-                            <div>
-                              <p className="text-xs sm:text-sm lg:text-base font-bold text-gray-900 transform-gpu">{pkg.boxes}</p>
-                              <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500 transform-gpu">dozen</p>
-                            </div>
-                          </div>
-                        </div>
-                        
-                        <p className="text-center text-xs sm:text-sm lg:text-base text-gray-600 mb-2 transform-gpu">
-                          Inclusief design en registratie
-                        </p>
-
-                        {/* Profit card */}
-                        <ProfitCard basePrice={pkg.basePrice} isCenter={isCenter} markup={markup} />
-
-                        {/* CTA button */}
-                        <button
-                          className={`w-full font-bold py-2 sm:py-3 rounded-lg transition-all duration-300 mt-4 sm:mt-6 lg:mt-8 focus:outline-none focus:ring-2 focus:ring-offset-2 relative overflow-hidden group/btn transform-gpu text-sm sm:text-base
-                          ${
-                            isCenter
-                              ? "bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white shadow-lg hover:shadow-2xl focus:ring-[#AB8FE9] hover:scale-105 hover:-translate-y-1"
-                              : "bg-gradient-to-r from-gray-100 to-gray-200 text-gray-600 hover:from-[#AB8FE9]/10 hover:to-[#8EBBDD]/10 hover:text-[#AB8FE9] hover:border-[#AB8FE9]/30 border border-transparent hover:scale-102"
-                          }
-                        `}
-                          disabled={false}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            handleCardClick(index, pkg.url)
-                          }}
-                          aria-label={`${isCenter ? "Kies" : "Selecteer"} ${pkg.name}`}
-                        >
-                          {/* Shine effect */}
-                          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-out" />
-
-                          <span className="relative z-10 transform-gpu">
-                            {isCenter ? "Kies dit pakket" : "Selecteer pakket"}
-                          </span>
-
-                          {isCenter && (
-                            <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-lg opacity-0 group-hover/btn:opacity-20 transition-opacity duration-300" />
-                          )}
-                        </button>
-                      </div>
+              <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-hidden">
+                {isLoadingOrder ? (
+                  <div className="text-center mb-6 sm:mb-8 mt-8 sm:mt-12 lg:mt-16">
+                    <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4">
+                      <div className="animate-spin rounded-full h-full w-full border-b-2 border-[#AB8FE9]"></div>
                     </div>
+                    <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">
+                      Dashboard laden...
+                    </h1>
+                    <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">
+                      Even geduld
+                    </p>
                   </div>
-                )
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Pagination Dots - Mobile only */}
-        {!hasOrder && (
-          <div className="flex justify-center gap-2 mt-6 mb-6 sm:mb-8 md:hidden">
-            {packages.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => goToSlide(index)}
-                className={`rounded-full transition-all duration-200 touch-target ${
-                  index === selectedIndex 
-                    ? 'w-10 h-3 bg-gray-900 shadow-md' 
-                    : 'w-3 h-3 bg-gray-500 hover:bg-gray-700'
-                }`}
-                style={{ minWidth: '32px', minHeight: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                aria-label={`Ga naar pakket ${index + 1}`}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* Order Success State */}
-        {hasOrder && orderStatus?.orderDetails && (
-          <div className="mt-8">
-            <div className="bg-green-50 border-2 border-green-200 rounded-lg p-6">
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0">
-                  <Check className="w-8 h-8 text-green-600" />
-                </div>
-                <div className="flex-grow">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                    Bestelling #{orderStatus.orderDetails.order_number}
-                  </h3>
-                  <p className="text-gray-700 mb-4">
-                    Je bestelling is ontvangen en wordt nu verwerkt. We zijn begonnen met de productie van jouw eigen productlijn!
-                  </p>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-sm text-gray-500">Besteldatum:</p>
-                      <p className="font-medium">
-                        {new Date(orderStatus.orderDetails.created_at).toLocaleDateString('nl-NL')}
-                      </p>
+                ) : (
+                  <>
+                    <div className="text-center mb-6 sm:mb-8 mt-8 sm:mt-12 lg:mt-16">
+                      {hasOrder ? (
+                        <>
+                          <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-green-500 rounded-full flex items-center justify-center animate-bounce">
+                            <Check className="w-8 h-8 sm:w-10 sm:h-10 text-white" strokeWidth={3} />
+                          </div>
+                          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Bedankt voor je bestelling!</h1>
+                          <p className="text-green-600 font-semibold text-base sm:text-lg mb-1 sm:mb-2">✅ Bestelling ontvangen</p>
+                          <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">
+                            {orderStatus.totalOrders > 1 
+                              ? 'Je bestelling wordt verwerkt met jouw bestaande merknaam'
+                              : 'We zijn begonnen met de productie van jouw eigen merk'}
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-[#AB8FE9] rounded-full flex items-center justify-center animate-pulse">
+                            <AlertCircle className="w-8 h-8 sm:w-10 sm:h-10 text-white" strokeWidth={2} />
+                          </div>
+                          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Je design is klaar!</h1>
+                          <p className="text-[#AB8FE9] font-semibold text-base sm:text-lg mb-1 sm:mb-2">⚠️ Nog geen bestelling geplaatst</p>
+                          <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">Kies een pakket of bestel een product zodat wij kunnen starten</p>
+                        </>
+                      )}
                     </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Totaalbedrag:</p>
-                      <p className="font-medium">
-                        {formatCurrency(orderStatus.orderDetails.total_price)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
 
-            {/* Timeline */}
-            <div className="mt-12">
-              <h3 className="text-xl font-bold text-gray-900 mb-6">Wat gebeurt er nu?</h3>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                {[
-                  { title: "Design klaar maken", description: "2-3 werkdagen", status: "active" },
-                  { title: "Contact opnemen", description: "Voor goedkeuring", status: "pending" },
-                  { title: "Productie", description: "Na goedkeuring", status: "pending" },
-                  { title: "Verzending", description: "Binnen 2 weken", status: "pending" },
-                ].map((step, index) => (
-                  <div key={index} className="relative">
-                    <div className={`p-4 rounded-lg border-2 ${
-                      step.status === 'active' 
-                        ? 'border-[#AB8FE9] bg-[#AB8FE9]/5' 
-                        : 'border-gray-200 bg-gray-50'
-                    }`}>
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center mb-3 ${
-                        step.status === 'active' 
-                          ? 'bg-[#AB8FE9] text-white' 
-                          : 'bg-gray-300 text-gray-600'
-                      }`}>
-                        {index + 1}
-                      </div>
-                      <h4 className="font-semibold text-gray-900 mb-1">{step.title}</h4>
-                      <p className="text-sm text-gray-600">{step.description}</p>
-                    </div>
-                    {index < 3 && (
-                      <div className="hidden md:block absolute top-1/2 -right-3 transform -translate-y-1/2">
-                        <ChevronRight className="w-6 h-6 text-gray-400" />
+                    {!hasOrder && (
+                      <div className="bg-violet-50 border-2 border-violet-200 rounded-lg p-4 sm:p-6 mb-6 sm:mb-8">
+                        <div className="flex gap-3">
+                          <div className="flex-shrink-0">
+                            <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6 text-[#AB8FE9]" />
+                          </div>
+                          <div>
+                            <p className="text-sm sm:text-base lg:text-lg font-semibold text-gray-800 mb-1 sm:mb-2">
+                              Je ontwerp is opgeslagen, maar we wachten op je bestelling om te starten
+                            </p>
+                            <p className="text-xs sm:text-sm lg:text-base text-gray-700">
+                              Zodra je een pakket of een product hebt besteld, gaan we direct aan de slag met jouw eigen merk.
+                            </p>
+                          </div>
+                        </div>
                       </div>
                     )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
 
-        {/* Client Information Section */}
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white rounded-lg border border-gray-200 p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Je gegevens</h3>
-            <div className="space-y-3">
-              <div>
-                <p className="text-sm text-gray-500">Naam:</p>
-                <p className="font-medium">{clientData.firstName} {clientData.lastName}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-500">Email:</p>
-                <p className="font-medium">{clientData.email}</p>
-              </div>
-              {clientData.phone && (
-                <div>
-                  <p className="text-sm text-gray-500">Telefoon:</p>
-                  <p className="font-medium">{clientData.phone}</p>
-                </div>
-              )}
-              {clientData.company && (
-                <div>
-                  <p className="text-sm text-gray-500">Bedrijf:</p>
-                  <p className="font-medium">{clientData.company}</p>
-                </div>
-              )}
-            </div>
-          </div>
+                    {!hasOrder && (
+                      <div className="mb-8 sm:mb-12 max-w-xl mx-auto">
+                        <div className="text-center mb-4">
+                          <p className="text-sm font-semibold text-gray-700">Bereken je winst</p>
+                          <p className="text-xs text-gray-500">Stel je verkoopprijs in (markup)</p>
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <span className="text-sm text-gray-600 w-12 text-right">2.0x</span>
+                          <input
+                            type="range"
+                            min="2.0"
+                            max="3.5"
+                            step="0.1"
+                            value={markup}
+                            onChange={(e) => setMarkup(parseFloat(e.target.value))}
+                            className="flex-1 slider-thumb"
+                            style={{
+                              background: `linear-gradient(to right, #AB8FE9 0%, #AB8FE9 ${((markup - 2.0) / 1.5) * 100}%, #E5E7EB ${((markup - 2.0) / 1.5) * 100}%, #E5E7EB 100%)`,
+                            }}
+                          />
+                          <span className="text-sm text-gray-600 w-12">{markup.toFixed(1)}x</span>
+                        </div>
+                        <div className="text-center mt-2">
+                          <p className="text-xs text-gray-500">
+                            Verkoop voor <span className="font-semibold text-[#AB8FE9]">{markup.toFixed(1)}x</span> je inkoop
+                          </p>
+                        </div>
+                      </div>
+                    )}
 
-          <div className="bg-white rounded-lg border border-gray-200 p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Design status</h3>
-            <div className="space-y-3">
-              <div>
-                <p className="text-sm text-gray-500">Status:</p>
-                <p className="font-medium text-green-600">
-                  {designResponse ? 'Design voltooid' : 'In bewerking'}
-                </p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-500">Aangemaakt op:</p>
-                <p className="font-medium">
-                  {designResponse ? new Date(designResponse.created_at).toLocaleDateString('nl-NL') : '-'}
-                </p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-500">Bestelling:</p>
-                <p className={`font-medium ${hasOrder ? 'text-green-600' : 'text-orange-600'}`}>
-                  {hasOrder ? 'Bestelling ontvangen' : 'Wachten op bestelling'}
-                </p>
-              </div>
+                    {!hasOrder && (
+                      <div
+                        className="relative h-[580px] sm:h-[660px] lg:h-[800px] mt-8 sm:mt-16 lg:mt-24 mb-0 sm:mb-16 lg:mb-20 overflow-hidden"
+                        style={{ 
+                          perspective: "800px",
+                          touchAction: "pan-y pinch-zoom",
+                          WebkitOverflowScrolling: "touch"
+                        }}
+                        role="region"
+                        aria-label="Pakket selectie carousel"
+                        onTouchStart={handleTouchStart}
+                        onTouchMove={handleTouchMove}
+                        onTouchEnd={handleTouchEnd}
+                      >
+                        <button
+                          onClick={prevSlide}
+                          className="absolute left-2 sm:left-4 md:left-8 top-1/2 -translate-y-1/2 z-40 bg-gray-900 backdrop-blur rounded-full p-2 sm:p-3 shadow-lg hover:shadow-xl hover:scale-110 transition-all focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
+                          aria-label="Vorig pakket"
+                        >
+                          <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                        </button>
+                        <button
+                          onClick={nextSlide}
+                          className="absolute right-2 sm:right-4 md:right-8 top-1/2 -translate-y-1/2 z-40 bg-gray-900 backdrop-blur rounded-full p-2 sm:p-3 shadow-lg hover:shadow-xl hover:scale-110 transition-all focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
+                          aria-label="Volgend pakket"
+                        >
+                          <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                        </button>
+
+                        <div 
+                          className="relative w-full h-full overflow-hidden" 
+                          style={{ 
+                            transformStyle: "preserve-3d",
+                            contain: "layout style"
+                          }}
+                        >
+                          {packages.map((pkg, index) => {
+                            const transforms = getCardTransform(index)
+                            const isCenter = index === selectedIndex
+
+                            return (
+                              <div
+                                key={pkg.id}
+                                className="absolute left-1/2 top-1/2 w-[90%] sm:w-[320px] lg:w-[360px] max-w-[340px] sm:max-w-none transition-all duration-700 ease-out select-none"
+                                style={{ 
+                                  ...transforms, 
+                                  transformStyle: "preserve-3d", 
+                                  backfaceVisibility: "hidden",
+                                  willChange: "transform",
+                                  contain: "layout style paint"
+                                }}
+                                role="tabpanel"
+                                aria-hidden={!isCenter}
+                                tabIndex={isCenter ? 0 : -1}
+                              >
+                                <div className={`relative ${isCenter ? getCardGlowEffect : ""}`}>
+                                  <div
+                                    className={`relative bg-white rounded-2xl border-2 p-3 sm:p-5 lg:p-6 min-h-[380px] sm:min-h-[560px] lg:min-h-[680px] flex flex-col cursor-pointer transform-gpu
+                                      ${
+                                        isCenter
+                                          ? `border-[#AB8FE9] ring-4 ring-[#AB8FE9]/20`
+                                          : `shadow-xl border-gray-200 hover:shadow-2xl hover:border-gray-300`
+                                      }
+                                      transition-all duration-500 ease-out
+                                      group
+                                    `}
+                                    onClick={() => handleCardClick(index, pkg.url)}
+                                  >
+                                    {pkg.popular && (
+                                      <div
+                                        className={`text-center mb-3 transition-all duration-300 transform-gpu ${isCenter ? "opacity-100 scale-100" : "opacity-60 scale-90"}`}
+                                      >
+                                        <span className="bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white px-6 py-1.5 rounded-full text-sm font-bold shadow-lg whitespace-nowrap inline-block hover:shadow-xl hover:scale-105 transition-all duration-300 transform-gpu">
+                                          MEEST GEKOZEN
+                                        </span>
+                                      </div>
+                                    )}
+
+                                    {pkg.premium && (
+                                      <div
+                                        className={`text-center mb-3 transition-all duration-300 transform-gpu ${isCenter ? "opacity-100 scale-100" : "opacity-60 scale-90"}`}
+                                      >
+                                        <span className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-6 py-1.5 rounded-full text-sm font-bold shadow-lg whitespace-nowrap inline-block animate-pulse hover:shadow-xl hover:scale-105 transition-all duration-300 transform-gpu">
+                                          💎 MAXIMALE WINST
+                                        </span>
+                                      </div>
+                                    )}
+
+                                    <div className="text-center mb-2 sm:mb-4">
+                                      <h3 className="text-base sm:text-xl lg:text-3xl font-bold text-gray-900 mb-0.5 sm:mb-1 transform-gpu">{pkg.name}</h3>
+                                      <p className="text-[11px] sm:text-sm lg:text-base text-gray-600 transform-gpu">{pkg.tagline}</p>
+                                    </div>
+
+                                    <div className="text-center mb-2 sm:mb-4">
+                                      <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500 uppercase tracking-wide transform-gpu">Je investering:</p>
+                                      <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 transform-gpu">
+                                        {formatCurrency(pkg.basePrice)}
+                                      </p>
+                                    </div>
+
+                                    <div className="flex-grow mb-4 sm:mb-6">
+                                      <p className="text-[11px] sm:text-xs lg:text-sm font-semibold text-gray-500 uppercase tracking-wide mb-1.5 sm:mb-3 transform-gpu">
+                                        Inhoud:
+                                      </p>
+                                      <ul className="space-y-0.5 sm:space-y-1">
+                                        {pkg.highlights.map((highlight, hidx) => (
+                                          <li key={hidx} className="flex items-start">
+                                            <Check
+                                              className={`w-3 h-3 sm:w-4 sm:h-4 mr-1.5 sm:mr-2 flex-shrink-0 mt-0.5 transform-gpu ${highlight.includes("GRATIS") ? "text-[#AB8FE9]" : "text-green-500"}`}
+                                            />
+                                            <span
+                                              className={`text-[9px] sm:text-xs lg:text-sm leading-tight transform-gpu ${highlight.includes("GRATIS") ? "font-semibold text-gray-900" : "text-gray-700"}`}
+                                            >
+                                              {highlight}
+                                            </span>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+
+                                    <div className="flex justify-center gap-4 sm:gap-6 mb-3 sm:mb-4">
+                                      <div className="flex items-center gap-1 sm:gap-1.5">
+                                        <Milk className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 transform-gpu" />
+                                        <div>
+                                          <p className="text-xs sm:text-sm lg:text-base font-bold text-gray-900 transform-gpu">{pkg.products}</p>
+                                          <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500 transform-gpu">producten</p>
+                                        </div>
+                                      </div>
+                                      <div className="flex items-center gap-1 sm:gap-1.5">
+                                        <PackageIcon className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 transform-gpu" />
+                                        <div>
+                                          <p className="text-xs sm:text-sm lg:text-base font-bold text-gray-900 transform-gpu">{pkg.boxes}</p>
+                                          <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500 transform-gpu">dozen</p>
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                    <p className="text-center text-xs sm:text-sm lg:text-base text-gray-600 mb-2 transform-gpu">
+                                      Inclusief design en registratie
+                                    </p>
+
+                                    <ProfitCard basePrice={pkg.basePrice} isCenter={isCenter} markup={markup} />
+
+                                    <button
+                                      className={`w-full font-bold py-2 sm:py-3 rounded-lg transition-all duration-300 mt-4 sm:mt-6 lg:mt-8 focus:outline-none focus:ring-2 focus:ring-offset-2 relative overflow-hidden group/btn transform-gpu text-sm sm:text-base
+                                      ${
+                                        isCenter
+                                          ? "bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white shadow-lg hover:shadow-2xl focus:ring-[#AB8FE9] hover:scale-105 hover:-translate-y-1"
+                                          : "bg-gradient-to-r from-gray-100 to-gray-200 text-gray-600 hover:from-[#AB8FE9]/10 hover:to-[#8EBBDD]/10 hover:text-[#AB8FE9] hover:border-[#AB8FE9]/30 border border-transparent hover:scale-102"
+                                      }
+                                    `}
+                                      disabled={false}
+                                      onClick={(e) => {
+                                        e.stopPropagation()
+                                        handleCardClick(index, pkg.url)
+                                      }}
+                                      aria-label={`${isCenter ? "Kies" : "Selecteer"} ${pkg.name}`}
+                                    >
+                                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-out" />
+
+                                      <span className="relative z-10 transform-gpu">
+                                        {isCenter ? "Kies dit pakket" : "Selecteer pakket"}
+                                      </span>
+
+                                      {isCenter && (
+                                        <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-lg opacity-0 group-hover/btn:opacity-20 transition-opacity duration-300" />
+                                      )}
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {!hasOrder && (
+                      <div className="flex justify-center gap-2 mt-6 mb-6 sm:mb-8 md:hidden">
+                        {packages.map((_, index) => (
+                          <button
+                            key={index}
+                            onClick={() => goToSlide(index)}
+                            className={`rounded-full transition-all duration-200 touch-target ${
+                              index === selectedIndex 
+                                ? 'w-10 h-3 bg-gray-900 shadow-md' 
+                                : 'w-3 h-3 bg-gray-500 hover:bg-gray-700'
+                            }`}
+                            style={{ minWidth: '32px', minHeight: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                            aria-label={`Ga naar pakket ${index + 1}`}
+                          />
+                        ))}
+                      </div>
+                    )}
+
+                    {hasOrder && orderStatus?.orderDetails && (
+                      <div className="mt-8">
+                        <div className="bg-green-50 border-2 border-green-200 rounded-lg p-6">
+                          <div className="flex items-start gap-4">
+                            <div className="flex-shrink-0">
+                              <Check className="w-8 h-8 text-green-600" />
+                            </div>
+                            <div className="flex-grow">
+                              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                                Bestelling {orderStatus.orderDetails.order_number}
+                              </h3>
+                              <p className="text-gray-700 mb-4">
+                                Je bestelling is ontvangen en wordt nu verwerkt.
+                              </p>
+                              <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                  <p className="text-sm text-gray-500">Besteldatum:</p>
+                                  <p className="font-medium">
+                                    {new Date(orderStatus.orderDetails.created_at).toLocaleDateString('nl-NL')}
+                                  </p>
+                                </div>
+                                <div>
+                                  <p className="text-sm text-gray-500">Totaalbedrag:</p>
+                                  <p className="font-medium">
+                                    {formatCurrency(parseFloat(orderStatus.orderDetails.total_price))}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {orderStatus.totalOrders === 1 && (
+                          <div className="mt-12">
+                            <h3 className="text-xl font-bold text-gray-900 mb-6">Wat gebeurt er nu?</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                              {[
+                                { title: "Design klaar maken", description: "2-3 werkdagen", status: "active" },
+                                { title: "Contact opnemen", description: "Voor goedkeuring", status: "pending" },
+                                { title: "Productie", description: "Na goedkeuring", status: "pending" },
+                                { title: "Verzending", description: "Binnen 2 weken", status: "pending" },
+                              ].map((step, index) => (
+                                <div key={index} className="relative">
+                                  <div className={`p-4 rounded-lg border-2 ${
+                                    step.status === 'active' 
+                                      ? 'border-[#AB8FE9] bg-[#AB8FE9]/5' 
+                                      : 'border-gray-200 bg-gray-50'
+                                  }`}>
+                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center mb-3 ${
+                                      step.status === 'active' 
+                                        ? 'bg-[#AB8FE9] text-white' 
+                                        : 'bg-gray-300 text-gray-600'
+                                    }`}>
+                                      {index + 1}
+                                    </div>
+                                    <h4 className="font-semibold text-gray-900 mb-1">{step.title}</h4>
+                                    <p className="text-sm text-gray-600">{step.description}</p>
+                                  </div>
+                                  {index < 3 && (
+                                    <div className="hidden md:block absolute top-1/2 -right-3 transform -translate-y-1/2">
+                                      <ChevronRight className="w-6 h-6 text-gray-400" />
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {orderStatus.totalOrders > 1 && (
+                          <div className="mt-4">
+                            <button 
+                              onClick={() => setShowAllOrders(!showAllOrders)}
+                              className="text-[#AB8FE9] font-semibold hover:underline flex items-center gap-2"
+                            >
+                              {showAllOrders ? 'Verberg' : 'Bekijk je vorige bestellingen'}
+                              <ChevronRight className={`w-4 h-4 transition-transform ${showAllOrders ? 'rotate-90' : ''}`} />
+                            </button>
+
+                            {showAllOrders && orderStatus.allOrders && (
+                              <div className="mt-4 space-y-3">
+                                {orderStatus.allOrders.slice(1).map((order: any) => (
+                                  <div key={order.orderId} className="bg-white border border-gray-200 rounded-lg p-4">
+                                    <div className="flex justify-between items-start">
+                                      <div>
+                                        <h4 className="font-semibold text-gray-900">
+                                          Bestelling {order.order_number}
+                                        </h4>
+                                        <p className="text-sm text-gray-600 mt-1">
+                                          {new Date(order.created_at).toLocaleDateString('nl-NL')}
+                                        </p>
+                                      </div>
+                                      <p className="font-medium text-gray-900">
+                                        {formatCurrency(parseFloat(order.total_price))}
+                                      </p>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="bg-white rounded-lg border border-gray-200 p-6">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-4">Je gegevens</h3>
+                        <div className="space-y-3">
+                          <div>
+                            <p className="text-sm text-gray-500">Naam:</p>
+                            <p className="font-medium">{clientData.firstName} {clientData.lastName}</p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-gray-500">Email:</p>
+                            <p className="font-medium">{clientData.email}</p>
+                          </div>
+                          {clientData.phone && (
+                            <div>
+                              <p className="text-sm text-gray-500">Telefoon:</p>
+                              <p className="font-medium">{clientData.phone}</p>
+                            </div>
+                          )}
+                          {clientData.company && (
+                            <div>
+                              <p className="text-sm text-gray-500">Bedrijf:</p>
+                              <p className="font-medium">{clientData.company}</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="bg-white rounded-lg border border-gray-200 p-6">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-4">Design status</h3>
+                        <div className="space-y-3">
+                          <div>
+                            <p className="text-sm text-gray-500">Status:</p>
+                            <p className="font-medium text-green-600">
+                              {designResponse ? 'Design voltooid' : 'In bewerking'}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-gray-500">Aangemaakt op:</p>
+                            <p className="font-medium">
+                              {designResponse ? new Date(designResponse.created_at).toLocaleDateString('nl-NL') : '-'}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-gray-500">Bestelling:</p>
+                            <p className={`font-medium ${hasOrder ? 'text-green-600' : 'text-orange-600'}`}>
+                              {hasOrder ? 'Bestelling ontvangen' : 'Wachten op bestelling'}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </section>
             </div>
-          </div>
-        </div>
-      </section>
-    </div>
-  )
-}
+          )
+        }
