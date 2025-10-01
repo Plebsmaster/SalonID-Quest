@@ -986,7 +986,7 @@ export const stepSchemas = {
   iconChoice: iconChoiceSchema,
   productNamingChoice: productNamingChoiceSchema,
   slide27Haarserum: slide27HaarserumSchema,
-  slide28aStylingProductsSchema: slide28aStylingProductsSchema,
+  slide28aStylingProducts: slide28aStylingProductsSchema,
   slide28bStylingProducts: slide28bStylingProductsSchema,
   slide30NoYellowIngredients: slide30NoYellowIngredientsSchema,
   slide31RepairIngredients: slide31RepairIngredientsSchema,

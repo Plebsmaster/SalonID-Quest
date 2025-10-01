@@ -4,7 +4,7 @@
  */
 
 import type { FormData } from './schema'
-import { Leaf, Droplets, Shield, Grape, Wheat, Sparkles, Droplet, Heart, Zap, Sun, CandyFlame, Coffee, TreePine, Flower2, Candy, PillBottle  } from 'lucide-react'
+import { Leaf, Droplets, Shield, Grape, Wheat, Sparkles, Droplet, Heart, Zap, Sun, Flame, Coffee, TreePine, Flower2, Candy, PillBottle  } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export interface IngredientOption {
