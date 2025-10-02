@@ -39,10 +39,10 @@ BEGIN
 
     -- Step 4: Upsert current design response
     INSERT INTO design_responses (client_id, data, status, schema_version)
-    VALUES (v_client_id, p_design_data, 'editable', p_schema_version)
+    VALUES (v_client_id, p_design_data, 'unlocked', p_schema_version)
     ON CONFLICT (client_id) DO UPDATE SET
         data = EXCLUDED.data,
-        status = 'editable',
+        status = 'unlocked',
         schema_version = EXCLUDED.schema_version,
         updated_at = NOW();
 
