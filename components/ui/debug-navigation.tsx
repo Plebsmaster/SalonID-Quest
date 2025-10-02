@@ -102,41 +102,26 @@ export function DebugNavigation() {
       case 'slide56':
         return [
           {
-            id: 'no-order',
-            name: '⚠️ No Order',
-            description: 'Customer has not placed any order yet (shows packages)',
+            id: 'with-order',
+            name: '✅ With Valid Order',
+            description: 'Customer has placed a paid order (green theme)',
             action: () => {
               updateFormData({ 
-                debugVariant: 'no-order',
-                orderCount: 0,
+                debugVariant: 'with-order',
                 processCompleted: false,
                 isShopifyCustomer: false 
               })
             }
           },
           {
-            id: 'first-order',
-            name: '🎉 First Order',
-            description: 'Customer placed their first order (success + welcome message)',
+            id: 'without-order',
+            name: '⚠️ Without Order',
+            description: 'Customer has no valid order (orange theme + packages)',
             action: () => {
               updateFormData({ 
-                debugVariant: 'first-order',
-                orderCount: 1,
+                debugVariant: 'without-order',
                 processCompleted: false,
                 isShopifyCustomer: false 
-              })
-            }
-          },
-          {
-            id: 'multiple-orders',
-            name: '⭐ Multiple Orders',
-            description: 'Returning customer with multiple orders (VIP treatment)',
-            action: () => {
-              updateFormData({ 
-                debugVariant: 'multiple-orders',
-                orderCount: 5,
-                processCompleted: false,
-                isShopifyCustomer: true 
               })
             }
           },
