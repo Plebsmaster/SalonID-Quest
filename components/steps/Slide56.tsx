@@ -282,7 +282,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   const [isRedirecting, setIsRedirecting] = useState(false)
   const [hasSubmittedData, setHasSubmittedData] = useState(false)
   const [submissionError, setSubmissionError] = useState<string | null>(null)
-  const [hasValidOrder, setHasValidOrder] = useState<boolean | null>(null)
+  const [orderCount, setOrderCount] = useState<number | null>(null)
   const [isCheckingOrder, setIsCheckingOrder] = useState(true)
   const refAnimationInstance = useRef<any>(null)
   
@@ -326,29 +326,35 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     const checkOrderStatus = async () => {
       try {
         // Check for debug variant first (for development testing)
-        if (formData.debugVariant === 'with-order') {
-          setHasValidOrder(true)
-        } else if (formData.debugVariant === 'without-order') {
-          setHasValidOrder(false)
+        if (formData.debugVariant === 'no-order') {
+          setOrderCount(0)
+        } else if (formData.debugVariant === 'first-order') {
+          setOrderCount(1)
+        } else if (formData.debugVariant === 'multiple-orders') {
+          setOrderCount(formData.orderCount || 5)
+        } else if (formData.orderCount !== undefined) {
+          // Use orderCount from formData if available
+          setOrderCount(formData.orderCount)
         } else {
-          // Normal flow: check actual order status
+          // Normal flow: check actual order status via API
           await new Promise((resolve) => setTimeout(resolve, 1000))
-          setHasValidOrder(false)
+          // TODO: Replace with actual API call to get order count
+          setOrderCount(0)
         }
       } catch (error) {
         console.error("Error checking order status:", error)
-        setHasValidOrder(false)
+        setOrderCount(0)
       } finally {
         setIsCheckingOrder(false)
       }
     }
     checkOrderStatus()
-  }, [formData.debugVariant])
+  }, [formData.debugVariant, formData.orderCount])
 
   // Submit form data when order status is determined
   useEffect(() => {
     const submitQuestionnaireData = async () => {
-      if (hasSubmittedData || isCheckingOrder || hasValidOrder === null) return
+      if (hasSubmittedData || isCheckingOrder || orderCount === null) return
 
       try {
         setIsSubmittingData(true)
@@ -370,7 +376,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       }
     }
     submitQuestionnaireData()
-  }, [submitForm, hasSubmittedData, isCheckingOrder, hasValidOrder, makeShot])
+  }, [submitForm, hasSubmittedData, isCheckingOrder, orderCount, makeShot])
 
   // Countdown timer for dashboard redirect
   useEffect(() => {
@@ -522,35 +528,100 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       />
       
       <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-hidden">
-        {/* Header */}
-        <div className="text-center mb-6 sm:mb-8">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-[#AB8FE9] rounded-full flex items-center justify-center animate-pulse">
-            <AlertCircle className="w-8 h-8 sm:w-10 sm:h-10 text-white" strokeWidth={2} />
-          </div>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Je design is klaar!</h1>
-          <p className="text-[#AB8FE9] font-semibold text-base sm:text-lg mb-1 sm:mb-2">⚠️ Nog geen bestelling geplaatst</p>
-          <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">Kies een pakket of bestel een product zodat wij kunnen starten</p>
-        </div>
-
-        {/* Info banner */}
-        <div className="bg-violet-50 border-2 border-violet-200 rounded-lg p-4 sm:p-6 mb-6 sm:mb-8">
-          <div className="flex gap-3">
-            <div className="flex-shrink-0">
-              <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6 text-[#AB8FE9]" />
+        {/* NO ORDER STATE (orderCount === 0) */}
+        {orderCount === 0 && (
+          <>
+            {/* Header */}
+            <div className="text-center mb-6 sm:mb-8">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-[#AB8FE9] rounded-full flex items-center justify-center animate-pulse">
+                <AlertCircle className="w-8 h-8 sm:w-10 sm:h-10 text-white" strokeWidth={2} />
+              </div>
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Je design is klaar!</h1>
+              <p className="text-[#AB8FE9] font-semibold text-base sm:text-lg mb-1 sm:mb-2">⚠️ Nog geen bestelling geplaatst</p>
+              <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">Kies een pakket of bestel een product zodat wij kunnen starten</p>
             </div>
-            <div>
-              <p className="text-sm sm:text-base lg:text-lg font-semibold text-gray-800 mb-1 sm:mb-2">
-                Je ontwerp is opgeslagen, maar we wachten op je bestelling om te starten
-              </p>
-              <p className="text-xs sm:text-sm lg:text-base text-gray-700">
-                Zodra je een pakket of een product hebt besteld, gaan we direct aan de slag met jouw eigen merk.
-              </p>
+
+            {/* Info banner */}
+            <div className="bg-violet-50 border-2 border-violet-200 rounded-lg p-4 sm:p-6 mb-6 sm:mb-8">
+              <div className="flex gap-3">
+                <div className="flex-shrink-0">
+                  <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6 text-[#AB8FE9]" />
+                </div>
+                <div>
+                  <p className="text-sm sm:text-base lg:text-lg font-semibold text-gray-800 mb-1 sm:mb-2">
+                    Je ontwerp is opgeslagen, maar we wachten op je bestelling om te starten
+                  </p>
+                  <p className="text-xs sm:text-sm lg:text-base text-gray-700">
+                    Zodra je een pakket of een product hebt besteld, gaan we direct aan de slag met jouw eigen merk.
+                  </p>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
+          </>
+        )}
 
+        {/* FIRST ORDER STATE (orderCount === 1) */}
+        {orderCount === 1 && (
+          <>
+            <div className="text-center mb-6 sm:mb-8">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-green-500 rounded-full flex items-center justify-center">
+                <Check className="w-8 h-8 sm:w-10 sm:h-10 text-white" strokeWidth={3} />
+              </div>
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">🎉 Gefeliciteerd!</h1>
+              <p className="text-green-600 font-semibold text-base sm:text-lg mb-1 sm:mb-2">✅ Je eerste bestelling is geplaatst!</p>
+              <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">We gaan direct aan de slag met jouw eigen merk</p>
+            </div>
 
-        {/* 3D Carousel (desktop) / Simple Slider (mobile) */}
+            <div className="bg-green-50 border-2 border-green-200 rounded-lg p-4 sm:p-6 mb-6 sm:mb-8">
+              <div className="flex gap-3">
+                <div className="flex-shrink-0">
+                  <Check className="w-5 h-5 sm:w-6 sm:h-6 text-green-600" />
+                </div>
+                <div>
+                  <p className="text-sm sm:text-base lg:text-lg font-semibold text-gray-800 mb-1 sm:mb-2">
+                    Welkom bij SalonID Design!
+                  </p>
+                  <p className="text-xs sm:text-sm lg:text-base text-gray-700">
+                    Bedankt voor je bestelling. Ons team gaat nu jouw design produceren. Je ontvangt een bevestiging per e-mail met alle details.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* MULTIPLE ORDERS STATE (orderCount >= 2) */}
+        {orderCount !== null && orderCount >= 2 && (
+          <>
+            <div className="text-center mb-6 sm:mb-8">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center">
+                <Check className="w-8 h-8 sm:w-10 sm:h-10 text-white" strokeWidth={3} />
+              </div>
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">⭐ Welkom terug!</h1>
+              <p className="text-amber-600 font-semibold text-base sm:text-lg mb-1 sm:mb-2">✨ {orderCount} bestellingen geplaatst</p>
+              <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">Bedankt voor je trouw aan SalonID Design</p>
+            </div>
+
+            <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-200 rounded-lg p-4 sm:p-6 mb-6 sm:mb-8">
+              <div className="flex gap-3">
+                <div className="flex-shrink-0">
+                  <Check className="w-5 h-5 sm:w-6 sm:h-6 text-amber-600" />
+                </div>
+                <div>
+                  <p className="text-sm sm:text-base lg:text-lg font-semibold text-gray-800 mb-1 sm:mb-2">
+                    VIP Klant - Speciale service
+                  </p>
+                  <p className="text-xs sm:text-sm lg:text-base text-gray-700">
+                    Als vaste klant krijg je voorrang bij productie. Je bestelling wordt met extra zorg behandeld door ons ervaren team.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* 3D Carousel (desktop) / Simple Slider (mobile) - Only show for no order */}
+        {orderCount === 0 && (
         <div
           className="relative h-[520px] sm:h-[600px] lg:h-[750px] mt-8 sm:mt-16 lg:mt-24 mb-0 sm:mb-16 lg:mb-20 overflow-hidden"
           style={{ 
