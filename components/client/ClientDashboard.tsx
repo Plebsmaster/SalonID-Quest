@@ -156,6 +156,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
   const [touchStart, setTouchStart] = useState<number | null>(null)
   const [touchEnd, setTouchEnd] = useState<number | null>(null)
   const [confettiInstance, setConfettiInstance] = useState<any>(null)
+  const [isRestarting, setIsRestarting] = useState(false)
 
   const isLoadingOrder = orderStatus === null || orderStatus === undefined
   const hasOrder = orderStatus?.hasValidOrder || false
@@ -284,6 +285,32 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
     },
     [selectedIndex, handleSelectPackage],
   )
+
+  const handleRestart = useCallback(async () => {
+    if (!confirm('Weet je zeker dat je je design wilt verwijderen en opnieuw wilt beginnen?')) {
+      return
+    }
+
+    setIsRestarting(true)
+    
+    try {
+      const response = await fetch('/api/design-response/delete', {
+        method: 'DELETE',
+      })
+
+      if (response.ok) {
+        // Redirect to email slide to restart questionnaire
+        window.location.href = '/?step=email'
+      } else {
+        alert('Er is een fout opgetreden bij het verwijderen van je design. Probeer het opnieuw.')
+      }
+    } catch (error) {
+      console.error('Error restarting design:', error)
+      alert('Er is een fout opgetreden. Probeer het opnieuw.')
+    } finally {
+      setIsRestarting(false)
+    }
+  }, [])
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
     setTouchEnd(null)
@@ -779,7 +806,28 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
               </div>
             )}
 
-            <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Restart Design Button */}
+            <div className="mt-12 mb-6">
+              <button
+                onClick={handleRestart}
+                disabled={isRestarting}
+                className="w-full md:w-auto px-6 py-3 bg-gradient-to-r from-[#AB8FE9] to-[#C5A8FF] text-white font-semibold rounded-lg shadow-md hover:shadow-lg hover:from-[#9A7FD9] hover:to-[#B598EF] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isRestarting ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></span>
+                    Bezig met verwijderen...
+                  </span>
+                ) : (
+                  'Opnieuw beginnen met design'
+                )}
+              </button>
+              <p className="mt-2 text-sm text-gray-600">
+                Verwijder je huidige design en begin opnieuw met de vragenlijst
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="bg-white rounded-lg border border-gray-200 p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Je gegevens</h3>
                 <div className="space-y-3">
