@@ -1,9 +1,8 @@
 "use client"
 
 import { useEffect, useState, useCallback, useRef, useMemo } from "react"
-import { Package, ChevronLeft, ChevronRight, AlertCircle, ShoppingCart, Check, Milk, RefreshCw } from "lucide-react"
+import { Package, ChevronLeft, ChevronRight, AlertCircle, ShoppingCart, Check, Milk } from "lucide-react"
 import ReactCanvasConfetti from "react-canvas-confetti"
-import { Button } from "@/components/ui/button"
 
 // Custom hook for animated counter with enhanced smooth effect
 const useAnimatedCounter = (value: number, duration = 1200) => {
@@ -157,12 +156,9 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
   const [touchStart, setTouchStart] = useState<number | null>(null)
   const [touchEnd, setTouchEnd] = useState<number | null>(null)
   const [confettiInstance, setConfettiInstance] = useState<any>(null)
-  const [showRetakeConfirm, setShowRetakeConfirm] = useState(false)
-  const [isRetaking, setIsRetaking] = useState(false)
 
   const isLoadingOrder = orderStatus === null || orderStatus === undefined
   const hasOrder = orderStatus?.hasValidOrder || false
-  const canRetake = designResponse?.status === 'unlocked'
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('nl-NL', {
@@ -317,31 +313,6 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
     setTouchStart(null)
     setTouchEnd(null)
   }, [touchStart, touchEnd, nextSlide, prevSlide])
-
-  const handleRetakeQuestionnaire = useCallback(async () => {
-    if (!canRetake) return
-    
-    setIsRetaking(true)
-    try {
-      const response = await fetch('/api/design-response/retake', {
-        method: 'POST',
-      })
-      
-      const data = await response.json()
-      
-      if (response.ok && data.success) {
-        // Redirect to home to start fresh
-        window.location.href = '/'
-      } else {
-        alert(data.message || 'Er ging iets mis bij het opnieuw starten van de vragenlijst')
-        setIsRetaking(false)
-      }
-    } catch (error) {
-      console.error('Error retaking questionnaire:', error)
-      alert('Er ging iets mis. Probeer het later opnieuw.')
-      setIsRetaking(false)
-    }
-  }, [canRetake])
 
   const getCardGlowEffect = useMemo(() => {
     const intensity = Math.min((markup - 2.0) / 1.0, 1)
@@ -808,61 +779,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
               </div>
             )}
 
-            {canRetake && (
-              <div className="mt-12 flex justify-end">
-                {showRetakeConfirm ? (
-                  <div className="bg-orange-50 border-2 border-orange-200 rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full sm:w-auto">
-                    <div className="flex-1">
-                      <p className="text-sm font-semibold text-orange-900 mb-1">
-                        Weet je zeker dat je opnieuw wilt beginnen?
-                      </p>
-                      <p className="text-xs text-orange-700">
-                        Je huidige antwoorden worden overschreven
-                      </p>
-                    </div>
-                    <div className="flex gap-2 w-full sm:w-auto">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setShowRetakeConfirm(false)}
-                        disabled={isRetaking}
-                        className="flex-1 sm:flex-none"
-                      >
-                        Annuleren
-                      </Button>
-                      <Button
-                        variant="default"
-                        size="sm"
-                        onClick={handleRetakeQuestionnaire}
-                        disabled={isRetaking}
-                        className="flex-1 sm:flex-none bg-orange-600 hover:bg-orange-700 text-white"
-                      >
-                        {isRetaking ? (
-                          <>
-                            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                            Bezig...
-                          </>
-                        ) : (
-                          'Ja, opnieuw starten'
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <Button
-                    variant="outline"
-                    size="default"
-                    onClick={() => setShowRetakeConfirm(true)}
-                    className="border-[#AB8FE9] text-[#AB8FE9] hover:bg-[#AB8FE9] hover:text-white transition-colors"
-                  >
-                    <RefreshCw className="w-4 h-4 mr-2" />
-                    Vragenlijst opnieuw invullen
-                  </Button>
-                )}
-              </div>
-            )}
-
-            <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="bg-white rounded-lg border border-gray-200 p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Je gegevens</h3>
                 <div className="space-y-3">
