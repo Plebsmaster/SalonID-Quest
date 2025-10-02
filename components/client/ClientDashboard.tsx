@@ -807,18 +807,12 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
               </div>
 
               <div className="bg-white rounded-lg border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Design</h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Design status</h3>
                 <div className="space-y-3">
                   <div>
                     <p className="text-sm text-gray-500">Status:</p>
-                    <p className={`font-medium ${
-                      designResponse?.status === 'locked' ? 'text-red-600' : 
-                      designResponse?.status === 'unlocked' ? 'text-green-600' : 
-                      'text-gray-600'
-                    }`}>
-                      {designResponse?.status === 'locked' ? 'Vergrendeld' : 
-                       designResponse?.status === 'unlocked' ? 'Ontgrendeld' : 
-                       'Onbekend'}
+                    <p className="font-medium text-green-600">
+                      {designResponse ? 'Design voltooid' : 'In bewerking'}
                     </p>
                   </div>
                   <div>

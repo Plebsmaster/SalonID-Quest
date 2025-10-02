@@ -257,30 +257,9 @@ export default function SalonForm() {
   const router = useRouter()
   const needsOtp = searchParams.get('needsOtp') === 'true'
   const email = searchParams.get('email') || ''
-  const [isRetaking, setIsRetaking] = useState(false)
-  
-  // Check for retaking flag on mount
-  useEffect(() => {
-    // Check if the user is retaking the questionnaire
-    const checkRetaking = async () => {
-      try {
-        const response = await fetch('/api/cookies/check-retaking')
-        const data = await response.json()
-        if (data.isRetaking) {
-          console.log('[SalonForm] User is retaking the questionnaire')
-          setIsRetaking(true)
-          // Clear the retaking flag after detection
-          await fetch('/api/cookies/clear-retaking', { method: 'POST' })
-        }
-      } catch (error) {
-        console.error('[SalonForm] Error checking retaking status:', error)
-      }
-    }
-    checkRetaking()
-  }, [])
 
-  // If returning user needs OTP and not retaking, show OTP verification
-  if (needsOtp && email && !isRetaking) {
+  // If returning user needs OTP, show OTP verification instead of wizard
+  if (needsOtp && email) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
         <OTPStep 
@@ -302,7 +281,7 @@ export default function SalonForm() {
     )
   }
 
-  // Regular wizard flow for new users or retaking users
+  // Regular wizard flow for new users
   return (
     <WizardProvider>
       <WizardNavigation />

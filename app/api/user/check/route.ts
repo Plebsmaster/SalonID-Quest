@@ -153,7 +153,7 @@ export async function POST(request: NextRequest) {
           .from("design_responses")
           .select("id, status")
           .eq("client_id", client.id)
-          .in("status", ["submitted", "approved", "finalized", "locked", "completed", "unlocked"])
+          .in("status", ["submitted", "approved", "finalized", "locked", "completed"])
           .order("updated_at", { ascending: false })
           .limit(1)
         
