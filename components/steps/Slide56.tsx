@@ -27,6 +27,7 @@ const useAnimatedCounter = (value: number, duration = 1200) => {
       const now = Date.now()
       const progress = Math.min((now - startTime) / duration, 1)
 
+      // Enhanced easing function for smoother animation
       let easeValue
       if (progress < 0.8) {
         easeValue = Math.pow(progress / 0.8, 2) * 0.9
@@ -36,7 +37,9 @@ const useAnimatedCounter = (value: number, duration = 1200) => {
       }
 
       const current = startValue + (endValue - startValue) * easeValue
-      setDisplayValue(current)
+      const displayCurrent = current
+
+      setDisplayValue(displayCurrent)
 
       if (progress < 1) {
         animationRef.current = requestAnimationFrame(updateCounter)
@@ -116,11 +119,9 @@ const packages = [
   },
 ]
 
-// Enhanced Profit Card with green style and responsive sizing from dashboard
+// Enhanced Profit Card with smooth animations
 const ProfitCard = ({ basePrice, isCenter, markup }: { basePrice: number; isCenter: boolean; markup: number }) => {
-  const revenue = useMemo(() => Math.round(basePrice * markup), [basePrice, markup])
-  const profit = useMemo(() => revenue - basePrice, [revenue, basePrice])
-  const animatedRevenue = useAnimatedCounter(revenue)
+  const profit = useMemo(() => basePrice * (markup - 1), [basePrice, markup])
   const animatedProfit = useAnimatedCounter(profit)
 
   const formatCurrency = (amount: number) => {
@@ -134,17 +135,96 @@ const ProfitCard = ({ basePrice, isCenter, markup }: { basePrice: number; isCent
 
   return (
     <div className={`mt-4 sm:mt-6 transition-all duration-500 ${isCenter ? 'opacity-100 scale-100' : 'opacity-80 scale-95'}`}>
-      <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-3 sm:p-4 border border-green-200">
-        <p className="text-[10px] sm:text-xs lg:text-sm font-medium text-green-800 mb-0.5">Jouw winst</p>
-        <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-green-700">
-          {formatCurrency(animatedProfit)}
-        </p>
-        <p className="text-[9px] sm:text-xs lg:text-sm text-green-600 mt-1">
-          Verkoopprijs: {formatCurrency(animatedRevenue)}
-        </p>
+      <div className="bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 rounded-lg p-3 sm:p-4 border border-[#AB8FE9]/20">
+        <div className="text-center">
+          <p className="text-[10px] sm:text-xs text-gray-600 mb-0.5">Jouw winst bij {markup.toFixed(1)}x markup:</p>
+          <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#AB8FE9]">
+            {formatCurrency(animatedProfit)}
+          </p>
+          <p className="text-[9px] sm:text-xs text-gray-500 mt-1">per pakket</p>
+        </div>
       </div>
     </div>
   )
+}
+
+// Custom hook for 3D card transforms
+const useCardTransforms = (selectedIndex: number, packagesLength: number) => {
+  return useMemo(() => {
+    return (index: number) => {
+      let position = index - selectedIndex
+      // Handle wrap-around for carousel
+      if (position > 1) position -= packagesLength
+      if (position < -1) position += packagesLength
+
+      // Get screen width for responsive transforms
+      const isMobile = typeof window !== "undefined" && window.innerWidth < 640
+      const isTablet = typeof window !== "undefined" && window.innerWidth < 1024
+
+      // Mobile: Simple horizontal carousel (one card at a time, fully visible)
+      if (isMobile) {
+        if (position === 0) {
+          // Current card - centered and fully visible
+          return {
+            transform: `translateX(-50%) translateY(-50%)`,
+            opacity: 1,
+            zIndex: 30,
+            pointerEvents: "auto" as const,
+          }
+        }
+        // Push non-active cards far off-screen so no edge shows
+        const offscreen = position < 0 ? "calc(-50% - 120vw)" : "calc(-50% + 120vw)"
+        return {
+          transform: `translateX(${offscreen}) translateY(-50%)`,
+          opacity: 0,
+          zIndex: 10,
+          pointerEvents: "none" as const,
+        }
+      }
+
+      // Desktop/Tablet: 3D carousel effect
+      // Center card
+      if (position === 0) {
+        const scale = isTablet ? 1.03 : 1.05
+        const translateZ = isTablet ? "100px" : "150px"
+        return {
+          transform: `translateX(-50%) translateY(-50%) translateZ(${translateZ}) scale(${scale})`,
+          opacity: 1,
+          zIndex: 30,
+          pointerEvents: "auto" as const,
+        }
+      }
+      // Left card - constrained to viewport
+      if (position === -1) {
+        const translateX = isTablet ? "-130%" : "-140%"
+        const scale = 0.85
+        return {
+          transform: `translateX(${translateX}) translateY(-50%) translateZ(-100px) scale(${scale})`,
+          opacity: 0.7,
+          zIndex: 20,
+          pointerEvents: "none" as const,
+        }
+      }
+      // Right card - constrained to viewport
+      if (position === 1) {
+        const translateX = isTablet ? "30%" : "40%"
+        const scale = 0.85
+        return {
+          transform: `translateX(${translateX}) translateY(-50%) translateZ(-100px) scale(${scale})`,
+          opacity: 0.7,
+          zIndex: 20,
+          pointerEvents: "none" as const,
+        }
+      }
+      // Hidden cards
+      return {
+        transform: "translateX(-50%) translateY(-50%) translateZ(-300px) scale(0.5)",
+        opacity: 0,
+        zIndex: 10,
+        pointerEvents: "none" as const,
+      }
+    }
+  }, [selectedIndex, packagesLength])
 }
 
 export default function Slide56({ formData, updateFormData, onNext }: StepProps) {
@@ -162,7 +242,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   const { submitForm } = useWizard()
   const router = useRouter()
 
-  // Carousel state - matching dashboard
+  // Carousel state
   const [selectedIndex, setSelectedIndex] = useState(1) // Start with popular package (Retail)
   const [markup, setMarkup] = useState(2.5) // 2.5x markup
   const [redirectCountdown, setRedirectCountdown] = useState(30) // Default to 30s for no-order state
@@ -171,7 +251,6 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   // Touch/Swipe state for mobile navigation
   const [touchStart, setTouchStart] = useState<number | null>(null)
   const [touchEnd, setTouchEnd] = useState<number | null>(null)
-  const [confettiInstance, setConfettiInstance] = useState<any>(null)
 
   // Format currency
   const formatCurrency = useCallback((amount: number) => {
@@ -329,72 +408,8 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     }
   }, [orderStatus])
 
-  // Get card transform - matching dashboard
-  const getCardTransform = useMemo(() => {
-    return (index: number) => {
-      let position = index - selectedIndex
-      if (position > 1) position -= packages.length
-      if (position < -1) position += packages.length
-
-      const isMobile = typeof window !== "undefined" && window.innerWidth < 640
-      const isTablet = typeof window !== "undefined" && window.innerWidth < 1024
-
-      if (isMobile) {
-        if (position === 0) {
-          return {
-            transform: `translateX(-50%) translateY(-50%)`,
-            opacity: 1,
-            zIndex: 30,
-            pointerEvents: "auto" as const,
-          }
-        }
-        const offscreen = position < 0 ? "calc(-50% - 120vw)" : "calc(-50% + 120vw)"
-        return {
-          transform: `translateX(${offscreen}) translateY(-50%)`,
-          opacity: 0,
-          zIndex: 10,
-          pointerEvents: "none" as const,
-        }
-      }
-
-      if (position === 0) {
-        const scale = isTablet ? 1.03 : 1.05
-        const translateZ = isTablet ? "100px" : "150px"
-        return {
-          transform: `translateX(-50%) translateY(-50%) translateZ(${translateZ}) scale(${scale})`,
-          opacity: 1,
-          zIndex: 30,
-          pointerEvents: "auto" as const,
-        }
-      }
-      if (position === -1) {
-        const translateX = isTablet ? "-130%" : "-140%"
-        const scale = 0.85
-        return {
-          transform: `translateX(${translateX}) translateY(-50%) translateZ(-100px) scale(${scale})`,
-          opacity: 0.7,
-          zIndex: 20,
-          pointerEvents: "none" as const,
-        }
-      }
-      if (position === 1) {
-        const translateX = isTablet ? "30%" : "40%"
-        const scale = 0.85
-        return {
-          transform: `translateX(${translateX}) translateY(-50%) translateZ(-100px) scale(${scale})`,
-          opacity: 0.7,
-          zIndex: 20,
-          pointerEvents: "none" as const,
-        }
-      }
-      return {
-        transform: "translateX(-50%) translateY(-50%) translateZ(-300px) scale(0.5)",
-        opacity: 0,
-        zIndex: 10,
-        pointerEvents: "none" as const,
-      }
-    }
-  }, [selectedIndex])
+  // Get card transform styles
+  const getCardTransform = useCardTransforms(selectedIndex, packages.length)
 
   // Dynamic card glow effect based on markup
   const getCardGlowEffect = useMemo(() => {
@@ -425,7 +440,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
 
   // Swipe detection for mobile navigation
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    setTouchEnd(null)
+    setTouchEnd(null) // Reset touch end
     setTouchStart(e.targetTouches[0].clientX)
   }, [])
 
@@ -439,16 +454,19 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     const distance = touchStart - touchEnd
     const isLeftSwipe = distance > 50
     const isRightSwipe = distance < -50
+
+    // Only handle swipes on mobile devices
     const isMobile = window.innerWidth < 768
 
     if (isMobile) {
       if (isLeftSwipe) {
-        nextSlide()
+        nextSlide() // Swipe left = next slide
       } else if (isRightSwipe) {
-        prevSlide()
+        prevSlide() // Swipe right = previous slide
       }
     }
 
+    // Reset touch state
     setTouchStart(null)
     setTouchEnd(null)
   }, [touchStart, touchEnd, nextSlide, prevSlide])
@@ -605,12 +623,20 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               <p className="text-gray-700 mb-3">
                 Je wordt over <span className="font-bold text-[#AB8FE9]">{redirectCountdown}</span> seconden doorgestuurd naar je dashboard
               </p>
-              <button
-                onClick={() => setIsPaused(!isPaused)}
-                className="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition-all"
-              >
-                {isPaused ? 'Hervat' : 'Pauzeer'}
-              </button>
+              <div className="flex gap-3 justify-center">
+                <button
+                  onClick={() => router.push('/dashboard')}
+                  className="px-6 py-3 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:shadow-lg text-white font-semibold rounded-lg transition-all"
+                >
+                  Ga nu naar dashboard
+                </button>
+                <button
+                  onClick={() => setIsPaused(!isPaused)}
+                  className="px-4 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition-all"
+                >
+                  {isPaused ? 'Hervat' : 'Pauzeer'}
+                </button>
+              </div>
             </div>
           </div>
         </section>
@@ -618,7 +644,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     )
   }
 
-  // DEFAULT STATE - No order yet, show packages with carousel from dashboard
+  // DEFAULT STATE - No order yet, show packages
   return (
     <SlideContainer width="wide">
       <ReactCanvasConfetti
@@ -662,7 +688,43 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           </div>
         </div>
 
-        {/* 3D Carousel - matching dashboard structure */}
+        {/* Markup slider */}
+        <div className="mb-8 sm:mb-12 max-w-xl mx-auto">
+          <div className="text-center mb-4">
+            <p className="text-sm font-semibold text-gray-700">Bereken je winst</p>
+            <p className="text-xs text-gray-500">Stel je verkoopprijs in (markup)</p>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-gray-600 w-12 text-right">2.0x</span>
+            <input
+              type="range"
+              min="2.0"
+              max="3.5"
+              step="0.1"
+              value={markup}
+              onChange={(e) => {
+                setMarkup(parseFloat(e.target.value))
+                // Reset timer when user interacts with slider
+                if (!orderStatus?.hasValidOrder) {
+                  setRedirectCountdown(30)
+                  setIsPaused(false)
+                }
+              }}
+              className="flex-1 slider-thumb"
+              style={{
+                background: `linear-gradient(to right, #AB8FE9 0%, #AB8FE9 ${((markup - 2.0) / 1.5) * 100}%, #E5E7EB ${((markup - 2.0) / 1.5) * 100}%, #E5E7EB 100%)`,
+              }}
+            />
+            <span className="text-sm text-gray-600 w-12">{markup.toFixed(1)}x</span>
+          </div>
+          <div className="text-center mt-2">
+            <p className="text-xs text-gray-500">
+              Verkoop voor <span className="font-semibold text-[#AB8FE9]">{markup.toFixed(1)}x</span> je inkoop
+            </p>
+          </div>
+        </div>
+
+        {/* 3D Carousel */}
         <div
           className="relative h-[580px] sm:h-[660px] lg:h-[800px] mt-8 sm:mt-16 lg:mt-24 mb-0 sm:mb-16 lg:mb-20 overflow-hidden"
           style={{ 
@@ -676,6 +738,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
         >
+          {/* Navigation buttons */}
           <button
             onClick={prevSlide}
             className="absolute left-2 sm:left-4 md:left-8 top-1/2 -translate-y-1/2 z-40 bg-gray-900 backdrop-blur rounded-full p-2 sm:p-3 shadow-lg hover:shadow-xl hover:scale-110 transition-all focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
@@ -691,6 +754,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
             <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
           </button>
 
+          {/* Card container */}
           <div 
             className="relative w-full h-full overflow-hidden" 
             style={{ 
@@ -730,6 +794,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                       `}
                       onClick={() => handleCardClick(index, pkg.url)}
                     >
+                      {/* Popular badge */}
                       {pkg.popular && (
                         <div
                           className={`text-center mb-3 transition-all duration-300 transform-gpu ${isCenter ? "opacity-100 scale-100" : "opacity-60 scale-90"}`}
@@ -740,6 +805,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                         </div>
                       )}
 
+                      {/* Premium badge */}
                       {pkg.premium && (
                         <div
                           className={`text-center mb-3 transition-all duration-300 transform-gpu ${isCenter ? "opacity-100 scale-100" : "opacity-60 scale-90"}`}
@@ -750,11 +816,13 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                         </div>
                       )}
 
+                      {/* Package header */}
                       <div className="text-center mb-2 sm:mb-4">
                         <h3 className="text-base sm:text-xl lg:text-3xl font-bold text-gray-900 mb-0.5 sm:mb-1 transform-gpu">{pkg.name}</h3>
                         <p className="text-[11px] sm:text-sm lg:text-base text-gray-600 transform-gpu">{pkg.tagline}</p>
                       </div>
 
+                      {/* Price */}
                       <div className="text-center mb-2 sm:mb-4">
                         <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500 uppercase tracking-wide transform-gpu">Je investering:</p>
                         <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 transform-gpu">
@@ -762,6 +830,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                         </p>
                       </div>
 
+                      {/* Highlights */}
                       <div className="flex-grow mb-4 sm:mb-6">
                         <p className="text-[11px] sm:text-xs lg:text-sm font-semibold text-gray-500 uppercase tracking-wide mb-1.5 sm:mb-3 transform-gpu">
                           Inhoud:
@@ -782,6 +851,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                         </ul>
                       </div>
 
+                      {/* Product count */}
                       <div className="flex justify-center gap-4 sm:gap-6 mb-3 sm:mb-4">
                         <div className="flex items-center gap-1 sm:gap-1.5">
                           <Milk className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 transform-gpu" />
@@ -803,8 +873,10 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                         Inclusief design en registratie
                       </p>
 
+                      {/* Profit card */}
                       <ProfitCard basePrice={pkg.basePrice} isCenter={isCenter} markup={markup} />
 
+                      {/* CTA button */}
                       <button
                         className={`w-full font-bold py-2 sm:py-3 rounded-lg transition-all duration-300 mt-4 sm:mt-6 lg:mt-8 focus:outline-none focus:ring-2 focus:ring-offset-2 relative overflow-hidden group/btn transform-gpu text-sm sm:text-base
                         ${
@@ -820,6 +892,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                         }}
                         aria-label={`${isCenter ? "Kies" : "Selecteer"} ${pkg.name}`}
                       >
+                        {/* Shine effect */}
                         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-out" />
 
                         <span className="relative z-10 transform-gpu">
@@ -839,7 +912,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         </div>
 
         {/* Pagination Dots - Mobile only */}
-        <div className="flex justify-center gap-2 mt-6 mb-8 md:hidden">
+        <div className="flex justify-center gap-2 mt-6 mb-6 sm:mb-8 md:hidden">
           {packages.map((_, index) => (
             <button
               key={index}
@@ -851,69 +924,14 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               }`}
               style={{ minWidth: '32px', minHeight: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               aria-label={`Ga naar pakket ${index + 1}`}
-            />
+            >
+              <span className={`block rounded-full transition-all ${
+                index === selectedIndex 
+                  ? 'w-10 h-3 bg-gray-900' 
+                  : 'w-3 h-3 bg-gray-500'
+              }`}></span>
+            </button>
           ))}
-        </div>
-
-        {/* Markup slider - Below carousel like Document 3 */}
-        <div className="mb-8 sm:mb-12 max-w-xl mx-auto">
-          <div className="text-center mb-4">
-            <p className="text-sm font-semibold text-gray-700">Bereken je winst</p>
-            <p className="text-xs text-gray-500">Stel je verkoopprijs in (markup)</p>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-gray-600 w-12 text-right">2.0x</span>
-            <input
-              type="range"
-              min="2.0"
-              max="3.5"
-              step="0.1"
-              value={markup}
-              onChange={(e) => {
-                setMarkup(parseFloat(e.target.value))
-                // Reset timer when user interacts with slider
-                if (!orderStatus?.hasValidOrder) {
-                  setRedirectCountdown(30)
-                  setIsPaused(false)
-                }
-              }}
-              className="flex-1 slider-thumb"
-              style={{
-                background: `linear-gradient(to right, #AB8FE9 0%, #AB8FE9 ${((markup - 2.0) / 1.5) * 100}%, #E5E7EB ${((markup - 2.0) / 1.5) * 100}%, #E5E7EB 100%)`,
-              }}
-            />
-            <span className="text-sm text-gray-600 w-12">{markup.toFixed(1)}x</span>
-          </div>
-          <div className="text-center mt-2">
-            <p className="text-xs text-gray-500">
-              Verkoop voor <span className="font-semibold text-[#AB8FE9]">{markup.toFixed(1)}x</span> je inkoop
-            </p>
-          </div>
-          <style jsx>{`
-            input[type="range"].slider-thumb {
-              -webkit-appearance: none;
-              appearance: none;
-            }
-            .slider-thumb::-webkit-slider-thumb {
-              appearance: none;
-              width: 20px;
-              height: 20px;
-              background: #AB8FE9;
-              cursor: pointer;
-              border-radius: 50%;
-              border: 2px solid #ffffff;
-              box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-            }
-            .slider-thumb::-moz-range-thumb {
-              width: 20px;
-              height: 20px;
-              background: #AB8FE9;
-              cursor: pointer;
-              border-radius: 50%;
-              border: 2px solid #ffffff;
-              box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-            }
-          `}</style>
         </div>
 
         {/* CTA Buttons */}
@@ -938,17 +956,25 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           </button>
         </div>
 
-        {/* Timer and Pause Button */}
+        {/* Timer and Dashboard Link */}
         <div className="text-center text-gray-600 mb-6">
           <p className="text-xs sm:text-sm lg:text-base mb-3 px-4 sm:px-0">
             Je design is opgeslagen. Je wordt over <span className="font-bold text-[#AB8FE9]">{redirectCountdown}</span> seconden doorgestuurd naar je dashboard.
           </p>
-          <button
-            onClick={() => setIsPaused(!isPaused)}
-            className="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition-all text-sm"
-          >
-            {isPaused ? 'Hervat' : 'Pauzeer'}
-          </button>
+          <div className="flex gap-3 justify-center">
+            <button
+              onClick={() => router.push('/dashboard')}
+              className="px-4 py-2 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:shadow-lg text-white font-semibold rounded-lg transition-all text-sm"
+            >
+              Ga nu naar dashboard
+            </button>
+            <button
+              onClick={() => setIsPaused(!isPaused)}
+              className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition-all text-sm"
+            >
+              {isPaused ? 'Hervat' : 'Pauzeer'}
+            </button>
+          </div>
         </div>
       </section>
     </SlideContainer>
