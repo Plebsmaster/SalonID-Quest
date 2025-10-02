@@ -963,12 +963,6 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           </p>
           <div className="flex gap-3 justify-center">
             <button
-              onClick={() => router.push('/dashboard')}
-              className="px-4 py-2 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:shadow-lg text-white font-semibold rounded-lg transition-all text-sm"
-            >
-              Ga nu naar dashboard
-            </button>
-            <button
               onClick={() => setIsPaused(!isPaused)}
               className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition-all text-sm"
             >

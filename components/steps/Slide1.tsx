@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Slider } from "@/components/ui/slider"
 import { SlideContainer } from "@/components/ui/slide-container"
+import useEmblaCarousel from "embla-carousel-react"
 import {
   ChevronLeft,
   ChevronRight,
@@ -101,6 +102,39 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       image: "/img/slide1/testimonials/hair-stylist-woman-portrait.jpg",
     },
   ]
+  
+  // Mobile carousel for testimonials
+  const [emblaTestimonialsRef, emblaTestimonialsApi] = useEmblaCarousel({ 
+    loop: true,
+    align: 'center',
+    skipSnaps: false,
+    dragFree: false
+  })
+  
+  // Mobile carousel for "How it works" section
+  const [emblaHowItWorksRef, emblaHowItWorksApi] = useEmblaCarousel({
+    loop: false,
+    align: 'center',
+    skipSnaps: false,
+    dragFree: false
+  })
+  
+  // Mobile carousel for benefits section
+  const [emblaBenefitsRef, emblaBenefitsApi] = useEmblaCarousel({
+    loop: false,
+    align: 'start',
+    skipSnaps: false,
+    dragFree: false
+  })
+  
+  // Track current slide for testimonials carousel
+  useEffect(() => {
+    if (!emblaTestimonialsApi) return
+    
+    emblaTestimonialsApi.on('select', () => {
+      setCurrentTestimonial(emblaTestimonialsApi.selectedScrollSnap())
+    })
+  }, [emblaTestimonialsApi])
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search)
@@ -296,40 +330,47 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       </div>
 
       {/* Hero Section: full-width background, contained content */}
-      <section className="relative py-12 sm:py-16 md:py-20 text-center overflow-hidden">
+      <section className="relative py-8 sm:py-16 md:py-20 text-center overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-slate-50 to-white" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(171,143,233,0.1),transparent_50%)]" />
 
         <div className="relative z-10 max-w-4xl mx-auto px-4">
-          <div className="mb-8">
-            <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 mx-auto mb-6">
+          {/* Logo - smaller on mobile */}
+          <div className="mb-4 md:mb-8">
+            <div className="w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 mx-auto">
               <img src="/favicon.svg" alt="SalonID Logo" className="w-full h-full" />
             </div>
           </div>
 
+          {/* Title - responsive sizing */}
           <h1
             className={cn(
               getTypographyClasses("heroTitle", { alignment: "center", removeSpacing: true }),
-              "mb-6 pb-2 text-balance bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent leading-relaxed"
+              "mb-4 md:mb-6 pb-2 text-balance bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent leading-relaxed",
+              "text-2xl sm:text-3xl md:text-5xl"
             )}
           >
             {userName}<br />
-            Jouw salon. Jouw merk. Vandaag.
+            <span className="text-xl sm:text-2xl md:text-4xl">Jouw salon. Jouw merk. Vandaag.</span>
           </h1>
 
+          {/* Description - hide on mobile, show short version */}
           <p
             className={cn(
               getTypographyClasses("leadParagraph", { alignment: "center" }),
-              "mb-10 max-w-3xl mx-auto text-pretty leading-relaxed"
+              "mb-6 md:mb-10 max-w-3xl mx-auto text-pretty leading-relaxed",
+              "text-sm sm:text-base md:text-lg"
             )}
           >
-            Welkom bij de SalonID Designvragenlijst – meer dan 1000+ salons gingen je voor. Start nu en zet de stap naar je eigen, exclusieve productlijn.
+            <span className="block md:hidden">1000+ salons gingen je voor. Start nu!</span>
+            <span className="hidden md:block">Welkom bij de SalonID Designvragenlijst – meer dan 1000+ salons gingen je voor. Start nu en zet de stap naar je eigen, exclusieve productlijn.</span>
           </p>
 
-          <div className="mb-8">
+          {/* CTA section - simplified for mobile */}
+          <div className="mb-6 md:mb-8">
             <Button
               size="lg"
-              className="w-full sm:w-auto text-base sm:text-lg px-6 md:px-10 py-4 md:py-6 mb-4 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-200"
+              className="w-full sm:w-auto text-sm sm:text-lg px-4 md:px-10 py-3 md:py-6 mb-3 md:mb-4 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-200"
               onClick={handleCTAClick}
             >
               Start mijn designvragenlijst
@@ -337,18 +378,21 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
             <div
               className={cn(
                 getTypographyClasses("label", { removeSpacing: true }),
-                "flex items-center justify-center gap-2 text-slate-500"
+                "flex items-center justify-center gap-2 text-slate-500",
+                "text-xs sm:text-sm"
               )}
             >
-              <Clock className="h-4 w-4" />
-              <span>Duurt 10–15 minuten · Je gegevens zijn al ingevuld</span>
+              <Clock className="h-3 w-3 sm:h-4 sm:w-4" />
+              <span className="hidden sm:inline">Duurt 10–15 minuten · Je gegevens zijn al ingevuld</span>
+              <span className="sm:hidden">10-15 min · Gegevens ingevuld</span>
             </div>
           </div>
 
+          {/* Bottom text - hide on mobile */}
           <p
             className={cn(
               getTypographyClasses("label", { alignment: "center", removeSpacing: true }),
-              "max-w-2xl mx-auto text-slate-500"
+              "max-w-2xl mx-auto text-slate-500 hidden sm:block"
             )}
           >
             Je antwoorden bepalen het ontwerp dat wij voor je maken—volledig op maat.
@@ -423,59 +467,124 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       {/* Testimonials (neutral background) */}
       <section className="py-12 sm:py-16 md:py-20">
         <div className="max-w-4xl mx-auto px-4">
-          <div className="relative" ref={testimonialRef}>
-            <Card className="p-10 shadow-xl border-0 bg-gradient-to-br from-white to-slate-50">
-              <CardContent className="text-center">
-                <div className="flex justify-center mb-6">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-6 w-6 fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
+          {/* Mobile Carousel */}
+          <div className="block md:hidden">
+            <div className="overflow-hidden" ref={emblaTestimonialsRef}>
+              <div className="flex">
+                {testimonials.map((testimonial, index) => (
+                  <div key={index} className="flex-[0_0_100%] min-w-0 px-2">
+                    <Card className="p-6 shadow-xl border-0 bg-gradient-to-br from-white to-slate-50">
+                      <CardContent className="text-center">
+                        <div className="flex justify-center mb-4">
+                          {[...Array(5)].map((_, i) => (
+                            <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                          ))}
+                        </div>
 
-                <blockquote
+                        <blockquote
+                          className={cn(
+                            getTypographyClasses("testimonialQuote", { alignment: "center" }),
+                            "mb-6 text-balance leading-relaxed text-sm"
+                          )}
+                        >
+                          "{testimonial.text}"
+                        </blockquote>
+
+                        <div className="flex items-center justify-center gap-3">
+                          <img
+                            src={testimonial.image || "/img/slide1/testimonials/placeholder-portrait.svg"}
+                            alt={testimonial.author}
+                            className="w-12 h-12 rounded-full border-3 border-white shadow-lg"
+                          />
+                          <div className="text-left">
+                            <div className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "text-sm")}>
+                              {testimonial.author}
+                            </div>
+                            <div className={cn(getTypographyClasses("cardDescription", { removeSpacing: true }), "text-xs")}>
+                              {testimonial.salon}
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            {/* Mobile dots indicator */}
+            <div className="flex justify-center gap-2 mt-6">
+              {testimonials.map((_, index) => (
+                <button
+                  key={index}
                   className={cn(
-                    getTypographyClasses("testimonialQuote", { alignment: "center" }),
-                    "mb-8 text-balance leading-relaxed"
+                    "w-2 h-2 rounded-full transition-all duration-300",
+                    currentTestimonial === index 
+                      ? "bg-[#AB8FE9] w-6" 
+                      : "bg-gray-300"
                   )}
-                >
-                  "{testimonials[currentTestimonial].text}"
-                </blockquote>
+                  onClick={() => emblaTestimonialsApi?.scrollTo(index)}
+                />
+              ))}
+            </div>
+          </div>
+          
+          {/* Desktop Version */}
+          <div className="hidden md:block">
+            <div className="relative" ref={testimonialRef}>
+              <Card className="p-10 shadow-xl border-0 bg-gradient-to-br from-white to-slate-50">
+                <CardContent className="text-center">
+                  <div className="flex justify-center mb-6">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="h-6 w-6 fill-yellow-400 text-yellow-400" />
+                    ))}
+                  </div>
 
-                <div className="flex items-center justify-center gap-4">
-                  <img
-                    src={testimonials[currentTestimonial].image || "/img/slide1/testimonials/placeholder-portrait.svg"}
-                    alt={testimonials[currentTestimonial].author}
-                    className="w-16 h-16 rounded-full border-4 border-white shadow-lg"
-                  />
-                  <div className="text-left">
-                    <div className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }))}>
-                      {testimonials[currentTestimonial].author}
-                    </div>
-                    <div className={cn(getTypographyClasses("cardDescription", { removeSpacing: true }))}>
-                      {testimonials[currentTestimonial].salon}
+                  <blockquote
+                    className={cn(
+                      getTypographyClasses("testimonialQuote", { alignment: "center" }),
+                      "mb-8 text-balance leading-relaxed"
+                    )}
+                  >
+                    "{testimonials[currentTestimonial].text}"
+                  </blockquote>
+
+                  <div className="flex items-center justify-center gap-4">
+                    <img
+                      src={testimonials[currentTestimonial].image || "/img/slide1/testimonials/placeholder-portrait.svg"}
+                      alt={testimonials[currentTestimonial].author}
+                      className="w-16 h-16 rounded-full border-4 border-white shadow-lg"
+                    />
+                    <div className="text-left">
+                      <div className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }))}>
+                        {testimonials[currentTestimonial].author}
+                      </div>
+                      <div className={cn(getTypographyClasses("cardDescription", { removeSpacing: true }))}>
+                        {testimonials[currentTestimonial].salon}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
 
-            <div className="flex justify-center gap-3 mt-8">
-              <Button
-                variant="outline"
-                size="icon"
-                className="rounded-full"
-                onClick={() => setCurrentTestimonial((prev) => (prev - 1 + testimonials.length) % testimonials.length)}
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                className="rounded-full"
-                onClick={() => setCurrentTestimonial((prev) => (prev + 1) % testimonials.length)}
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
+              <div className="flex justify-center gap-3 mt-8">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="rounded-full"
+                  onClick={() => setCurrentTestimonial((prev) => (prev - 1 + testimonials.length) % testimonials.length)}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="rounded-full"
+                  onClick={() => setCurrentTestimonial((prev) => (prev + 1) % testimonials.length)}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </div>
         </div>
@@ -484,11 +593,53 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       {/* How It Works: full-width bg, contained content */}
       <section className="relative py-12 sm:py-16 md:py-20 bg-slate-50">
         <div className="max-w-6xl mx-auto px-4">
-          <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-16 text-gray-900 text-center")}>
+          <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-12 md:mb-16 text-gray-900 text-center")}>
             Hoe het werkt
           </h2>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          {/* Mobile Carousel */}
+          <div className="block md:hidden">
+            <div className="overflow-hidden" ref={emblaHowItWorksRef}>
+              <div className="flex">
+                {[
+                  { step: 1, title: "Personaliseer", icon: "✨", description: "Beantwoord vragen over je salon en stijl" },
+                  { step: 2, title: "Bestel", icon: "🛒", description: "Kies je starterspakket vanaf €107" },
+                  { step: 3, title: "Ontvang je design", icon: "🚀", description: "Binnen 2 weken je eigen productlijn" },
+                ].map((item) => (
+                  <div key={item.step} className="flex-[0_0_85%] min-w-0 px-2">
+                    <Card className="p-6 shadow-xl border-0 bg-white">
+                      <CardContent className="text-center">
+                        <div className="text-3xl mb-3">{item.icon}</div>
+                        <div className="w-10 h-10 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white rounded-full flex items-center justify-center mx-auto mb-4 font-bold text-sm">
+                          {item.step}
+                        </div>
+                        <h3 className={cn(getTypographyClasses("cardTitle", { alignment: "center" }), "text-base")}>{item.title}</h3>
+                        <p className={cn(getTypographyClasses("cardDescription", { alignment: "center" }), "mt-2 text-sm")}>
+                          {item.description}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            {/* Mobile dots indicator */}
+            <div className="flex justify-center gap-2 mt-6">
+              {[1, 2, 3].map((_, index) => (
+                <button
+                  key={index}
+                  className={cn(
+                    "w-2 h-2 rounded-full transition-all duration-300 bg-gray-300"
+                  )}
+                  onClick={() => emblaHowItWorksApi?.scrollTo(index)}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Desktop Grid */}
+          <div className="hidden md:grid md:grid-cols-3 gap-8">
             {[
               { step: 1, title: "Personaliseer", icon: "✨", description: "Beantwoord vragen over je salon en stijl" },
               { step: 2, title: "Bestel", icon: "🛒", description: "Kies je starterspakket vanaf €107" },
@@ -531,8 +682,52 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
             </p>
           </div>
 
+          {/* Mobile Carousel for benefits */}
+          <div className="block lg:hidden mb-8">
+            <div className="overflow-hidden" ref={emblaBenefitsRef}>
+              <div className="flex">
+                {[
+                  { icon: Award, title: "Gratis professioneel design", description: "Ons designteam maakt het ontwerp voor jou, op basis van je antwoorden." },
+                  { icon: TrendingUp, title: "Vanaf 12 premium producten voor €107", description: "Direct retail-size producten met jouw eigen branding en design" },
+                  { icon: Shield, title: "100% exclusief verkrijgbaar", description: "Geen online concurrentie - alleen jouw klanten kunnen jouw producten kopen" },
+                  { icon: Clock, title: "Uitbreiden in je eigen tempo", description: "Begin klein en bouw je productlijn uit wanneer jij er klaar voor bent" }
+                ].map((benefit, index) => (
+                  <div key={index} className="flex-[0_0_100%] min-w-0 px-2">
+                    <Card className="p-6 bg-white border-0 shadow-lg">
+                      <CardContent className="flex items-start gap-3">
+                        <div className="w-10 h-10 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-xl flex items-center justify-center flex-shrink-0">
+                          <benefit.icon className="h-5 w-5 text-white" />
+                        </div>
+                        <div>
+                          <h3 className={cn(getTypographyClasses("cardTitle"), "text-base mb-1")}>{benefit.title}</h3>
+                          <p className={cn(getTypographyClasses("paragraph"), "text-sm")}>
+                            {benefit.description}
+                          </p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            {/* Mobile dots indicator */}
+            <div className="flex justify-center gap-2 mt-6">
+              {[0, 1, 2, 3].map((index) => (
+                <button
+                  key={index}
+                  className={cn(
+                    "w-2 h-2 rounded-full transition-all duration-300 bg-gray-300"
+                  )}
+                  onClick={() => emblaBenefitsApi?.scrollTo(index)}
+                />
+              ))}
+            </div>
+          </div>
+
           <div className="grid gap-8 lg:grid-cols-2 lg:gap-12 items-center mb-12">
-            <div className="space-y-8">
+            {/* Desktop benefits list */}
+            <div className="hidden lg:block space-y-8">
               <div className="flex items-start gap-4 group">
                 <div className="w-12 h-12 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
                   <Award className="h-6 w-6 text-white" />
