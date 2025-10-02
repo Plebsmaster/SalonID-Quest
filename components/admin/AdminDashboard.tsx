@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Download, Lock, Unlock, LogOut, RefreshCw, Users } from "lucide-react"
+import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X } from "lucide-react"
 import { useRouter } from "next/navigation"
 
 interface Submission {
@@ -36,19 +36,47 @@ interface Client {
   is_locked?: boolean
 }
 
+interface InactiveClient {
+  first_name: string
+  last_name: string
+  email: string
+  phone: string
+  created_at: string
+}
+
 export function AdminDashboard() {
   const [clients, setClients] = useState<Client[]>([])
   const [submissions, setSubmissions] = useState<Submission[]>([])
+  const [totalDesignResponses, setTotalDesignResponses] = useState(0)
+  const [allDesignsData, setAllDesignsData] = useState<any[]>([])
+  const [clientsWithOrders, setClientsWithOrders] = useState<Set<string>>(new Set())
+  const [showInactiveModal, setShowInactiveModal] = useState(false)
+  const [inactiveClients, setInactiveClients] = useState<InactiveClient[]>([])
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const router = useRouter()
   const supabase = createClient()
+
 
   const fetchData = async () => {
     setLoading(true)
     console.log("[v0] AdminDashboard: Starting data fetch")
 
     try {
+      const { data: ordersData } = await supabase
+        .from("shopify_orders")
+        .select("shopify_customer_id")
+
+      const clientsWithOrdersSet = new Set<string>()
+      ordersData?.forEach(order => {
+        if (order.shopify_customer_id) {
+          clientsWithOrdersSet.add(String(order.shopify_customer_id))
+        }
+      })
+      setClientsWithOrders(clientsWithOrdersSet)
+      console.log("[DEBUG] Unique shopify_customer_ids met orders:", Array.from(clientsWithOrdersSet))
+
+
       const { data: clientsData, error: clientsError } = await supabase
         .from("clients")
         .select("*")
@@ -59,19 +87,27 @@ export function AdminDashboard() {
         throw clientsError
       }
 
-      // Fetch design responses with client data
       const { data: designsData, error: designsError } = await supabase
         .from("design_responses")
-        .select("*, clients!client_id(email, phone, first_name, last_name)")
+        .select("*, clients!client_id(email, phone, first_name, last_name, shopify_customer_id)")
         .order("created_at", { ascending: false })
 
       if (designsError) {
         console.log("[v0] AdminDashboard: Designs fetch error:", designsError.message)
         throw designsError
       }
-      
-      // Convert to submission format for compatibility
-      const submissionsData = designsData?.map((design: any) => ({
+
+      setAllDesignsData(designsData || [])
+      setTotalDesignResponses(designsData?.length || 0)
+
+      const filteredDesignsData = designsData?.filter(design => {
+          const shopifyId = design.clients?.shopify_customer_id
+          const shopifyIdString = shopifyId ? String(shopifyId) : null
+          console.log("[DEBUG] Checking design for client:", design.clients?.email, "shopify_id:", shopifyIdString, "has orders:", clientsWithOrdersSet.has(shopifyIdString))
+          return shopifyIdString && clientsWithOrdersSet.has(shopifyIdString)
+      })
+
+      const submissionsData = filteredDesignsData?.map((design: any) => ({
         id: design.id,
         created_at: design.created_at,
         updated_at: design.updated_at,
@@ -115,24 +151,59 @@ export function AdminDashboard() {
     router.push("/admin/login")
   }
 
+  const showInactiveClientsModal = () => {
+    const inactive = allDesignsData?.filter(design => {
+      const shopifyId = design.clients?.shopify_customer_id
+      const shopifyIdString = shopifyId ? String(shopifyId) : null
+      return !shopifyIdString || !clientsWithOrders.has(shopifyIdString)
+    }).map((design: any) => ({
+      first_name: design.clients?.first_name || design.data?.first_name,
+      last_name: design.clients?.last_name || design.data?.last_name,
+      email: design.clients?.email,
+      phone: design.clients?.phone,
+      created_at: design.created_at
+    }))
+
+    setInactiveClients(inactive || [])
+    setShowInactiveModal(true)
+  }
+
   const toggleLockStatus = async (clientEmail: string, currentLockStatus: boolean) => {
+    console.log("[DEBUG] toggleLockStatus called for:", clientEmail, "current status:", currentLockStatus)
     setActionLoading(clientEmail)
     try {
       const newLockStatus = !currentLockStatus
+      console.log("[DEBUG] New lock status will be:", newLockStatus)
 
       const { error: clientError } = await supabase
         .from("clients")
         .update({ is_locked: newLockStatus })
         .eq("email", clientEmail)
 
-      if (clientError) throw clientError
+      if (clientError) {
+        console.error("[DEBUG] Client update error:", clientError)
+        throw clientError
+      }
+      console.log("[DEBUG] Client update completed without error")
 
-      // Get client to update design response
-      const { data: client } = await supabase
+      const { data: verifyClient } = await supabase
+        .from("clients")
+        .select("email, is_locked")
+        .eq("email", clientEmail)
+        .single()
+
+      console.log("[DEBUG] Verification - client is_locked is now:", verifyClient?.is_locked)
+
+      const { data: client, error: clientFetchError } = await supabase
         .from("clients")
         .select("id")
         .eq("email", clientEmail)
         .single()
+
+      if (clientFetchError) {
+        console.error("[DEBUG] Client fetch error:", clientFetchError)
+        throw clientFetchError
+      }
 
       if (client) {
         const { error: designError } = await supabase
@@ -140,12 +211,25 @@ export function AdminDashboard() {
           .update({ status: newLockStatus ? 'locked' : 'editable' })
           .eq("client_id", client.id)
 
-        if (designError) throw designError
+        if (designError) {
+          console.error("[DEBUG] Design update error:", designError)
+          throw designError
+        }
+        console.log("[DEBUG] Design update completed without error")
+
+        const { data: verifyDesign } = await supabase
+          .from("design_responses")
+          .select("status")
+          .eq("client_id", client.id)
+          .single()
+
+        console.log("[DEBUG] Verification - design status is now:", verifyDesign?.status)
       }
 
+      console.log("[DEBUG] Updates successful, fetching fresh data")
       await fetchData()
     } catch (error) {
-      console.error("Error updating lock status:", error)
+      console.error("[DEBUG] Error in toggleLockStatus:", error)
     } finally {
       setActionLoading(null)
     }
@@ -284,23 +368,27 @@ export function AdminDashboard() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Clients</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{clients.length}</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Form Submissions</CardTitle>
+              <CardTitle className="text-sm font-medium">Actieve Klanten</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{submissions.length}</div>
             </CardContent>
           </Card>
+          <Card 
+            className="cursor-pointer hover:bg-accent/50 transition-colors"
+            onClick={showInactiveClientsModal}
+          >
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Ingevulde Vragenlijsten</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{totalDesignResponses}</div>
+              <p className="text-xs text-muted-foreground mt-1">Klik voor inactieve klanten</p>
+            </CardContent>
+          </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Locked Clients</CardTitle>
+              <CardTitle className="text-sm font-medium">Locked Klanten</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
@@ -390,6 +478,46 @@ export function AdminDashboard() {
           </CardContent>
         </Card>
       </main>
+
+      {showInactiveModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setShowInactiveModal(false)}>
+          <div className="bg-background rounded-lg p-6 max-w-4xl w-full mx-4 max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-center mb-4">
+              <div>
+                <h2 className="text-2xl font-bold">Inactieve Klanten</h2>
+                <p className="text-muted-foreground text-sm mt-1">
+                  Klanten die de vragenlijst hebben ingevuld maar nog geen order hebben geplaatst ({inactiveClients.length} totaal)
+                </p>
+              </div>
+              <Button variant="ghost" size="sm" onClick={() => setShowInactiveModal(false)}>
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Naam</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Telefoon</TableHead>
+                  <TableHead>Ingevuld op</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {inactiveClients.map((client, index) => (
+                  <TableRow key={index}>
+                    <TableCell className="font-medium">
+                      {client.first_name} {client.last_name}
+                    </TableCell>
+                    <TableCell>{client.email}</TableCell>
+                    <TableCell>{client.phone}</TableCell>
+                    <TableCell>{new Date(client.created_at).toLocaleDateString()}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
