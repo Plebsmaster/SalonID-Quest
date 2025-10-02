@@ -73,7 +73,11 @@ export default function Slide58({ updateFormData, formData, onNext, onBack }: St
         password: '' // Clear password from memory
       }
 
+      // IMPORTANT: Update root formData fields so they're available when form is submitted on Slide56
       updateFormData({
+        email: registrationData.email,
+        firstName: registrationData.firstName,
+        lastName: registrationData.lastName,
         shopifyRegistration: registrationDataWithoutPassword,
         shopifyCustomerId: data.shopifyCustomerId || data.customerId, // Use numeric Shopify ID if available, fallback to string ID
         shopifyRegistrationComplete: true,
