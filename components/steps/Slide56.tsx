@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef, useMemo } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
-import { PackageIcon, ChevronLeft, ChevronRight, AlertCircle, ShoppingCart, Check, Milk } from "lucide-react"
+import { Package, ChevronLeft, ChevronRight, AlertCircle, ShoppingCart, Check, Milk } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
 import { useWizard } from "@/lib/form/wizard-context"
 import { useRouter } from "next/navigation"
@@ -70,7 +70,7 @@ const packages = [
     basePrice: 425.00,
     boxes: 4,
     products: 48,
-    url: "https://salonid.com/shop?package=styling", // Configurable URL
+    url: "https://salonid.com/shop?package=styling",
     highlights: [
       "Een complete styling voorraad",
       "8x Volume Mousse 300ml",
@@ -87,7 +87,7 @@ const packages = [
     basePrice: 575.00,
     boxes: 5,
     products: 60,
-    url: "https://salonid.com/shop?package=retail", // Configurable URL
+    url: "https://salonid.com/shop?package=retail",
     highlights: [
       "Complete collectie voor je winkelschap",
       "Color, Repair, Curly & No Yellow",
@@ -105,7 +105,7 @@ const packages = [
     basePrice: 995.00,
     boxes: 10,
     products: 80,
-    url: "https://salonid.com/shop?package=complete", // Configurable URL
+    url: "https://salonid.com/shop?package=complete",
     highlights: [
       "Voor salongebruik én doorverkoop",
       "20x Salonliters (1000ml)",
@@ -124,76 +124,26 @@ const ProfitCard = ({ basePrice, isCenter, markup }: { basePrice: number; isCent
   const profit = useMemo(() => basePrice * (markup - 1), [basePrice, markup])
   const animatedProfit = useAnimatedCounter(profit)
 
-  const colorIntensity = useMemo(() => {
-    if (markup < 2.3) return "from-emerald-500 via-green-600 to-emerald-700"
-    if (markup < 2.6) return "from-emerald-600 via-green-700 to-emerald-800"
-    return "from-emerald-700 via-green-800 to-emerald-900"
-  }, [markup])
-
-  const glowEffect = useMemo(() => {
-    if (markup < 2.3) return "shadow-lg shadow-emerald-500/30"
-    if (markup < 2.6) return "shadow-xl shadow-emerald-600/40"
-    return "shadow-2xl shadow-emerald-700/50"
-  }, [markup])
-
-  const wholePart = Math.floor(animatedProfit)
-  const decimalPart = Math.floor((animatedProfit % 1) * 100)
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('nl-NL', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(amount)
+  }
 
   return (
-    <div
-      className={`
-      relative overflow-hidden rounded-xl p-3 sm:p-4
-      bg-gradient-to-br ${colorIntensity}
-      ${glowEffect}
-      ${isCenter ? "scale-105" : ""}
-      transition-all duration-500 ease-out
-      border border-emerald-400/20
-      hover:shadow-3xl hover:scale-[1.02] hover:border-emerald-300/40
-    `}
-    >
-      {/* Animated background elements */}
-      <div className="absolute inset-0 opacity-25">
-        <div className="absolute -right-6 -top-6 w-16 sm:w-24 h-16 sm:h-24 bg-white rounded-full blur-2xl animate-pulse" />
-        <div className="absolute -left-6 -bottom-6 w-16 sm:w-24 h-16 sm:h-24 bg-white rounded-full blur-2xl animate-pulse" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 sm:w-32 h-24 sm:h-32 bg-gradient-to-r from-emerald-300/20 to-green-300/20 rounded-full blur-3xl" />
-      </div>
-
-      {/* Premium glow for high markup */}
-      {markup >= 2.6 && (
-        <div className="absolute inset-0 bg-gradient-to-t from-transparent via-emerald-400/15 to-transparent" />
-      )}
-
-      {/* Content */}
-      <div className="relative flex items-center justify-between">
-        <div className="flex flex-col">
-          <span className="text-white/95 text-xs sm:text-sm lg:text-base font-bold uppercase tracking-wider drop-shadow-sm transform-gpu">
-            Je Winst
-          </span>
-          <span className="text-white/80 text-[10px] sm:text-xs lg:text-sm font-medium transform-gpu hidden sm:block">{markup.toFixed(1)}× markup</span>
-        </div>
-        <div className="flex items-baseline">
-          <span className="text-xl sm:text-2xl lg:text-3xl font-black text-white mr-0.5 sm:mr-1 drop-shadow-sm transform-gpu">€</span>
-          <span className="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight drop-shadow-sm transform-gpu">
-            {wholePart.toLocaleString("nl-NL")}
-          </span>
-          <span className="text-sm sm:text-lg lg:text-xl font-bold text-white/95 drop-shadow-sm transform-gpu">
-            ,{decimalPart.toString().padStart(2, "0")}
-          </span>
+    <div className={`mt-4 sm:mt-6 transition-all duration-500 ${isCenter ? 'opacity-100 scale-100' : 'opacity-80 scale-95'}`}>
+      <div className="bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 rounded-lg p-3 sm:p-4 border border-[#AB8FE9]/20">
+        <div className="text-center">
+          <p className="text-[10px] sm:text-xs text-gray-600 mb-0.5">Jouw winst bij {markup.toFixed(1)}x markup:</p>
+          <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#AB8FE9]">
+            {formatCurrency(animatedProfit)}
+          </p>
+          <p className="text-[9px] sm:text-xs text-gray-500 mt-1">per pakket</p>
         </div>
       </div>
-
-      {/* Progress indicator - Desktop only */}
-      <div className="hidden sm:block mt-2 sm:mt-3">
-        <div className="relative h-1.5 sm:h-2 bg-white/20 rounded-full overflow-hidden">
-          <div
-            className="absolute inset-y-0 left-0 bg-gradient-to-r from-white/60 to-white/80 rounded-full transition-all duration-500 ease-out"
-            style={{
-              width: `${((markup - 2.0) / 1.0) * 100}%`,
-            }}
-          />
-        </div>
-      </div>
-
     </div>
   )
 }
@@ -232,7 +182,7 @@ const useCardTransforms = (selectedIndex: number, packagesLength: number) => {
         }
       }
 
-      // Desktop/Tablet: 3D carousel effect (unchanged)
+      // Desktop/Tablet: 3D carousel effect
       // Center card
       if (position === 0) {
         const scale = isTablet ? 1.03 : 1.05
@@ -282,10 +232,10 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   const [isRedirecting, setIsRedirecting] = useState(false)
   const [hasSubmittedData, setHasSubmittedData] = useState(false)
   const [submissionError, setSubmissionError] = useState<string | null>(null)
-  const [hasValidOrder, setHasValidOrder] = useState<boolean | null>(null)
+  const [orderStatus, setOrderStatus] = useState<any>(null)
   const [isCheckingOrder, setIsCheckingOrder] = useState(true)
   const refAnimationInstance = useRef<any>(null)
-  
+
   const getInstance = useCallback((instance: any) => {
     refAnimationInstance.current = instance
   }, [])
@@ -294,9 +244,10 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
 
   // Carousel state
   const [selectedIndex, setSelectedIndex] = useState(1) // Start with popular package (Retail)
-  const [markup, setMarkup] = useState(2.5) // 2.5x markup = 60% margin
-  const [redirectCountdown, setRedirectCountdown] = useState(10)
-  
+  const [markup, setMarkup] = useState(2.5) // 2.5x markup
+  const [redirectCountdown, setRedirectCountdown] = useState(30) // Default to 30s for no-order state
+  const [isPaused, setIsPaused] = useState(false) // Allow pausing the countdown
+
   // Touch/Swipe state for mobile navigation
   const [touchStart, setTouchStart] = useState<number | null>(null)
   const [touchEnd, setTouchEnd] = useState<number | null>(null)
@@ -321,70 +272,63 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       })
   }, [])
 
-  // Check order status on mount
+  // Check order status on mount using the API route
   useEffect(() => {
     const checkOrderStatus = async () => {
       try {
-        // Check for debug variant first (for development testing)
-        if (formData.debugVariant === 'with-order') {
-          console.log('[Slide56] Debug mode: Simulating valid order')
-          setHasValidOrder(true)
-          setIsCheckingOrder(false)
-          return
-        }
-        
-        if (formData.debugVariant === 'without-order') {
-          console.log('[Slide56] Debug mode: Simulating no order')
-          setHasValidOrder(false)
-          setIsCheckingOrder(false)
-          return
-        }
-        
-        // Production: Call the actual API to check order status
         console.log('[Slide56] Checking order status via API...')
         const response = await fetch('/api/check-order-status', {
           method: 'GET',
           credentials: 'include', // Include cookies for session
         })
-        
+
         if (!response.ok) {
           console.error('[Slide56] API error:', response.status)
-          setHasValidOrder(false)
+          setOrderStatus({ hasValidOrder: false })
           setIsCheckingOrder(false)
           return
         }
-        
+
         const data = await response.json()
         console.log('[Slide56] Order status response:', data)
-        setHasValidOrder(data.hasValidOrder || false)
+        setOrderStatus(data)
       } catch (error) {
         console.error('[Slide56] Error checking order status:', error)
-        setHasValidOrder(false)
+        setOrderStatus({ hasValidOrder: false })
       } finally {
         setIsCheckingOrder(false)
       }
     }
     checkOrderStatus()
-  }, [formData.debugVariant])
+  }, [])
+
+  // Set different countdown times based on order status
+  useEffect(() => {
+    if (orderStatus !== null && !isCheckingOrder) {
+      // 15 seconds for confirmed orders, 30 seconds for no order (to explore packages)
+      setRedirectCountdown(orderStatus.hasValidOrder ? 15 : 30)
+    }
+  }, [orderStatus, isCheckingOrder])
 
   // Submit form data when order status is determined
   useEffect(() => {
     const submitQuestionnaireData = async () => {
-      if (hasSubmittedData || isCheckingOrder || hasValidOrder === null) return
+      if (hasSubmittedData || isCheckingOrder || orderStatus === null) return
 
       try {
         setIsSubmittingData(true)
         await submitForm()
         setHasSubmittedData(true)
-        
+
         // Trigger confetti on successful submission
-        makeShot(0.25, { spread: 60, startVelocity: 55, origin: { x: 0.1, y: 0.4 } })
-        makeShot(0.2, { spread: 80, startVelocity: 50, origin: { x: 0.3, y: 0.5 } })
-        makeShot(0.35, { spread: 120, decay: 0.91, scalar: 0.8, origin: { x: 0.5, y: 0.6 } })
-        makeShot(0.2, { spread: 80, startVelocity: 50, origin: { x: 0.7, y: 0.5 } })
-        makeShot(0.25, { spread: 60, startVelocity: 55, origin: { x: 0.9, y: 0.4 } })
+        if (orderStatus.hasValidOrder) {
+          makeShot(0.25, { spread: 60, startVelocity: 55, origin: { x: 0.1, y: 0.4 } })
+          makeShot(0.2, { spread: 80, startVelocity: 50, origin: { x: 0.3, y: 0.5 } })
+          makeShot(0.35, { spread: 120, decay: 0.91, scalar: 0.8, origin: { x: 0.5, y: 0.6 } })
+          makeShot(0.2, { spread: 80, startVelocity: 50, origin: { x: 0.7, y: 0.5 } })
+          makeShot(0.25, { spread: 60, startVelocity: 55, origin: { x: 0.9, y: 0.4 } })
+        }
       } catch (error) {
-        // Handle submission errors gracefully - this is expected if form data is incomplete
         console.log("Form submission not completed:", error instanceof Error ? error.message : 'Unknown error')
         setSubmissionError("Er is een fout opgetreden bij het verzenden van je gegevens.")
       } finally {
@@ -392,11 +336,31 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       }
     }
     submitQuestionnaireData()
-  }, [submitForm, hasSubmittedData, isCheckingOrder, hasValidOrder, makeShot])
+  }, [submitForm, hasSubmittedData, isCheckingOrder, orderStatus, makeShot])
+
+  // Fire confetti for successful orders
+  useEffect(() => {
+    if (orderStatus?.hasValidOrder && refAnimationInstance.current) {
+      const fireConfetti = () => {
+        if (refAnimationInstance.current) {
+          refAnimationInstance.current({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#AB8FE9', '#8EBBDD', '#FF69B4', '#FFD700'],
+          })
+        }
+      }
+
+      setTimeout(fireConfetti, 500)
+      setTimeout(fireConfetti, 1200)
+      setTimeout(fireConfetti, 2000)
+    }
+  }, [orderStatus])
 
   // Countdown timer for dashboard redirect
   useEffect(() => {
-    if (hasSubmittedData && !submissionError) {
+    if (hasSubmittedData && !submissionError && !isPaused) {
       const interval = setInterval(() => {
         setRedirectCountdown((prev) => {
           if (prev <= 1) {
@@ -409,25 +373,40 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       }, 1000)
       return () => clearInterval(interval)
     }
-  }, [hasSubmittedData, submissionError, router])
+  }, [hasSubmittedData, submissionError, router, isPaused])
 
   // Handle package selection
   const handleSelectPackage = useCallback((packageUrl: string) => {
     window.location.href = packageUrl
   }, [])
 
-  // Carousel navigation
+  // Carousel navigation with timer reset
   const nextSlide = useCallback(() => {
     setSelectedIndex((prev) => (prev + 1) % packages.length)
-  }, [])
+    // Reset timer when user interacts
+    if (!orderStatus?.hasValidOrder) {
+      setRedirectCountdown(30)
+      setIsPaused(false)
+    }
+  }, [orderStatus])
 
   const prevSlide = useCallback(() => {
     setSelectedIndex((prev) => (prev - 1 + packages.length) % packages.length)
-  }, [])
+    // Reset timer when user interacts
+    if (!orderStatus?.hasValidOrder) {
+      setRedirectCountdown(30)
+      setIsPaused(false)
+    }
+  }, [orderStatus])
 
   const goToSlide = useCallback((index: number) => {
     setSelectedIndex(index)
-  }, [])
+    // Reset timer when user interacts
+    if (!orderStatus?.hasValidOrder) {
+      setRedirectCountdown(30)
+      setIsPaused(false)
+    }
+  }, [orderStatus])
 
   // Get card transform styles
   const getCardTransform = useCardTransforms(selectedIndex, packages.length)
@@ -492,29 +471,34 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     setTouchEnd(null)
   }, [touchStart, touchEnd, nextSlide, prevSlide])
 
-  // Handle card click
+  // Handle card click with timer reset
   const handleCardClick = useCallback(
     (index: number, packageUrl: string) => {
       if (index === selectedIndex) {
         handleSelectPackage(packageUrl)
       } else {
         setSelectedIndex(index)
+        // Reset timer when user interacts with cards
+        if (!orderStatus?.hasValidOrder) {
+          setRedirectCountdown(30)
+          setIsPaused(false)
+        }
       }
     },
-    [selectedIndex, handleSelectPackage],
+    [selectedIndex, handleSelectPackage, orderStatus],
   )
 
-  // Add CSS to prevent body horizontal scroll - MOVED BEFORE EARLY RETURN
+  // Add CSS to prevent body horizontal scroll
   useEffect(() => {
     const originalOverflow = document.body.style.overflowX
     document.body.style.overflowX = 'hidden'
-    
+
     return () => {
       document.body.style.overflowX = originalOverflow
     }
   }, [])
 
-  // Loading state - EARLY RETURN AFTER ALL HOOKS
+  // Loading state
   if (isCheckingOrder) {
     return (
       <SlideContainer>
@@ -529,7 +513,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   }
 
   // SUCCESS STATE - Customer has placed an order
-  if (hasValidOrder) {
+  if (orderStatus?.hasValidOrder) {
     return (
       <SlideContainer>
         <ReactCanvasConfetti
@@ -544,49 +528,91 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
             zIndex: 9999,
           }}
         />
-        
+
         <section className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Success Header */}
           <div className="text-center mb-8">
-            <div className="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-emerald-500 to-green-600 rounded-full flex items-center justify-center shadow-lg shadow-emerald-500/50">
-              <Check className="w-12 h-12 text-white" strokeWidth={3} />
+            <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-green-500 rounded-full flex items-center justify-center animate-bounce">
+              <Check className="w-8 h-8 sm:w-10 sm:h-10 text-white" strokeWidth={3} />
             </div>
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3">Bestelling ontvangen!</h1>
-            <p className="text-emerald-600 font-semibold text-xl mb-2">✅ We gaan aan de slag met je merk</p>
-            <p className="text-gray-600 text-base px-4 sm:px-0">Je design is opgeslagen en we hebben je bestelling ontvangen</p>
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Bedankt voor je bestelling!</h1>
+            <p className="text-green-600 font-semibold text-base sm:text-lg mb-1 sm:mb-2">✅ Bestelling ontvangen</p>
+            <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">
+              {orderStatus.totalOrders > 1 
+                ? 'Je bestelling wordt verwerkt met jouw bestaande merknaam'
+                : 'We zijn begonnen met de productie van jouw eigen merk'}
+            </p>
           </div>
 
-          {/* Success Banner */}
-          <div className="bg-gradient-to-r from-emerald-50 to-green-50 border-2 border-emerald-200 rounded-lg p-6 mb-8">
-            <div className="flex gap-4">
+          {/* Success Box with Order Details */}
+          <div className="bg-green-50 border-2 border-green-200 rounded-lg p-6 mb-8">
+            <div className="flex items-start gap-4">
               <div className="flex-shrink-0">
-                <div className="w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center">
-                  <Check className="w-7 h-7 text-white" strokeWidth={3} />
-                </div>
+                <Check className="w-8 h-8 text-green-600" />
               </div>
-              <div>
-                <p className="text-lg font-semibold text-gray-800 mb-2">
-                  Je bestelling is in behandeling
+              <div className="flex-grow">
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                  Bestelling {orderStatus.orderDetails?.order_number}
+                </h3>
+                <p className="text-gray-700 mb-4">
+                  Je bestelling is ontvangen en wordt nu verwerkt.
                 </p>
-                <p className="text-sm text-gray-700 mb-4">
-                  We starten direct met de voorbereiding van jouw producten. Je ontvangt binnenkort meer informatie per e-mail.
-                </p>
-                
-                {/* Next Steps */}
-                <div className="space-y-3 mt-4">
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 text-sm font-bold">1</div>
-                    <p className="text-sm text-gray-700 pt-0.5">Design wordt voorbereid voor productie</p>
+
+                {/* Order details if available */}
+                {orderStatus.orderDetails && (
+                  <div className="grid grid-cols-2 gap-4 mb-6">
+                    <div>
+                      <p className="text-sm text-gray-500">Besteldatum:</p>
+                      <p className="font-medium">
+                        {new Date(orderStatus.orderDetails.created_at).toLocaleDateString('nl-NL')}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Totaalbedrag:</p>
+                      <p className="font-medium">
+                        {formatCurrency(parseFloat(orderStatus.orderDetails.total_price))}
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 text-sm font-bold">2</div>
-                    <p className="text-sm text-gray-700 pt-0.5">Je ontvangt een bevestiging en tijdslijn per e-mail</p>
+                )}
+
+                {/* What happens next timeline - only for first order */}
+                {orderStatus.totalOrders === 1 && (
+                  <div className="mt-6">
+                    <h4 className="text-base font-semibold text-gray-900 mb-4">Wat gebeurt er nu?</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      {[
+                        { title: "Design klaar maken", description: "2-3 werkdagen", status: "active" },
+                        { title: "Contact opnemen", description: "Voor goedkeuring", status: "pending" },
+                        { title: "Productie", description: "Na goedkeuring", status: "pending" },
+                        { title: "Verzending", description: "Binnen 2 weken", status: "pending" },
+                      ].map((step, index) => (
+                        <div key={index} className="relative">
+                          <div className={`p-3 rounded-lg border-2 ${
+                            step.status === 'active' 
+                              ? 'border-[#AB8FE9] bg-[#AB8FE9]/5' 
+                              : 'border-gray-200 bg-gray-50'
+                          }`}>
+                            <div className={`w-6 h-6 rounded-full flex items-center justify-center mb-2 text-xs font-bold ${
+                              step.status === 'active' 
+                                ? 'bg-[#AB8FE9] text-white' 
+                                : 'bg-gray-300 text-gray-600'
+                            }`}>
+                              {index + 1}
+                            </div>
+                            <h5 className="font-semibold text-sm text-gray-900 mb-1">{step.title}</h5>
+                            <p className="text-xs text-gray-600">{step.description}</p>
+                          </div>
+                          {index < 3 && (
+                            <div className="hidden md:block absolute top-1/2 -right-2 transform -translate-y-1/2">
+                              <ChevronRight className="w-4 h-4 text-gray-400" />
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 text-sm font-bold">3</div>
-                    <p className="text-sm text-gray-700 pt-0.5">Productie en verzending binnen 2-3 weken</p>
-                  </div>
-                </div>
+                )}
               </div>
             </div>
           </div>
@@ -595,14 +621,22 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           <div className="text-center">
             <div className="inline-block bg-white border-2 border-gray-200 rounded-lg p-6 shadow-sm">
               <p className="text-gray-700 mb-3">
-                Je wordt over <span className="font-bold text-emerald-600">{redirectCountdown}</span> seconden doorgestuurd naar je dashboard
+                Je wordt over <span className="font-bold text-[#AB8FE9]">{redirectCountdown}</span> seconden doorgestuurd naar je dashboard
               </p>
-              <button
-                onClick={() => router.push('/dashboard')}
-                className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors"
-              >
-                Ga nu naar dashboard
-              </button>
+              <div className="flex gap-3 justify-center">
+                <button
+                  onClick={() => router.push('/dashboard')}
+                  className="px-6 py-3 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:shadow-lg text-white font-semibold rounded-lg transition-all"
+                >
+                  Ga nu naar dashboard
+                </button>
+                <button
+                  onClick={() => setIsPaused(!isPaused)}
+                  className="px-4 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition-all"
+                >
+                  {isPaused ? 'Hervat' : 'Pauzeer'}
+                </button>
+              </div>
             </div>
           </div>
         </section>
@@ -625,7 +659,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           zIndex: 9999,
         }}
       />
-      
+
       <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-hidden">
         {/* Header */}
         <div className="text-center mb-6 sm:mb-8">
@@ -654,10 +688,45 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           </div>
         </div>
 
+        {/* Markup slider */}
+        <div className="mb-8 sm:mb-12 max-w-xl mx-auto">
+          <div className="text-center mb-4">
+            <p className="text-sm font-semibold text-gray-700">Bereken je winst</p>
+            <p className="text-xs text-gray-500">Stel je verkoopprijs in (markup)</p>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-gray-600 w-12 text-right">2.0x</span>
+            <input
+              type="range"
+              min="2.0"
+              max="3.5"
+              step="0.1"
+              value={markup}
+              onChange={(e) => {
+                setMarkup(parseFloat(e.target.value))
+                // Reset timer when user interacts with slider
+                if (!orderStatus?.hasValidOrder) {
+                  setRedirectCountdown(30)
+                  setIsPaused(false)
+                }
+              }}
+              className="flex-1 slider-thumb"
+              style={{
+                background: `linear-gradient(to right, #AB8FE9 0%, #AB8FE9 ${((markup - 2.0) / 1.5) * 100}%, #E5E7EB ${((markup - 2.0) / 1.5) * 100}%, #E5E7EB 100%)`,
+              }}
+            />
+            <span className="text-sm text-gray-600 w-12">{markup.toFixed(1)}x</span>
+          </div>
+          <div className="text-center mt-2">
+            <p className="text-xs text-gray-500">
+              Verkoop voor <span className="font-semibold text-[#AB8FE9]">{markup.toFixed(1)}x</span> je inkoop
+            </p>
+          </div>
+        </div>
 
-        {/* 3D Carousel (desktop) / Simple Slider (mobile) */}
+        {/* 3D Carousel */}
         <div
-          className="relative h-[520px] sm:h-[600px] lg:h-[750px] mt-8 sm:mt-16 lg:mt-24 mb-0 sm:mb-16 lg:mb-20 overflow-hidden"
+          className="relative h-[580px] sm:h-[660px] lg:h-[800px] mt-8 sm:mt-16 lg:mt-24 mb-0 sm:mb-16 lg:mb-20 overflow-hidden"
           style={{ 
             perspective: "800px",
             touchAction: "pan-y pinch-zoom",
@@ -711,12 +780,6 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                   role="tabpanel"
                   aria-hidden={!isCenter}
                   tabIndex={isCenter ? 0 : -1}
-                  onTouchStart={(e) => {
-                    // Prevent default touch behavior on side cards
-                    if (!isCenter) {
-                      e.preventDefault()
-                    }
-                  }}
                 >
                   <div className={`relative ${isCenter ? getCardGlowEffect : ""}`}>
                     <div
@@ -741,7 +804,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                           </span>
                         </div>
                       )}
-                      
+
                       {/* Premium badge */}
                       {pkg.premium && (
                         <div
@@ -752,13 +815,13 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                           </span>
                         </div>
                       )}
-                      
+
                       {/* Package header */}
                       <div className="text-center mb-2 sm:mb-4">
                         <h3 className="text-base sm:text-xl lg:text-3xl font-bold text-gray-900 mb-0.5 sm:mb-1 transform-gpu">{pkg.name}</h3>
                         <p className="text-[11px] sm:text-sm lg:text-base text-gray-600 transform-gpu">{pkg.tagline}</p>
                       </div>
-                      
+
                       {/* Price */}
                       <div className="text-center mb-2 sm:mb-4">
                         <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500 uppercase tracking-wide transform-gpu">Je investering:</p>
@@ -766,7 +829,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                           {formatCurrency(pkg.basePrice)}
                         </p>
                       </div>
-                      
+
                       {/* Highlights */}
                       <div className="flex-grow mb-4 sm:mb-6">
                         <p className="text-[11px] sm:text-xs lg:text-sm font-semibold text-gray-500 uppercase tracking-wide mb-1.5 sm:mb-3 transform-gpu">
@@ -787,7 +850,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                           ))}
                         </ul>
                       </div>
-                      
+
                       {/* Product count */}
                       <div className="flex justify-center gap-4 sm:gap-6 mb-3 sm:mb-4">
                         <div className="flex items-center gap-1 sm:gap-1.5">
@@ -798,14 +861,14 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                           </div>
                         </div>
                         <div className="flex items-center gap-1 sm:gap-1.5">
-                          <PackageIcon className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 transform-gpu" />
+                          <Package className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 transform-gpu" />
                           <div>
                             <p className="text-xs sm:text-sm lg:text-base font-bold text-gray-900 transform-gpu">{pkg.boxes}</p>
                             <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500 transform-gpu">dozen</p>
                           </div>
                         </div>
                       </div>
-                      
+
                       <p className="text-center text-xs sm:text-sm lg:text-base text-gray-600 mb-2 transform-gpu">
                         Inclusief design en registratie
                       </p>
@@ -848,7 +911,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           </div>
         </div>
 
-        {/* Pagination Dots - Mobile only, matching elegant-styles pattern */}
+        {/* Pagination Dots - Mobile only */}
         <div className="flex justify-center gap-2 mt-6 mb-6 sm:mb-8 md:hidden">
           {packages.map((_, index) => (
             <button
@@ -869,96 +932,6 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               }`}></span>
             </button>
           ))}
-        </div>
-
-        {/* Markup slider */}
-        <div className="mb-6 sm:mb-12 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-4 gap-3 sm:gap-2">
-            <div>
-              <label className="text-sm sm:text-sm lg:text-base font-semibold text-gray-700">Stel je verkoopprijs in</label>
-              <p className="text-xs sm:text-xs lg:text-sm text-gray-500">Zie hoeveel winst je maakt</p>
-            </div>
-            <div className="sm:text-right">
-              <p className="text-lg sm:text-lg lg:text-xl font-bold text-gray-900">{markup.toFixed(1)}× markup</p>
-              <p className="text-xs sm:text-xs lg:text-sm text-gray-500">{((markup - 1) * 100).toFixed(0)}% winst</p>
-            </div>
-          </div>
-          <div className="relative py-3 sm:py-1">
-            <input
-              type="range"
-              min="2"
-              max="3"
-              step="0.1"
-              value={markup}
-              onChange={(e) => setMarkup(parseFloat(e.target.value))}
-              className="w-full h-10 sm:h-4 md:h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb touch-manipulation"
-              style={{
-                background: `linear-gradient(to right, 
-                  #10b981 0%, 
-                  #10b981 ${((markup - 2.0) / 1.0) * 100}%, 
-                  #e5e7eb ${((markup - 2.0) / 1.0) * 100}%, 
-                  #e5e7eb 100%)`,
-              }}
-            />
-            <style jsx>{`
-              input[type="range"].slider-thumb {
-                appearance: none;
-                -webkit-appearance: none;
-                -moz-appearance: none;
-              }
-              .slider-thumb::-webkit-slider-thumb {
-                appearance: none;
-                -webkit-appearance: none;
-                height: 28px;
-                width: 28px;
-                background: #10b981;
-                cursor: pointer;
-                border-radius: 50%;
-                border: 3px solid #ffffff;
-                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-              }
-              .slider-thumb::-moz-range-thumb {
-                appearance: none;
-                -moz-appearance: none;
-                height: 28px;
-                width: 28px;
-                background: #10b981;
-                cursor: pointer;
-                border-radius: 50%;
-                border: 3px solid #ffffff;
-                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-              }
-              @media (min-width: 640px) {
-                .slider-thumb::-webkit-slider-thumb {
-                  height: 20px;
-                  width: 20px;
-                  border: 2px solid #ffffff;
-                }
-                .slider-thumb::-moz-range-thumb {
-                  height: 20px;
-                  width: 20px;
-                  border: 2px solid #ffffff;
-                }
-              }
-              @media (min-width: 768px) {
-                .slider-thumb::-webkit-slider-thumb {
-                  height: 24px;
-                  width: 24px;
-                  border: 3px solid #ffffff;
-                }
-                .slider-thumb::-moz-range-thumb {
-                  height: 24px;
-                  width: 24px;
-                  border: 3px solid #ffffff;
-                }
-              }
-            `}</style>
-            <div className="flex justify-between text-sm sm:text-xs lg:text-sm text-gray-500 mt-3 sm:mt-1">
-              <span>2.0×</span>
-              <span>2.5×</span>
-              <span>3.0×</span>
-            </div>
-          </div>
         </div>
 
         {/* CTA Buttons */}
@@ -986,8 +959,22 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         {/* Timer and Dashboard Link */}
         <div className="text-center text-gray-600 mb-6">
           <p className="text-xs sm:text-sm lg:text-base mb-3 px-4 sm:px-0">
-            Je design is opgeslagen. Je wordt over <span className="font-bold">{redirectCountdown}</span> seconden doorgestuurd naar je dashboard.
+            Je design is opgeslagen. Je wordt over <span className="font-bold text-[#AB8FE9]">{redirectCountdown}</span> seconden doorgestuurd naar je dashboard.
           </p>
+          <div className="flex gap-3 justify-center">
+            <button
+              onClick={() => router.push('/dashboard')}
+              className="px-4 py-2 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:shadow-lg text-white font-semibold rounded-lg transition-all text-sm"
+            >
+              Ga nu naar dashboard
+            </button>
+            <button
+              onClick={() => setIsPaused(!isPaused)}
+              className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition-all text-sm"
+            >
+              {isPaused ? 'Hervat' : 'Pauzeer'}
+            </button>
+          </div>
         </div>
       </section>
     </SlideContainer>

@@ -2,11 +2,25 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { cookies } from 'next/headers';
 
+// SKU's die tellen als valide SalonID bestellingen
+const VALID_SKUS = [
+  'CC1000', 'CC300', 'SFCM250', 'CS1000', 'CS300', 'COC100',
+  'CGC1000', 'CGC300', 'CGM250', 'CGS1000', 'CGS300',
+  'DS300', 'FP100', 'HS100', 'H300', 'LC150',
+  'MS1000', 'MS300', 'M300',
+  'NYC1000', 'NYC300', 'NYS1000', 'NYS300',
+  'RC1000', 'RC300', 'SFRM250', 'RS1000', 'RS300',
+  'TP100', 'VG150',
+  'SALONID-STYLING',
+  'SALONID-RETAIL', 
+  'SALONID-COMPLETE',
+  'SALONID-CUSTOM'
+];
+
 export async function GET(request: NextRequest) {
   console.log('[check-order-status] Request received');
 
   try {
-    // Get session from cookie
     const cookieStore = cookies();
     const sessionCookie = cookieStore.get('sid_client') || cookieStore.get('client-session');
 
@@ -21,10 +35,9 @@ export async function GET(request: NextRequest) {
     const clientId = sessionCookie.value;
     console.log('[check-order-status] Checking orders for client:', clientId);
 
-    // Use service role to bypass RLS
     const supabase = createServiceRoleClient();
 
-    // First check if client exists and get shopify_customer_id
+    // Haal client op met shopify_customer_id
     const { data: client, error: clientError } = await supabase
       .from('clients')
       .select('shopify_customer_id')
@@ -47,8 +60,8 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // Check for ANY paid orders
-    const { data: orders, error: ordersError } = await supabase
+    // Haal alle betaalde orders op
+    const { data: allOrders, error: ordersError } = await supabase
       .from('shopify_orders')
       .select('*')
       .eq('shopify_customer_id', client.shopify_customer_id)
@@ -63,32 +76,40 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // Any paid order counts as valid
-    const hasValidOrder = orders && orders.length > 0;
+    // Filter alleen orders met SalonID SKU's
+    const validOrders = (allOrders || []).filter(order => {
+      const lineItems = order.line_items || [];
+      return lineItems.some((item: any) => 
+        VALID_SKUS.includes(item.sku)
+      );
+    });
+
+    const hasValidOrder = validOrders.length > 0;
+
     const validOrderDetails = hasValidOrder ? {
-      order_number: orders[0].order_number,
-      orderId: orders[0].shopify_order_id,
-      created_at: orders[0].shopify_created_at || orders[0].created_at,
-      total_price: orders[0].total_price,
-      currency: orders[0].currency
+      order_number: validOrders[0].order_number,
+      orderId: validOrders[0].shopify_order_id,
+      created_at: validOrders[0].shopify_created_at || validOrders[0].created_at,
+      total_price: validOrders[0].total_price,
+      currency: validOrders[0].currency
     } : null;
 
-    console.log('[check-order-status] Valid order found:', hasValidOrder);
+    console.log('[check-order-status] Valid SalonID orders found:', hasValidOrder, '- Total:', validOrders.length);
 
     return NextResponse.json({ 
       hasValidOrder,
       orderDetails: validOrderDetails,
-      totalOrders: orders?.length || 0,
-      allOrders: orders?.map(order => ({
+      totalOrders: validOrders.length,
+      allOrders: validOrders.map(order => ({
         order_number: order.order_number,
         orderId: order.shopify_order_id,
         created_at: order.shopify_created_at || order.created_at,
         total_price: order.total_price,
         currency: order.currency
-      })) || [],
+      })),
       message: hasValidOrder 
-        ? `Found ${orders.length} order(s)` 
-        : 'No valid order found'
+        ? `Found ${validOrders.length} valid SalonID order(s)` 
+        : 'No valid SalonID orders found'
     });
 
   } catch (error) {

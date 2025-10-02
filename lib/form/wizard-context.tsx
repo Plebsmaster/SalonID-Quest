@@ -404,6 +404,20 @@ export function StepNavigation() {
   const isChoiceStep = choiceSteps.includes(currentStepId)
   const hasChoice = isChoiceStep && canGoNext()
   
+  // Custom behavior for Slide56 - navigate to dashboard instead of next step
+  const handleNextClick = () => {
+    if (currentStepId === 'slide56') {
+      if (typeof window !== 'undefined') {
+        window.location.href = '/dashboard'
+      }
+    } else {
+      goToNext()
+    }
+  }
+  
+  // Custom button text for Slide56
+  const nextButtonText = currentStepId === 'slide56' ? 'Doorgaan naar dashboard' : 'Doorgaan'
+  
   return (
     <div className="flex justify-between items-center">
       {showGlobalPrev ? (
@@ -420,11 +434,11 @@ export function StepNavigation() {
       
       {(showGlobalNext || (isChoiceStep && hasChoice)) ? (
         <button
-          onClick={goToNext}
+          onClick={handleNextClick}
           disabled={!canGoNext()}
           className="px-6 py-2.5 bg-gray-900 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-800 transition-colors text-base font-medium min-w-[100px]"
         >
-          Doorgaan
+          {nextButtonText}
         </button>
       ) : (
         <div className="min-w-[100px]" /> // Consistent spacer width
