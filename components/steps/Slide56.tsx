@@ -343,10 +343,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         // Production: Call the actual API to check order status
         console.log('[Slide56] Checking order status via API...')
         const response = await fetch('/api/check-order-status', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          method: 'GET',
           credentials: 'include', // Include cookies for session
         })
         
@@ -531,6 +528,89 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     )
   }
 
+  // SUCCESS STATE - Customer has placed an order
+  if (hasValidOrder) {
+    return (
+      <SlideContainer>
+        <ReactCanvasConfetti
+          onInit={getInstance}
+          style={{
+            position: "fixed",
+            pointerEvents: "none",
+            width: "100%",
+            height: "100%",
+            top: 0,
+            left: 0,
+            zIndex: 9999,
+          }}
+        />
+        
+        <section className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Success Header */}
+          <div className="text-center mb-8">
+            <div className="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-emerald-500 to-green-600 rounded-full flex items-center justify-center shadow-lg shadow-emerald-500/50">
+              <Check className="w-12 h-12 text-white" strokeWidth={3} />
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3">Bestelling ontvangen!</h1>
+            <p className="text-emerald-600 font-semibold text-xl mb-2">✅ We gaan aan de slag met je merk</p>
+            <p className="text-gray-600 text-base px-4 sm:px-0">Je design is opgeslagen en we hebben je bestelling ontvangen</p>
+          </div>
+
+          {/* Success Banner */}
+          <div className="bg-gradient-to-r from-emerald-50 to-green-50 border-2 border-emerald-200 rounded-lg p-6 mb-8">
+            <div className="flex gap-4">
+              <div className="flex-shrink-0">
+                <div className="w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center">
+                  <Check className="w-7 h-7 text-white" strokeWidth={3} />
+                </div>
+              </div>
+              <div>
+                <p className="text-lg font-semibold text-gray-800 mb-2">
+                  Je bestelling is in behandeling
+                </p>
+                <p className="text-sm text-gray-700 mb-4">
+                  We starten direct met de voorbereiding van jouw producten. Je ontvangt binnenkort meer informatie per e-mail.
+                </p>
+                
+                {/* Next Steps */}
+                <div className="space-y-3 mt-4">
+                  <div className="flex items-start gap-3">
+                    <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 text-sm font-bold">1</div>
+                    <p className="text-sm text-gray-700 pt-0.5">Design wordt voorbereid voor productie</p>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 text-sm font-bold">2</div>
+                    <p className="text-sm text-gray-700 pt-0.5">Je ontvangt een bevestiging en tijdslijn per e-mail</p>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 text-sm font-bold">3</div>
+                    <p className="text-sm text-gray-700 pt-0.5">Productie en verzending binnen 2-3 weken</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Dashboard Redirect */}
+          <div className="text-center">
+            <div className="inline-block bg-white border-2 border-gray-200 rounded-lg p-6 shadow-sm">
+              <p className="text-gray-700 mb-3">
+                Je wordt over <span className="font-bold text-emerald-600">{redirectCountdown}</span> seconden doorgestuurd naar je dashboard
+              </p>
+              <button
+                onClick={() => router.push('/dashboard')}
+                className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors"
+              >
+                Ga nu naar dashboard
+              </button>
+            </div>
+          </div>
+        </section>
+      </SlideContainer>
+    )
+  }
+
+  // DEFAULT STATE - No order yet, show packages
   return (
     <SlideContainer width="wide">
       <ReactCanvasConfetti
