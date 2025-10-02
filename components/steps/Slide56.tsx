@@ -321,12 +321,20 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       })
   }, [])
 
-  // Check order status on mount
+  // Check order status on mount or when debug variant changes
   useEffect(() => {
     const checkOrderStatus = async () => {
       try {
-        await new Promise((resolve) => setTimeout(resolve, 1000))
-        setHasValidOrder(false)
+        // Check for debug variant first (for development testing)
+        if (formData.debugVariant === 'with-order') {
+          setHasValidOrder(true)
+        } else if (formData.debugVariant === 'without-order') {
+          setHasValidOrder(false)
+        } else {
+          // Normal flow: check actual order status
+          await new Promise((resolve) => setTimeout(resolve, 1000))
+          setHasValidOrder(false)
+        }
       } catch (error) {
         console.error("Error checking order status:", error)
         setHasValidOrder(false)
@@ -335,7 +343,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       }
     }
     checkOrderStatus()
-  }, [])
+  }, [formData.debugVariant])
 
   // Submit form data when order status is determined
   useEffect(() => {
