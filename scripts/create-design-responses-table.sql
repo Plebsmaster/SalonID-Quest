@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS design_responses (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     client_id UUID NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
     data JSONB NOT NULL,
-    status TEXT NOT NULL DEFAULT 'editable' CHECK (status IN ('editable', 'locked')),
+    status TEXT NOT NULL DEFAULT 'unlocked' CHECK (status IN ('unlocked', 'locked')),
     schema_version INTEGER NOT NULL DEFAULT 1,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
