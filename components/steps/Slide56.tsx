@@ -325,17 +325,50 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   useEffect(() => {
     const checkOrderStatus = async () => {
       try {
-        await new Promise((resolve) => setTimeout(resolve, 1000))
-        setHasValidOrder(false)
+        // Check for debug variant first (for development testing)
+        if (formData.debugVariant === 'with-order') {
+          console.log('[Slide56] Debug mode: Simulating valid order')
+          setHasValidOrder(true)
+          setIsCheckingOrder(false)
+          return
+        }
+        
+        if (formData.debugVariant === 'without-order') {
+          console.log('[Slide56] Debug mode: Simulating no order')
+          setHasValidOrder(false)
+          setIsCheckingOrder(false)
+          return
+        }
+        
+        // Production: Call the actual API to check order status
+        console.log('[Slide56] Checking order status via API...')
+        const response = await fetch('/api/check-order-status', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include', // Include cookies for session
+        })
+        
+        if (!response.ok) {
+          console.error('[Slide56] API error:', response.status)
+          setHasValidOrder(false)
+          setIsCheckingOrder(false)
+          return
+        }
+        
+        const data = await response.json()
+        console.log('[Slide56] Order status response:', data)
+        setHasValidOrder(data.hasValidOrder || false)
       } catch (error) {
-        console.error("Error checking order status:", error)
+        console.error('[Slide56] Error checking order status:', error)
         setHasValidOrder(false)
       } finally {
         setIsCheckingOrder(false)
       }
     }
     checkOrderStatus()
-  }, [])
+  }, [formData.debugVariant])
 
   // Submit form data when order status is determined
   useEffect(() => {
