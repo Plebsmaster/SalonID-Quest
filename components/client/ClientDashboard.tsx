@@ -779,6 +779,37 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
               </div>
             )}
 
+            {/* Retake Questionnaire Button - Only show when status is unlocked */}
+            {designResponse?.status === 'unlocked' && (
+              <div className="mt-12 mb-6 flex justify-end">
+                <button
+                  onClick={async () => {
+                    if (confirm('Weet je zeker dat je de vragenlijst opnieuw wilt invullen? Je huidige design wordt overschreven.')) {
+                      try {
+                        const response = await fetch('/api/design-response/retake', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' }
+                        })
+                        if (response.ok) {
+                          window.location.href = '/'
+                        } else {
+                          alert('Er is iets misgegaan. Probeer het opnieuw.')
+                        }
+                      } catch (error) {
+                        alert('Er is iets misgegaan. Probeer het opnieuw.')
+                      }
+                    }
+                  }}
+                  className="bg-[#AB8FE9] hover:bg-[#9A7ED8] text-white font-semibold px-6 py-3 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg flex items-center gap-2"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  Vragenlijst opnieuw invullen
+                </button>
+              </div>
+            )}
+
             <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="bg-white rounded-lg border border-gray-200 p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Je gegevens</h3>
@@ -807,12 +838,18 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
               </div>
 
               <div className="bg-white rounded-lg border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Design status</h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Design</h3>
                 <div className="space-y-3">
                   <div>
                     <p className="text-sm text-gray-500">Status:</p>
-                    <p className="font-medium text-green-600">
-                      {designResponse ? 'Design voltooid' : 'In bewerking'}
+                    <p className={`font-medium ${
+                      designResponse?.status === 'locked' ? 'text-red-600' : 
+                      designResponse?.status === 'unlocked' ? 'text-green-600' : 
+                      'text-gray-600'
+                    }`}>
+                      {designResponse?.status === 'locked' ? 'Vergrendeld' : 
+                       designResponse?.status === 'unlocked' ? 'Ontgrendeld' : 
+                       'Onbekend'}
                     </p>
                   </div>
                   <div>
