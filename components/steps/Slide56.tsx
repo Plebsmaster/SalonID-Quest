@@ -119,9 +119,11 @@ const packages = [
   },
 ]
 
-// Enhanced Profit Card with smooth animations
+// Enhanced Profit Card matching Document 3 style
 const ProfitCard = ({ basePrice, isCenter, markup }: { basePrice: number; isCenter: boolean; markup: number }) => {
-  const profit = useMemo(() => basePrice * (markup - 1), [basePrice, markup])
+  const revenue = useMemo(() => Math.round(basePrice * markup), [basePrice, markup])
+  const profit = useMemo(() => revenue - basePrice, [revenue, basePrice])
+  const animatedRevenue = useAnimatedCounter(revenue)
   const animatedProfit = useAnimatedCounter(profit)
 
   const formatCurrency = (amount: number) => {
@@ -135,14 +137,14 @@ const ProfitCard = ({ basePrice, isCenter, markup }: { basePrice: number; isCent
 
   return (
     <div className={`mt-4 sm:mt-6 transition-all duration-500 ${isCenter ? 'opacity-100 scale-100' : 'opacity-80 scale-95'}`}>
-      <div className="bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 rounded-lg p-3 sm:p-4 border border-[#AB8FE9]/20">
-        <div className="text-center">
-          <p className="text-[10px] sm:text-xs text-gray-600 mb-0.5">Jouw winst bij {markup.toFixed(1)}x markup:</p>
-          <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#AB8FE9]">
-            {formatCurrency(animatedProfit)}
-          </p>
-          <p className="text-[9px] sm:text-xs text-gray-500 mt-1">per pakket</p>
-        </div>
+      <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200">
+        <p className="text-sm font-medium text-green-800 mb-1">Jouw verkoopprijs</p>
+        <p className="text-2xl font-bold text-green-700">
+          {formatCurrency(animatedRevenue)}
+        </p>
+        <p className="text-sm text-green-600">
+          Winst: {formatCurrency(animatedProfit)}
+        </p>
       </div>
     </div>
   )
@@ -623,20 +625,12 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               <p className="text-gray-700 mb-3">
                 Je wordt over <span className="font-bold text-[#AB8FE9]">{redirectCountdown}</span> seconden doorgestuurd naar je dashboard
               </p>
-              <div className="flex gap-3 justify-center">
-                <button
-                  onClick={() => router.push('/dashboard')}
-                  className="px-6 py-3 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:shadow-lg text-white font-semibold rounded-lg transition-all"
-                >
-                  Ga nu naar dashboard
-                </button>
-                <button
-                  onClick={() => setIsPaused(!isPaused)}
-                  className="px-4 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition-all"
-                >
-                  {isPaused ? 'Hervat' : 'Pauzeer'}
-                </button>
-              </div>
+              <button
+                onClick={() => setIsPaused(!isPaused)}
+                className="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition-all"
+              >
+                {isPaused ? 'Hervat' : 'Pauzeer'}
+              </button>
             </div>
           </div>
         </section>
@@ -685,42 +679,6 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                 Zodra je een pakket of een product hebt besteld, gaan we direct aan de slag met jouw eigen merk.
               </p>
             </div>
-          </div>
-        </div>
-
-        {/* Markup slider */}
-        <div className="mb-8 sm:mb-12 max-w-xl mx-auto">
-          <div className="text-center mb-4">
-            <p className="text-sm font-semibold text-gray-700">Bereken je winst</p>
-            <p className="text-xs text-gray-500">Stel je verkoopprijs in (markup)</p>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-gray-600 w-12 text-right">2.0x</span>
-            <input
-              type="range"
-              min="2.0"
-              max="3.5"
-              step="0.1"
-              value={markup}
-              onChange={(e) => {
-                setMarkup(parseFloat(e.target.value))
-                // Reset timer when user interacts with slider
-                if (!orderStatus?.hasValidOrder) {
-                  setRedirectCountdown(30)
-                  setIsPaused(false)
-                }
-              }}
-              className="flex-1 slider-thumb"
-              style={{
-                background: `linear-gradient(to right, #AB8FE9 0%, #AB8FE9 ${((markup - 2.0) / 1.5) * 100}%, #E5E7EB ${((markup - 2.0) / 1.5) * 100}%, #E5E7EB 100%)`,
-              }}
-            />
-            <span className="text-sm text-gray-600 w-12">{markup.toFixed(1)}x</span>
-          </div>
-          <div className="text-center mt-2">
-            <p className="text-xs text-gray-500">
-              Verkoop voor <span className="font-semibold text-[#AB8FE9]">{markup.toFixed(1)}x</span> je inkoop
-            </p>
           </div>
         </div>
 
@@ -912,7 +870,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         </div>
 
         {/* Pagination Dots - Mobile only */}
-        <div className="flex justify-center gap-2 mt-6 mb-6 sm:mb-8 md:hidden">
+        <div className="flex justify-center gap-2 mt-6 mb-8 md:hidden">
           {packages.map((_, index) => (
             <button
               key={index}
@@ -932,6 +890,68 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
               }`}></span>
             </button>
           ))}
+        </div>
+
+        {/* Markup slider - Now below carousel matching Document 3 style */}
+        <div className="mb-8 sm:mb-12 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 max-w-xl mx-auto">
+          <div className="text-center mb-4">
+            <label className="text-sm font-semibold text-gray-700 block mb-1">
+              Bereken je winst
+            </label>
+            <p className="text-xs text-gray-500">
+              Jouw markup: {markup.toFixed(1)}x
+            </p>
+          </div>
+          <div className="mb-4">
+            <input
+              type="range"
+              min="2"
+              max="3"
+              step="0.1"
+              value={markup}
+              onChange={(e) => {
+                setMarkup(parseFloat(e.target.value))
+                // Reset timer when user interacts with slider
+                if (!orderStatus?.hasValidOrder) {
+                  setRedirectCountdown(30)
+                  setIsPaused(false)
+                }
+              }}
+              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb"
+              style={{
+                background: `linear-gradient(to right, #AB8FE9 0%, #AB8FE9 ${((markup - 2.0) / 1.0) * 100}%, #E5E7EB ${((markup - 2.0) / 1.0) * 100}%, #E5E7EB 100%)`,
+              }}
+            />
+            <div className="flex justify-between text-xs text-gray-500 mt-2">
+              <span>2x</span>
+              <span>3x</span>
+            </div>
+          </div>
+          <style jsx>{`
+            input[type="range"].slider-thumb {
+              -webkit-appearance: none;
+              appearance: none;
+            }
+            .slider-thumb::-webkit-slider-thumb {
+              appearance: none;
+              width: 20px;
+              height: 20px;
+              background: #AB8FE9;
+              cursor: pointer;
+              border-radius: 50%;
+              border: 2px solid #ffffff;
+              box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            }
+            .slider-thumb::-moz-range-thumb {
+              width: 20px;
+              height: 20px;
+              background: #AB8FE9;
+              cursor: pointer;
+              border-radius: 50%;
+              border: 2px solid #ffffff;
+              box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            }
+          `}</style>
         </div>
 
         {/* CTA Buttons */}
@@ -956,19 +976,17 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           </button>
         </div>
 
-        {/* Timer and Dashboard Link */}
+        {/* Timer and Pause Button */}
         <div className="text-center text-gray-600 mb-6">
           <p className="text-xs sm:text-sm lg:text-base mb-3 px-4 sm:px-0">
             Je design is opgeslagen. Je wordt over <span className="font-bold text-[#AB8FE9]">{redirectCountdown}</span> seconden doorgestuurd naar je dashboard.
           </p>
-          <div className="flex gap-3 justify-center">
-            <button
-              onClick={() => setIsPaused(!isPaused)}
-              className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition-all text-sm"
-            >
-              {isPaused ? 'Hervat' : 'Pauzeer'}
-            </button>
-          </div>
+          <button
+            onClick={() => setIsPaused(!isPaused)}
+            className="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition-all text-sm"
+          >
+            {isPaused ? 'Hervat' : 'Pauzeer'}
+          </button>
         </div>
       </section>
     </SlideContainer>

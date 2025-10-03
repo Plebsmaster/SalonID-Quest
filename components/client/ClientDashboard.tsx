@@ -129,19 +129,19 @@ const ProfitCard = ({ basePrice, isCenter, markup }: { basePrice: number; isCent
   }
 
   return (
-    <div className={`mt-4 sm:mt-6 transition-all duration-500 ${isCenter ? 'opacity-100 scale-100' : 'opacity-80 scale-95'}`}>
-      <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-3 sm:p-4 border border-green-200">
-        <p className="text-[10px] sm:text-xs lg:text-sm font-medium text-green-800 mb-0.5">Jouw winst</p>
-        <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-green-700">
-          {formatCurrency(animatedProfit)}
-        </p>
-        <p className="text-[9px] sm:text-xs lg:text-sm text-green-600 mt-1">
-          Verkoopprijs: {formatCurrency(animatedRevenue)}
-        </p>
+      <div className={`mt-4 sm:mt-6 transition-all duration-500 ${isCenter ? 'opacity-100 scale-100' : 'opacity-80 scale-95'}`}>
+        <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200">
+          <p className="text-sm font-medium text-green-800 mb-1">Jouw verkoopprijs</p>
+          <p className="text-2xl font-bold text-green-700">
+            {formatCurrency(animatedRevenue)}
+          </p>
+          <p className="text-sm text-green-600">
+            Winst: {formatCurrency(animatedProfit)}
+          </p>
+        </div>
       </div>
-    </div>
-  )
-}
+    )
+  }
 
 interface ClientDashboardProps {
   clientData: any

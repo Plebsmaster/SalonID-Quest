@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { User, Phone, ChevronDown, ArrowRight, AlertCircle, CheckCircle, Mail } from "lucide-react"
 import React, { useState, useEffect, useRef } from "react"
+import { createPortal } from "react-dom"
 import type { FormData } from "@/lib/form/schema"
 import type { StepProps } from "@/lib/form/steps"
 import { getTypographyClasses } from "@/lib/typography"
@@ -31,7 +32,7 @@ const countries = COUNTRY_PHONE_CONFIG.map(config => ({
 export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
   // Fade animation state
   const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>('fading-in')
-  
+
   const [countryCode, setCountryCode] = useState("+31")
   const [errors, setErrors] = useState<ValidationErrors>({})
   const [validationState, setValidationState] = useState<ValidationState>({
@@ -43,7 +44,9 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
   const [showPhoneField, setShowPhoneField] = useState(false)
   const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
-  
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 })
+
   // Play initial entrance animation once
   React.useEffect(() => {
     const id = requestAnimationFrame(() => {
@@ -63,13 +66,26 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node) &&
+          buttonRef.current && !buttonRef.current.contains(event.target as Node)) {
         setIsCountryDropdownOpen(false)
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
+
+  // Update dropdown position when opened
+  useEffect(() => {
+    if (isCountryDropdownOpen && buttonRef.current) {
+      const rect = buttonRef.current.getBoundingClientRect()
+      setDropdownPosition({
+        top: rect.bottom + window.scrollY + 8,
+        left: rect.left + window.scrollX,
+        width: rect.width
+      })
+    }
+  }, [isCountryDropdownOpen])
 
   useEffect(() => {
     const validateField = (field: keyof FormData, value: string) => {
@@ -140,13 +156,13 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
 
   const handleInputChange = (field: keyof FormData, value: string) => {
     let processedValue = value
-    
+
     // Smart phone formatting when user types
     if (field === 'phone' && countryCode) {
       // Format the phone number with the selected country code
       processedValue = formatPhoneWithPrefix(value, countryCode)
     }
-    
+
     updateFormData({ [field]: processedValue })
     setTouched({ ...touched, [field]: true })
   }
@@ -255,7 +271,7 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
                   </p>
                 )}
               </div>
-              
+
               <div className="space-y-2">
                 <div className="relative">
                   <Input
@@ -289,8 +305,9 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
               </h3>
               <div className="flex flex-col sm:flex-row gap-3">
                 {/* Modern Country Selector */}
-                <div className="relative z-50" ref={dropdownRef}>
+                <div className="relative">
                   <button
+                    ref={buttonRef}
                     type="button"
                     onClick={() => setIsCountryDropdownOpen(!isCountryDropdownOpen)}
                     className={`w-full sm:w-auto h-14 px-4 bg-white border rounded-2xl hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-black/10 transition-all duration-200 flex items-center justify-between gap-2 min-w-[140px] ${
@@ -303,10 +320,19 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
                     </span>
                     <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${isCountryDropdownOpen ? 'rotate-180' : ''}`} />
                   </button>
-                  
-                  {/* Dropdown */}
-                  {isCountryDropdownOpen && (
-                    <div className="absolute z-50 mt-2 w-64 bg-white border border-gray-200 rounded-2xl shadow-xl overflow-hidden animate-in fade-in slide-in-from-top-1 duration-200">
+
+                  {/* Dropdown Portal */}
+                  {isCountryDropdownOpen && typeof window !== 'undefined' && createPortal(
+                    <div 
+                      ref={dropdownRef}
+                      className="fixed bg-white border border-gray-200 rounded-2xl shadow-xl overflow-hidden animate-in fade-in slide-in-from-top-1 duration-200"
+                      style={{ 
+                        top: `${dropdownPosition.top}px`,
+                        left: `${dropdownPosition.left}px`,
+                        width: '256px',
+                        zIndex: 9999
+                      }}
+                    >
                       <div className="max-h-64 overflow-y-auto">
                         {countries.map((country) => (
                           <button
@@ -333,10 +359,11 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
                           </button>
                         ))}
                       </div>
-                    </div>
+                    </div>,
+                    document.body
                   )}
                 </div>
-                
+
                 {/* Phone Input */}
                 <div className="flex-1 space-y-2">
                   <div className="relative">
@@ -374,7 +401,7 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
           )}
 
           {/* Submit Button */}
-          <div className="pt-4">
+          <div className="pt-4 relative z-10">
             <Button
               onClick={handleNext}
               disabled={!isFormValid()}
