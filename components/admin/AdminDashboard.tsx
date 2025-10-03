@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X } from "lucide-react"
+import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail } from "lucide-react"
 import { useRouter } from "next/navigation"
 
 interface Submission {
@@ -56,9 +56,9 @@ export function AdminDashboard() {
   const [inactiveClients, setInactiveClients] = useState<InactiveClient[]>([])
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState<string | null>(null)
+  const [statusFilter, setStatusFilter] = useState<'all' | 'locked' | 'unlocked'>('all')
   const router = useRouter()
   const supabase = createClient()
-
 
   const fetchData = async () => {
     setLoading(true)
@@ -76,8 +76,6 @@ export function AdminDashboard() {
         }
       })
       setClientsWithOrders(clientsWithOrdersSet)
-      console.log("[DEBUG] Unique shopify_customer_ids met orders:", Array.from(clientsWithOrdersSet))
-
 
       const { data: clientsData, error: clientsError } = await supabase
         .from("clients")
@@ -103,10 +101,9 @@ export function AdminDashboard() {
       setTotalDesignResponses(designsData?.length || 0)
 
       const filteredDesignsData = designsData?.filter(design => {
-          const shopifyId = design.clients?.shopify_customer_id
-          const shopifyIdString = shopifyId ? String(shopifyId) : null
-          console.log("[DEBUG] Checking design for client:", design.clients?.email, "shopify_id:", shopifyIdString, "has orders:", clientsWithOrdersSet.has(shopifyIdString))
-          return shopifyIdString && clientsWithOrdersSet.has(shopifyIdString)
+        const shopifyId = design.clients?.shopify_customer_id
+        const shopifyIdString = shopifyId ? String(shopifyId) : null
+        return shopifyIdString && clientsWithOrdersSet.has(shopifyIdString)
       })
 
       const submissionsData = filteredDesignsData?.map((design: any) => ({
@@ -171,6 +168,20 @@ export function AdminDashboard() {
     setShowInactiveModal(true)
   }
 
+  // Filter submissions based on lock status
+  const filteredSubmissions = submissions.filter((submission) => {
+    const client = clients.find((c) => c.email === submission.email)
+    const isLocked = submission.is_locked || client?.is_locked || false
+
+    if (statusFilter === 'locked') return isLocked
+    if (statusFilter === 'unlocked') return !isLocked
+    return true
+  })
+
+  const emailClient = (email: string) => {
+    window.location.href = `mailto:${email}`
+  }
+
   const downloadClientFolder = async (submission: Submission) => {
     if (!submission.shopify_customer_id) {
       alert("Geen Shopify Customer ID gevonden voor deze klant")
@@ -179,11 +190,10 @@ export function AdminDashboard() {
 
     try {
       setActionLoading(submission.email)
-
       const { data: { session } } = await supabase.auth.getSession()
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/download-client-folder`,
+        `https://zdkonenupofjvqijcdvc.supabase.co/functions/v1/download-client-folder`,
         {
           method: 'POST',
           headers: {
@@ -218,6 +228,73 @@ export function AdminDashboard() {
     }
   }
 
+  const uploadClientFiles = async (submission: Submission) => {
+    if (!submission.shopify_customer_id) {
+      alert("Geen Shopify Customer ID gevonden")
+      return
+    }
+
+    // Maak een lokale const zodat TypeScript weet dat het niet undefined is
+    const shopifyCustomerId = submission.shopify_customer_id
+
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.multiple = true
+    input.accept = '*/*'
+
+    input.onchange = async (e) => {
+      const files = (e.target as HTMLInputElement).files
+      if (!files || files.length === 0) return
+
+      try {
+        setActionLoading(submission.email)
+        const { data: { session } } = await supabase.auth.getSession()
+
+        let successCount = 0
+        let errorCount = 0
+
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i]
+          const formData = new FormData()
+          formData.append('email', submission.email)
+          formData.append('shopify_customer_id', shopifyCustomerId)  // ← Gebruik de lokale const
+          formData.append('file', file)
+
+          try {
+            const response = await fetch(
+              `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/upload-client-files`,
+              {
+                method: 'POST',
+                headers: {
+                  'Authorization': `Bearer ${session?.access_token}`
+                },
+                body: formData
+              }
+            )
+
+            if (response.ok) {
+              successCount++
+            } else {
+              errorCount++
+            }
+          } catch (err) {
+            console.error('Upload error:', err)
+            errorCount++
+          }
+        }
+
+        alert(`Upload voltooid: ${successCount} succesvol, ${errorCount} gefaald`)
+      } catch (error) {
+        console.error("Upload error:", error)
+        alert("Er is een fout opgetreden bij het uploaden")
+      } finally {
+        setActionLoading(null)
+      }
+    }
+
+    input.click()
+  }
+
   const toggleLockStatus = async (clientEmail: string, currentLockStatus: boolean) => {
     setActionLoading(clientEmail)
     try {
@@ -237,9 +314,20 @@ export function AdminDashboard() {
         .single()
 
       if (client) {
+        // Als we UNlocken (newLockStatus = false), zet done op false
+        // Als we locken (newLockStatus = true), laat Supabase trigger de done kolom handelen
+        const updateData: any = {
+          status: newLockStatus ? 'locked' : 'unlocked'
+        }
+
+        // Alleen done op false zetten bij unlock
+        if (!newLockStatus) {
+          updateData.done = false
+        }
+
         const { error: designError } = await supabase
           .from("design_responses")
-          .update({ status: newLockStatus ? 'locked' : 'editable' })
+          .update(updateData)
           .eq("client_id", client.id)
 
         if (designError) throw designError
@@ -252,7 +340,6 @@ export function AdminDashboard() {
       setActionLoading(null)
     }
   }
-
   const exportToCSV = () => {
     const csvData = submissions.map((submission) => {
       const client = clients.find((c) => c.email === submission.email)
@@ -382,6 +469,38 @@ export function AdminDashboard() {
             <CardDescription>View and manage all client registrations and design submissions</CardDescription>
           </CardHeader>
           <CardContent>
+            <div className="flex gap-2 mb-4">
+              <Button
+                onClick={() => setStatusFilter('all')}
+                variant={statusFilter === 'all' ? 'default' : 'outline'}
+                size="sm"
+              >
+                Alle ({submissions.length})
+              </Button>
+              <Button
+                onClick={() => setStatusFilter('locked')}
+                variant={statusFilter === 'locked' ? 'default' : 'outline'}
+                size="sm"
+              >
+                <Lock className="h-3 w-3 mr-1" />
+                Locked ({submissions.filter(s => {
+                  const c = clients.find(cl => cl.email === s.email)
+                  return s.is_locked || c?.is_locked
+                }).length})
+              </Button>
+              <Button
+                onClick={() => setStatusFilter('unlocked')}
+                variant={statusFilter === 'unlocked' ? 'default' : 'outline'}
+                size="sm"
+              >
+                <Unlock className="h-3 w-3 mr-1" />
+                Unlocked ({submissions.filter(s => {
+                  const c = clients.find(cl => cl.email === s.email)
+                  return !(s.is_locked || c?.is_locked)
+                }).length})
+              </Button>
+            </div>
+
             <Table>
               <TableHeader>
                 <TableRow>
@@ -394,7 +513,7 @@ export function AdminDashboard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {submissions.map((submission) => {
+                {filteredSubmissions.map((submission) => {
                   const client = clients.find((c) => c.email === submission.email)
                   const isLocked = submission.is_locked || client?.is_locked || false
 
@@ -417,18 +536,38 @@ export function AdminDashboard() {
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <Button
+                            onClick={() => emailClient(submission.email)}
+                            variant="outline"
+                            size="sm"
+                            className="flex items-center gap-1"
+                            disabled={!isLocked}
+                          >
+                            <Mail className="h-3 w-3" />
+                            Email
+                          </Button>
+                          <Button
                             onClick={() => downloadClientFolder(submission)}
                             variant="outline"
                             size="sm"
                             className="flex items-center gap-1"
-                            disabled={actionLoading === submission.email}
+                            disabled={!isLocked || actionLoading === submission.email}
                           >
                             {actionLoading === submission.email ? (
                               <RefreshCw className="h-3 w-3 animate-spin" />
                             ) : (
                               <Download className="h-3 w-3" />
                             )}
-                            Files
+                            Download
+                          </Button>
+                          <Button
+                            onClick={() => uploadClientFiles(submission)}
+                            variant="outline"
+                            size="sm"
+                            className="flex items-center gap-1"
+                            disabled={!isLocked || actionLoading === submission.email}
+                          >
+                            <Download className="h-3 w-3 rotate-180" />
+                            Upload
                           </Button>
                           <Button
                             onClick={() => toggleLockStatus(submission.email, isLocked)}

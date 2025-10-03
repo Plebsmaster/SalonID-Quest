@@ -806,28 +806,30 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
               </div>
             )}
 
-            {/* Restart Design Button */}
-            <div className="mt-12 mb-6">
-              <button
-                onClick={handleRestart}
-                disabled={isRestarting}
-                className="w-full md:w-auto px-6 py-3 bg-gradient-to-r from-[#AB8FE9] to-[#C5A8FF] text-white font-semibold rounded-lg shadow-md hover:shadow-lg hover:from-[#9A7FD9] hover:to-[#B598EF] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isRestarting ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></span>
-                    Bezig met verwijderen...
-                  </span>
-                ) : (
-                  'Opnieuw beginnen met design'
-                )}
-              </button>
-              <p className="mt-2 text-sm text-gray-600">
-                Verwijder je huidige design en begin opnieuw met de vragenlijst
-              </p>
-            </div>
+            {/* Restart Design Button - Only show when unlocked */}
+            {designResponse?.status === 'unlocked' && (
+              <div className="mt-12 mb-6">
+                <button
+                  onClick={handleRestart}
+                  disabled={isRestarting}
+                  className="w-full md:w-auto px-6 py-3 bg-gradient-to-r from-[#AB8FE9] to-[#C5A8FF] text-white font-semibold rounded-lg shadow-md hover:shadow-lg hover:from-[#9A7FD9] hover:to-[#B598EF] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isRestarting ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></span>
+                      Bezig met verwijderen...
+                    </span>
+                  ) : (
+                    'Opnieuw beginnen met design'
+                  )}
+                </button>
+                <p className="mt-2 text-sm text-gray-600">
+                  Verwijder je huidige design en begin opnieuw met de vragenlijst
+                </p>
+              </div>
+            )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="bg-white rounded-lg border border-gray-200 p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Je gegevens</h3>
                 <div className="space-y-3">
@@ -855,12 +857,18 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
               </div>
 
               <div className="bg-white rounded-lg border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Design status</h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Design</h3>
                 <div className="space-y-3">
                   <div>
                     <p className="text-sm text-gray-500">Status:</p>
-                    <p className="font-medium text-green-600">
-                      {designResponse ? 'Design voltooid' : 'In bewerking'}
+                    <p className={`font-medium ${
+                      designResponse?.status === 'locked' ? 'text-red-600' : 
+                      designResponse?.status === 'unlocked' ? 'text-green-600' : 
+                      'text-gray-600'
+                    }`}>
+                      {designResponse?.status === 'locked' ? 'Vergrendeld' : 
+                       designResponse?.status === 'unlocked' ? 'Ontgrendeld' : 
+                       'In bewerking'}
                     </p>
                   </div>
                   <div>
