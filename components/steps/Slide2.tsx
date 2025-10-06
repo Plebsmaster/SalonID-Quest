@@ -39,10 +39,13 @@ export default function StyleSelectionStep({ formData, updateFormData, onNext, o
               stijlen met ieder hun eigen unieke charme:
             </p>
             <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-              <strong>Elegant:</strong> Klassieke, verfijnde uitstraling met sierlijke letters en een stijlvol design.
+              <strong>Elegant:</strong> Klassieke, verfijnde uitstraling met sierlijke letters en een stijlvol design. Dit ontwerp ademt tijdloze klasse en finesse.
             </p>
             <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-              <strong>Modern:</strong> Strakke, eigentijdse look met rechte letters en een clean design.
+              <strong>Modern:</strong> Strakke, eigentijdse look met rechte letters en een clean design. Dit ontwerp oogt modern en vooruitstrevend.
+            </p>
+            <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
+              Let op: Na het kiezen tussen elegant en modern krijg je op de volgende pagina toegang tot alle beschikbare ontwerpen.
             </p>
           </div>
         </div>
