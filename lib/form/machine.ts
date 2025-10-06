@@ -7,6 +7,7 @@ import {
   shouldSkipStep,
   validateStepData,
 } from './steps'
+import { getDependentFields, buildClearObject, logClearingOperation } from './dependencies'
 
 // ===== Machine Types =====
 export interface WizardContext {
@@ -57,7 +58,38 @@ export const wizardActions = {
   updateFormData: assign({
     formData: ({ context, event }) => {
       if (event.type !== 'UPDATE_FORM_DATA') return context.formData
-      return { ...context.formData, ...event.data }
+      
+      // 1. Identify what fields are changing
+      const changedFields = Object.keys(event.data)
+      const allFieldsToClear: string[] = []
+      
+      // 2. For each changed field, get its dependencies
+      changedFields.forEach(field => {
+        const oldValue = context.formData[field as keyof FormData]
+        const newValue = event.data[field as keyof Partial<FormData>]
+        
+        // Only clear if value actually changed
+        if (oldValue !== newValue) {
+          const dependencies = getDependentFields(field, oldValue, newValue)
+          allFieldsToClear.push(...dependencies)
+        }
+      })
+      
+      // 3. Remove duplicates from fields to clear
+      const uniqueFieldsToClear = [...new Set(allFieldsToClear)]
+      
+      // 4. Build clear object (set dependent fields to null/empty)
+      const clearObject = buildClearObject(uniqueFieldsToClear)
+      
+      // 5. Log the clearing operation for debugging
+      logClearingOperation(changedFields, uniqueFieldsToClear, context.formData)
+      
+      // 6. Merge: apply existing data, then clear dependent fields, then apply new values
+      return { 
+        ...context.formData, 
+        ...clearObject,  // Clear dependent fields
+        ...event.data    // Apply new values (override any clears if same field)
+      }
     },
   }),
   
