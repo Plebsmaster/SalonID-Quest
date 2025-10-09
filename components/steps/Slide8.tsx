@@ -101,16 +101,16 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       name: "Signature Intense",
       colors: [
         { code: "PANTONE 316 C", name: "Rich Teal", hex: "#004751" },
-        { code: "PANTONE 303 C", name: "Lighter Teal", hex: "#00293a" },
+        { code: "PANTONE 303 C", name: "Deep Navy Teal", hex: "#00293a" },
         { code: "PANTONE 188 C", name: "Classic Red", hex: "#78252f" },
         { code: "PANTONE 187 C", name: "Bright Red", hex: "#a9202e" },
         { code: "PANTONE 2695 C", name: "Deep Violet", hex: "#2c1b47" },
-        { code: "PANTONE 2685 C", name: "Violet", hex: "#35256c" },
+        { code: "PANTONE 2685 C", name: "Rich Violet", hex: "#35256c" },
         { code: "PANTONE 476 C", name: "Copper Brown", hex: "#50362a" },
         { code: "PANTONE 7589 C", name: "Bronze", hex: "#5d4739" },
         { code: "PANTONE 282 C", name: "Classic Navy", hex: "#071f41" },
         { code: "PANTONE 288 C", name: "Royal Blue", hex: "#1b376c" },
-        { code: "PANTONE 440 C", name: "Steel Green", hex: "#362e2d" },
+        { code: "PANTONE 440 C", name: "Dark Umber", hex: "#362e2d" },
         { code: "PANTONE 431 C", name: "Slate Gray", hex: "#596670" },
         { code: "PANTONE 432 C", name: "Charcoal", hex: "#323f49" },
       ],
@@ -124,7 +124,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
         { code: "PANTONE 234 C", name: "Berry", hex: "#a32168" },
         { code: "PANTONE 2607 C", name: "Vibrant Purple", hex: "#4f2874" },
         { code: "PANTONE 2597 C", name: "Bright Purple", hex: "#5a2c85" },
-        { code: "PANTONE 174 C", name: "Vibrant Orange", hex: "#983a22" },
+        { code: "PANTONE 174 C", name: "Rust Orange", hex: "#983a22" },
         { code: "PANTONE 173 C", name: "Orange", hex: "#d04828" },
         { code: "PANTONE 3015 C", name: "Ocean Blue", hex: "#006394" },
         { code: "PANTONE 3005 C", name: "Bright Blue", hex: "#0076bb" },
@@ -137,7 +137,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       colors: [
         { code: "PANTONE 448 C", name: "Dark Olive", hex: "#4b412b" },
         { code: "PANTONE 7764 C", name: "Olive", hex: "#535236" },
-        { code: "PANTONE 7623 C", name: "Terracotta", hex: "#8e2a2c" },
+        { code: "PANTONE 7623 C", name: "Brick Red", hex: "#8e2a2c" },
         { code: "PANTONE 7595 C", name: "Spice", hex: "#6d3d30" },
         { code: "PANTONE 5115 C", name: "Aubergine", hex: "#522a44" },
         { code: "PANTONE 5125 C", name: "Plum", hex: "#6b3c5f" },
@@ -154,7 +154,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
         { code: "PANTONE 5467 C", name: "Slate Green", hex: "#183330" },
         { code: "PANTONE 5477 C", name: "Muted Slate", hex: "#3d5c59" },
         { code: "PANTONE 209 C", name: "Wine Red", hex: "#71273d" },
-        { code: "PANTONE 208 C", name: "Muted Wine", hex: "#891f42" },
+        { code: "PANTONE 208 C", name: "Rich Wine", hex: "#891f42" },
         { code: "PANTONE 2767 C", name: "Midnight Blue", hex: "#0e284b" },
         { code: "PANTONE 534 C", name: "Indigo Gray", hex: "#18355e" },
         { code: "PANTONE Warm Gray 11 C", name: "Dark Taupe", hex: "#6d625a" },
@@ -172,7 +172,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
       name: "Classic Light",
       colors: [
         { code: "PANTONE 3375 C", name: "Aqua Mint", hex: "#7fccb7" },
-        { code: "PANTONE 9443 C", name: "Pale Mint", hex: "#b5d3de" },
+        { code: "PANTONE 9443 C", name: "Soft Sky", hex: "#b5d3de" },
         { code: "PANTONE 692 C", name: "Soft Pink", hex: "#e1bdc1" },
         { code: "PANTONE 9260 C", name: "Pale Pink", hex: "#f3dcd9" },
         { code: "PANTONE 652 C", name: "Cool Lilac", hex: "#7a9ac0" },
@@ -194,7 +194,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
         { code: "PANTONE 219 C", name: "Hot Pink", hex: "#de1983" },
         { code: "PANTONE 218 C", name: "Bright Pink", hex: "#e36da9" },
         { code: "PANTONE 2655 C", name: "Bright Lavender", hex: "#8f78b7" },
-        { code: "PANTONE 2582 C", name: "Lavender", hex: "#9b58a3" },
+        { code: "PANTONE 2582 C", name: "Vibrant Purple", hex: "#9b58a3" },
         { code: "PANTONE 137 C", name: "Golden Yellow", hex: "#f8a11d" },
         { code: "PANTONE 1205 C", name: "Pale Yellow", hex: "#f6de8d" },
         { code: "PANTONE 306 C", name: "Vibrant Aqua", hex: "#00b1e2" },
@@ -1054,7 +1054,7 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
             <div className="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
               <div className="flex items-center gap-2">
                 <span className="bg-gray-900 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">
-                  2
+                  {isTemplate3 ? '3' : '2'}
                 </span>
                 <h2 className="font-semibold text-base leading-tight mb-1">Pas Producten aan (Optioneel)</h2>
               </div>

@@ -21,23 +21,15 @@ export default function Slide48({ formData, onBack, goToStep }: StepProps) {
       <section>
         <div className="mb-8">
           <h2 className={getTypographyClasses("title", { alignment: "left" })}>
-            Kies je aanpak: met of zonder slogan
+            Wil je een slogan of quote op de verpakking plaatsen?
           </h2>
           <div className="max-w-2xl space-y-4">
             <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
               Een slogan kan een krachtig hulpmiddel zijn voor je productlijn. Het helpt klanten om je merk
               te onthouden en kan je producten onderscheiden van de concurrentie.
             </p>
-            <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-              <strong>Met slogan:</strong> Voeg een herkenbare tagline toe die je merkidentiteit versterkt en
-              klanten helpt je producten te herinneren.
-            </p>
-            <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-              <strong>Zonder slogan:</strong> Houd het simpel en focus volledig op de productnaam en
-              kwaliteit zonder extra tekst.
-            </p>
             <p className={getTypographyClasses("cardDescription", { alignment: "left" })}>
-              Klik op <strong>Met slogan</strong> of <strong>Zonder slogan</strong> om je keuze te maken.
+              Maak je keuze hieronder.
             </p>
           </div>
         </div>

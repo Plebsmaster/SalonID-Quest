@@ -77,7 +77,13 @@ export default function IconGridStep({
               {config.subtitle}
             </p>
           )}
+
+          <p className={getTypographyClasses("cardDescription", { alignment: "center" })}>
+            Kies het icoon dat bij jouw merk past.
+          </p>
         </div>
+
+        
 
         <div className={`grid ${gridClass} gap-6 max-w-6xl mx-auto`}>
           {config.icons.map((icon) => (

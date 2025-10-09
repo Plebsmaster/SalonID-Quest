@@ -28,19 +28,11 @@ export default function Slide50({ formData, updateFormData, onNext, onBack, goTo
           <h2 className={getTypographyClasses("title", { alignment: "left" })}>QR-Code keuze</h2>
           <div className="max-w-2xl space-y-4">
             <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-              Wil je een QR-code op je verpakking? Een QR-code kan klanten direct naar je website, 
-              sociale media of productinformatie leiden.
-            </p>
-            <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-              <strong>Met QR-Code:</strong> Voeg een moderne, interactieve functie toe aan je verpakking 
-              voor extra klantbetrokkenheid.
-            </p>
-            <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-              <strong>Zonder QR-Code:</strong> Houd een clean, minimalistische uitstraling met focus 
-              op het design en de productnaam.
+              Wil je een QR-code op je verpakking? Een QR-code kan klanten direct naar je website of 
+              sociale media leiden. Deze QR-Code is op de achterkant van de fles terug te vinden.
             </p>
             <p className={getTypographyClasses("cardDescription", { alignment: "left" })}>
-              Klik op <strong>Met QR-Code</strong> of <strong>Zonder QR-Code</strong> om je keuze te maken.
+              Maak je keuze hieronder.
             </p>
           </div>
         </div>

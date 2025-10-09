@@ -38,9 +38,9 @@ const generateOptions = (baseName: string, variants: string[]): ProductOption[] 
 export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
   'slide22': {
     id: 'slide22',
-    title: 'No Yellow - Kies je productnamen',
+    title: 'No Yellow lijn - Kies je productnamen',
     description: 'Kies de namen voor je No Yellow producten. Deze producten zijn speciaal ontwikkeld om gele tinten te neutraliseren en je haar een stralende uitstraling te geven.',
-    instruction: 'Selecteer één optie voor elk product. De selectie gaat automatisch door naar de volgende stap.',
+    instruction: 'Selecteer één optie voor elk product.',
     sections: [
       {
         key: 'shampoo',
@@ -73,9 +73,9 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
 
   'slide23': {
     id: 'slide23',
-    title: 'Repair - Kies de benaming',
+    title: 'Repair lijn - Kies je productnamen',
     description: 'Kies de namen voor je Repair producten. Deze producten zijn speciaal ontwikkeld om beschadigd haar te herstellen en te versterken.',
-    instruction: 'Selecteer één optie voor elk product. Nadat alle drie de producten zijn geselecteerd, kun je doorgaan naar de volgende stap.',
+    instruction: 'Selecteer één optie voor elk product.',
     sections: [
       {
         key: 'shampoo',
@@ -121,9 +121,9 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
 
   'slide24': {
     id: 'slide24',
-    title: 'Color - Kies de benaming',
+    title: 'Color lijn - Kies je productnamen',
     description: 'Kies de namen voor je Color producten. Deze producten zijn speciaal ontwikkeld om de kleur van je haar te beschermen en te versterken.',
-    instruction: 'Selecteer één optie voor elk product. Nadat alle drie de producten zijn geselecteerd, kun je doorgaan naar de volgende stap.',
+    instruction: 'Selecteer één optie voor elk product.',
     sections: [
       {
         key: 'shampoo',
@@ -169,9 +169,9 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
 
   'slide25': {
     id: 'slide25',
-    title: 'Curly Girl Product Namen',
+    title: 'Curly Girl lijn - Kies je productnamen',
     description: 'Kies de namen voor je Curly Girl producten. Deze producten zijn speciaal ontwikkeld voor krullend haar en volgen de Curly Girl Method principes.',
-    instruction: 'Selecteer één optie voor elk product. Nadat alle drie de producten zijn geselecteerd, kun je doorgaan naar de volgende stap.',
+    instruction: 'Selecteer één optie voor elk product.',
     sections: [
       {
         key: 'shampoo',
@@ -217,9 +217,9 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
 
   'slide26': {
     id: 'slide26',
-    title: 'Mannen Shampoo - Kies de benaming',
+    title: 'Mannen Shampoo - Kies je productnaam',
     description: 'Kies de naam voor je Mannen Shampoo. Dit product is speciaal ontwikkeld voor mannenhaar en biedt krachtige reiniging en verzorging.',
-    instruction: 'Selecteer één optie. Na selectie kun je doorgaan naar de volgende stap.',
+    instruction: 'Selecteer één optie.',
     sections: [
       {
         key: 'shampoo',
@@ -239,9 +239,9 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
 
   'slide27': {
     id: 'slide27',
-    title: 'Treatment - Kies de benaming',
+    title: 'Treatment - Kies je productnamen',
     description: 'Kies de naam voor je treatment producten. Deze producten bieden intensieve verzorging en glans voor alle haartypes.',
-    instruction: 'Selecteer één optie. Na selectie kun je doorgaan naar de volgende stap.',
+    instruction: 'Selecteer één optie.',
     sections: [
       {
         key: 'serum',
@@ -275,7 +275,7 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
     id: 'slide28a',
     title: 'Styling Sprays - Kies je productnamen',
     description: 'Kies de namen voor je Styling Spray producten. Deze producten bieden verschillende styling opties voor elke gewenste look.',
-    instruction: 'Selecteer één optie voor elk product. Nadat alle producten zijn geselecteerd, kun je doorgaan naar de volgende stap.',
+    instruction: 'Selecteer één optie voor elk product.',
     sections: [
       {
         key: 'haarspray',
@@ -322,7 +322,7 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
     id: 'slide28b',
     title: 'Styling Products - Kies je productnamen',
     description: 'Kies de namen voor je Styling producten. Deze producten bieden verschillende styling opties voor elke gewenste look.',
-    instruction: 'Selecteer één optie voor elk product. Nadat alle producten zijn geselecteerd, kun je doorgaan naar de volgende stap.',
+    instruction: 'Selecteer één optie voor elk product.',
     sections: [
       {
         key: 'gel',

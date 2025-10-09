@@ -114,6 +114,9 @@ export default function VariantChoiceStep({
               jouw visie. Elke variant heeft zijn eigen unieke kenmerken, waardoor jij de stijl kunt kiezen die perfect
               past bij jouw merk.
             </p>
+            <p className={getTypographyClasses("cardDescription", { alignment: "left" })}>
+              Kies je favoriete stijl.
+            </p>
           </div>
         </div>
 

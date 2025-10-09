@@ -26,16 +26,10 @@ export default function Slide51({ formData, updateFormData, goToStep }: StepProp
           <div className="max-w-2xl space-y-4">
             <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
               Nu is het tijd om te bepalen hoe je merk zich presenteert op je productverpakking. Je kunt 
-              kiezen tussen het uitschrijven van je merknaam of het gebruik van een logo.
-            </p>
-            <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-              <strong>Merknaam:</strong> Volledige uitgeschreven merknaam voor duidelijke herkenning en professionaliteit.
-            </p>
-            <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-              <strong>Logo:</strong> Grafisch symbool of icoon dat je merk vertegenwoordigt voor een moderne uitstraling.
+              kiezen tussen het uitschrijven van je merknaam of het gebruik van je eigen logo. Merknaam past naadloos in het ontwerp. Je eigen logo geeft je unieke merkidentiteit.
             </p>
             <p className={getTypographyClasses("cardDescription", { alignment: "left" })}>
-              Klik op <strong>Merknaam</strong> of <strong>Logo</strong> om je keuze te maken.
+              Maak je keuze hieronder.
             </p>
           </div>
         </div>

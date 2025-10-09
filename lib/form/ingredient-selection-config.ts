@@ -296,7 +296,7 @@ export const VOLUME_GEL_INGREDIENTS: IngredientOption[] = [
 export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfig> = {
   'slide30': {
     id: 'slide30',
-    title: 'No Yellow - Kies het ingrediënt',
+    title: 'No Yellow lijn - Kies je ingrediënten',
     description: 'Er zijn verschillende ingrediënten die worden gebruikt voor de diverse soorten shampoos en conditioners.',
     instruction: 'Selecteer het ingrediënt dat het beste past bij jouw haarverzorgingsbehoeften voor elk product.',
     products: [
@@ -322,7 +322,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
 
   'slide31': {
     id: 'slide31',
-    title: 'Repair - Kies het ingrediënt',
+    title: 'Repair lijn - Kies je ingrediënten',
     description: 'Er zijn verschillende ingrediënten die worden gebruikt voor de diverse soorten Repair producten.',
     instruction: 'Selecteer het ingrediënt dat het beste past bij jouw haarreparatiebehoeften voor elk product.',
     products: [
@@ -356,7 +356,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
 
   'slide32': {
     id: 'slide32',
-    title: 'Color - Kies het ingrediënt',
+    title: 'Color lijn - Kies je ingrediënten',
     description: 'Er zijn verschillende ingrediënten die worden gebruikt voor de diverse soorten Color producten.',
     instruction: 'Selecteer het ingrediënt dat het beste past bij jouw kleurverzorgingsbehoeften voor elk product.',
     products: [
@@ -390,7 +390,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
 
   'slide33': {
     id: 'slide33',
-    title: 'Curly Girl - Kies het ingrediënt',
+    title: 'Curly Girl lijn - Kies je ingrediënten',
     description: 'Er zijn verschillende ingrediënten die worden gebruikt voor de diverse soorten Curly Girl producten.',
     instruction: 'Selecteer het ingrediënt dat het beste past bij jouw krullenverzorgingsbehoeften voor elk product.',
     products: [
@@ -424,7 +424,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
 
   'slide34': {
     id: 'slide34',
-    title: 'Mannen Shampoo - Kies het ingrediënt',
+    title: 'Mannen Shampoo - Kies je ingrediënt',
     description: 'Er zijn verschillende ingrediënten die worden gebruikt voor Mannen Shampoo.',
     instruction: 'Selecteer het ingrediënt dat het beste past bij jouw mannenhaar verzorgingsbehoeften.',
     products: [
@@ -442,7 +442,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
 
   'slide35': {
     id: 'slide35',
-    title: 'Treatment - Kies de ingrediënten',
+    title: 'Treatment - Kies je ingrediënten',
     description: 'Er zijn verschillende ingrediënten die worden gebruikt voor de treatment producten.',
     instruction: 'Selecteer het ingrediënt dat het beste past bij jouw verzorgingsbehoeften.',
     products: [
@@ -468,7 +468,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
 
   'slide36a': {
     id: 'slide36a',
-    title: 'Styling Sprays - Kies de ingrediënten',
+    title: 'Styling Sprays - Kies je ingrediënten',
     description: 'Er zijn verschillende ingrediënten die worden gebruikt voor de diverse styling producten.',
     instruction: 'Selecteer het ingrediënt dat het beste past bij jouw styling behoeften voor elk product.',
     products: [
@@ -502,7 +502,7 @@ export const INGREDIENT_SELECTION_CONFIG: Record<string, IngredientCategoryConfi
 
   'slide36b': {
     id: 'slide36b',
-    title: 'Styling Products - Kies de ingrediënten',
+    title: 'Styling Products - Kies je ingrediënten',
     description: 'Er zijn verschillende ingrediënten die worden gebruikt voor de diverse styling producten.',
     instruction: 'Selecteer het ingrediënt dat het beste past bij jouw styling behoeften voor elk product.',
     products: [

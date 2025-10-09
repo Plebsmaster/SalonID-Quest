@@ -26,20 +26,7 @@ export async function middleware(request: NextRequest) {
     console.log("[v0] Middleware: Session verified:", sessionVerified ? "yes" : "no")
 
     if (!clientId) {
-      console.log("[v0] Middleware: No session cookie, checking for email with design_responses...")
-      
-      // Check if this is a returning user who needs OTP
-      const referer = request.headers.get("referer")
-      const fromLogout = referer?.includes("dashboard") || false
-      
-      if (fromLogout) {
-        // User was on dashboard and is trying to return - needs OTP
-        console.log("[v0] Middleware: User trying to return to dashboard, needs OTP")
-        const response = NextResponse.redirect(new URL("/?needsOtp=true", request.url))
-        return response
-      }
-      
-      console.log("[v0] Middleware: Redirecting to home")
+      console.log("[v0] Middleware: No session cookie, redirecting to home")
       return NextResponse.redirect(new URL("/", request.url))
     }
 
@@ -66,8 +53,8 @@ export async function middleware(request: NextRequest) {
       
       if (designResponse && !sessionVerified) {
         console.log("[v0] Middleware: Client has design but no session verification, needs OTP")
-        // Clear the cookie and redirect to home with OTP flag
-        const response = NextResponse.redirect(new URL(`/?email=${encodeURIComponent(client.email)}&needsOtp=true`, request.url))
+        // Clear the cookie and redirect to home
+        const response = NextResponse.redirect(new URL("/", request.url))
         response.cookies.delete("sid_client")
         response.cookies.delete("sid_verified")
         return response

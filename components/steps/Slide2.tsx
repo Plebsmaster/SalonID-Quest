@@ -47,6 +47,9 @@ export default function StyleSelectionStep({ formData, updateFormData, onNext, o
             <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
               Let op: Na het kiezen tussen elegant en modern krijg je op de volgende pagina toegang tot alle beschikbare ontwerpen.
             </p>
+            <p className={getTypographyClasses("cardDescription", { alignment: "left" })}>
+              Kies je favoriete stijl.
+            </p>
           </div>
         </div>
 
