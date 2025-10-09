@@ -10,6 +10,32 @@
  */
 
 export const stepImageRegistry: Record<string, string[]> = {
+  // Welcome Screen (Slide1)
+  'welcome': [
+    '/img/slide1/testimonials/salon-owner-woman-portrait.jpg',
+    '/img/slide1/testimonials/salon-owner-man-portrait.jpg',
+    '/img/slide1/testimonials/hair-stylist-woman-portrait.jpg',
+    '/img/slide1/logos/salon-logo-modern.jpg',
+    '/img/slide1/logos/hair-salon-brand-logo.jpg',
+    '/img/slide1/logos/beauty-salon-logo-elegant.jpg',
+    '/img/slide1/logos/modern-hair-studio-logo.jpg',
+    '/img/slide1/logos/luxury-salon-branding.jpg',
+    '/img/slide1/success-stories/salon-owner-with-custom-products.jpg',
+    '/img/slide1/success-stories/success-story-portrait.jpg'
+  ],
+  'slide1': [
+    '/img/slide1/testimonials/salon-owner-woman-portrait.jpg',
+    '/img/slide1/testimonials/salon-owner-man-portrait.jpg',
+    '/img/slide1/testimonials/hair-stylist-woman-portrait.jpg',
+    '/img/slide1/logos/salon-logo-modern.jpg',
+    '/img/slide1/logos/hair-salon-brand-logo.jpg',
+    '/img/slide1/logos/beauty-salon-logo-elegant.jpg',
+    '/img/slide1/logos/modern-hair-studio-logo.jpg',
+    '/img/slide1/logos/luxury-salon-branding.jpg',
+    '/img/slide1/success-stories/salon-owner-with-custom-products.jpg',
+    '/img/slide1/success-stories/success-story-portrait.jpg'
+  ],
+
   // Style Selection (Slide2)
   'style-selection': [
     '/img/slide2/elegant-cosmetic-product-mockup.jpg',
@@ -179,6 +205,24 @@ export const stepImageRegistry: Record<string, string[]> = {
     '/img/icons/Icoon 13.png',
     '/img/icons/Icoon 14.png',
     '/img/icons/Icoon 15.png'
+  ],
+
+  // Slogan Selection (Slide48)
+  'slide48': [
+    '/img/slide19/icon-with.png',
+    '/img/slide19/icon-without.png'
+  ],
+
+  // QR Code Selection (Slide50)
+  'slide50': [
+    '/img/slide19/icon-with.png',
+    '/img/slide19/icon-without.png'
+  ],
+
+  // Brand Name vs Logo (Slide51)
+  'slide51': [
+    '/img/slide2/elegant-cosmetic-product-mockup.jpg',
+    '/img/slide2/modern-cosmetic-product-mockup.jpg'
   ]
 }
 
