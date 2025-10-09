@@ -91,19 +91,29 @@ export const fieldDependencies: DependencyMap = {
 
   // ===== COLOR SCHEME CHANGES =====
   'colorScheme': {
-    clearFields: [
-      'colorPalette',
-      'finalColorChoice',
-      'productColors',
-      'colorMode'
+    clearFields: [],
+    conditionalClears: [
+      {
+        // Only clear color palette fields when changing AWAY from color mode
+        // Don't clear when selecting color mode for the first time
+        condition: (oldValue, newValue) => {
+          // Clear when going from "Kleur" to something else (Zwart/Wit)
+          return oldValue === 'Kleur' && newValue !== 'Kleur'
+        },
+        fields: ['colorPalette', 'finalColorChoice', 'productColors', 'colorMode']
+      }
     ]
   },
 
   'kleurZwartWit': {
-    clearFields: [
-      'colorPalette',
-      'productColors',
-      'colorMode'
+    clearFields: [],
+    conditionalClears: [
+      {
+        // Only clear color palette fields when changing AWAY from "Kleur" (to Zwart or Wit)
+        // Don't clear when selecting "Kleur" for the first time or changing back to "Kleur"
+        condition: (oldValue, newValue) => oldValue === 'Kleur' && newValue !== 'Kleur',
+        fields: ['colorPalette', 'productColors', 'colorMode']
+      }
     ]
   },
 
