@@ -20,7 +20,7 @@ export default function UnifiedIconChoice(props: StepProps) {
     type: 'icon-yes-no',
     id: 'icon-choice-unified',
     title: 'Wil je een icoon toevoegen?',
-    subtitle: 'We bieden de mogelijkheid om een icoon toe te voegen aan je verpakkingsontwerp. Een icoon kan je merk visueel versterken en een extra dimensie toevoegen aan het design. Het kan helpen om specifieke productkenmerken te benadrukken of gewoon een stijlvolle aanvulling zijn.',
+    subtitle: 'Kies of je een icoon wilt gebruiken voor je producten',
     dbColumn: 'Icoon ja/nee',  // Elegant field
     yesOption: {
       text: 'Met icoon',
@@ -36,7 +36,7 @@ export default function UnifiedIconChoice(props: StepProps) {
     type: 'icon-yes-no',
     id: 'icon-choice-unified',
     title: 'Wil je een icoon toevoegen?',
-    subtitle: 'We bieden de mogelijkheid om een icoon toe te voegen aan je verpakkingsontwerp. Een icoon kan je merk visueel versterken en een extra dimensie toevoegen aan het design. Het kan helpen om specifieke productkenmerken te benadrukken of gewoon een stijlvolle aanvulling zijn.',
+    subtitle: 'Kies of je een icoon wilt gebruiken voor je producten',
     dbColumn: 'Icoon ja/nee',  // Modern field
     yesOption: {
       text: 'Met icoon',

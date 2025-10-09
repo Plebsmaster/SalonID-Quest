@@ -26,14 +26,23 @@ export default function Slide37({ formData, updateFormData, onNext, onBack, goTo
       <section>
         <div className="mb-8">
           <h2 className={getTypographyClasses("title", { alignment: "left" })}>
-           Wil je een claim?
+            Kies jouw claim voorkeur
           </h2>
           <div className="max-w-2xl space-y-4">
             <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-              Een productclaim is een korte, krachtige uitspraak die de unieke eigenschappen of voordelen van jouw product benadrukt. Het kan helpen om jouw product beter te onderscheiden op de markt en de klant te overtuigen van de meerwaarde.
+              Nu is het tijd om te bepalen hoe je jouw productlijn wilt positioneren. Je kunt kiezen voor 
+              producten met specifieke claims of juist voor producten zonder uitgesproken claims.
+            </p>
+            <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
+              <strong>Met claim:</strong> Producten met duidelijke beloftes en specifieke voordelen die 
+              worden gecommuniceerd naar je klanten.
+            </p>
+            <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
+              <strong>Zonder claim:</strong> Neutrale producten zonder specifieke beloftes, gericht op 
+              basis haarverzorging en styling.
             </p>
             <p className={getTypographyClasses("cardDescription", { alignment: "left" })}>
-              Maak je keuze hieronder.
+              Klik op <strong>Met claim</strong> of <strong>Zonder claim</strong> om je keuze te maken.
             </p>
           </div>
         </div>

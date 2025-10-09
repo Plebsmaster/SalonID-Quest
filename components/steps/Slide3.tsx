@@ -125,9 +125,6 @@ export default function Slide3({ onBack, onNext, updateFormData: propsUpdateForm
               Maak nu een keuze uit de onderstaande selectie. Indien een stijl meerdere varianten heeft, kun je na deze
               keuze de specifieke variant selecteren die het beste aansluit bij jouw visie.
             </p>
-            <p className={getTypographyClasses("cardDescription", { alignment: "left" })}>
-              Kies je favoriete stijl.
-            </p>
           </div>
         </div>
 

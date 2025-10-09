@@ -129,9 +129,6 @@ export default function Slide11({ onBack, onNext, updateFormData: propsUpdateFor
             Maak nu een keuze uit de onderstaande selectie. Indien een stijl meerdere varianten heeft, kun je na deze
             keuze de specifieke variant selecteren die het beste aansluit bij jouw visie.
           </p>
-          <p className={getTypographyClasses("cardDescription", { alignment: "left" })}>
-            Kies je favoriete stijl.
-          </p>
         </div>
 
         {/* Responsive Carousel */}

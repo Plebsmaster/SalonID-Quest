@@ -19,8 +19,8 @@ export default function UnifiedIconSelection(props: StepProps) {
   const config: IconGridConfig = isElegant ? {
     type: 'icon-grid',
     id: 'icon-selection-unified',
-    title: 'Selecteer jouw icoon',
-    subtitle: 'Nu je hebt gekozen om een icoon aan je verpakkingsontwerp toe te voegen, is het tijd om het perfecte icoon te selecteren dat het beste bij jou past.',
+    title: 'Kies je icoon',
+    subtitle: 'Selecteer een icoon voor de Elegant stijl',
     dbColumn: 'Icoon',
     nextSlide: 'slide21',
     icons: [
@@ -36,12 +36,11 @@ export default function UnifiedIconSelection(props: StepProps) {
   } : {
     type: 'icon-grid',
     id: 'icon-selection-unified',
-    title: 'Selecteer jouw icoon',
-    subtitle: 'Nu je hebt gekozen om een icoon aan je verpakkingsontwerp toe te voegen, is het tijd om het perfecte icoon te selecteren dat het beste bij jou past.',
+    title: 'Kies je icoon',
+    subtitle: 'Selecteer een icoon voor de Modern stijl',
     dbColumn: 'Icoon',
     nextSlide: 'slide21',
     icons: [
-      
       { key: 'icon1', text: 'Icoon 1', dbValue: 'Icoon 1', imageSrc: '/img/icons/Icoon 1.png' },
       { key: 'icon2', text: 'Icoon 2', dbValue: 'Icoon 2', imageSrc: '/img/icons/Icoon 2.png' },
       { key: 'icon3', text: 'Icoon 3', dbValue: 'Icoon 3', imageSrc: '/img/icons/Icoon 3.png' },

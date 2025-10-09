@@ -326,7 +326,6 @@ export const wizardGuards = {
     // Validate current step
     const validation = validateStepData(context.currentStepId, context.formData)
     
-    // Using validation.isValid since we're importing from steps.ts
     if (!validation.isValid) {
       return false
     }

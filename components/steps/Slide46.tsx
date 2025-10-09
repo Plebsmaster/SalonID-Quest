@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { Info } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
-import { getTypographyClasses } from "@/lib/typography"
 
 export default function Slide46({ formData, updateFormData, onNext, onBack }: StepProps) {
   const [selectedCountry, setSelectedCountry] = useState<string | null>(
@@ -70,10 +69,12 @@ export default function Slide46({ formData, updateFormData, onNext, onBack }: St
 
           <div className="max-w-[760px] space-y-4">
             <p className="text-gray-700 text-left leading-relaxed">
-              Waar ga je jouw producten verkopen? Voor een optimale service en naleving van de regelgeving, vragen wij in welk land jouw producten voornamelijk worden verkocht. Dit helpt ons ervoor te zorgen dat jouw producten voldoen aan de specifieke wettelijke eisen en normen van dat land.
+              Waar ga je jouw producten verkopen? Deze keuze bepaalt welke regelgeving en productvoorschriften 
+              van toepassing zijn. Elk land heeft specifieke eisen voor cosmetische producten.
             </p>
-            <p className={getTypographyClasses("cardDescription", { alignment: "left" })}>
-              Kies het land waar je primair gaat verkopen.
+            <p className="text-gray-700 text-left leading-relaxed">
+              <span className="font-semibold">Nederland</span> is standaard geselecteerd. 
+              Kies het land waar je primair jouw producten gaat verkopen.
             </p>
           </div>
         </div>

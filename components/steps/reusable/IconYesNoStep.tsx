@@ -86,8 +86,14 @@ export default function IconYesNoStep({
                 {config.subtitle}
               </p>
             )}
+            <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
+              <strong>Met icoon:</strong> Voeg een icoon toe aan je producten voor extra herkenning en visuele impact.
+            </p>
+            <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
+              <strong>Zonder icoon:</strong> Houd het minimalistisch en laat de tekst voor zich spreken.
+            </p>
             <p className={getTypographyClasses("cardDescription", { alignment: "left" })}>
-              Maak je keuze hieronder.
+              Klik op <strong>Met icoon</strong> of <strong>Zonder icoon</strong> om je keuze te maken.
             </p>
           </div>
         </div>

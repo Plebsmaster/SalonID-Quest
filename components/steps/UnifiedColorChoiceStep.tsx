@@ -112,124 +112,77 @@ export default function UnifiedColorChoiceStep(props: StepProps & { stepId?: str
   return (
     <SlideContainer width="extraWide">
       <section>
-        <h2
-          className={getTypographyClasses("title", { alignment: "left" })}
-          style={{ margin: 0, marginBottom: 12, lineHeight: 1.1 }}
-        >
+        <h2 className={getTypographyClasses("title", { alignment: "left" })}>
           Let op!
         </h2>
 
-        <div className="max-w-[760px] mb-6">
-          {config.contentType === "warning" && (
+          <div className="max-w-[760px] space-y-4 mb-6">
+          {config.contentType === 'warning' && (
             <>
-              {/* Intro */}
-              <p
-                className={getTypographyClasses("paragraph", { alignment: "left" })}
-                style={{ margin: 0, marginBottom: 14, lineHeight: 1.35 }}
-              >
-                Vanaf dit punt gebruiken we een representatieve afbeelding die kan afwijken van je uiteindelijke ontwerp.
-                Om alle ontwerpen te bekijken bezoek je deze pagina{" "}
-                <a
-                  href="https://salonid.com/pages/alle-ontwerpen"
-                  className="text-black underline"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+              <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
+                Vanaf dit punt gebruiken we een representatieve afbeelding die kan afwijken van je uiteindelijke ontwerp. Om
+                alle ontwerpen te bekijken bezoek je deze pagina{" "}
+                <a href="#" className="text-black underline">
                   [Ontwerpen Bekijken]
                 </a>
                 .
               </p>
 
-              {/* Blok 1 */}
-              <div style={{ marginTop: 0, marginBottom: 16 }}>
-                <h3
-                  className={getTypographyClasses("subtitle", { alignment: "left" })}
-                  style={{ margin: 0, marginBottom: 8, lineHeight: 1.15, fontWeight: 700  }}
-                >
+              <div className="mb-4">
+                <h3 className={getTypographyClasses("subtitle", { alignment: "left" })}>
                   Wat is een representatieve afbeelding?
                 </h3>
-                <p
-                  className={getTypographyClasses("paragraph", { alignment: "left" })}
-                  style={{ margin: 0, lineHeight: 1.35 }}
-                >
-                  Dit is een visual die een indruk geeft van hoe het eindproduct eruit zou kunnen zien, maar het is niet
-                  het definitieve ontwerp. De afbeelding ondersteunt je bij het visualiseren van je designkeuzes en maakt
-                  het selectieproces eenvoudiger.
+                <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
+                  Dit is een visual die een indruk geeft van hoe het eindproduct eruit zou kunnen zien, maar het is niet het
+                  definitieve ontwerp. De afbeelding ondersteunt je bij het visualiseren van je designkeuzes en maakt het
+                  selectieproces eenvoudiger.
                 </p>
               </div>
 
-              {/* Blok 2 — zelfde spacing als blok 1 */}
-              <div style={{ marginTop: 0, marginBottom: 16 }}>
-                <h3
-                  className={getTypographyClasses("subtitle", { alignment: "left" })}
-                  style={{ margin: 0, marginBottom: 8, lineHeight: 1.15, fontWeight: 700  }}
-                >
+              <div className="mb-6">
+                <h3 className={getTypographyClasses("subtitle", { alignment: "left" })}>
                   Kleurselectie
                 </h3>
-                <p
-                  className={getTypographyClasses("paragraph", { alignment: "left" })}
-                  style={{ margin: 0, lineHeight: 1.35 }}
-                >
+                <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
                   Maak je ontwerp persoonlijk door te kiezen tussen{" "}
-                  {effectiveOptions.length === 2
-                    ? "een zwart schema of levendige kleuren."
-                    : `${effectiveOptions
-                        .slice(0, -1)
-                        .map(o => String(o?.text || "").toLowerCase())
-                        .join(", ")} of ${String(
-                        effectiveOptions[effectiveOptions.length - 1]?.text || ""
-                      ).toLowerCase()}.`}
+                  {effectiveOptions.length === 2 
+                    ? 'een zwart schema of levendige kleuren.'
+                    : `${effectiveOptions.slice(0, -1).map(o => o.text.toLowerCase()).join(', ')} of ${effectiveOptions[effectiveOptions.length - 1].text.toLowerCase()}.`
+                  }
                 </p>
               </div>
             </>
           )}
 
-          {config.contentType === "simple" && (
+          {config.contentType === 'simple' && (
             <>
-              <p
-                className={getTypographyClasses("paragraph", { alignment: "left" })}
-                style={{ margin: 0, marginBottom: 12, lineHeight: 1.35 }}
-              >
+              <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
                 Maak je ontwerp persoonlijk door te kiezen tussen{" "}
-                {effectiveOptions.length === 2
+                {effectiveOptions.length === 2 
                   ? `${effectiveOptions[0].text.toLowerCase()} of ${effectiveOptions[1].text.toLowerCase()} schema.`
-                  : `${effectiveOptions
-                      .slice(0, -1)
-                      .map(o => String(o?.text || "").toLowerCase())
-                      .join(", ")} of ${String(
-                      effectiveOptions[effectiveOptions.length - 1]?.text || ""
-                    ).toLowerCase()} schema.`}
+                  : `${effectiveOptions.slice(0, -1).map(o => o.text.toLowerCase()).join(', ')} of ${effectiveOptions[effectiveOptions.length - 1].text.toLowerCase()} schema.`
+                }
               </p>
             </>
           )}
 
           {/* Color descriptions */}
-          <div style={{ marginTop: 8 }}>
+          <div className="space-y-2">
             {effectiveOptions.map(option => (
-              <div
-                key={option.key}
-                className={getTypographyClasses("paragraph", { alignment: "left" })}
-                style={{ margin: 0, marginBottom: 8, lineHeight: 1.35 }}
-              >
+              <div key={option.key} className={getTypographyClasses("paragraph", { alignment: "left" })}>
                 <strong>{option.text}:</strong> {option.description}
               </div>
             ))}
           </div>
         </div>
-        <p
-          className={getTypographyClasses("cardDescription", { alignment: "left" })}
-          style={{ margin: 0, marginTop: 24, marginBottom: 24, lineHeight: 1.35 }}
-        >
-          Kies het kleurenschema dat bij jouw merk past.
-        </p>
 
         <ResponsiveCarousel
           items={carouselOptions}
           selectedItem={getCurrentSelection()}
           onItemClick={(key: string) => {
-            const selectedOption = effectiveOptions.find(opt => opt.key === key);
+            const selectedOption = effectiveOptions.find(opt => opt.key === key)
             if (selectedOption) {
-              handleChooseColor(selectedOption.key);
+              handleChooseColor(selectedOption.key)
             }
           }}
           columns={2}
@@ -237,5 +190,4 @@ export default function UnifiedColorChoiceStep(props: StepProps & { stepId?: str
       </section>
     </SlideContainer>
   )
-
 }

@@ -24,9 +24,9 @@ export interface ClaimSlideConfig {
 export const claimsConfig: Record<string, ClaimSlideConfig> = {
   'slide39': {
     id: 'slide39',
-    title: 'No Yellow lijn - Kies je claims',
-    description: 'Kies de claims voor je No Yellow lijn producten. Deze claims beschrijven de specifieke voordelen en werking van elk product.',
-    instructions: 'Selecteer één claim voor elk product.',
+    title: 'No Yellow - Kies de claims',
+    description: 'Kies de claims voor je No Yellow producten. Deze claims beschrijven de specifieke voordelen en werking van elk product.',
+    instructions: 'Selecteer één claim voor elk product. Klik op "Doorgaan" wanneer je beide claims hebt gekozen.',
     formDataKey: 'noYellowClaims',
     nextSlide: 'slide40',
     sections: [
@@ -69,9 +69,9 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
 
   'slide40': {
     id: 'slide40',
-    title: 'Repair lijn - Kies je claims',
+    title: 'Repair - Kies de claims',
     description: 'Kies de claims voor je Repair producten. Deze claims benadrukken het herstellende karakter van deze lijn.',
-    instructions: 'Selecteer één claim voor elk product.',
+    instructions: 'Selecteer één claim voor elk product. Klik op "Doorgaan" wanneer je alle claims hebt gekozen.',
     formDataKey: 'repairClaims',
     nextSlide: 'slide41',
     sections: [
@@ -131,9 +131,9 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
 
   'slide41': {
     id: 'slide41',
-    title: 'Color - Kies je claims',
+    title: 'Color - Kies de claims',
     description: 'Kies de claims voor je Color producten. Deze claims benadrukken de kleurbeschermende eigenschappen.',
-    instructions: 'Selecteer één claim voor elk product.',
+    instructions: 'Selecteer één claim voor elk product. Klik op "Doorgaan" wanneer je alle claims hebt gekozen.',
     formDataKey: 'colorClaims',
     nextSlide: 'slide42',
     sections: [
@@ -193,9 +193,9 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
 
   'slide42': {
     id: 'slide42',
-    title: 'Curly Girl - Kies je claims',
+    title: 'Curly Girl - Kies de claims',
     description: 'Kies de claims voor je Curly Girl producten. Deze claims zijn specifiek gericht op krullend haar.',
-    instructions: 'Selecteer één claim voor elk product.',
+    instructions: 'Selecteer één claim voor elk product. Klik op "Doorgaan" wanneer je alle claims hebt gekozen.',
     formDataKey: 'curlyGirlClaims',
     nextSlide: 'slide43',
     sections: [
@@ -255,7 +255,7 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
 
   'slide43': {
     id: 'slide43',
-    title: 'Mannen - Kies je claim',
+    title: 'Mannen - Kies de claims',
     description: 'Kies de claim voor je Mannen Shampoo. Deze claim benadrukt de specifieke voordelen voor mannenhaar.',
     instructions: 'Selecteer één claim voor dit product.',
     formDataKey: 'mannenClaims',
@@ -283,9 +283,9 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
 
   'slide44': {
     id: 'slide44',
-    title: 'Haarserum - Kies je claims',
+    title: 'Haarserum - Kies de claims',
     description: 'Kies de claim voor je Haarserum. Deze claim beschrijft de verzorgende en herstellende eigenschappen.',
-    instructions: 'Selecteer één claim voor elk product.',
+    instructions: 'Selecteer één claim voor dit product.',
     formDataKey: 'haarserumClaims',
     nextSlide: 'slide45',
     sections: [
@@ -328,15 +328,15 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
 
   'slide45': {
     id: 'slide45',
-    title: 'Styling Sprays - Kies je claims',
+    title: 'Styling - Kies de claims',
     description: 'Kies de claims voor je styling producten. Deze claims benadrukken de unieke eigenschappen van elk product.',
-    instructions: 'Selecteer één claim voor elk product.',
+    instructions: 'Selecteer één claim voor elk product. Klik op "Doorgaan" wanneer je alle claims hebt gekozen.',
     formDataKey: 'stylingClaims',
     nextSlide: 'slide46',
     sections: [
       {
         key: 'haarlak',
-        title: 'Haarlak',
+        title: 'Haarlak (Hair Spray)',
         fieldName: 'standaardClaimHaarlak',
         claims: [
           'Sterk fixerende haarspray voor een natuurlijke uitstraling en langdurige hold',
@@ -360,7 +360,7 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
       },
       {
         key: 'droogshampoo',
-        title: 'Droogshampoo',
+        title: 'Droogshampoo (Dry Shampoo)',
         fieldName: 'standaardClaimDroogShampoo',
         claims: [
           'Zorgt direct voor een fris gevoel en geeft het haar extra volume en textuur',

@@ -146,7 +146,7 @@ export const stepConfigurations: Record<string, StepConfiguration> = {
       {
         key: 'Kleur',
         text: 'Kleur',
-        description: 'Voeg dynamiek toe met een volledig kleurenpalet dat je ontwerp levendiger en opvallender maakt.',
+        description: 'Voeg dynamiek toe met een volledig kleurenpalnet dat je ontwerp levendiger en opvallender maakt.',
         imageSrc: '/img/slide6/color.jpg'
       },
       {
