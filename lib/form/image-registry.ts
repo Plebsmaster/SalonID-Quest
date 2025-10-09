@@ -100,12 +100,12 @@ export const stepImageRegistry: Record<string, string[]> = {
   'color-scheme': [
     '/img/slide6/black.jpg',
     '/img/slide6/color.jpg',
-    '/img/slide7/white.jpg'
+    '/img/slide6/white.jpg'
   ],
   'slide6': [
     '/img/slide6/black.jpg',
     '/img/slide6/color.jpg',
-    '/img/slide7/white.jpg'
+    '/img/slide6/white.jpg'
   ],
 
   // Final Color Selection (Slide7)
@@ -116,6 +116,16 @@ export const stepImageRegistry: Record<string, string[]> = {
   'slide7': [
     '/img/slide7/black.jpg',
     '/img/slide7/white.jpg'
+  ],
+
+  // Color Palette (Slide8)
+  'color-palette': [
+    '/img/slide8/variant1.jpg',
+    '/img/slide8/variant2.jpg'
+  ],
+  'slide8': [
+    '/img/slide8/variant1.jpg',
+    '/img/slide8/variant2.jpg'
   ],
 
   // Modern Style Selection (Slide11)
@@ -188,6 +198,33 @@ export const stepImageRegistry: Record<string, string[]> = {
     '/img/icons/Icoon 23.png'
   ],
 
+  // Icon Choice Unified (shows both elegant and modern icon sets)
+  'icon-choice-unified': [
+    '/img/icons/Icoon 1.png',
+    '/img/icons/Icoon 2.png',
+    '/img/icons/Icoon 3.png',
+    '/img/icons/Icoon 4.png',
+    '/img/icons/Icoon 5.png',
+    '/img/icons/Icoon 6.png',
+    '/img/icons/Icoon 7.png',
+    '/img/icons/Icoon 8.png',
+    '/img/icons/Icoon 9.png',
+    '/img/icons/Icoon 10.png',
+    '/img/icons/Icoon 11.png',
+    '/img/icons/Icoon 12.png',
+    '/img/icons/Icoon 13.png',
+    '/img/icons/Icoon 14.png',
+    '/img/icons/Icoon 15.png',
+    '/img/icons/Icoon 16.png',
+    '/img/icons/Icoon 17.png',
+    '/img/icons/Icoon 18.png',
+    '/img/icons/Icoon 19.png',
+    '/img/icons/Icoon 20.png',
+    '/img/icons/Icoon 21.png',
+    '/img/icons/Icoon 22.png',
+    '/img/icons/Icoon 23.png'
+  ],
+
   // Icon Selection Unified (Modern icons - Icoon 1-15)
   'icon-selection-unified': [
     '/img/icons/Icoon 1.png',
@@ -207,22 +244,28 @@ export const stepImageRegistry: Record<string, string[]> = {
     '/img/icons/Icoon 15.png'
   ],
 
+  // Product Naming (Slide21)
+  'slide21': [
+    '/img/slide21/variant1.jpg',
+    '/img/slide21/variant2.jpg'
+  ],
+
   // Slogan Selection (Slide48)
   'slide48': [
-    '/img/slide19/icon-with.png',
-    '/img/slide19/icon-without.png'
+    '/img/slide48/variant1.jpg',
+    '/img/slide48/variant2.jpg'
   ],
 
   // QR Code Selection (Slide50)
   'slide50': [
-    '/img/slide19/icon-with.png',
-    '/img/slide19/icon-without.png'
+    '/img/slide50/variant1.jpg',
+    '/img/slide50/variant2.jpg'
   ],
 
   // Brand Name vs Logo (Slide51)
   'slide51': [
-    '/img/slide2/elegant-cosmetic-product-mockup.jpg',
-    '/img/slide2/modern-cosmetic-product-mockup.jpg'
+    '/img/slide51/variant1.jpg',
+    '/img/slide51/variant2.jpg'
   ]
 }
 
