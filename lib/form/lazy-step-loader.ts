@@ -1,5 +1,7 @@
 import { lazy, ComponentType } from 'react'
 import { StepProps } from './steps'
+import { getStepImages, hasStepImages } from './image-registry'
+import { preloadImages } from '@/lib/utils/image-preloader'
 
 // Type for lazy-loaded components that handles both default and named exports
 // Note: Components can have either StepProps or compatible subset (e.g., OTPStep has simplified props)
@@ -211,7 +213,7 @@ export function getLazyComponent(stepId: string) {
 
 /**
  * Preload a step component to avoid loading delays
- * This fetches the component code but doesn't render it
+ * This fetches both the component code AND its required images in parallel
  */
 export async function preloadStep(stepId: string) {
   let loader = stepComponents[stepId]
@@ -230,9 +232,29 @@ export async function preloadStep(stepId: string) {
   }
   
   try {
-    // Trigger the dynamic import to load the component code
-    await loader()
-    console.log(`[LazyLoader] Preloaded step: ${stepId}`)
+    // Preload component code and images in parallel for maximum performance
+    const promises: Promise<any>[] = []
+    
+    // 1. Preload component JavaScript
+    promises.push(loader())
+    
+    // 2. Preload images if step has them in registry
+    if (hasStepImages(stepId)) {
+      const images = getStepImages(stepId)
+      // Don't block on image preload - best effort loading
+      promises.push(
+        preloadImages(images).catch(err => {
+          console.warn(`[LazyLoader] Image preload warning for ${stepId}:`, err)
+        })
+      )
+    }
+    
+    await Promise.all(promises)
+    
+    const imageInfo = hasStepImages(stepId) 
+      ? ` + ${getStepImages(stepId).length} images` 
+      : ''
+    console.log(`[LazyLoader] Preloaded step: ${stepId}${imageInfo}`)
   } catch (error) {
     console.error(`[LazyLoader] Failed to preload step ${stepId}:`, error)
   }
