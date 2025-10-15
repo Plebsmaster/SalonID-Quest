@@ -847,7 +847,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                         disabled={false}
                         onClick={(e) => {
                           e.stopPropagation()
-                          handleCardClick(index, pkg.url)
+                          handleSelectPackage(pkg.url)
                         }}
                         aria-label={`${isCenter ? "Kies" : "Selecteer"} ${pkg.name}`}
                       >
