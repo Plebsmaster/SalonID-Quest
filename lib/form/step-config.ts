@@ -141,19 +141,19 @@ export const stepConfigurations: Record<string, StepConfiguration> = {
         key: 'Zwart',
         text: 'Zwart',
         description: 'Kies voor een krachtige en stijlvolle uitstraling met diepzwarte accenten. Perfect voor een moderne en strakke look.',
-        imageSrc: '/img/slide6/black.jpg'
+        imageSrc: '/img/slide6/E3-Black.png'
       },
       {
         key: 'Kleur',
         text: 'Kleur',
         description: 'Voeg dynamiek toe met een volledig kleurenpalnet dat je ontwerp levendiger en opvallender maakt.',
-        imageSrc: '/img/slide6/color.jpg'
+        imageSrc: '/img/slide6/E3.png'
       },
       {
         key: 'Wit',
         text: 'Wit', 
         description: 'Kies voor een frisse en verfijnde uitstraling met zuivere witte tinten. Deze optie straalt eenvoud en rust uit.',
-        imageSrc: '/img/slide7/white.jpg'
+        imageSrc: '/img/slide6/E3-White.png'
       }
     ]
   },

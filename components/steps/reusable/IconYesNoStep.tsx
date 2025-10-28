@@ -62,13 +62,13 @@ export default function IconYesNoStep({
     {
       key: "yes",
       label: config.yesOption.text,
-      imageSrc: "/img/slide19/icon-with.png", // Existing image
+      imageSrc: "/img/slide19/E4.png", // Existing image
       alt: `${config.yesOption.text} option`
     },
     {
       key: "no", 
       label: config.noOption.text,
-      imageSrc: "/img/slide19/icon-without.png", // Existing image
+      imageSrc: "/img/slide19/E4-No-icon.png", // Existing image
       alt: `${config.noOption.text} option`
     }
   ]

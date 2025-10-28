@@ -450,7 +450,7 @@ const answers = [
       'Naam Color Conditioner': '"1. Color Conditioner"',
       'Naam Haarlak': '"1. Strong Hairspray"',
       'Naam Mousse': '"1. Volume Mousse"',
-      'Naam Droogshampoo': '"1. Dry Shampoo"',
+      'Naam Droogshampoo': '"1. Deluxe Dry Shampoo"',
       'Naam Repair Mask': '"1. Repair Mask"',
       'Naam Color Mask': '"1. Color Mask"',
       'Naam Curly Girl Shampoo': '"1. Curly Girl Shampoo"',
@@ -738,7 +738,7 @@ const mousseAnswers = [
 
 // Droogshampoo section
 const droogshampooAnswers = [
-  { text: '1. "Dry Shampoo"', dbValue: '"1. Dry Shampoo"' },
+  { text: '1. "Deluxe Dry Shampoo"', dbValue: '"1. Deluxe Dry Shampoo"' },
   { text: '2. "Refreshing Dry Shampoo"', dbValue: '"2. Refreshing Dry Shampoo"' },
   { text: '3. "Bodifying Dry Shampoo"', dbValue: '"3. Bodifying Dry Shampoo"' },
   { text: '4. "Detox Dry Shampoo"', dbValue: '"4. Detox Dry Shampoo"' },

@@ -94,7 +94,7 @@ const productsData: Record<string, Record<string, string>> = {
   "Styling Sprays": {
     Haarlak: "Strong Hairspray",
     Mousse: "Volume Mousse",
-    Droogshampoo: "Dry Shampoo",
+    Droogshampoo: "Deluxe Dry Shampoo",
   },
 
   "Styling Products": {
@@ -143,7 +143,7 @@ export default function Slide21({
       updates.naamColorConditioner = "1. Color Conditioner"
       updates.naamHaarlak = "1. Strong Hairspray"
       updates.naamMousse = "1. Volume Mousse"
-      updates.naamDroogshampoo = "1. Dry Shampoo"
+      updates.naamDroogshampoo = "1. Deluxe Dry Shampoo"
       updates.naamRepairMask = "1. Repair Mask"
       updates.naamColorMask = "1. Color Mask"
       updates.naamCurlyGirlShampoo = "1. Curly Girl Shampoo"

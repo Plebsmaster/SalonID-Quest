@@ -38,74 +38,88 @@ export const stepImageRegistry: Record<string, string[]> = {
 
   // Style Selection (Slide2)
   'style-selection': [
-    '/img/slide2/elegant-cosmetic-product-mockup.jpg',
-    '/img/slide2/modern-cosmetic-product-mockup.jpg',
-    '/img/slide3/e1.jpg',
-    '/img/slide3/e2.jpg',
-    '/img/slide3/e3.jpg',
-    '/img/slide3/e4.jpg',
-    '/img/slide11/e1.jpg',
-    '/img/slide11/e2.jpg',
-    '/img/slide11/e3.jpg',
-    '/img/slide11/variant1.jpg'
+    '/img/slide2/E1.1.png',
+      '/img/slide2/E2.1.png',
+      '/img/slide2/E3.png',
+      '/img/slide2/E4.png',
+      '/img/slide2/E5.png',
+      '/img/slide2/M1.1.png',
+      '/img/slide2/M2.1.png',
+      '/img/slide2/M3.1.png',
+      '/img/slide2/M4.png',
+      '/img/slide2/M5.png',
+      '/img/slide2/M6.1.png'
   ],
   'slide2': [
-    '/img/slide2/elegant-cosmetic-product-mockup.jpg',
-    '/img/slide2/modern-cosmetic-product-mockup.jpg',
-    '/img/slide3/e1.jpg',
-    '/img/slide3/e2.jpg',
-    '/img/slide3/e3.jpg',
-    '/img/slide3/e4.jpg',
-    '/img/slide11/e1.jpg',
-    '/img/slide11/e2.jpg',
-    '/img/slide11/e3.jpg',
-    '/img/slide11/variant1.jpg'
+    '/img/slide2/E1.1.png',
+    '/img/slide2/E2.1.png',
+    '/img/slide2/E3.png',
+    '/img/slide2/E4.png',
+    '/img/slide2/E5.png',
+    '/img/slide2/M1.1.png',
+    '/img/slide2/M2.1.png',
+    '/img/slide2/M3.1.png',
+    '/img/slide2/M4.png',
+    '/img/slide2/M5.png',
+    '/img/slide2/M6.1.png'
   ],
 
   // Elegant Style Selection (Slide3)
   'elegant-styles': [
-    '/img/slide3/e1.jpg',
-    '/img/slide3/e2.jpg',
-    '/img/slide3/e3.jpg',
-    '/img/slide3/e4.jpg',
-    '/img/slide3/e5.jpg'
+    '/img/slide3/E1.1.png',
+    '/img/slide3/E1.2.png',
+      '/img/slide3/E2.1.png',
+    '/img/slide3/E2.2.png',
+      '/img/slide3/E3.png',
+      '/img/slide3/E4.png',
+      '/img/slide3/E5.png'
   ],
   'slide3': [
-    '/img/slide3/e1.jpg',
-    '/img/slide3/e2.jpg',
-    '/img/slide3/e3.jpg',
-    '/img/slide3/e4.jpg',
-    '/img/slide3/e5.jpg'
+    '/img/slide3/E1.1.png',
+      '/img/slide3/E1.2.png',
+        '/img/slide3/E2.1.png',
+      '/img/slide3/E2.2.png',
+        '/img/slide3/E3.png',
+        '/img/slide3/E4.png',
+        '/img/slide3/E5.png'
   ],
 
   // Elegant Variant Selection (Slide4 & Slide5)
   'elegant-variant1': [
-    '/img/slide4/variant1.jpg',
-    '/img/slide4/variant2.jpg'
+    '/img/slide4/E1.1.png',
+    '/img/slide4/E1.2.png'
   ],
   'slide4': [
-    '/img/slide4/variant1.jpg',
-    '/img/slide4/variant2.jpg'
+    '/img/slide4/E1.1.png',
+    '/img/slide4/E1.2.png'
   ],
   'elegant-variant2': [
-    '/img/slide5/variant1.jpg',
-    '/img/slide5/variant2.jpg'
+    '/img/slide5/E2.1.png',
+    '/img/slide5/E2.2.png'
   ],
   'slide5': [
-    '/img/slide5/variant1.jpg',
-    '/img/slide5/variant2.jpg'
+    '/img/slide5/E2.1.png',
+    '/img/slide5/E2.2.png'
   ],
 
   // Color Scheme Selection (Slide6)
   'color-scheme': [
-    '/img/slide6/black.jpg',
-    '/img/slide6/color.jpg',
-    '/img/slide6/white.jpg'
+    '/img/slide6/E3-Black.png',
+    '/img/slide6/E3-White.png',
+    '/img/slide6/E3.png',
+    '/img/slide6/E4-Black.png',
+     '/img/slide6/E4.png',
+    '/img/slide6/M4-Black.png',  // NEW
+      '/img/slide6/M4.png'    
   ],
   'slide6': [
-    '/img/slide6/black.jpg',
-    '/img/slide6/color.jpg',
-    '/img/slide6/white.jpg'
+    '/img/slide6/E3-Black.png',
+      '/img/slide6/E3-White.png',
+      '/img/slide6/E3.png',
+      '/img/slide6/E4-Black.png',
+       '/img/slide6/E4.png',
+      '/img/slide6/M4-Black.png',  // NEW
+        '/img/slide6/M4.png'    
   ],
 
   // Final Color Selection (Slide7)
@@ -130,50 +144,63 @@ export const stepImageRegistry: Record<string, string[]> = {
 
   // Modern Style Selection (Slide11)
   'modern-styles': [
-    '/img/slide11/e1.jpg',
-    '/img/slide11/e2.jpg',
-    '/img/slide11/e3.jpg',
-    '/img/slide11/variant1.jpg'
+    '/img/slide11/M1.1.png',
+    '/img/slide11/M1.2.png',
+    '/img/slide11/M2.1.png',
+    '/img/slide11/M2.2.png',
+    '/img/slide11/M3.1.png',
+    '/img/slide11/M3.2.png',
+    '/img/slide11/M4.png',
+    '/img/slide11/M5.png',
+    '/img/slide11/M6.1.png',
+    '/img/slide11/M6.2.png'
+    
   ],
   'slide11': [
-    '/img/slide11/e1.jpg',
-    '/img/slide11/e2.jpg',
-    '/img/slide11/e3.jpg',
-    '/img/slide11/variant1.jpg'
+    '/img/slide11/M1.1.png',
+      '/img/slide11/M1.2.png',
+      '/img/slide11/M2.1.png',
+      '/img/slide11/M2.2.png',
+      '/img/slide11/M3.1.png',
+      '/img/slide11/M3.2.png',
+      '/img/slide11/M4.png',
+      '/img/slide11/M5.png',
+      '/img/slide11/M6.1.png',
+      '/img/slide11/M6.2.png'
   ],
 
   // Modern Variant Selection (Slide12-15)
   'modern1-variant': [
-    '/img/slide12/variant1.jpg',
-    '/img/slide12/variant2.jpg'
+    '/img/slide12/M1.1.png',
+    '/img/slide12/M1.2.png'
   ],
   'slide12': [
-    '/img/slide12/variant1.jpg',
-    '/img/slide12/variant2.jpg'
+    '/img/slide12/M1.1.png',
+      '/img/slide12/M1.2.png'
   ],
   'modern2-variant': [
-    '/img/slide13/variant1.jpg',
-    '/img/slide13/variant2.jpg'
+    '/img/slide13/M2.1.png',
+    '/img/slide13/M2.2.png'
   ],
   'slide13': [
-    '/img/slide13/variant1.jpg',
-    '/img/slide13/variant2.jpg'
+    '/img/slide13/M2.1.png',
+      '/img/slide13/M2.2.png'
   ],
   'modern3-variant': [
-    '/img/slide14/color.jpg',
-    '/img/slide14/black.jpg'
+    '/img/slide14/M3.1.png',
+      '/img/slide14/M3.2.png'
   ],
   'slide14': [
-    '/img/slide14/color.jpg',
-    '/img/slide14/black.jpg'
+    '/img/slide14/M3.1.png',
+      '/img/slide14/M3.2.png'
   ],
   'modern6-variant': [
-    '/img/slide15/variant1.jpg',
-    '/img/slide15/variant2.jpg'
+    '/img/slide15/M6.1.png',
+    '/img/slide15/M6.2.png'
   ],
   'slide15': [
-    '/img/slide15/variant1.jpg',
-    '/img/slide15/variant2.jpg'
+    '/img/slide15/M6.1.png',
+      '/img/slide15/M6.2.png'
   ],
 
   // Icon Selection (UnifiedIconSelection) - Elegant icons (Icoon 16-23)

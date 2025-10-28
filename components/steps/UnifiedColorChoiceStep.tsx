@@ -44,14 +44,32 @@ export default function UnifiedColorChoiceStep(props: StepProps & { stepId?: str
     formData.modernStyle === 'modern3'
   )
   
+  // Determine which image prefix to use based on style selection
+  const getImagePrefix = () => {
+    if (isTemplate3) {
+      return 'E3'  // Template 3 (elegant3 or modern3): E3-Black, E3, E3-White
+    }
+    if (formData.elegantStyle) {
+      return 'E4'  // Elegant styles (not template 3): E4-Black, E4
+    }
+    if (formData.modernStyle) {
+      return 'M4'  // Modern styles (not template 3): M4-Black, M4
+    }
+    return 'E3'  // Fallback to E3 if no style detected yet
+  }
+  
+  const imagePrefix = getImagePrefix()
+  
   // Get options based on template (3 options for Template 3, otherwise filter to 2)
   const getOptionsForTemplate = () => {
+    const baseOptions = config.options
+    
     if (isTemplate3) {
       // For Template 3: Show all 3 options from config (including white)
-      return config.options
+      return baseOptions
     } else {
       // For other templates: Show only first 2 options (Zwart, Kleur)
-      return config.options.slice(0, 2)
+      return baseOptions.slice(0, 2)
     }
   }
   
@@ -101,13 +119,26 @@ export default function UnifiedColorChoiceStep(props: StepProps & { stepId?: str
     return null
   }
 
-  // Convert effective options to carousel format
-  const carouselOptions = effectiveOptions.map(option => ({
-    key: option.key,
-    label: option.text,
-    imageSrc: option.imageSrc,
-    alt: option.alt || `${option.text} color scheme`
-  }))
+  // Convert effective options to carousel format with dynamic image paths
+  const carouselOptions = effectiveOptions.map(option => {
+    // Build dynamic image path based on imagePrefix and color option
+    let imageSrc = option.imageSrc // fallback to config default
+    
+    if (option.key === 'Zwart') {
+      imageSrc = `/img/slide6/${imagePrefix}-Black.png`
+    } else if (option.key === 'Kleur') {
+      imageSrc = `/img/slide6/${imagePrefix}.png`
+    } else if (option.key === 'Wit') {
+      imageSrc = `/img/slide6/${imagePrefix}-White.png`
+    }
+    
+    return {
+      key: option.key,
+      label: option.text,
+      imageSrc,
+      alt: option.alt || `${option.text} color scheme`
+    }
+  })
 
   return (
     <SlideContainer width="extraWide">

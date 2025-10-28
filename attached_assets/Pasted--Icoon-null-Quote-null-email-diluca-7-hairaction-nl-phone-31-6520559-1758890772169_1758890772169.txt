@@ -49,7 +49,7 @@
   "Naam Cream Paste": "1. Styling Cream",
   "Naam Fiber Paste": "1. Shaping Fiber",
   "Naam Repair Mask": "1. Repair Mask",
-  "Naam Droogshampoo": "1. Dry Shampoo",
+  "Naam Droogshampoo": "1. Deluxe Dry Shampoo",
   "Naam Color Shampoo": "1. Color Shampoo",
   "Naam Mannen Shampoo": "1. Strong Men Shampoo",
   "Naam Repair Shampoo": "1. Repair Shampoo",

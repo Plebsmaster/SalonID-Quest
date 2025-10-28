@@ -64,7 +64,7 @@ const productsData: Record<string, Record<string, string>> = {
   Styling: {
     Haarlak: "Strong Hairspray",
     Mousse: "Volume Mousse",
-    Droogshampoo: "Dry Shampoo",
+    Droogshampoo: "Deluxe Dry Shampoo",
     Gel: "Volume Gel",
     "Clay Paste": "Matte Texture Paste",
     "Fiber Paste": "Shaping Fiber",

@@ -51,14 +51,14 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
         key: 'elegant1-1',
         text: 'Elegant 1.1',
         dbValue: 'Elegant 1.1',
-        imageSrc: '/img/slide4/variant1.jpg',
+        imageSrc: '/img/slide4/E1.1.png',
         alt: 'Elegant Style 1 Variant 1'
       },
       {
         key: 'elegant1-2', 
         text: 'Elegant 1.2',
         dbValue: 'Elegant 1.2',
-        imageSrc: '/img/slide4/variant2.jpg',
+        imageSrc: '/img/slide4/E1.2.png',
         alt: 'Elegant Style 1 Variant 2'
       }
     ]
@@ -77,14 +77,14 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
         key: 'elegant2-1',
         text: 'Elegant 2.1',
         dbValue: 'Elegant 2.1',
-        imageSrc: '/img/slide5/variant1.jpg',
+        imageSrc: '/img/slide5/E2.1.png',
         alt: 'Elegant Style 2 Variant 1'
       },
       {
         key: 'elegant2-2',
         text: 'Elegant 2.2',
         dbValue: 'Elegant 2.2', 
-        imageSrc: '/img/slide5/variant2.jpg',
+        imageSrc: '/img/slide5/E2.2.png',
         alt: 'Elegant Style 2 Variant 2'
       }
     ]
@@ -141,14 +141,14 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
         key: 'modern1-1',
         text: 'Modern 1.1',
         dbValue: 'Modern 1.1',
-        imageSrc: '/img/slide12/variant1.jpg',
+        imageSrc: '/img/slide12/M1.1.png',
         alt: 'Modern Style 1 Variant 1'
       },
       {
         key: 'modern1-2',
         text: 'Modern 1.2',
         dbValue: 'Modern 1.2',
-        imageSrc: '/img/slide12/variant2.jpg',
+        imageSrc: '/img/slide12/M1.2.png',
         alt: 'Modern Style 1 Variant 2'
       }
     ]
@@ -167,14 +167,14 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
         key: 'modern2-1',
         text: 'Modern 2.1',
         dbValue: 'Modern 2.1',
-        imageSrc: '/img/slide13/variant1.jpg',
+        imageSrc: '/img/slide13/M2.1.png',
         alt: 'Modern Style 2 Variant 1'
       },
       {
         key: 'modern2-2',
         text: 'Modern 2.2',
         dbValue: 'Modern 2.2',
-        imageSrc: '/img/slide13/variant2.jpg', 
+        imageSrc: '/img/slide13/M2.2.png', 
         alt: 'Modern Style 2 Variant 2'
       }
     ]
@@ -193,14 +193,14 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
         key: 'modern3-1',
         text: 'Modern 3.1',
         dbValue: 'Modern 3.1',
-        imageSrc: '/img/slide14/color.jpg',
+        imageSrc: '/img/slide14/M3.1.png',
         alt: 'Modern Style 3 Variant 1'
       },
       {
         key: 'modern3-2',
         text: 'Modern 3.2',
         dbValue: 'Modern 3.2',
-        imageSrc: '/img/slide14/black.jpg',
+        imageSrc: '/img/slide14/M3.2.png',
         alt: 'Modern Style 3 Variant 2'
       }
     ]
@@ -244,14 +244,14 @@ export const STYLE_ROUTES: Record<string, StyleRouteConfig> = {
         key: 'modern6-1',
         text: 'Modern 6.1',
         dbValue: 'Modern 6.1',
-        imageSrc: '/img/slide15/variant1.jpg',
+        imageSrc: '/img/slide15/M6.1.png',
         alt: 'Modern Style 6 Variant 1'
       },
       {
         key: 'modern6-2',
         text: 'Modern 6.2',
         dbValue: 'Modern 6.2',
-        imageSrc: '/img/slide15/variant2.jpg',
+        imageSrc: '/img/slide15/M6.2.png',
         alt: 'Modern Style 6 Variant 2'
       }
     ]

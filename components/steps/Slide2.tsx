@@ -55,25 +55,26 @@ export default function StyleSelectionStep({ formData, updateFormData, onNext, o
             { 
               key: "elegant", 
               label: "Elegant", 
-              imageSrc: "/img/slide2/elegant-cosmetic-product-mockup.jpg",
+              imageSrc: "/img/slide2/E1.1.png",
               images: [
-                "/img/slide2/elegant-cosmetic-product-mockup.jpg",
-                "/img/slide3/e1.jpg",
-                "/img/slide3/e2.jpg",
-                "/img/slide3/e3.jpg",
-                "/img/slide3/e4.jpg"
+                '/img/slide2/E1.1.png',
+                  '/img/slide2/E2.1.png',
+                  '/img/slide2/E3.png',
+                  '/img/slide2/E4.png',
+                  '/img/slide2/E5.png'
               ]
             },
             { 
               key: "modern", 
               label: "Modern", 
-              imageSrc: "/img/slide2/modern-cosmetic-product-mockup.jpg",
+              imageSrc: "/img/slide2/M1.1.png",
               images: [
-                "/img/slide2/modern-cosmetic-product-mockup.jpg",
-                "/img/slide11/e1.jpg",
-                "/img/slide11/e2.jpg",
-                "/img/slide11/e3.jpg",
-                "/img/slide11/variant1.jpg"
+                '/img/slide2/M1.1.png',
+                  '/img/slide2/M2.1.png',
+                  '/img/slide2/M3.1.png',
+                  '/img/slide2/M4.png',
+                  '/img/slide2/M5.png',
+                  '/img/slide2/M6.1.png'
               ]
             }
           ]}

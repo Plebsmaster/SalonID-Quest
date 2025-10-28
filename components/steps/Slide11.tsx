@@ -25,61 +25,53 @@ export default function Slide11({ onBack, onNext, updateFormData: propsUpdateFor
       { 
         key: "modern1", 
         label: "Modern 1", 
-        imageSrc: "/img/slide11/e1.jpg",
+        imageSrc: '/img/slide11/M1.1.png',
         images: [
-          "/img/slide11/e1.jpg",
-          "/img/slide11/e2.jpg",
-          "/img/slide11/e3.jpg"
+          '/img/slide11/M1.1.png',
+            '/img/slide11/M1.2.png'
         ]
       },
       { 
         key: "modern2", 
         label: "Modern 2", 
-        imageSrc: "/img/slide11/e2.jpg",
+        imageSrc: '/img/slide11/M2.1.png',
         images: [
-          "/img/slide11/e2.jpg",
-          "/img/slide11/e3.jpg",
-          "/img/slide11/e1.jpg"
+          '/img/slide11/M2.1.png',
+            '/img/slide11/M2.2.png'
         ]
       },
       { 
         key: "modern3", 
         label: "Modern 3", 
-        imageSrc: "/img/slide11/e3.jpg",
+        imageSrc: '/img/slide11/M3.1.png',
         images: [
-          "/img/slide11/e3.jpg",
-          "/img/slide11/e1.jpg",
-          "/img/slide11/e2.jpg"
+          '/img/slide11/M3.1.png',
+            '/img/slide11/M3.2.png'
         ]
       },
       { 
         key: "modern4", 
         label: "Modern 4", 
-        imageSrc: "/img/slide11/e1.jpg",
+        imageSrc:  '/img/slide11/M4.png',
         images: [
-          "/img/slide11/e1.jpg",
-          "/img/slide11/variant1.jpg",
-          "/img/slide11/e2.jpg"
+          '/img/slide11/M4.png'
         ]
       },
       { 
         key: "modern5", 
         label: "Modern 5", 
-        imageSrc: "/img/slide11/e2.jpg",
+        imageSrc: '/img/slide11/M5.png',
         images: [
-          "/img/slide11/e2.jpg",
-          "/img/slide11/variant1.jpg",
-          "/img/slide11/e3.jpg"
+          '/img/slide11/M5.png'
         ]
       },
       { 
         key: "modern6", 
         label: "Modern 6", 
-        imageSrc: "/img/slide11/variant1.jpg",
+        imageSrc: '/img/slide11/M6.1.png',
         images: [
-          "/img/slide11/variant1.jpg",
-          "/img/slide11/e1.jpg",
-          "/img/slide11/e2.jpg"
+          '/img/slide11/M6.1.png',
+            '/img/slide11/M6.2.png'
         ]
       },
     ],

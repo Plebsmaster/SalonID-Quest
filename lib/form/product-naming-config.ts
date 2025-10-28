@@ -307,7 +307,7 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
         key: 'droogshampoo',
         title: 'Droogshampoo',
         options: generateOptions('Dry Shampoo', [
-          'Dry Shampoo',
+          'Deluxe Dry Shampoo',
           'Refreshing Dry Shampoo',
           'Bodifying Dry Shampoo',
           'Detox Dry Shampoo',
