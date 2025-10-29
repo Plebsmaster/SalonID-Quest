@@ -225,8 +225,12 @@ export const stepImageRegistry: Record<string, string[]> = {
     '/img/icons/Icoon 23.png'
   ],
 
-  // Icon Choice Unified (shows both elegant and modern icon sets)
+  // Icon Choice Unified - Yes/No decision images (dynamic E4 for elegant, M4 for modern)
   'icon-choice-unified': [
+    '/img/slide19/E4.png',
+    '/img/slide19/E4-No-icon.png',
+    '/img/slide19/M4.png',
+    '/img/slide19/M4-No-icon.png',
     '/img/icons/Icoon 1.png',
     '/img/icons/Icoon 2.png',
     '/img/icons/Icoon 3.png',
