@@ -176,7 +176,7 @@ export const stepImageRegistry: Record<string, string[]> = {
   ],
   'slide12': [
     '/img/slide12/M1.1.png',
-      '/img/slide12/M1.2.png'
+    '/img/slide12/M1.2.png'
   ],
   'modern2-variant': [
     '/img/slide13/M2.1.png',
@@ -184,15 +184,15 @@ export const stepImageRegistry: Record<string, string[]> = {
   ],
   'slide13': [
     '/img/slide13/M2.1.png',
-      '/img/slide13/M2.2.png'
+    '/img/slide13/M2.2.png'
   ],
   'modern3-variant': [
     '/img/slide14/M3.1.png',
-      '/img/slide14/M3.2.png'
+    '/img/slide14/M3.2.png'
   ],
   'slide14': [
     '/img/slide14/M3.1.png',
-      '/img/slide14/M3.2.png'
+    '/img/slide14/M3.2.png'
   ],
   'modern6-variant': [
     '/img/slide15/M6.1.png',
@@ -200,7 +200,7 @@ export const stepImageRegistry: Record<string, string[]> = {
   ],
   'slide15': [
     '/img/slide15/M6.1.png',
-      '/img/slide15/M6.2.png'
+    '/img/slide15/M6.2.png'
   ],
 
   // Icon Selection (UnifiedIconSelection) - Elegant icons (Icoon 16-23)
