@@ -15,7 +15,7 @@ export default function UnifiedIconChoice(props: StepProps) {
   // Determine configuration based on style context
   const isElegant = formData.style === 'elegant'
   
-  // Create the appropriate configuration dynamically
+  // Create the appropriate configuration dynamically with style-specific images
   const config: IconYesNoConfig = isElegant ? {
     type: 'icon-yes-no',
     id: 'icon-choice-unified',
@@ -25,12 +25,14 @@ export default function UnifiedIconChoice(props: StepProps) {
     yesOption: {
       text: 'Met icoon',
       dbValue: 'Met icoon',
-      nextSlide: 'icon-selection-unified'  // Unified icon selection for both styles
+      nextSlide: 'icon-selection-unified',  // Unified icon selection for both styles
+      imageSrc: '/img/slide19/E4.png'  // Elegant style with icon
     },
     noOption: {
       text: 'Zonder icoon',
       dbValue: 'Zonder icoon',
-      nextSlide: 'slide21'
+      nextSlide: 'slide21',
+      imageSrc: '/img/slide19/E4-No-icon.png'  // Elegant style without icon
     }
   } : {
     type: 'icon-yes-no',
@@ -41,12 +43,14 @@ export default function UnifiedIconChoice(props: StepProps) {
     yesOption: {
       text: 'Met icoon',
       dbValue: 'Met icoon',
-      nextSlide: 'icon-selection-unified'  // Unified icon selection for both styles
+      nextSlide: 'icon-selection-unified',  // Unified icon selection for both styles
+      imageSrc: '/img/slide19/M4.png'  // Modern style with icon
     },
     noOption: {
       text: 'Zonder icoon',
       dbValue: 'Zonder icoon',
-      nextSlide: 'slide21'
+      nextSlide: 'slide21',
+      imageSrc: '/img/slide19/M4-No-icon.png'  // Modern style without icon
     }
   }
   
