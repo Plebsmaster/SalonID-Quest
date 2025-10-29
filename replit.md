@@ -14,6 +14,7 @@ The application is built on Next.js 14 with TypeScript and React 18 for the fron
 Key technical implementations and design choices include:
 - A centralized image preload system for instant slide transitions, managing assets through `lib/form/image-registry.ts` and parallel preloading of components and images.
 - Dynamic image selection for color-choice slides based on style selection: Template 3 styles show E3 variants, elegant styles show E4 variants, and modern styles show M4 variants.
+- Dynamic image selection for icon-choice slides based on style selection: Elegant styles show E4 variants, modern styles show M4 variants for both "Met icoon" and "Zonder icoon" options.
 - A robust, XState v5 state machine for managing the wizard's flow, ensuring type-safe step registry and handling complex navigation.
 - A centralized database configuration system (`lib/database/field-mappings.ts`) for type-safe data transformations and schema alignment.
 - A design philosophy focused on consolidating duplicate form slides into reusable components, driven by a configuration-driven architecture (`lib/form/step-config.ts`).
