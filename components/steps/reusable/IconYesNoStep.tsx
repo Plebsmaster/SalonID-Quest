@@ -57,18 +57,18 @@ export default function IconYesNoStep({
     goToStep(option.nextSlide)
   }
 
-  // Use existing images from slide19 directory 
+  // Build carousel items with dynamic images from config (or fallback to defaults)
   const carouselItems = [
     {
       key: "yes",
       label: config.yesOption.text,
-      imageSrc: "/img/slide19/E4.png", // Existing image
+      imageSrc: config.yesOption.imageSrc || "/img/slide19/E4.png", // Dynamic or fallback
       alt: `${config.yesOption.text} option`
     },
     {
       key: "no", 
       label: config.noOption.text,
-      imageSrc: "/img/slide19/E4-No-icon.png", // Existing image
+      imageSrc: config.noOption.imageSrc || "/img/slide19/E4-No-icon.png", // Dynamic or fallback
       alt: `${config.noOption.text} option`
     }
   ]
