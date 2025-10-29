@@ -296,6 +296,17 @@ export default function Slide53({ updateFormData, formData, onNext, onBack }: St
           )}
         </div>
 
+        {/* Required upload notice */}
+        {!uploadedFile && (
+          <div className="mb-6 p-4 bg-blue-50 border-2 border-blue-200 rounded-xl flex items-start">
+            <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5 mr-3 flex-shrink-0" />
+            <p className="text-sm text-blue-800 font-medium">
+              <strong>Let op:</strong> Je moet een logo uploaden om verder te gaan met de vragenlijst. 
+              Kies een vectorbestand (AI, EPS of PDF) voor de beste kwaliteit.
+            </p>
+          </div>
+        )}
+
         {/* Information box */}
         <div className="bg-gradient-to-r from-gray-50 to-gray-100 p-6 rounded-xl border border-gray-200">
           <h3 className="font-semibold text-gray-900 mb-3 flex items-center">

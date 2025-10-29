@@ -359,8 +359,8 @@ export const slide52MerknaamSchema = z.object({
 
 // Step 53: Logo Upload
 export const slide53LogoUploadSchema = z.object({
-  naamLogo: z.string().optional(),
-  afbeeldingsURL: z.string().optional(),
+  naamLogo: z.string().min(1, 'Upload eerst je logo om verder te gaan'),
+  afbeeldingsURL: z.string().min(1, 'Upload eerst je logo om verder te gaan'),
 })
 
 // Step 55: QR-Code Website Input
@@ -1008,6 +1008,9 @@ export const stepSchemas = {
   slide46CountrySelection: slide46CountrySelectionSchema,
   slide49Quote: slide49QuoteSchema,
   slide51LogoMerknaam: slide51LogoMerknaamSchema,
+  slide52: slide52MerknaamSchema,
+  slide53: slide53LogoUploadSchema,
+  slide55: slide55QRCodeSchema,
   slide57: slide57RegistrationSchema,
   ingredients: ingredientsSchema,
   agreements: agreementsSchema,
