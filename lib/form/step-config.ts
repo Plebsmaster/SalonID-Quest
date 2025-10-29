@@ -29,11 +29,13 @@ export interface IconYesNoConfig extends StepConfig {
     text: string
     dbValue: string
     nextSlide: string
+    imageSrc?: string
   }
   noOption: {
     text: string
     dbValue: string
     nextSlide: string
+    imageSrc?: string
   }
 }
 
