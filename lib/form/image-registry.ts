@@ -237,12 +237,16 @@ export const stepImageRegistry: Record<string, string[]> = {
     '/img/icons/Icoon 23.png'
   ],
 
-  // Icon Choice Unified - Yes/No decision images (dynamic E4 for elegant, M4 for modern)
+  // Icon Choice Unified - Yes/No decision images only (icons load later if user chooses "Met icoon")
   'icon-choice-unified': [
     '/img/slide19/E4.png',
     '/img/slide19/E4-No-icon.png',
     '/img/slide19/M4.png',
-    '/img/slide19/M4-No-icon.png',
+    '/img/slide19/M4-No-icon.png'
+  ],
+
+  // Icon Selection Unified (All icons - Modern 1-15, Elegant 16-23)
+  'icon-selection-unified': [
     '/img/icons/Icoon 1.png',
     '/img/icons/Icoon 2.png',
     '/img/icons/Icoon 3.png',
@@ -266,25 +270,6 @@ export const stepImageRegistry: Record<string, string[]> = {
     '/img/icons/Icoon 21.png',
     '/img/icons/Icoon 22.png',
     '/img/icons/Icoon 23.png'
-  ],
-
-  // Icon Selection Unified (Modern icons - Icoon 1-15)
-  'icon-selection-unified': [
-    '/img/icons/Icoon 1.png',
-    '/img/icons/Icoon 2.png',
-    '/img/icons/Icoon 3.png',
-    '/img/icons/Icoon 4.png',
-    '/img/icons/Icoon 5.png',
-    '/img/icons/Icoon 6.png',
-    '/img/icons/Icoon 7.png',
-    '/img/icons/Icoon 8.png',
-    '/img/icons/Icoon 9.png',
-    '/img/icons/Icoon 10.png',
-    '/img/icons/Icoon 11.png',
-    '/img/icons/Icoon 12.png',
-    '/img/icons/Icoon 13.png',
-    '/img/icons/Icoon 14.png',
-    '/img/icons/Icoon 15.png'
   ],
 
   // Product Naming (Slide21)
