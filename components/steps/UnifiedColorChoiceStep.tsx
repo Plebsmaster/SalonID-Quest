@@ -39,13 +39,23 @@ export default function UnifiedColorChoiceStep(props: StepProps & { stepId?: str
   }
   
   // Template 3 detection logic - using actual form field values
+  // Modern 3.1 and 3.2 should also show 3 color options like Template 3
   const isTemplate3 = (
     formData.elegantStyle === 'elegant3' ||
-    formData.modernStyle === 'modern3'
+    formData.modernStyle === 'modern3' ||
+    formData.styleVariant === 'Modern 3.1' ||
+    formData.styleVariant === 'Modern 3.2'
   )
   
   // Determine which image prefix to use based on style selection
   const getImagePrefix = () => {
+    // Check for specific Modern 3.1 and 3.2 variants first (stored in styleVariant field)
+    if (formData.styleVariant === 'Modern 3.1') {
+      return 'M3.1'  // Modern 3.1: M3.1-Black, M3.1, M3.1-White
+    }
+    if (formData.styleVariant === 'Modern 3.2') {
+      return 'M3.2'  // Modern 3.2: M3.2-Black, M3.2, M3.2-White
+    }
     if (isTemplate3) {
       return 'E3'  // Template 3 (elegant3 or modern3): E3-Black, E3, E3-White
     }

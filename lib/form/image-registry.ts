@@ -108,18 +108,30 @@ export const stepImageRegistry: Record<string, string[]> = {
     '/img/slide6/E3-White.png',
     '/img/slide6/E3.png',
     '/img/slide6/E4-Black.png',
-     '/img/slide6/E4.png',
-    '/img/slide6/M4-Black.png',  // NEW
-      '/img/slide6/M4.png'    
+    '/img/slide6/E4.png',
+    '/img/slide6/M4-Black.png',
+    '/img/slide6/M4.png',
+    '/img/slide6/M3.1-Black.png',
+    '/img/slide6/M3.1.png',
+    '/img/slide6/M3.1-White.png',
+    '/img/slide6/M3.2-Black.png',
+    '/img/slide6/M3.2.png',
+    '/img/slide6/M3.2-White.png'
   ],
   'slide6': [
     '/img/slide6/E3-Black.png',
-      '/img/slide6/E3-White.png',
-      '/img/slide6/E3.png',
-      '/img/slide6/E4-Black.png',
-       '/img/slide6/E4.png',
-      '/img/slide6/M4-Black.png',  // NEW
-        '/img/slide6/M4.png'    
+    '/img/slide6/E3-White.png',
+    '/img/slide6/E3.png',
+    '/img/slide6/E4-Black.png',
+    '/img/slide6/E4.png',
+    '/img/slide6/M4-Black.png',
+    '/img/slide6/M4.png',
+    '/img/slide6/M3.1-Black.png',
+    '/img/slide6/M3.1.png',
+    '/img/slide6/M3.1-White.png',
+    '/img/slide6/M3.2-Black.png',
+    '/img/slide6/M3.2.png',
+    '/img/slide6/M3.2-White.png'
   ],
 
   // Final Color Selection (Slide7)
