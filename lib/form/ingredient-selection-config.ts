@@ -262,9 +262,9 @@ export const VOLUME_GEL_INGREDIENTS: IngredientOption[] = [
     icon: Leaf
   },
   {
-    name: "Cafeïne",
-    description: "Verfrist de hoofdhuid en geeft een energieke feel, ideaal voor ‘root-lift’.",
-    icon: Coffee
+    name: "Ceramide",
+    description: "Beschermt de hoofdhuid en versterkt de vochtbarrière voor gezond, veerkrachtig haar.",
+    icon: Shield
   },
   {
     name: "Bamboe Extract",
@@ -277,17 +277,17 @@ export const VOLUME_GEL_INGREDIENTS: IngredientOption[] = [
     icon: Droplet
   },
   {
-    name: "Keratine Amino Zuren",
+    name: "Keratine",
     description: "Versterkt en vult aan voor gladde vezels met meer body en controle.",
     icon: Shield
   },
   {
-    name: "Ginseng Extract",
-    description: "Verkwikt de hoofdhuid en draagt bij aan een fris, licht volumegevoel.",
-    icon: Zap
+    name: "Alanine",
+    description: "Aminozuur dat vocht vasthoudt en de haarvezel versterkt voor meer body en souplesse.",
+    icon: Droplet
   },
   {
-    name: "Acacia Gom",
+    name: "Guar Gom",
     description: "Natuurlijke volumizer en fixatief: bouwt luchtige dikte met flexibele, niet-plakkerige hold en betere humiditeitsweerstand.",
     icon: Droplets 
   },
