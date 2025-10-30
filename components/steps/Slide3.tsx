@@ -24,43 +24,43 @@ export default function Slide3({ onBack, onNext, updateFormData: propsUpdateForm
       { 
         key: "elegant1", 
         label: "Elegant 1", 
-        imageSrc: "/img/slide3/E1.1.png",
+        imageSrc: "/img/slide3/E1.1.webp",
         images: [
-          '/img/slide3/E1.1.png',
-            '/img/slide3/E1.2.png'
+          '/img/slide3/E1.1.webp',
+            '/img/slide3/E1.2.webp'
         ]
       },
       { 
         key: "elegant2", 
         label: "Elegant 2", 
-        imageSrc: "/img/slide3/E2.1.png",
+        imageSrc: "/img/slide3/E2.1.webp",
         images: [
-          '/img/slide3/E2.1.png',
-            '/img/slide3/E2.2.png'
+          '/img/slide3/E2.1.webp',
+            '/img/slide3/E2.2.webp'
         ]
       },
       { 
         key: "elegant3", 
         label: "Elegant 3", 
-        imageSrc: '/img/slide3/E3.png',
+        imageSrc: '/img/slide3/E3.webp',
         images: [
-          '/img/slide3/E3.png'
+          '/img/slide3/E3.webp'
         ]
       },
       { 
         key: "elegant4", 
         label: "Elegant 4", 
-        imageSrc: '/img/slide3/E4.png',
+        imageSrc: '/img/slide3/E4.webp',
         images: [
-          '/img/slide3/E4.png'
+          '/img/slide3/E4.webp'
         ]
       },
       { 
         key: "elegant5", 
         label: "Elegant 5", 
-        imageSrc: '/img/slide3/E5.png',
+        imageSrc: '/img/slide3/E5.webp',
         images: [
-          '/img/slide3/E5.png'
+          '/img/slide3/E5.webp'
         ]
       },
     ],

@@ -41,9 +41,9 @@ export default function Slide51({ formData, updateFormData, goToStep }: StepProp
         </div>
 
         <ResponsiveCarousel
-          items={[
-            { key: "merknaam", label: "Merknaam", imageSrc: "/img/slide2/E4-Merknaam.png" },
-            { key: "logo", label: "Logo", imageSrc: "/img/slide2/E4.png" }
+          items={[ 
+            { key: "merknaam", label: "Merknaam", imageSrc: '/img/slide51/Merknaam.webp' },
+            { key: "logo", label: "Logo", imageSrc: '/img/slide51/Logo.webp' }
           ]}
           selectedItem={selectedChoice}
           onItemClick={(choice) => handleChoice(choice as "logo" | "merknaam")}

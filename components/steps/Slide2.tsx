@@ -55,26 +55,26 @@ export default function StyleSelectionStep({ formData, updateFormData, onNext, o
             { 
               key: "elegant", 
               label: "Elegant", 
-              imageSrc: "/img/slide2/E1.1.png",
+              imageSrc: "/img/slide2/E1.1.webp",
               images: [
-                '/img/slide2/E1.1.png',
-                  '/img/slide2/E2.1.png',
-                  '/img/slide2/E3.png',
-                  '/img/slide2/E4.png',
-                  '/img/slide2/E5.png'
+                '/img/slide2/E1.1.webp',
+                  '/img/slide2/E2.1.webp',
+                  '/img/slide2/E3.webp',
+                  '/img/slide2/E4.webp',
+                  '/img/slide2/E5.webp'
               ]
             },
             { 
               key: "modern", 
               label: "Modern", 
-              imageSrc: "/img/slide2/M1.1.png",
+              imageSrc: "/img/slide2/M1.1.webp",
               images: [
-                '/img/slide2/M1.1.png',
-                  '/img/slide2/M2.1.png',
-                  '/img/slide2/M3.1.png',
-                  '/img/slide2/M4.png',
-                  '/img/slide2/M5.png',
-                  '/img/slide2/M6.1.png'
+                '/img/slide2/M1.1.webp',
+                  '/img/slide2/M2.1.webp',
+                  '/img/slide2/M3.1.webp',
+                  '/img/slide2/M4.webp',
+                  '/img/slide2/M5.webp',
+                  '/img/slide2/M6.1.webp'
               ]
             }
           ]}

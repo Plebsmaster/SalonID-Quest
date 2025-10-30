@@ -26,13 +26,13 @@ export default function UnifiedIconChoice(props: StepProps) {
       text: 'Met icoon',
       dbValue: 'Met icoon',
       nextSlide: 'icon-selection-unified',  // Unified icon selection for both styles
-      imageSrc: '/img/slide19/E4.png'  // Elegant style with icon
+      imageSrc: '/img/slide19/E4.webp'  // Elegant style with icon
     },
     noOption: {
       text: 'Zonder icoon',
       dbValue: 'Zonder icoon',
       nextSlide: 'slide21',
-      imageSrc: '/img/slide19/E4-No-icon.png'  // Elegant style without icon
+      imageSrc: '/img/slide19/E4-No-icon.webp'  // Elegant style without icon
     }
   } : {
     type: 'icon-yes-no',
@@ -44,13 +44,13 @@ export default function UnifiedIconChoice(props: StepProps) {
       text: 'Met icoon',
       dbValue: 'Met icoon',
       nextSlide: 'icon-selection-unified',  // Unified icon selection for both styles
-      imageSrc: '/img/slide19/M4.png'  // Modern style with icon
+      imageSrc: '/img/slide19/M4.webp'  // Modern style with icon
     },
     noOption: {
       text: 'Zonder icoon',
       dbValue: 'Zonder icoon',
       nextSlide: 'slide21',
-      imageSrc: '/img/slide19/M4-No-icon.png'  // Modern style without icon
+      imageSrc: '/img/slide19/M4-No-icon.webp'  // Modern style without icon
     }
   }
   

@@ -47,12 +47,12 @@ export default function Slide48({ formData, onBack, goToStep }: StepProps) {
             { 
               key: "met-slogan", 
               label: "Met slogan", 
-              imageSrc: "/img/slide19/icon-with.png"
+              imageSrc: "/img/slide48/With slogan.webp"
             },
             { 
               key: "zonder-slogan", 
               label: "Zonder slogan", 
-              imageSrc: "/img/slide19/icon-without.png"
+              imageSrc: "/img/slide48/No slogan.webp"
             }
           ]}
           selectedItem={selectedSlogan}

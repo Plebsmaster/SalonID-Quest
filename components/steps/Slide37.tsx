@@ -52,12 +52,12 @@ export default function Slide37({ formData, updateFormData, onNext, onBack, goTo
             { 
               key: "Met claim", 
               label: "Met claim", 
-              imageSrc: "/icon-with.png" 
+              imageSrc: '/img/slide37/wel claim.webp'
             },
             { 
               key: "Zonder claim", 
               label: "Zonder claim", 
-              imageSrc: "/icon-without.png" 
+              imageSrc: '/img/slide37/geen claim.webp'
             }
           ]}
           selectedItem={selectedClaim}

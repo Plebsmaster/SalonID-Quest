@@ -62,13 +62,13 @@ export default function IconYesNoStep({
     {
       key: "yes",
       label: config.yesOption.text,
-      imageSrc: config.yesOption.imageSrc || "/img/slide19/E4.png", // Dynamic or fallback
+      imageSrc: config.yesOption.imageSrc || "/img/slide19/E4.webp", // Dynamic or fallback
       alt: `${config.yesOption.text} option`
     },
     {
       key: "no", 
       label: config.noOption.text,
-      imageSrc: config.noOption.imageSrc || "/img/slide19/E4-No-icon.png", // Dynamic or fallback
+      imageSrc: config.noOption.imageSrc || "/img/slide19/E4-No-icon.webp", // Dynamic or fallback
       alt: `${config.noOption.text} option`
     }
   ]

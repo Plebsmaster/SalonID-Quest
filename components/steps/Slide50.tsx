@@ -47,8 +47,8 @@ export default function Slide50({ formData, updateFormData, onNext, onBack, goTo
 
         <ResponsiveCarousel
           items={[
-            { key: "met-qr", label: "Met QR-Code", imageSrc: "/img/slide19/icon-with.png" },
-            { key: "zonder-qr", label: "Zonder QR-Code", imageSrc: "/img/slide19/icon-without.png" }
+            { key: "met-qr", label: "Met QR-Code", imageSrc: "/img/slide50/Wel qr.webp" },
+            { key: "zonder-qr", label: "Zonder QR-Code", imageSrc: "/img/slide50/Geen qr.webp" }
           ]}
           selectedItem={selectedChoice}
           onItemClick={(choice) => handleQRChoice(choice as "met-qr" | "zonder-qr")}

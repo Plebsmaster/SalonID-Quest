@@ -135,11 +135,11 @@ export default function UnifiedColorChoiceStep(props: StepProps & { stepId?: str
     let imageSrc = option.imageSrc // fallback to config default
     
     if (option.key === 'Zwart') {
-      imageSrc = `/img/slide6/${imagePrefix}-Black.png`
+      imageSrc = `/img/slide6/${imagePrefix}-Black.webp`
     } else if (option.key === 'Kleur') {
-      imageSrc = `/img/slide6/${imagePrefix}.png`
+      imageSrc = `/img/slide6/${imagePrefix}.webp`
     } else if (option.key === 'Wit') {
-      imageSrc = `/img/slide6/${imagePrefix}-White.png`
+      imageSrc = `/img/slide6/${imagePrefix}-White.webp`
     }
     
     return {

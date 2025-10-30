@@ -25,53 +25,53 @@ export default function Slide11({ onBack, onNext, updateFormData: propsUpdateFor
       { 
         key: "modern1", 
         label: "Modern 1", 
-        imageSrc: '/img/slide11/M1.1.png',
+        imageSrc: '/img/slide11/M1.1.webp',
         images: [
-          '/img/slide11/M1.1.png',
-            '/img/slide11/M1.2.png'
+          '/img/slide11/M1.1.webp',
+            '/img/slide11/M1.2.webp'
         ]
       },
       { 
         key: "modern2", 
         label: "Modern 2", 
-        imageSrc: '/img/slide11/M2.1.png',
+        imageSrc: '/img/slide11/M2.1.webp',
         images: [
-          '/img/slide11/M2.1.png',
-            '/img/slide11/M2.2.png'
+          '/img/slide11/M2.1.webp',
+            '/img/slide11/M2.2.webp'
         ]
       },
       { 
         key: "modern3", 
         label: "Modern 3", 
-        imageSrc: '/img/slide11/M3.1.png',
+        imageSrc: '/img/slide11/M3.1.webp',
         images: [
-          '/img/slide11/M3.1.png',
-            '/img/slide11/M3.2.png'
+          '/img/slide11/M3.1.webp',
+            '/img/slide11/M3.2.webp'
         ]
       },
       { 
         key: "modern4", 
         label: "Modern 4", 
-        imageSrc:  '/img/slide11/M4.png',
+        imageSrc:  '/img/slide11/M4.webp',
         images: [
-          '/img/slide11/M4.png'
+          '/img/slide11/M4.webp'
         ]
       },
       { 
         key: "modern5", 
         label: "Modern 5", 
-        imageSrc: '/img/slide11/M5.png',
+        imageSrc: '/img/slide11/M5.webp',
         images: [
-          '/img/slide11/M5.png'
+          '/img/slide11/M5.webp'
         ]
       },
       { 
         key: "modern6", 
         label: "Modern 6", 
-        imageSrc: '/img/slide11/M6.1.png',
+        imageSrc: '/img/slide11/M6.1.webp',
         images: [
-          '/img/slide11/M6.1.png',
-            '/img/slide11/M6.2.png'
+          '/img/slide11/M6.1.webp',
+            '/img/slide11/M6.2.webp'
         ]
       },
     ],
