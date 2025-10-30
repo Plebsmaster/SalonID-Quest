@@ -14,8 +14,8 @@ export default function UnifiedIconChoice(props: StepProps) {
   
   // Determine which images to show based on style variant and color choice
   const getIconImages = () => {
-    // Normalize colorScheme to lowercase for consistent comparison
-    const rawColorScheme = formData.colorScheme || 'Zwart'
+    // Normalize kleurZwartWit to lowercase for consistent comparison
+    const rawColorScheme = formData.kleurZwartWit || 'Zwart'
     const colorScheme = rawColorScheme.toLowerCase() // Convert to lowercase
     
     // Check for Modern 3.1
