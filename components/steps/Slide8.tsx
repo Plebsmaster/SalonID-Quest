@@ -90,6 +90,25 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
     return () => window.removeEventListener('resize', checkMobile)
   }, [])
   
+  // === INITIALIZE STATE FROM FORMDATA ===
+  useEffect(() => {
+    // Initialize selectedPalette from formData when component mounts
+    if (formData.colorPalette && formData.colorPalette !== selectedPalette) {
+      setSelectedPalette(formData.colorPalette)
+    }
+    
+    // Initialize productColors from formData
+    if (formData.productColors && Object.keys(formData.productColors).length > 0) {
+      setProductColors(formData.productColors)
+      setVariationColors(formData.productColors)
+    }
+    
+    // Initialize textColorChoice for Template 3
+    if (isTemplate3 && formData.textColor) {
+      setTextColorChoice(formData.textColor as 'white' | 'black')
+    }
+  }, []) // Empty deps - only run on mount
+  
   // 🚀 PHASE 3: Enhanced Validation & UX State  
   const isStep1Complete = isTemplate3 ? textColorChoice !== null : true
   const isStep2Complete = selectedPalette !== null
@@ -534,6 +553,8 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
     if (isTemplate3 && !textColorChoice) {
       const inferredTextColor = inferTextColorFromPalette(paletteId)
       setTextColorChoice(inferredTextColor)
+      // Save the inferred text color to formData so it persists
+      updateFormData({ textColor: inferredTextColor })
       console.log(`[Smart UX] Auto-inferred text color: ${inferredTextColor} for palette: ${paletteId}`)
     }
 
@@ -726,6 +747,9 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
   const handleTextColorChoice = (choice: 'white' | 'black') => {
     setTextColorChoice(choice)
     
+    // Save text color choice to formData
+    updateFormData({ textColor: choice })
+    
     // 🚀 PHASE 2: Smart State Preservation - Only clear incompatible selections
     if (selectedPalette) {
       const isCompatible = isPaletteCompatibleWithTextColor(selectedPalette, choice)
@@ -741,7 +765,8 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
         setVariationColors({})
         updateFormData({ 
           colorPalette: undefined,
-          productColors: {}
+          productColors: {},
+          textColor: choice // Keep the text color even when clearing palette
         })
       }
     }
