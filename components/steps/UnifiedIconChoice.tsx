@@ -12,45 +12,105 @@ const IconYesNoStep = dynamic(() => import("./reusable/IconYesNoStep"), {
 export default function UnifiedIconChoice(props: StepProps) {
   const { formData } = props
   
-  // Determine configuration based on style context
-  const isElegant = formData.style === 'elegant'
-  
-  // Create the appropriate configuration dynamically with style-specific images
-  const config: IconYesNoConfig = isElegant ? {
-    type: 'icon-yes-no',
-    id: 'icon-choice-unified',
-    title: 'Wil je een icoon toevoegen?',
-    subtitle: 'Kies of je een icoon wilt gebruiken voor je producten',
-    dbColumn: 'Icoon ja/nee',  // Elegant field
-    yesOption: {
-      text: 'Met icoon',
-      dbValue: 'Met icoon',
-      nextSlide: 'icon-selection-unified',  // Unified icon selection for both styles
-      imageSrc: '/img/slide19/E4.webp'  // Elegant style with icon
-    },
-    noOption: {
-      text: 'Zonder icoon',
-      dbValue: 'Zonder icoon',
-      nextSlide: 'slide21',
-      imageSrc: '/img/slide19/E4-No-icon.webp'  // Elegant style without icon
+  // Determine which images to show based on style variant and color choice
+  const getIconImages = () => {
+    const colorScheme = formData.colorScheme || 'Zwart' // Default to black if not set
+    
+    // Check for Modern 3.1
+    if (formData.styleVariant === 'Modern 3.1') {
+      if (colorScheme === 'Zwart') {
+        return {
+          withIcon: '/img/slide19/M3.1-Black.webp',
+          withoutIcon: '/img/slide19/M3.2-No-icon-Black.webp'
+        }
+      } else if (colorScheme === 'Wit') {
+        return {
+          withIcon: '/img/slide19/M3.1-White.webp',
+          withoutIcon: '/img/slide19/M3.2-No-icon-White.webp'
+        }
+      } else { // Kleur
+        return {
+          withIcon: '/img/slide19/M3.1.webp',
+          withoutIcon: '/img/slide19/M3.2-No-icon.webp'
+        }
+      }
     }
-  } : {
+    
+    // Check for Modern 3.2
+    if (formData.styleVariant === 'Modern 3.2') {
+      if (colorScheme === 'Zwart') {
+        return {
+          withIcon: '/img/slide19/M3.2-With-icon-Black.webp',
+          withoutIcon: '/img/slide19/M3.2-No-icon-Black.webp'
+        }
+      } else if (colorScheme === 'Wit') {
+        return {
+          withIcon: '/img/slide19/M3.2-With-icon-White.webp',
+          withoutIcon: '/img/slide19/M3.2-No-icon-White.webp'
+        }
+      } else { // Kleur
+        return {
+          withIcon: '/img/slide19/M3.2.webp',
+          withoutIcon: '/img/slide19/M3.2-No-icon.webp'
+        }
+      }
+    }
+    
+    // Check for Template 3 (Elegant 3)
+    if (formData.elegantStyle === 'elegant3' || formData.modernStyle === 'modern3') {
+      if (colorScheme === 'Zwart') {
+        return {
+          withIcon: '/img/slide19/E3-Black.webp',
+          withoutIcon: '/img/slide19/E3-No-icon-Black.webp'
+        }
+      } else if (colorScheme === 'Wit') {
+        return {
+          withIcon: '/img/slide19/E3-With-icon-White.webp',
+          withoutIcon: '/img/slide19/E3-No-icon-White.webp'
+        }
+      } else { // Kleur
+        return {
+          withIcon: '/img/slide19/E3.webp',
+          withoutIcon: '/img/slide19/E3-No-icon.webp'
+        }
+      }
+    }
+    
+    // Check for Elegant styles (non-Template 3)
+    if (formData.elegantStyle) {
+      return {
+        withIcon: '/img/slide19/E4.webp',
+        withoutIcon: '/img/slide19/E4-No-icon.webp'
+      }
+    }
+    
+    // Default to Modern styles (non-Template 3)
+    return {
+      withIcon: '/img/slide19/M4.webp',
+      withoutIcon: '/img/slide19/M4-No-icon.webp'
+    }
+  }
+  
+  const iconImages = getIconImages()
+  
+  // Create the configuration dynamically with style and color-specific images
+  const config: IconYesNoConfig = {
     type: 'icon-yes-no',
     id: 'icon-choice-unified',
     title: 'Wil je een icoon toevoegen?',
     subtitle: 'Kies of je een icoon wilt gebruiken voor je producten',
-    dbColumn: 'Icoon ja/nee',  // Modern field
+    dbColumn: 'Icoon ja/nee',
     yesOption: {
       text: 'Met icoon',
       dbValue: 'Met icoon',
-      nextSlide: 'icon-selection-unified',  // Unified icon selection for both styles
-      imageSrc: '/img/slide19/M4.webp'  // Modern style with icon
+      nextSlide: 'icon-selection-unified',
+      imageSrc: iconImages.withIcon
     },
     noOption: {
       text: 'Zonder icoon',
       dbValue: 'Zonder icoon',
       nextSlide: 'slide21',
-      imageSrc: '/img/slide19/M4-No-icon.webp'  // Modern style without icon
+      imageSrc: iconImages.withoutIcon
     }
   }
   
