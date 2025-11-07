@@ -112,20 +112,27 @@ export default function Slide8({ onBack, onNext }: Slide8Props) {
   // === SYNC STATE TO FORMDATA ===
   // This ensures formData is always in sync with local state for schema validation
   useEffect(() => {
+    const updates: Record<string, any> = {}
+    
     // Sync selectedPalette to formData.colorPalette
     if (selectedPalette && formData.colorPalette !== selectedPalette) {
-      updateFormData({ colorPalette: selectedPalette })
+      updates.colorPalette = selectedPalette
     }
     
     // Sync textColorChoice to formData.textColor for Template 3
     if (isTemplate3 && textColorChoice && formData.textColor !== textColorChoice) {
-      updateFormData({ textColor: textColorChoice })
+      updates.textColor = textColorChoice
     }
     
     // Sync productColors to formData.productColors
     if (Object.keys(productColors).length > 0 && 
         JSON.stringify(formData.productColors) !== JSON.stringify(productColors)) {
-      updateFormData({ productColors })
+      updates.productColors = productColors
+    }
+    
+    // Only update if there are actual changes
+    if (Object.keys(updates).length > 0) {
+      updateFormData(updates as Partial<FormData>)
     }
   }, [selectedPalette, textColorChoice, productColors, isTemplate3])
   
