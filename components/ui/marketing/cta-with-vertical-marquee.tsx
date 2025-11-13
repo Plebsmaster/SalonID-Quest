@@ -68,7 +68,7 @@ interface CTAWithVerticalMarqueeProps {
   title: string;
   description: string;
   primaryButtonText: string;
-  secondaryButtonText: string;
+  secondaryButtonText?: string;
   marqueeItems: string[];
   onPrimaryClick?: () => void;
   onSecondaryClick?: () => void;
@@ -135,15 +135,17 @@ export default function CTAWithVerticalMarquee({
               >
                 {primaryButtonText}
               </Button>
-              <Button 
-                size="lg" 
-                variant="outline"
-                className="gap-2"
-                onClick={onSecondaryClick}
-                data-testid="button-secondary-cta"
-              >
-                {secondaryButtonText}
-              </Button>
+              {secondaryButtonText && (
+                <Button 
+                  size="lg" 
+                  variant="outline"
+                  className="gap-2"
+                  onClick={onSecondaryClick}
+                  data-testid="button-secondary-cta"
+                >
+                  {secondaryButtonText}
+                </Button>
+              )}
             </div>
           </div>
 

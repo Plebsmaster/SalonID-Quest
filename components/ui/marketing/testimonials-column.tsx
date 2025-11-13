@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 interface Testimonial {
   quote: string;
@@ -21,7 +22,7 @@ export function TestimonialsColumn({
     name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
 
   return (
-    <div className={className}>
+    <div className={cn("relative h-full overflow-hidden", className)}>
       <motion.div
         animate={{
           translateY: "-50%",

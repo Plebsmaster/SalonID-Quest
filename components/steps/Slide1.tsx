@@ -1010,11 +1010,9 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       <CTAWithVerticalMarquee
         title="Start Vandaag Met Jouw Salon Merk"
         description="Minimale bestelling vanaf 4 stuks. Transformeer jouw salon met eigen merk haarverzorging. Gratis verzending en snelle levering."
-        primaryButtonText="Registreer Nu"
-        secondaryButtonText="Bestel Samples"
+        primaryButtonText="Start mijn designvragenlijst"
         marqueeItems={["Premium Kwaliteit", "Snelle Levering", "Vanaf 4 Stuks", "Jouw Merk", "40+ Jaar Ervaring"]}
         onPrimaryClick={handleCTAClick}
-        onSecondaryClick={handleCTAClick}
       />
 
       {/* Bottom spacer to prevent sticky footer overlay */}
