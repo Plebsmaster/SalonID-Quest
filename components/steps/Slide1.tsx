@@ -8,6 +8,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Slider } from "@/components/ui/slider"
 import { SlideContainer } from "@/components/ui/slide-container"
 import useEmblaCarousel from "embla-carousel-react"
+import { motion } from "framer-motion"
 import {
   ChevronLeft,
   ChevronRight,
@@ -19,10 +20,16 @@ import {
   TrendingUp,
   Shield,
   Zap,
+  Users,
+  Package,
 } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
 import { getTypographyClasses } from "@/lib/typography"
 import { cn } from "@/lib/utils"
+import { ImageGallery } from "@/components/ui/marketing/image-gallery"
+import { TestimonialsColumn } from "@/components/ui/marketing/testimonials-column"
+import CTAWithVerticalMarquee from "@/components/ui/marketing/cta-with-vertical-marquee"
+import { BenefitsGrid } from "@/components/ui/marketing/benefits-grid"
 
 const AnimatedNumber = ({ value, duration = 800 }: { value: number; duration?: number }) => {
   const [displayValue, setDisplayValue] = useState(value)
@@ -464,9 +471,13 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </section>
 
-      {/* Testimonials (neutral background) */}
-      <section className="py-12 sm:py-16 md:py-20">
-        <div className="max-w-4xl mx-auto px-4">
+      {/* Testimonials with TestimonialsColumn */}
+      <section className="py-12 sm:py-16 md:py-20 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4">
+          <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-12 text-gray-900")}>
+            Wat salon eigenaren zeggen
+          </h2>
+          
           {/* Mobile Carousel */}
           <div className="block md:hidden">
             <div className="overflow-hidden" ref={emblaTestimonialsRef}>
@@ -529,63 +540,38 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
             </div>
           </div>
           
-          {/* Desktop Version */}
-          <div className="hidden md:block">
-            <div className="relative" ref={testimonialRef}>
-              <Card className="p-10 shadow-xl border-0 bg-gradient-to-br from-white to-slate-50">
-                <CardContent className="text-center">
-                  <div className="flex justify-center mb-6">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="h-6 w-6 fill-yellow-400 text-yellow-400" />
-                    ))}
-                  </div>
-
-                  <blockquote
-                    className={cn(
-                      getTypographyClasses("testimonialQuote", { alignment: "center" }),
-                      "mb-8 text-balance leading-relaxed"
-                    )}
-                  >
-                    "{testimonials[currentTestimonial].text}"
-                  </blockquote>
-
-                  <div className="flex items-center justify-center gap-4">
-                    <img
-                      src={testimonials[currentTestimonial].image || "/img/slide1/testimonials/placeholder-portrait.svg"}
-                      alt={testimonials[currentTestimonial].author}
-                      className="w-16 h-16 rounded-full border-4 border-white shadow-lg"
-                    />
-                    <div className="text-left">
-                      <div className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }))}>
-                        {testimonials[currentTestimonial].author}
-                      </div>
-                      <div className={cn(getTypographyClasses("cardDescription", { removeSpacing: true }))}>
-                        {testimonials[currentTestimonial].salon}
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <div className="flex justify-center gap-3 mt-8">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="rounded-full"
-                  onClick={() => setCurrentTestimonial((prev) => (prev - 1 + testimonials.length) % testimonials.length)}
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="rounded-full"
-                  onClick={() => setCurrentTestimonial((prev) => (prev + 1) % testimonials.length)}
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
+          {/* Desktop scrolling columns */}
+          <div className="hidden md:grid md:grid-cols-3 gap-6 h-[600px]">
+            <TestimonialsColumn
+              testimonials={testimonials.map(t => ({
+                quote: t.text,
+                author: t.author,
+                role: "Salon Eigenaar",
+                salonName: t.salon,
+                avatarSrc: t.image
+              }))}
+              duration={15}
+            />
+            <TestimonialsColumn
+              testimonials={testimonials.map(t => ({
+                quote: t.text,
+                author: t.author,
+                role: "Salon Eigenaar",
+                salonName: t.salon,
+                avatarSrc: t.image
+              }))}
+              duration={20}
+            />
+            <TestimonialsColumn
+              testimonials={testimonials.map(t => ({
+                quote: t.text,
+                author: t.author,
+                role: "Salon Eigenaar",
+                salonName: t.salon,
+                avatarSrc: t.image
+              }))}
+              duration={18}
+            />
           </div>
         </div>
       </section>
@@ -665,7 +651,20 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </section>
 
-      {/* Investment section with 4 benefits: full-width gradient bg + contained content */}
+      {/* Image Gallery with Parallax Scroll */}
+      <ImageGallery
+        images={[
+          { src: "/img/gallery/hairstylist-working.png", alt: "Professional hairstylist at work" },
+          { src: "/img/gallery/happy-client.png", alt: "Happy salon client" },
+          { src: "/img/gallery/product-bottles.png", alt: "Premium product bottles" },
+          { src: "/img/gallery/product-collection.png", alt: "Product collection display" },
+          { src: "/img/gallery/product-label.png", alt: "Custom product label" },
+          { src: "/img/gallery/salon-interior.png", alt: "Modern salon interior" },
+        ]}
+        overlayText="Van Concept Tot Realiteit - Jouw Eigen Merk"
+      />
+
+      {/* Investment section with ROI Calculator - Enhanced with motion */}
       <section ref={sliderRef} className="relative py-12 sm:py-16 md:py-20 bg-gradient-to-br from-[#AB8FE9]/10 via-white to-[#8EBBDD]/10">
         <div className="max-w-6xl mx-auto px-4">
           <div className="text-center mb-16">
@@ -777,12 +776,27 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               </div>
             </div>
 
-            <div className="relative">
-              <div className="bg-white rounded-2xl p-8 shadow-2xl border">
+            {/* Enhanced ROI Calculator with motion */}
+            <motion.div 
+              className="relative"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
+              <motion.div 
+                className="bg-gradient-to-br from-white via-slate-50 to-white rounded-2xl p-8 shadow-2xl border border-white/20"
+                whileHover={{ scale: 1.02 }}
+                transition={{ duration: 0.3 }}
+              >
                 <div className="text-center">
-                  <div className="w-20 h-20 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-full flex items-center justify-center mx-auto mb-6">
+                  <motion.div 
+                    className="w-20 h-20 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-full flex items-center justify-center mx-auto mb-6"
+                    whileHover={{ rotate: 360 }}
+                    transition={{ duration: 0.6 }}
+                  >
                     <Zap className="h-10 w-10 text-white" />
-                  </div>
+                  </motion.div>
                   <h4
                     className={cn(
                       getTypographyClasses("displayTitle", { alignment: "center" }),
@@ -791,7 +805,15 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
                   >
                     Jouw investering
                   </h4>
-                  <div className="text-5xl font-bold text-[#AB8FE9] mb-2">€107</div>
+                  <motion.div 
+                    className="text-5xl font-bold text-[#AB8FE9] mb-2"
+                    initial={{ scale: 0.8 }}
+                    whileInView={{ scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: 0.2 }}
+                  >
+                    €107
+                  </motion.div>
                   <p className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "mb-6")}>
                     Eenmalige startkosten
                   </p>
@@ -807,24 +829,70 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
                     </div>
                   </div>
 
-                  <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200">
-                    <p className="text-sm font-medium text-green-800 mb-1">Jouw verkoopprijs</p>
-                    <p className="text-2xl font-bold text-green-700">
+                  <motion.div 
+                    className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200 relative overflow-hidden"
+                    animate={animatingNumbers ? { scale: [1, 1.05, 1] } : {}}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <motion.div
+                      className="absolute inset-0 bg-gradient-to-r from-green-100/50 to-emerald-100/50"
+                      initial={{ x: "-100%" }}
+                      animate={animatingNumbers ? { x: "100%" } : {}}
+                      transition={{ duration: 0.6 }}
+                    />
+                    <p className="text-sm font-medium text-green-800 mb-1 relative z-10">Jouw verkoopprijs</p>
+                    <p className="text-2xl font-bold text-green-700 relative z-10">
                       <AnimatedNumber value={calculateRevenue(markup[0])} />
                     </p>
-                    <p className="text-sm text-green-600">
+                    <p className="text-sm text-green-600 relative z-10">
                       Winst: <AnimatedNumber value={calculateProfit(markup[0])} />
                     </p>
-                  </div>
+                  </motion.div>
                 </div>
-              </div>
+              </motion.div>
 
-              <div className="absolute -top-4 -right-4 w-24 h-24 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-full opacity-20" />
-              <div className="absolute -bottom-4 -left-4 w-16 h-16 bg-gradient-to-r from-[#8EBBDD] to-[#AB8FE9] rounded-full opacity-20" />
-            </div>
+              <motion.div 
+                className="absolute -top-4 -right-4 w-24 h-24 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-full opacity-20"
+                animate={{ scale: [1, 1.2, 1], rotate: [0, 180, 360] }}
+                transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+              />
+              <motion.div 
+                className="absolute -bottom-4 -left-4 w-16 h-16 bg-gradient-to-r from-[#8EBBDD] to-[#AB8FE9] rounded-full opacity-20"
+                animate={{ scale: [1, 1.3, 1], rotate: [360, 180, 0] }}
+                transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+              />
+            </motion.div>
           </div>
         </div>
       </section>
+
+      {/* Benefits Grid Section */}
+      <BenefitsGrid
+        title="Waarom meer dan 1000 salons voor SalonID kozen"
+        subtitle="Voordelen"
+        benefits={[
+          {
+            icon: TrendingUp,
+            title: "Hogere omzet",
+            description: "Verhoog je winst met eigen merkproducten en behoud klanten in je salon"
+          },
+          {
+            icon: Users,
+            title: "Loyale klanten",
+            description: "Klanten kopen exclusief bij jou, geen online concurrentie"
+          },
+          {
+            icon: Package,
+            title: "Minimale bestelling",
+            description: "Start vanaf slechts 4 stuks, perfect voor elk salon"
+          },
+          {
+            icon: Zap,
+            title: "Snel geleverd",
+            description: "Binnen 2 weken jouw complete productlijn in huis"
+          }
+        ]}
+      />
 
       {/* Urgency section: full-width dark bg + contained content */}
       <section className="relative py-12 sm:py-14 md:py-16 bg-gray-900 text-white overflow-hidden">
@@ -948,7 +1016,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </section>
 
-      {/* FAQ: full-width bg + contained content */}
+      {/* FAQ: full-width bg + contained content - Enhanced with gradients */}
       <section className="relative py-12 sm:py-16 md:py-20 bg-slate-50">
         <div className="max-w-3xl mx-auto px-4">
           <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-16 text-gray-900 text-center")}>
@@ -956,53 +1024,69 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
           </h2>
 
           <Accordion type="single" collapsible className="space-y-4">
-            <AccordionItem value="duration" className="bg-white rounded-xl border shadow-sm">
-              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline")}>
+            <AccordionItem value="duration" className="bg-white rounded-xl border-2 border-transparent hover:border-gradient-to-r hover:from-[#AB8FE9] hover:to-[#8EBBDD] shadow-sm hover:shadow-xl transition-all duration-300 relative group overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
+              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline relative z-10")}>
                 Hoe lang duurt de vragenlijst?
               </AccordionTrigger>
-              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4")}>
+              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4 relative z-10")}>
                 Ongeveer 10–15 minuten. Je gegevens zijn al ingevuld, dus je hoeft alleen je voorkeuren aan te geven.
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="design" className="bg-white rounded-xl border shadow-sm">
-              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline")}>
+            <AccordionItem value="design" className="bg-white rounded-xl border-2 border-transparent hover:border-gradient-to-r hover:from-[#AB8FE9] hover:to-[#8EBBDD] shadow-sm hover:shadow-xl transition-all duration-300 relative group overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
+              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline relative z-10")}>
                 Moet ik zelf ontwerpen?
               </AccordionTrigger>
-              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4")}>
+              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4 relative z-10")}>
                 Nee. Ons designteam maakt het ontwerp voor jou, op basis van je antwoorden. Je krijgt een professioneel design zonder zelf te hoeven ontwerpen.
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="timeline" className="bg-white rounded-xl border shadow-sm">
-              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline")}>
+            <AccordionItem value="timeline" className="bg-white rounded-xl border-2 border-transparent hover:border-gradient-to-r hover:from-[#AB8FE9] hover:to-[#8EBBDD] shadow-sm hover:shadow-xl transition-all duration-300 relative group overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
+              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline relative z-10")}>
                 Wanneer zie ik mijn design?
               </AccordionTrigger>
-              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4")}>
+              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4 relative z-10")}>
                 Na het invullen van de vragenlijst en het plaatsen van je eerste order gaan wij direct aan de slag. Binnen 48 uur ontvang je de eerste concepten.
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="save" className="bg-white rounded-xl border shadow-sm">
-              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline")}>
+            <AccordionItem value="save" className="bg-white rounded-xl border-2 border-transparent hover:border-gradient-to-r hover:from-[#AB8FE9] hover:to-[#8EBBDD] shadow-sm hover:shadow-xl transition-all duration-300 relative group overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
+              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline relative z-10")}>
                 Kan ik later doorgaan?
               </AccordionTrigger>
-              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4")}>
+              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4 relative z-10")}>
                 Nee, als je begint met de vragenlijst moet je hem helemaal afmaken. Dit zorgt voor de beste resultaten en voorkomt dat informatie verloren gaat.
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="cost" className="bg-white rounded-xl border shadow-sm">
-              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline")}>
+            <AccordionItem value="cost" className="bg-white rounded-xl border-2 border-transparent hover:border-gradient-to-r hover:from-[#AB8FE9] hover:to-[#8EBBDD] shadow-sm hover:shadow-xl transition-all duration-300 relative group overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
+              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline relative z-10")}>
                 Wat kost het?
               </AccordionTrigger>
-              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4")}>
+              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4 relative z-10")}>
                 Je start voor €107 inclusief design en 12 premium producten. Er zijn geen verborgen kosten en je bent nergens aan gebonden.
               </AccordionContent>
             </AccordionItem>
           </Accordion>
         </div>
       </section>
+
+      {/* CTA with Vertical Marquee */}
+      <CTAWithVerticalMarquee
+        title="Start Vandaag Met Jouw Salon Merk"
+        description="Minimale bestelling vanaf 4 stuks. Transformeer jouw salon met eigen merk haarverzorging. Gratis verzending en snelle levering."
+        primaryButtonText="Registreer Nu"
+        secondaryButtonText="Bestel Samples"
+        marqueeItems={["Premium Kwaliteit", "Snelle Levering", "Vanaf 4 Stuks", "Jouw Merk", "40+ Jaar Ervaring"]}
+        onPrimaryClick={handleCTAClick}
+        onSecondaryClick={handleCTAClick}
+      />
 
       {/* Bottom spacer to prevent sticky footer overlay */}
       <div className="h-40 bg-slate-50" />
