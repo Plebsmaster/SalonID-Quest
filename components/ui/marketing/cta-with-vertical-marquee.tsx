@@ -120,7 +120,7 @@ export default function CTAWithVerticalMarquee({
       <div className="w-full max-w-7xl animate-fade-in-up">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24 items-center">
           <div className="space-y-8 max-w-xl">
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif font-medium leading-tight tracking-tight text-foreground animate-fade-in-up [animation-delay:200ms]">
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-medium leading-tight tracking-tight text-foreground animate-fade-in-up [animation-delay:200ms]">
               {title}
             </h2>
             <p className="text-lg md:text-xl text-muted-foreground leading-relaxed animate-fade-in-up [animation-delay:400ms]">
@@ -153,7 +153,7 @@ export default function CTAWithVerticalMarquee({
                 {marqueeItems.map((item, idx) => (
                   <div
                     key={idx}
-                    className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-serif font-light tracking-tight py-8 marquee-item"
+                    className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-light tracking-tight py-8 marquee-item"
                   >
                     {item}
                   </div>

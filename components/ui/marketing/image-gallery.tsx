@@ -64,7 +64,7 @@ export function ImageGallery({ images, overlayText }: ImageGalleryProps) {
             }}
             className="w-full h-full flex items-center justify-center max-w-4xl mx-auto p-8 relative"
           >
-            <h2 className="text-3xl md:text-5xl lg:text-6xl font-serif font-semibold text-center text-foreground leading-tight">
+            <h2 className="text-3xl md:text-5xl lg:text-6xl font-semibold text-center text-foreground leading-tight">
               {overlayText}
             </h2>
           </motion.div>

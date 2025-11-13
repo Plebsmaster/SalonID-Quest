@@ -220,7 +220,7 @@ function WizardNavigation() {
             <div className="p-4">
               <div className="max-w-sm mx-auto">
                 <button
-                  className="w-full bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] py-3 text-base font-semibold shadow-lg text-white rounded-xl transition-all duration-200"
+                  className="w-full bg-black hover:bg-gray-800 py-3 text-base font-semibold shadow-lg text-white rounded-xl transition-all duration-200"
                   onClick={handleWelcomeCTA}
                 >
                   Start mijn designvragenlijst
