@@ -5,41 +5,71 @@
 
 const preloadedImages = new Set<string>()
 const preloadingPromises = new Map<string, Promise<void>>()
+const DEBUG_PRELOAD = false
 
 /**
- * Preload a single image
+ * Preload a single image using link preload for better browser cache integration
  */
 function preloadImage(url: string): Promise<void> {
-  // If already preloaded, return immediately
   if (preloadedImages.has(url)) {
     return Promise.resolve()
   }
 
-  // If currently preloading, return existing promise
   if (preloadingPromises.has(url)) {
     return preloadingPromises.get(url)!
   }
 
-  // Create new preload promise
-  const promise = new Promise<void>((resolve, reject) => {
-    const img = new Image()
+  const promise = new Promise<void>((resolve) => {
+    if (typeof window === 'undefined') {
+      resolve()
+      return
+    }
+
+    const existingLink = document.querySelector(`link[href="${url}"]`)
+    if (existingLink) {
+      preloadedImages.add(url)
+      resolve()
+      return
+    }
+
+    const link = document.createElement('link')
+    link.rel = 'preload'
+    link.as = 'image'
+    link.href = url
     
-    img.onload = () => {
+    const startTime = DEBUG_PRELOAD ? performance.now() : 0
+
+    link.onload = () => {
       preloadedImages.add(url)
       preloadingPromises.delete(url)
+      if (DEBUG_PRELOAD) {
+        console.log(`[Preload] Loaded: ${url} (${Math.round(performance.now() - startTime)}ms)`)
+      }
       resolve()
     }
     
-    img.onerror = () => {
+    link.onerror = () => {
       preloadingPromises.delete(url)
-      console.warn(`Failed to preload image: ${url}`)
-      // Resolve anyway to not block other images
+      if (DEBUG_PRELOAD) {
+        console.warn(`[Preload] Failed: ${url}`)
+      }
       resolve()
     }
     
-    // Set crossorigin for external images if needed
-    img.crossOrigin = 'anonymous'
+    document.head.appendChild(link)
+
+    const img = new Image()
     img.src = url
+    img.onload = () => {
+      if (!preloadedImages.has(url)) {
+        preloadedImages.add(url)
+        preloadingPromises.delete(url)
+        if (DEBUG_PRELOAD) {
+          console.log(`[Preload] Image fallback loaded: ${url}`)
+        }
+        resolve()
+      }
+    }
   })
 
   preloadingPromises.set(url, promise)

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import { ChevronLeft, ChevronRight, Check } from "lucide-react"
+import { preloadImages } from "@/lib/utils/image-preloader"
 
 interface ChoiceCardProps {
   label: string
@@ -14,11 +15,23 @@ interface ChoiceCardProps {
 
 export function ChoiceCard({ label, imageSrc, alt, isSelected, onClick, images }: ChoiceCardProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
+  const [imagesReady, setImagesReady] = useState(false)
   const intervalRef = useRef<number | null>(null)
+  const hasPreloaded = useRef(false)
 
   // Use images array if provided, otherwise fall back to single imageSrc
   const imageArray = images && images.length > 0 ? images : [imageSrc]
   const hasMultipleImages = imageArray.length > 1
+  
+  // Preload images immediately when component mounts (fallback safety net)
+  useEffect(() => {
+    if (hasPreloaded.current) return
+    hasPreloaded.current = true
+    
+    preloadImages(imageArray).then(() => {
+      setImagesReady(true)
+    })
+  }, [])
 
   // Auto-slide functionality for multiple images
   useEffect(() => {
