@@ -1,9 +1,7 @@
 "use client"
 
-import { useEffect } from "react"
 import dynamic from "next/dynamic"
-import { preloadImages } from "@/lib/utils/image-preloader"
-import { getStepImages } from "@/lib/form/image-registry"
+import { usePreloadNextSteps } from "@/lib/hooks/useImagePreload"
 import type { StepProps } from "@/lib/form/steps"
 import type { IconYesNoConfig } from "@/lib/form/step-config"
 
@@ -15,12 +13,7 @@ const IconYesNoStep = dynamic(() => import("./reusable/IconYesNoStep"), {
 export default function UnifiedIconChoice(props: StepProps) {
   const { formData } = props
   
-  useEffect(() => {
-    const iconImages = getStepImages('icon-selection-unified')
-    if (iconImages.length > 0) {
-      preloadImages(iconImages).catch(console.warn)
-    }
-  }, [])
+  usePreloadNextSteps(['icon-selection-unified'])
   
   // Determine which images to show based on style variant and color choice
   const getIconImages = () => {

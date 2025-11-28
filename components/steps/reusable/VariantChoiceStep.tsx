@@ -4,8 +4,7 @@ import React, { useState, useEffect } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
-import { preloadImages } from "@/lib/utils/image-preloader"
-import { getStepImages } from "@/lib/form/image-registry"
+import { usePreloadNextSteps } from "@/lib/hooks/useImagePreload"
 import { useWizard } from "@/lib/form/wizard-context"
 import { 
   getStyleRoute, 
@@ -46,12 +45,7 @@ export default function VariantChoiceStep({
     return null
   }
   
-  useEffect(() => {
-    const colorImages = getStepImages('color-scheme')
-    if (colorImages.length > 0) {
-      preloadImages(colorImages).catch(console.warn)
-    }
-  }, [])
+  usePreloadNextSteps(['color-scheme'])
 
   // Initialize with existing selection if available
   // formData.styleVariant contains the dbValue (e.g., "Elegant 2.1")
