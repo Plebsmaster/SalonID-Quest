@@ -23,7 +23,7 @@ export default function Slide48({ formData, onBack, goToStep }: StepProps) {
           <h2 className={getTypographyClasses("title", { alignment: "left" })}>
             Kies je aanpak: met of zonder slogan
           </h2>
-          <div className="max-w-2xl space-y-4 mt-4">
+          <div className="max-w-2xl space-y-4">
             <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
               Een slogan kan een krachtig hulpmiddel zijn voor je productlijn. Het helpt klanten om je merk
               te onthouden en kan je producten onderscheiden van de concurrentie.

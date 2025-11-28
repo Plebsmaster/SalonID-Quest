@@ -28,7 +28,7 @@ export default function Slide37({ formData, updateFormData, onNext, onBack, goTo
           <h2 className={getTypographyClasses("title", { alignment: "left" })}>
             Kies jouw claim voorkeur
           </h2>
-          <div className="max-w-2xl space-y-4 mt-4">
+          <div className="max-w-2xl space-y-4">
             <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
               Nu is het tijd om te bepalen hoe je jouw productlijn wilt positioneren. Je kunt kiezen voor 
               producten met specifieke claims of juist voor producten zonder uitgesproken claims.

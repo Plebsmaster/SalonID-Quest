@@ -146,18 +146,17 @@ export default function ProductNamingStep({ stepKey, updateFormData, formData, o
   return (
     <SlideContainer width="wide">
       <section>
-        <div className="mb-8">
-          <h2 className={getTypographyClasses("title", { alignment: "left" })}>
-            {config.title}
-          </h2>
-          <div className="max-w-[760px] space-y-4">
-            <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-              {config.description}
-            </p>
-            <p className={getTypographyClasses("cardDescription", { alignment: "left" })}>
-              {config.instruction}
-            </p>
-          </div>
+        <h2 className={getTypographyClasses("title", { alignment: "left" })}>
+          {config.title}
+        </h2>
+
+        <div className="max-w-[760px] space-y-4 mb-8">
+          <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
+            {config.description}
+          </p>
+          <p className={getTypographyClasses("cardDescription", { alignment: "left" })}>
+            {config.instruction}
+          </p>
         </div>
 
         <div className="space-y-8">

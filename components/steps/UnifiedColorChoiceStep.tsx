@@ -156,11 +156,11 @@ export default function UnifiedColorChoiceStep(props: StepProps & { stepId?: str
   return (
     <SlideContainer width="extraWide">
       <section>
-        <div className="mb-8">
-          <h2 className={getTypographyClasses("title", { alignment: "left" })}>
-            Let op!
-          </h2>
-          <div className="max-w-[760px] space-y-4">
+        <h2 className={getTypographyClasses("title", { alignment: "left" })}>
+          Let op!
+        </h2>
+
+          <div className="max-w-[760px] space-y-4 mb-6">
           {config.contentType === 'warning' && (
             <>
               <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
@@ -217,7 +217,6 @@ export default function UnifiedColorChoiceStep(props: StepProps & { stepId?: str
                 <strong>{option.text}:</strong> {option.description}
               </div>
             ))}
-          </div>
           </div>
         </div>
 
