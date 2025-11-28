@@ -1,0 +1,224 @@
+// supabase/functions/sync-heyflow-design-status/index.ts
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const supabaseUrl = Deno.env.get("SUPABASE_URL");
+const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+const supabase = createClient(supabaseUrl, serviceRoleKey);
+// HubSpot
+const HUBSPOT_ACCESS_TOKEN = Deno.env.get("HUBSPOT_ACCESS_TOKEN");
+// HubSpot company properties
+const HUBSPOT_COMPANY_SHOPIFY_PROP = "shopifyid"; // company property in HubSpot
+const HUBSPOT_COMPANY_EMAIL_PROP = "email"; // alleen gebruiken als je echt een email property op Company hebt
+const HUBSPOT_FLAG_PROP = "heyflow_vragenlijst_ontwerp_ingevuld"; // bool
+Deno.serve(async (req)=>{
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({
+      error: "Only POST allowed"
+    }), {
+      status: 405,
+      headers: {
+        "Content-Type": "application/json"
+      }
+    });
+  }
+  if (!HUBSPOT_ACCESS_TOKEN) {
+    return new Response(JSON.stringify({
+      error: "Missing HUBSPOT_ACCESS_TOKEN"
+    }), {
+      status: 500,
+      headers: {
+        "Content-Type": "application/json"
+      }
+    });
+  }
+  try {
+    const body = await req.json();
+    const { clientId, shopifyCustomerId, email } = body || {};
+    if (!clientId && !shopifyCustomerId && !email) {
+      return new Response(JSON.stringify({
+        error: "Provide at least clientId OR shopifyCustomerId OR email"
+      }), {
+        status: 400,
+        headers: {
+          "Content-Type": "application/json"
+        }
+      });
+    }
+    // 1) Client ophalen uit Supabase
+    let clientQuery = supabase.from("clients").select("id, email, shopify_customer_id").limit(1);
+    if (clientId) {
+      clientQuery = clientQuery.eq("id", clientId);
+    } else if (shopifyCustomerId) {
+      clientQuery = clientQuery.eq("shopify_customer_id", shopifyCustomerId);
+    } else if (email) {
+      clientQuery = clientQuery.eq("email", email);
+    }
+    const { data: clients, error: clientError } = await clientQuery;
+    if (clientError) {
+      console.error("Error fetching client:", clientError);
+      return new Response(JSON.stringify({
+        error: "Error fetching client",
+        details: clientError.message
+      }), {
+        status: 500,
+        headers: {
+          "Content-Type": "application/json"
+        }
+      });
+    }
+    const client = clients?.[0];
+    if (!client) {
+      return new Response(JSON.stringify({
+        error: "Client not found"
+      }), {
+        status: 404,
+        headers: {
+          "Content-Type": "application/json"
+        }
+      });
+    }
+    // 2) Aantal design_responses tellen voor deze client
+    const { count, error: countError } = await supabase.from("design_responses").select("id", {
+      count: "exact",
+      head: true
+    }).eq("client_id", client.id);
+    // als je alleen "afgeronde" lijsten wilt tellen:
+    // .eq("done", true)
+    if (countError) {
+      console.error("Error counting design_responses:", countError);
+      return new Response(JSON.stringify({
+        error: "Error checking design responses",
+        details: countError.message
+      }), {
+        status: 500,
+        headers: {
+          "Content-Type": "application/json"
+        }
+      });
+    }
+    const hasResponses = (count ?? 0) > 0;
+    const flagValue = hasResponses; // true als >=1 response, anders false
+    // 3) HubSpot Company zoeken (eerst op Shopify ID, dan op email)
+    let companyId;
+    if (client.shopify_customer_id) {
+      const searchRes = await hubspotCompanySearch({
+        propertyName: HUBSPOT_COMPANY_SHOPIFY_PROP,
+        value: String(client.shopify_customer_id)
+      });
+      if (searchRes.ok && searchRes.companyId) {
+        companyId = searchRes.companyId;
+      }
+    }
+    if (!companyId && client.email) {
+      const searchRes = await hubspotCompanySearch({
+        propertyName: HUBSPOT_COMPANY_EMAIL_PROP,
+        value: String(client.email)
+      });
+      if (searchRes.ok && searchRes.companyId) {
+        companyId = searchRes.companyId;
+      }
+    }
+    if (!companyId) {
+      return new Response(JSON.stringify({
+        error: "No HubSpot company found for client"
+      }), {
+        status: 404,
+        headers: {
+          "Content-Type": "application/json"
+        }
+      });
+    }
+    // 4) HubSpot Company property bijwerken
+    const updateUrl = `https://api.hubapi.com/crm/v3/objects/companies/${companyId}`;
+    const updatePayload = {
+      properties: {
+        [HUBSPOT_FLAG_PROP]: flagValue
+      }
+    };
+    const updateRes = await fetch(updateUrl, {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${HUBSPOT_ACCESS_TOKEN}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(updatePayload)
+    });
+    if (!updateRes.ok) {
+      const errorText = await updateRes.text();
+      console.error("HubSpot company update error:", errorText);
+      return new Response(JSON.stringify({
+        error: "Error updating HubSpot company",
+        details: errorText
+      }), {
+        status: 502,
+        headers: {
+          "Content-Type": "application/json"
+        }
+      });
+    }
+    const updatedCompany = await updateRes.json();
+    return new Response(JSON.stringify({
+      success: true,
+      hasResponses,
+      flagValue,
+      companyId,
+      updatedCompany
+    }), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json"
+      }
+    });
+  } catch (err) {
+    console.error("Unexpected error:", err);
+    return new Response(JSON.stringify({
+      error: "Unexpected error",
+      details: String(err)
+    }), {
+      status: 500,
+      headers: {
+        "Content-Type": "application/json"
+      }
+    });
+  }
+});
+async function hubspotCompanySearch(input) {
+  const searchUrl = "https://api.hubapi.com/crm/v3/objects/companies/search";
+  const searchPayload = {
+    filterGroups: [
+      {
+        filters: [
+          {
+            propertyName: input.propertyName,
+            operator: "EQ",
+            value: input.value
+          }
+        ]
+      }
+    ],
+    limit: 1
+  };
+  const res = await fetch(searchUrl, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${HUBSPOT_ACCESS_TOKEN}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(searchPayload)
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    console.error("HubSpot company search error:", text);
+    return {
+      ok: false
+    };
+  }
+  const data = await res.json();
+  const company = data.results?.[0];
+  if (!company) return {
+    ok: false
+  };
+  return {
+    ok: true,
+    companyId: company.id
+  };
+}
