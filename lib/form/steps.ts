@@ -269,7 +269,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   // Color Configuration Flow
   ['color-scheme', {
     id: 'color-scheme',
-    key: 'colorScheme',
+    key: 'kleurZwartWit',
     title: 'Kleur Selectie',
     schema: colorSchemeSchema,
     componentFile: 'UnifiedColorChoiceStep.tsx', // Unified component that loads ColorChoiceStep.tsx - handles ALL color selection with Template 3 logic
