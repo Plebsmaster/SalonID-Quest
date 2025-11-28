@@ -20,7 +20,10 @@ export default function Slide48({ formData, updateFormData, onBack, goToStep }: 
   const handleSloganChoice = (choice: "met-slogan" | "zonder-slogan") => {
     setSelectedSlogan(choice)
     updateFormData({ sloganChoice: choice })
-    // Let global Doorgaan button handle navigation
+    
+    // Direct navigation based on choice
+    const targetStep = choice === "met-slogan" ? "slide49" : "slide50"
+    goToStep(targetStep)
   }
 
   return (
