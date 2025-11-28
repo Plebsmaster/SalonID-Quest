@@ -21,7 +21,10 @@ export default function Slide50({ formData, updateFormData, onNext, onBack, goTo
   const handleQRChoice = (choice: "met-qr" | "zonder-qr") => {
     setSelectedChoice(choice)
     updateFormData({ qrCodeChoice: choice })
-    // Let global Doorgaan button handle navigation
+    
+    // Direct navigation based on choice
+    const targetStep = choice === "met-qr" ? "slide55" : "slide51"
+    goToStep(targetStep)
   }
 
   return (
