@@ -178,7 +178,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     title: 'Stijl Selectie',
     schema: styleSelectionSchema,
     componentFile: 'Slide2.tsx',
-    showGlobalNext: false, // Auto-continue
+    showGlobalNext: true, // Show button (greyed when no selection)
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string | null => {
       if (formData.style === 'elegant') return 'elegant-styles'
@@ -194,7 +194,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     title: 'Elegante Stijlen',
     schema: elegantStyleSchema,
     componentFile: 'Slide3.tsx',
-    showGlobalNext: false, // Auto-continue
+    showGlobalNext: true, // Show button (greyed when no selection)
     showGlobalPrev: true,
     guards: {
       canEnter: (formData: Partial<FormData>) => formData.style === 'elegant',
@@ -221,7 +221,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     title: 'Stijl Variant Keuze',
     schema: styleVariantSchema,
     componentFile: 'reusable/VariantChoiceStep.tsx',
-    showGlobalNext: false, // Auto-continue
+    showGlobalNext: true, // Show button (greyed when no selection)
     showGlobalPrev: true,
     guards: {
       canEnter: (formData: Partial<FormData>) => {
@@ -246,7 +246,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     title: 'Moderne Stijlen',
     schema: modernStyleSchema,
     componentFile: 'Slide11.tsx',
-    showGlobalNext: false, // Auto-continue
+    showGlobalNext: true, // Show button (greyed when no selection)
     showGlobalPrev: true,
     guards: {
       canEnter: (formData: Partial<FormData>) => formData.style === 'modern',
@@ -273,7 +273,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     title: 'Kleur Selectie',
     schema: colorSchemeSchema,
     componentFile: 'UnifiedColorChoiceStep.tsx', // Unified component that loads ColorChoiceStep.tsx - handles ALL color selection with Template 3 logic
-    showGlobalNext: false, // Auto-continue
+    showGlobalNext: true, // Show button (greyed when no selection)
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
       // Conditional navigation based on color choice and style
@@ -309,7 +309,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'icoonJaNee',
     title: 'Icoon Keuze',
     componentFile: 'UnifiedIconChoice.tsx', // Unified component using configuration system
-    showGlobalNext: false, // Auto-continue
+    showGlobalNext: true, // Show button (greyed when no selection)
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
       // Fallback logic in case component navigation fails
@@ -331,7 +331,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     title: 'Icoon Selectie',
     schema: iconSelectionSchema,
     componentFile: 'UnifiedIconSelection.tsx', // Unified component for both styles
-    showGlobalNext: false, // Auto-continue
+    showGlobalNext: true, // Show button (greyed when no selection)
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
       // After icon selection, always go to slide21
@@ -363,7 +363,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     title: 'Product Namen Selectie',
     schema: productNamingChoiceSchema,
     componentFile: 'Slide21.tsx',
-    showGlobalNext: false, // Auto-continue
+    showGlobalNext: true, // Show button (greyed when no selection)
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
       // Conditional navigation based on product naming choice
@@ -472,7 +472,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     key: 'ingredientChoice',
     title: 'Ingrediënten Keuze',
     componentFile: 'Slide29.tsx',
-    showGlobalNext: false, // Auto-continue on selection
+    showGlobalNext: true, // Show button (greyed when no selection)
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string | null => {
       if (formData.ingredientChoice === 'salonid') return 'slide37'
@@ -576,7 +576,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     title: 'Met/Zonder Claim Keuze',
     schema: slide37MetZonderClaimSchema,
     componentFile: 'Slide37.tsx',
-    showGlobalNext: false, // Auto-continue
+    showGlobalNext: true, // Show button (greyed when no selection)
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
       // Conditional navigation based on claim choice
@@ -595,7 +595,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     title: 'Claim Keuze',
     schema: claimChoiceSchema,
     componentFile: 'Slide38.tsx',
-    showGlobalNext: false, // Auto-advance on selection
+    showGlobalNext: true, // Show button (greyed when no selection)
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
       // Navigation based on claim choice
@@ -743,7 +743,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     title: 'Merkidentiteit Keuze',
     schema: slide51LogoMerknaamSchema,
     componentFile: 'Slide51.tsx',
-    showGlobalNext: false, // Auto-advance after selection
+    showGlobalNext: true, // Show button (greyed when no selection)
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
       // Conditional navigation based on logoOfMerknaam choice
