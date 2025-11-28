@@ -454,12 +454,13 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
                   {isCountryDropdownOpen && typeof window !== 'undefined' && createPortal(
                     <div 
                       ref={dropdownRef}
-                      className="fixed bg-white border border-gray-200 rounded-2xl shadow-xl overflow-hidden animate-in fade-in slide-in-from-top-1 duration-200"
+                      className="fixed bg-white border border-gray-200 rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
                       style={{ 
                         top: `${dropdownPosition.top}px`,
                         left: `${dropdownPosition.left}px`,
                         width: '256px',
-                        zIndex: 9999
+                        zIndex: 9999,
+                        transformOrigin: 'top left'
                       }}
                     >
                       <div className="max-h-64 overflow-y-auto">
