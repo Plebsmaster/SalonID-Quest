@@ -423,6 +423,7 @@ export const FormDataSchema = z.object({
   firstName: z.string().default(''),
   lastName: z.string().default(''),
   phone: z.string().default(''),
+  phoneE164: z.string().default(''), // E.164 format for OTP/backend
   
   // User Type and Status
   isExistingUser: z.boolean().optional().default(false),
@@ -763,6 +764,7 @@ export const getDefaultFormData = (): FormData => {
     firstName: '',
     lastName: '',
     phone: '',
+    phoneE164: '',
     isExistingUser: false,
     isShopifyCustomer: false,
     needsOtp: false,

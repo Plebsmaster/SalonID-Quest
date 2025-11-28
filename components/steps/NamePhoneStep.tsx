@@ -8,7 +8,7 @@ import type { FormData } from "@/lib/form/schema"
 import type { StepProps } from "@/lib/form/steps"
 import { getTypographyClasses } from "@/lib/typography"
 import { formatPhoneWithPrefix, COUNTRY_PHONE_CONFIG } from "@/lib/utils/phone-formatter"
-import { isValidPhoneNumber, parsePhoneNumber, CountryCode } from "libphonenumber-js"
+import { isValidPhoneNumber as validatePhone, parsePhoneNumberFromString, CountryCode } from "libphonenumber-js"
 
 interface ValidationErrors {
   firstName?: string
@@ -30,58 +30,53 @@ const countries = COUNTRY_PHONE_CONFIG.map(config => ({
   short: config.country
 }))
 
-// Map dial codes to ISO country codes for libphonenumber-js
-const dialCodeToCountry: Record<string, CountryCode> = {
-  '+31': 'NL',
-  '+32': 'BE',
-  '+49': 'DE',
-  '+33': 'FR',
-  '+44': 'GB',
-  '+1': 'US',
-  '+34': 'ES',
-  '+39': 'IT',
-  '+43': 'AT',
-  '+41': 'CH',
+// Get country code from dial code using COUNTRY_PHONE_CONFIG
+const getCountryFromDialCode = (dialCode: string): CountryCode => {
+  const config = COUNTRY_PHONE_CONFIG.find(c => c.code === dialCode)
+  return (config?.country || 'NL') as CountryCode
 }
 
-// Get specific error message based on country
-const getPhoneErrorMessage = (countryCode: string, phoneNumber: string): string => {
-  const digits = phoneNumber.replace(/\D/g, '')
-  const country = dialCodeToCountry[countryCode] || 'NL'
+// Get specific error message using libphonenumber-js parsed result
+const getPhoneErrorMessage = (dialCode: string, phoneNumber: string, countryCode: CountryCode): string => {
+  const rawDigits = phoneNumber.replace(/\D/g, '')
   
-  if (!digits) {
+  if (!rawDigits) {
     return 'Telefoonnummer is verplicht'
   }
   
-  // Country-specific messages
-  if (country === 'NL') {
-    if (digits.length < 9) {
-      return `Telefoonnummer is te kort (${digits.length}/9 cijfers)`
+  // Try to parse the number for more specific errors
+  const fullNumber = dialCode + rawDigits
+  const parsed = parsePhoneNumberFromString(fullNumber, countryCode)
+  
+  if (parsed) {
+    if (!parsed.isPossible()) {
+      const nationalDigits = parsed.nationalNumber?.length || rawDigits.length
+      if (nationalDigits < 9) {
+        return `Telefoonnummer is te kort (${nationalDigits} cijfers ingevoerd)`
+      }
+      if (nationalDigits > 12) {
+        return `Telefoonnummer is te lang (${nationalDigits} cijfers ingevoerd)`
+      }
     }
-    if (digits.length > 10) {
-      return `Telefoonnummer is te lang (${digits.length}/10 cijfers)`
+    if (!parsed.isValid()) {
+      // Country-specific messages
+      if (countryCode === 'NL') {
+        return 'Voer een geldig Nederlands telefoonnummer in (bijv. 6 12345678)'
+      }
+      if (countryCode === 'BE') {
+        return 'Voer een geldig Belgisch telefoonnummer in'
+      }
+      if (countryCode === 'DE') {
+        return 'Voer een geldig Duits telefoonnummer in'
+      }
     }
-    if (digits.startsWith('6') && digits.length !== 9) {
-      return 'Nederlands mobiel nummer moet 9 cijfers hebben (bijv. 6 12345678)'
-    }
-    return 'Voer een geldig Nederlands telefoonnummer in'
   }
   
-  if (country === 'BE') {
-    if (digits.length < 8) {
-      return `Telefoonnummer is te kort (${digits.length}/9 cijfers)`
-    }
-    if (digits.length > 9) {
-      return `Telefoonnummer is te lang (${digits.length}/9 cijfers)`
-    }
-    return 'Voer een geldig Belgisch telefoonnummer in'
-  }
-  
-  // Generic message for other countries
-  if (digits.length < 7) {
+  // Fallback messages based on digit count
+  if (rawDigits.length < 7) {
     return `Telefoonnummer is te kort (minimaal 7 cijfers)`
   }
-  if (digits.length > 15) {
+  if (rawDigits.length > 15) {
     return `Telefoonnummer is te lang (maximaal 15 cijfers)`
   }
   
@@ -183,21 +178,24 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
             newErrors.phone = "Telefoonnummer is verplicht"
             newValidationState.phone = "invalid"
           } else {
-            // Use libphonenumber-js for proper validation
-            const country = dialCodeToCountry[countryCode] || 'NL'
-            const fullNumber = countryCode + value.replace(/\D/g, '')
+            const country = getCountryFromDialCode(countryCode)
             
             try {
-              const isValid = isValidPhoneNumber(fullNumber, country)
-              if (isValid) {
+              // Value is stored as clean digits (no prefix)
+              // Add country code for validation
+              const digitsOnly = value.replace(/\D/g, '')
+              const fullNumber = countryCode + digitsOnly
+              const parsed = parsePhoneNumberFromString(fullNumber, country)
+              
+              if (parsed && parsed.isValid()) {
                 delete newErrors.phone
                 newValidationState.phone = "valid"
               } else {
-                newErrors.phone = getPhoneErrorMessage(countryCode, value)
+                newErrors.phone = getPhoneErrorMessage(countryCode, value, country)
                 newValidationState.phone = "invalid"
               }
             } catch {
-              newErrors.phone = getPhoneErrorMessage(countryCode, value)
+              newErrors.phone = getPhoneErrorMessage(countryCode, value, country)
               newValidationState.phone = "invalid"
             }
           }
@@ -225,10 +223,54 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
   const handleInputChange = (field: keyof FormData, value: string) => {
     let processedValue = value
 
-    // Smart phone formatting when user types
-    if (field === 'phone' && countryCode) {
-      // Format the phone number with the selected country code
-      processedValue = formatPhoneWithPrefix(value, countryCode)
+    // For phone: extract only the national significant number
+    // This prevents double-prefixing and handles various input formats
+    if (field === 'phone') {
+      const country = getCountryFromDialCode(countryCode)
+      
+      // Try to use libphonenumber to extract the national number
+      // This handles all formats: +31, 0031, 31, 06, 6, etc.
+      let digitsOnly = value.replace(/\D/g, '')
+      
+      // Try parsing with various formats to extract national number
+      const tryFormats = [
+        value, // Original with formatting
+        '+' + digitsOnly, // Try as E.164
+        countryCode + digitsOnly, // Try with selected country code
+      ]
+      
+      for (const format of tryFormats) {
+        try {
+          const parsed = parsePhoneNumberFromString(format, country)
+          if (parsed && parsed.nationalNumber) {
+            // Successfully parsed - use the national number
+            digitsOnly = parsed.nationalNumber
+            break
+          }
+        } catch {
+          // Continue to next format
+        }
+      }
+      
+      // Fallback: manual cleanup if parsing failed
+      if (digitsOnly.length > 10) {
+        const countryDigits = countryCode.replace(/\D/g, '')
+        // Remove 00 + country code (e.g., 0031)
+        if (digitsOnly.startsWith('00' + countryDigits)) {
+          digitsOnly = digitsOnly.slice(2 + countryDigits.length)
+        }
+        // Remove country code without 00 (e.g., 31)
+        else if (digitsOnly.startsWith(countryDigits)) {
+          digitsOnly = digitsOnly.slice(countryDigits.length)
+        }
+      }
+      
+      // Remove trunk zero if present (e.g., 0612345678 -> 612345678)
+      if (digitsOnly.startsWith('0') && digitsOnly.length >= 9 && (country === 'NL' || country === 'BE' || country === 'DE')) {
+        digitsOnly = digitsOnly.slice(1)
+      }
+      
+      processedValue = digitsOnly
     }
 
     updateFormData({ [field]: processedValue })
@@ -242,10 +284,14 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
     // Use libphonenumber-js for proper phone validation
     let hasValidPhone = false
     if (formData.phone) {
-      const country = dialCodeToCountry[countryCode] || 'NL'
-      const fullNumber = countryCode + formData.phone.replace(/\D/g, '')
+      const country = getCountryFromDialCode(countryCode)
       try {
-        hasValidPhone = isValidPhoneNumber(fullNumber, country)
+        // Value is stored as clean digits (no prefix)
+        // Add country code for validation
+        const digitsOnly = formData.phone.replace(/\D/g, '')
+        const fullNumber = countryCode + digitsOnly
+        const parsed = parsePhoneNumberFromString(fullNumber, country)
+        hasValidPhone = parsed ? parsed.isValid() : false
       } catch {
         hasValidPhone = false
       }
@@ -279,10 +325,15 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
 
   const handleNext = () => {
     if (isFormValid()) {
-      // Ensure phone is properly formatted before proceeding
+      // Store both the national number and the formatted E.164 version
+      // This keeps the canonical form while providing the full number for OTP/display
       if (formData.phone && countryCode) {
-        const formattedPhone = formatPhoneWithPrefix(formData.phone, countryCode)
-        updateFormData({ phone: formattedPhone })
+        const digitsOnly = formData.phone.replace(/\D/g, '')
+        const e164Phone = `${countryCode}${digitsOnly}` // E.164 format for backend/OTP
+        updateFormData({ 
+          phone: digitsOnly, // Keep canonical national number
+          phoneE164: e164Phone // Add E.164 for OTP verification
+        })
       }
       onNext()
     }
