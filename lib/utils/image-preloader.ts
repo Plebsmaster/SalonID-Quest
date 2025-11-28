@@ -5,7 +5,21 @@
 
 const preloadedImages = new Set<string>()
 const preloadingPromises = new Map<string, Promise<void>>()
-const DEBUG_PRELOAD = false
+
+// Debug flag that can be toggled from the browser console or UI
+let DEBUG_PRELOAD = typeof window !== 'undefined' && (window as any).__DEBUG_PRELOAD === true
+
+export function setDebugPreload(enabled: boolean) {
+  DEBUG_PRELOAD = enabled
+  if (typeof window !== 'undefined') {
+    (window as any).__DEBUG_PRELOAD = enabled
+  }
+  console.log(`[Preload Debug] ${enabled ? 'ENABLED' : 'DISABLED'}`)
+}
+
+export function isDebugPreloadEnabled() {
+  return DEBUG_PRELOAD
+}
 
 /**
  * Preload a single image using link preload for better browser cache integration
