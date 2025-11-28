@@ -56,6 +56,43 @@ export async function POST(request: NextRequest) {
 
     console.log("[v0] Successfully processed form submission")
 
+    // Sync with HubSpot - update heyflow_vragenlijst_ontwerp_ingevuld to true
+    if (transactionResult?.client_id) {
+      try {
+        const edgeFunctionUrl = process.env.SUPABASE_EDGE_FUNCTION_URL
+        const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+        
+        if (edgeFunctionUrl && serviceRoleKey) {
+          console.log("[Submit Form] Syncing with HubSpot for client:", transactionResult.client_id)
+          
+          const hubspotResponse = await fetch(edgeFunctionUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${serviceRoleKey}`,
+            },
+            body: JSON.stringify({
+              clientId: transactionResult.client_id,
+              email: formData.email,
+            }),
+          })
+          
+          if (hubspotResponse.ok) {
+            const hubspotResult = await hubspotResponse.json()
+            console.log("[Submit Form] HubSpot sync successful:", hubspotResult)
+          } else {
+            const errorText = await hubspotResponse.text()
+            console.error("[Submit Form] HubSpot sync failed:", hubspotResponse.status, errorText)
+          }
+        } else {
+          console.warn("[Submit Form] HubSpot sync skipped - missing environment variables")
+        }
+      } catch (hubspotError) {
+        console.error("[Submit Form] HubSpot sync error:", hubspotError)
+        // Don't fail the submission if HubSpot sync fails
+      }
+    }
+
     // Handle Shopify customer registration if shopifyRegistration data is present and not already completed
     let shopifyCustomerId = null
     if (formData.shopifyRegistration && transactionResult?.client_id && !formData.shopifyRegistrationComplete) {
