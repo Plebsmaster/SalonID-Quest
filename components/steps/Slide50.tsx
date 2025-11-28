@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
@@ -11,14 +11,17 @@ export default function Slide50({ formData, updateFormData, onNext, onBack, goTo
     formData.qrCodeChoice || null
   )
 
+  // Sync with formData when returning to this slide
+  useEffect(() => {
+    if (formData.qrCodeChoice && formData.qrCodeChoice !== selectedChoice) {
+      setSelectedChoice(formData.qrCodeChoice)
+    }
+  }, [formData.qrCodeChoice])
+
   const handleQRChoice = (choice: "met-qr" | "zonder-qr") => {
     setSelectedChoice(choice)
     updateFormData({ qrCodeChoice: choice })
-    
-    // ATOMIC NAVIGATION: Navigate directly to correct step based on choice
-    // No database storage needed for this slide
-    const targetStep = choice === "met-qr" ? "slide55" : "slide51"
-    goToStep(targetStep)
+    // Let global Doorgaan button handle navigation
   }
 
   return (

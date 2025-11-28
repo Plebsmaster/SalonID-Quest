@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
@@ -10,13 +10,17 @@ export default function Slide48({ formData, updateFormData, onBack, goToStep }: 
     formData.sloganChoice || null
   )
 
+  // Sync with formData when returning to this slide
+  useEffect(() => {
+    if (formData.sloganChoice && formData.sloganChoice !== selectedSlogan) {
+      setSelectedSlogan(formData.sloganChoice)
+    }
+  }, [formData.sloganChoice])
+
   const handleSloganChoice = (choice: "met-slogan" | "zonder-slogan") => {
     setSelectedSlogan(choice)
     updateFormData({ sloganChoice: choice })
-    
-    // Direct navigation based on choice
-    const targetStep = choice === "met-slogan" ? "slide49" : "slide50"
-    goToStep(targetStep)
+    // Let global Doorgaan button handle navigation
   }
 
   return (
