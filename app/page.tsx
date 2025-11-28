@@ -48,6 +48,30 @@ function shouldUseFullWidth(currentStepId: string): boolean {
   return fullWidthSteps.includes(currentStepId)
 }
 
+// Helper function to determine slide alignment: 'top' for content slides, 'center' for simple question slides
+function getSlideAlignment(currentStepId: string): 'top' | 'center' {
+  // Content slides with title + text + carousel should be top-aligned for uniform positioning
+  const topAlignedSteps = [
+    'style-selection',      // Slide2: Kies je stijl
+    'elegant-styles',       // Slide3: Elegante stijlen
+    'modern-styles',        // Slide11: Moderne stijlen
+    'style-variant',        // VariantChoiceStep: Variant selectie
+    'elegant-variant1',     // Elegant 1 variants
+    'elegant-variant2',     // Elegant 2 variants
+    'modern1-variant',      // Modern 1 variants
+    'modern2-variant',      // Modern 2 variants
+    'modern3-variant',      // Modern 3 variants
+    'color-scheme',         // Kleur schema keuze
+    'color-palette',        // Kleur palet selectie
+    'icon-choice-unified',  // Icoon ja/nee keuze
+    'icon-selection-unified', // Icoon selectie
+    'product-selection',    // Product selectie
+    'ingredients-selection' // Ingrediënten selectie
+  ]
+  
+  return topAlignedSteps.includes(currentStepId) ? 'top' : 'center'
+}
+
 // Custom hook for mobile scroll fade behavior
 function useMobileScrollFade() {
   const [isScrolling, setIsScrolling] = useState(false)
@@ -110,6 +134,7 @@ function WizardNavigation() {
   const showStickyNav = shouldShowStickyNavigation(currentStepId)
   const showProgressBar = shouldShowProgressBar(currentStepId)
   const useFullWidth = shouldUseFullWidth(currentStepId)
+  const slideAlignment = getSlideAlignment(currentStepId)
   const { isScrolling, isMobile } = useMobileScrollFade()
   
   // Welcome slide CTA handler
@@ -160,13 +185,15 @@ function WizardNavigation() {
         </div>
       )}
       
-      {/* Main Content - Vertically centered for slides with sticky nav, top-aligned for others */}
+      {/* Main Content - Top-aligned for content slides, centered for simple question slides */}
       <div 
         className={
           showStickyNav 
             ? (useFullWidth 
-                ? "min-h-[calc(100vh-8rem)]" // No flex centering for full-width
-                : "min-h-[calc(100vh-8rem)] flex items-center justify-center pt-12")
+                ? "min-h-[calc(100vh-8rem)]"
+                : slideAlignment === 'top'
+                  ? "min-h-[calc(100vh-8rem)] pt-8"
+                  : "min-h-[calc(100vh-8rem)] flex items-center justify-center pt-12")
             : "pt-6"
         }
         style={{
