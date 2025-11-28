@@ -80,7 +80,7 @@ export default function IconYesNoStep({
           <h2 className={getTypographyClasses("title", { alignment: "left" })}>
             {config.title}
           </h2>
-          <div className="max-w-2xl space-y-4">
+          <div className="max-w-2xl space-y-4 mt-4">
             {config.subtitle && (
               <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
                 {config.subtitle}

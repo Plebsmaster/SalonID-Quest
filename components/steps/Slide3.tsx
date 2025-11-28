@@ -111,7 +111,7 @@ export default function Slide3({ onBack, onNext, updateFormData: propsUpdateForm
       <section>
         <div className="mb-8">
           <h2 className={getTypographyClasses("title", { alignment: "left" })}>Kies jouw elegante stijl</h2>
-          <div className="max-w-2xl space-y-4">
+          <div className="max-w-2xl space-y-4 mt-4">
             <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
               Je hebt gekozen voor een klassieke en verfijnde uitstraling met sierlijke letters en een stijlvol design.
               Dit ontwerp straalt tijdloze klasse en finesse uit.

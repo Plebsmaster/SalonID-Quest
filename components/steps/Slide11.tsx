@@ -112,7 +112,7 @@ export default function Slide11({ onBack, onNext, updateFormData: propsUpdateFor
       <section>
         <div className="mb-8">
           <h2 className={getTypographyClasses("title", { alignment: "left" })}>Kies jouw moderne stijl</h2>
-          <div className="max-w-[760px] space-y-4">
+          <div className="max-w-[760px] space-y-4 mt-4">
             <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
               Je hebt gekozen voor een frisse en eigentijdse uitstraling met strakke lijnen en een minimalistisch design.
               Dit ontwerp straalt moderniteit en innovatie uit.

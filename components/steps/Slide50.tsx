@@ -26,7 +26,7 @@ export default function Slide50({ formData, updateFormData, onNext, onBack, goTo
       <section>
         <div className="mb-8">
           <h2 className={getTypographyClasses("title", { alignment: "left" })}>QR-Code keuze</h2>
-          <div className="max-w-2xl space-y-4">
+          <div className="max-w-2xl space-y-4 mt-4">
             <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
               Wil je een QR-code op je verpakking? Een QR-code kan klanten direct naar je website, 
               sociale media of productinformatie leiden.

@@ -23,7 +23,7 @@ export default function Slide51({ formData, updateFormData, goToStep }: StepProp
       <section>
         <div className="mb-8">
           <h2 className={getTypographyClasses("title", { alignment: "left" })}>Kies je merkidentiteit</h2>
-          <div className="max-w-2xl space-y-4">
+          <div className="max-w-2xl space-y-4 mt-4">
             <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
               Nu is het tijd om te bepalen hoe je merk zich presenteert op je productverpakking. Je kunt 
               kiezen tussen het uitschrijven van je merknaam of het gebruik van een logo.

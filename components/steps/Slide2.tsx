@@ -36,7 +36,7 @@ export default function StyleSelectionStep({ formData, updateFormData, onNext, o
       <section>
         <div className="mb-8">
           <h2 className={getTypographyClasses("title", { alignment: "left" })}>Bepaal je stijl: elegant of modern</h2>
-          <div className="max-w-2xl space-y-4">
+          <div className="max-w-2xl space-y-4 mt-4">
             <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
               Nu is het tijd om de uitstraling van je productlijn te bepalen. Om je te inspireren, bieden we twee
               stijlen met ieder hun eigen unieke charme:
