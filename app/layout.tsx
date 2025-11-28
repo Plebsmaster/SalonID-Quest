@@ -1,5 +1,5 @@
 import type React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Analytics } from "@vercel/analytics/next"
 import { ErrorBoundary } from "@/components/ui/error-boundary"
 import { ConnectionStatus } from "@/components/ui/connection-status"
@@ -7,6 +7,14 @@ import { GlobalDebugOverlay, GlobalDebugToggle } from "@/components/debug/Global
 import { PreloadDebugToggle } from "@/components/debug/PreloadDebugToggle"
 import { Suspense } from "react"
 import "./globals.css"
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: "cover",
+}
 
 export const metadata: Metadata = {
   title: "SalonID Design - Your dream, Your brand",
