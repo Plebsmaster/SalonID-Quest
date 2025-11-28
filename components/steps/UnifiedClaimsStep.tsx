@@ -143,19 +143,20 @@ export default function UnifiedClaimsStep({ updateFormData, formData, ...props }
   return (
     <SlideContainer width="wide">
       <section>
-        <h2 className={getTypographyClasses("title", { alignment: "left" })}>
-          {config.title}
-        </h2>
-
-        <div className="max-w-[760px] space-y-4 mb-8">
-          <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
-            {config.description}
-          </p>
-          {config.instructions && (
-            <p className={getTypographyClasses("cardDescription", { alignment: "left" })}>
-              {config.instructions}
+        <div className="mb-8">
+          <h2 className={getTypographyClasses("title", { alignment: "left" })}>
+            {config.title}
+          </h2>
+          <div className="max-w-[760px] space-y-4">
+            <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
+              {config.description}
             </p>
-          )}
+            {config.instructions && (
+              <p className={getTypographyClasses("cardDescription", { alignment: "left" })}>
+                {config.instructions}
+              </p>
+            )}
+          </div>
         </div>
 
         <div className="space-y-8">
