@@ -90,12 +90,18 @@ export function OTPStep({ email = '', onVerified = () => {}, onBack, sendOtp, fo
             sendOtp(email)
           }
           setInitialOtpGenerated(true)
-        } else if (response.status === 429) {
-          setError("Too many requests. Please wait before trying again.")
+        } else if (response.status === 429 || data.rateLimited) {
+          // Rate limited - mark as generated to prevent retry loop
+          setInitialOtpGenerated(true)
+          setError(data.error || "Too many requests. Please wait before trying again.")
         } else {
+          // Any other error - also mark as generated to prevent infinite retries
+          setInitialOtpGenerated(true)
           setError(data.error || "Failed to send verification code")
         }
       } catch (error) {
+        // Network error - also mark as generated to prevent infinite retries
+        setInitialOtpGenerated(true)
         setError("Failed to send verification code. Please try again.")
       } finally {
         setIsGeneratingInitial(false)

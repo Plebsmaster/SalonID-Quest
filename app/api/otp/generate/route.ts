@@ -2,6 +2,44 @@ import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 
+// In-memory rate limit store (per email, 60 seconds cooldown)
+const rateLimitStore = new Map<string, number>()
+const RATE_LIMIT_SECONDS = 60
+
+function isRateLimited(email: string): boolean {
+  const normalizedEmail = email.toLowerCase().trim()
+  const lastRequest = rateLimitStore.get(normalizedEmail)
+  const now = Date.now()
+  
+  if (lastRequest && (now - lastRequest) < RATE_LIMIT_SECONDS * 1000) {
+    return true
+  }
+  
+  return false
+}
+
+function setRateLimit(email: string): void {
+  const normalizedEmail = email.toLowerCase().trim()
+  rateLimitStore.set(normalizedEmail, Date.now())
+  
+  // Clean up old entries (older than 5 minutes)
+  const fiveMinutesAgo = Date.now() - 5 * 60 * 1000
+  for (const [key, timestamp] of rateLimitStore.entries()) {
+    if (timestamp < fiveMinutesAgo) {
+      rateLimitStore.delete(key)
+    }
+  }
+}
+
+function getRemainingCooldown(email: string): number {
+  const normalizedEmail = email.toLowerCase().trim()
+  const lastRequest = rateLimitStore.get(normalizedEmail)
+  if (!lastRequest) return 0
+  
+  const elapsed = Math.floor((Date.now() - lastRequest) / 1000)
+  return Math.max(0, RATE_LIMIT_SECONDS - elapsed)
+}
+
 export async function POST(request: NextRequest) {
   console.log("[v0] OTP API: Request received")
 
@@ -25,6 +63,17 @@ export async function POST(request: NextRequest) {
     } catch (parseError) {
       console.error("[v0] OTP API: Failed to parse request JSON:", parseError)
       return NextResponse.json({ error: "Invalid request format" }, { status: 400 })
+    }
+
+    // Check rate limit BEFORE any other processing
+    if (isRateLimited(email)) {
+      const remaining = getRemainingCooldown(email)
+      console.log(`[v0] OTP API: Rate limited for ${email}, ${remaining}s remaining`)
+      return NextResponse.json({ 
+        error: `Please wait ${remaining} seconds before requesting a new code`,
+        rateLimited: true,
+        retryAfter: remaining
+      }, { status: 429 })
     }
 
     const requiredEnvVars = {
@@ -142,6 +191,9 @@ export async function POST(request: NextRequest) {
 
         const twilioResult = await twilioResponse.json()
         console.log("[v0] OTP sent successfully via Twilio Verify API")
+        
+        // Set rate limit after successful send
+        setRateLimit(email)
 
         // Log email event
         try {
