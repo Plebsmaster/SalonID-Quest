@@ -2,6 +2,37 @@ import { type NextRequest, NextResponse } from "next/server"
 import { createServiceRoleClient } from "@/lib/supabase/server"
 import { cookies } from "next/headers"
 
+async function syncHubSpotStatus(clientId: string) {
+  const edgeFunctionUrl = process.env.SUPABASE_EDGE_FUNCTION_URL
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+
+  if (!edgeFunctionUrl || !serviceRoleKey) {
+    console.warn("[Delete Design] Missing SUPABASE_EDGE_FUNCTION_URL or SUPABASE_SERVICE_ROLE_KEY - skipping HubSpot sync")
+    return
+  }
+
+  try {
+    const response = await fetch(edgeFunctionUrl, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${serviceRoleKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ clientId })
+    })
+
+    if (response.ok) {
+      const result = await response.json()
+      console.log("[Delete Design] HubSpot sync successful:", result)
+    } else {
+      const errorText = await response.text()
+      console.error("[Delete Design] HubSpot sync failed:", response.status, errorText)
+    }
+  } catch (error) {
+    console.error("[Delete Design] HubSpot sync error:", error)
+  }
+}
+
 export async function DELETE(request: NextRequest) {
   try {
     // Get client ID from session cookie
@@ -33,6 +64,9 @@ export async function DELETE(request: NextRequest) {
     }
 
     console.log("[Delete Design] Successfully deleted design for client:", clientId)
+
+    // Sync with HubSpot to update the design status flag
+    await syncHubSpotStatus(clientId)
 
     // Clear the session cookies to ensure clean restart
     const response = NextResponse.json({ 
