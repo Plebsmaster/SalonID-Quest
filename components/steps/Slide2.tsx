@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { ChoiceCard } from "@/components/ui/choice-card"
 import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
@@ -17,15 +17,17 @@ type Props = {
 export default function StyleSelectionStep({ formData, updateFormData, onNext, onBack, goToStep }: Props) {
   const [selectedStyle, setSelectedStyle] = useState<"elegant" | "modern" | null>(formData.style || null)
 
+  // Initialize from formData when going back to this step
+  useEffect(() => {
+    if (formData.style && formData.style !== selectedStyle) {
+      setSelectedStyle(formData.style)
+    }
+  }, [formData.style])
+
   const handleStyleChoice = (style: "elegant" | "modern") => {
     setSelectedStyle(style)
-    
-    // ATOMIC NAVIGATION: Update form data first, then navigate directly to correct step
+    // Only update form data, navigation happens via Doorgaan button
     updateFormData({ style })
-    
-    // Navigate directly to the appropriate step based on choice
-    const targetStep = style === "elegant" ? "elegant-styles" : "modern-styles"
-    goToStep(targetStep)
   }
 
   return (

@@ -1,24 +1,26 @@
 "use client"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
 
-export default function Slide37({ formData, updateFormData, onNext, onBack, goToStep }: StepProps) {
+export default function Slide37({ formData, updateFormData, onNext, onBack }: StepProps) {
   const [selectedClaim, setSelectedClaim] = useState<"Met claim" | "Zonder claim" | null>(
     formData.metZonderClaim || null
   )
 
+  // Initialize from formData when going back to this step
+  useEffect(() => {
+    if (formData.metZonderClaim && formData.metZonderClaim !== selectedClaim) {
+      setSelectedClaim(formData.metZonderClaim)
+    }
+  }, [formData.metZonderClaim])
+
   const handleClaimChoice = (choice: "Met claim" | "Zonder claim") => {
     setSelectedClaim(choice)
-    
-    // ATOMIC NAVIGATION: Update form data first, then navigate directly to correct step
+    // Only update form data, navigation happens via Doorgaan button
     updateFormData({ metZonderClaim: choice })
-    
-    // Navigate directly to the appropriate step based on choice
-    const targetStep = choice === "Met claim" ? "slide38" : "slide46"
-    goToStep(targetStep)
   }
 
   return (

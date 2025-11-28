@@ -1,10 +1,9 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
-import { useWizard } from "@/lib/form/wizard-context"
 import type { StepProps } from "@/lib/form/steps"
 import type { FormData } from "@/lib/form/schema"
 import type { IconYesNoConfig } from "@/lib/form/step-config"
@@ -19,8 +18,6 @@ export default function IconYesNoStep({
   formData,
   config
 }: IconYesNoStepProps) {
-  const { goToStep } = useWizard()
-  
   // Get current selection based on config dbColumn
   const getCurrentSelection = () => {
     if (config.dbColumn === 'iconChoice') {
@@ -34,6 +31,14 @@ export default function IconYesNoStep({
   }
   
   const [selectedChoice, setSelectedChoice] = useState<'yes' | 'no' | null>(getCurrentSelection())
+
+  // Initialize from formData when going back to this step
+  useEffect(() => {
+    const currentSelection = getCurrentSelection()
+    if (currentSelection && currentSelection !== selectedChoice) {
+      setSelectedChoice(currentSelection)
+    }
+  }, [formData.iconChoice, formData.icoonJaNee])
 
   const handleChoice = (choice: 'yes' | 'no') => {
     setSelectedChoice(choice)
@@ -52,9 +57,7 @@ export default function IconYesNoStep({
     }
     
     updateFormData(updates as any)
-    
-    // Navigate immediately like Slide2 pattern - no setTimeout needed
-    goToStep(option.nextSlide)
+    // Navigation happens via Doorgaan button - no auto-navigation
   }
 
   // Build carousel items with dynamic images from config (or fallback to defaults)

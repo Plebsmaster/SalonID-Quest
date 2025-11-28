@@ -166,9 +166,7 @@ export default function Slide21({
       localStorage.setItem("salonid:namingChoice", option)
       localStorage.setItem("salonid:dateISO", new Date().toISOString())
     } catch {}
-
-    // microtask/next tick ensures state is flushed
-    queueMicrotask(() => onNext())
+    // Navigation happens via Doorgaan button - no auto-navigation
   }
 
   const handleConfirmSelfChoice = () => {
@@ -185,8 +183,7 @@ export default function Slide21({
       localStorage.setItem("salonid:namingChoice", "self")
       localStorage.setItem("salonid:dateISO", new Date().toISOString())
     } catch {}
-    
-    queueMicrotask(() => onNext())
+    // Navigation happens via Doorgaan button - no auto-navigation
   }
 
   const productLines = Object.keys(productsData)

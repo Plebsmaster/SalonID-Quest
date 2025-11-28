@@ -14,10 +14,17 @@ type Props = StepProps & {
 }
 
 export default function Slide11({ onBack, onNext, updateFormData: propsUpdateFormData, formData, selectedStyle: globalSelectedStyle, onSelectionChange }: Props) {
-  const { goToStep, updateFormData } = useWizard()
+  const { updateFormData } = useWizard()
   const [localSelectedStyle, setLocalSelectedStyle] = useState<string | null>(formData.modernStyle || globalSelectedStyle || null)
   
   const selectedStyle = globalSelectedStyle !== undefined ? globalSelectedStyle : localSelectedStyle
+
+  // Initialize from formData when going back to this step
+  useEffect(() => {
+    if (formData.modernStyle && formData.modernStyle !== localSelectedStyle) {
+      setLocalSelectedStyle(formData.modernStyle)
+    }
+  }, [formData.modernStyle])
 
 
   const items = useMemo(
@@ -97,11 +104,7 @@ export default function Slide11({ onBack, onNext, updateFormData: propsUpdateFor
     if (!requiresVariantSelection(key)) {
       applyDefaultValuesForStyle(key, updateFormData)
     }
-
-    // Use route table to determine navigation - let step registry handle routing logic
-    setTimeout(() => {
-      onNext() // Let the step registry nextStep function handle routing via route table
-    }, 100)
+    // Navigation happens via Doorgaan button - no auto-navigation
   }
 
 

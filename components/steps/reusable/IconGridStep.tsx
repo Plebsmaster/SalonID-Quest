@@ -27,9 +27,9 @@ export default function IconGridStep({
 }: IconGridStepProps) {
   // Initialize with previously selected icon from formData (lazy initialization)
   const [selectedIcon, setSelectedIcon] = useState<string | null>(() => {
-    if (formData.iconChoice) {
+    if (formData.selectedIcon) {
       // Find the icon that matches the saved dbValue
-      const savedIcon = config.icons.find(icon => icon.dbValue === formData.iconChoice)
+      const savedIcon = config.icons.find(icon => icon.dbValue === formData.selectedIcon)
       return savedIcon ? savedIcon.key : null
     }
     return null
@@ -37,28 +37,22 @@ export default function IconGridStep({
   
   // Sync selectedIcon with formData when it changes (for robustness if component doesn't unmount)
   useEffect(() => {
-    const savedIcon = formData.iconChoice 
-      ? config.icons.find(icon => icon.dbValue === formData.iconChoice)
+    const savedIcon = formData.selectedIcon 
+      ? config.icons.find(icon => icon.dbValue === formData.selectedIcon)
       : undefined
     setSelectedIcon(savedIcon ? savedIcon.key : null)
-  }, [formData.iconChoice, config.icons])
+  }, [formData.selectedIcon, config.icons])
   
   const handleIconSelect = (icon: typeof config.icons[0]) => {
     setSelectedIcon(icon.key)
     
-    // Update form data with icon selection
-    // Use type assertion since icoon field exists in schema
+    // Update form data with icon selection - use selectedIcon field
     const updates = {
-      iconChoice: icon.dbValue
+      selectedIcon: icon.dbValue
     }
     
     updateFormData(updates as any)
-    
-    // Auto-navigate after selection
-    // The step registry will handle navigation to the configured next slide
-    setTimeout(() => {
-      queueMicrotask(() => onNext())
-    }, 300) // Small delay for visual feedback
+    // Navigation happens via Doorgaan button - no auto-navigation
   }
   
   // Determine grid layout based on number of icons

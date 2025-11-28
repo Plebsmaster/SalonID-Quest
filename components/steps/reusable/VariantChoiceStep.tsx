@@ -23,9 +23,7 @@ export default function VariantChoiceStep({
   updateFormData,
   formData,
 }: StepProps) {
-  const { goToStep } = useWizard()
   const [selectedVariant, setSelectedVariant] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
   
   // Get the currently selected style (elegant or modern)
   // Fix: Determine which style is currently active based on step context
@@ -61,7 +59,6 @@ export default function VariantChoiceStep({
     const variant = variants.find(v => v.key === variantKey)
     if (!variant) return
     
-    setIsLoading(true)
     setSelectedVariant(variantKey)
     
     try {
@@ -83,15 +80,10 @@ export default function VariantChoiceStep({
         variant.dbValue,
         variant.imageSrc
       )
-      
-      // Navigate to next step after brief delay for visual feedback
-      setTimeout(() => {
-        goToStep(route.nextSlide)
-      }, 300)
+      // Navigation happens via Doorgaan button - no auto-navigation
       
     } catch (error) {
       console.error('[VariantChoiceStep] Error updating form data:', error)
-      setIsLoading(false)
     }
   }
   
