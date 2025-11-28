@@ -9,6 +9,7 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import type { FormData } from "@/lib/form/schema"
 import { getTypographyClasses } from "@/lib/typography"
+import { usePreloadNextSteps } from "@/lib/hooks/useImagePreload"
 import type { StepProps } from "@/lib/form/steps"
 import Image from "next/image"
 
@@ -26,6 +27,9 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
   // Button text rotation states
   const [currentLabelIndex, setCurrentLabelIndex] = useState(0)
   const [showGlare, setShowGlare] = useState(false)
+
+  // Preload style images early - user will need these after email/name steps
+  usePreloadNextSteps(['style-selection', 'elegant-styles', 'modern-styles'])
 
   // Check for existing session on mount only if we have indication of auth
   useEffect(() => {

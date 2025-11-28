@@ -25,6 +25,7 @@ import {
 } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
 import { getTypographyClasses } from "@/lib/typography"
+import { usePreloadNextSteps } from "@/lib/hooks/useImagePreload"
 import { cn } from "@/lib/utils"
 import { ImageGallery } from "@/components/ui/marketing/image-gallery"
 import { TestimonialsColumn } from "@/components/ui/marketing/testimonials-column"
@@ -65,6 +66,9 @@ const AnimatedNumber = ({ value, duration = 800 }: { value: number; duration?: n
 export default function Slide1({ formData, updateFormData, onNext }: StepProps) {
   // Fade animation state
   const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>('fading-in')
+  
+  // Preload all style images at the earliest possible moment (welcome page)
+  usePreloadNextSteps(['style-selection', 'elegant-styles', 'modern-styles'])
   
   const [userName, setUserName] = useState("Welkom")
   const [currentTestimonial, setCurrentTestimonial] = useState(0)

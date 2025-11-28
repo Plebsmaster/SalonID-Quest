@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from "react"
 import { ChevronLeft, ChevronRight, Check } from "lucide-react"
-import { preloadImages } from "@/lib/utils/image-preloader"
 
 interface ChoiceCardProps {
   label: string
@@ -20,13 +19,6 @@ export function ChoiceCard({ label, imageSrc, alt, isSelected, onClick, images }
   // Use images array if provided, otherwise fall back to single imageSrc
   const imageArray = images && images.length > 0 ? images : [imageSrc]
   const hasMultipleImages = imageArray.length > 1
-
-  // Preload all images when component mounts or images change
-  useEffect(() => {
-    if (imageArray.length > 0) {
-      preloadImages(imageArray)
-    }
-  }, [images])
 
   // Auto-slide functionality for multiple images
   useEffect(() => {
@@ -100,8 +92,8 @@ export function ChoiceCard({ label, imageSrc, alt, isSelected, onClick, images }
           <div className="bg-black text-white text-sm font-bold px-4 py-2 rounded-lg">{label}</div>
         </div>
 
-        {/* Image container with slider */}
-        <div className="aspect-[3/4] w-full relative bg-gray-100">
+        {/* Image container with slider - bg-gray-200 provides smooth visual during load */}
+        <div className="aspect-[3/4] w-full relative bg-gray-200">
           {hasMultipleImages ? (
             <>
               {/* Image slider */}
