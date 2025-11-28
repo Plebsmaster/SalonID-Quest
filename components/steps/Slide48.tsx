@@ -5,13 +5,16 @@ import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
 
-export default function Slide48({ formData, onBack, goToStep }: StepProps) {
-  const [selectedSlogan, setSelectedSlogan] = useState<"met-slogan" | "zonder-slogan" | null>(null)
+export default function Slide48({ formData, updateFormData, onBack, goToStep }: StepProps) {
+  const [selectedSlogan, setSelectedSlogan] = useState<"met-slogan" | "zonder-slogan" | null>(
+    formData.sloganChoice || null
+  )
 
   const handleSloganChoice = (choice: "met-slogan" | "zonder-slogan") => {
     setSelectedSlogan(choice)
+    updateFormData({ sloganChoice: choice })
     
-    // Direct navigation based on choice - no database storage needed
+    // Direct navigation based on choice
     const targetStep = choice === "met-slogan" ? "slide49" : "slide50"
     goToStep(targetStep)
   }

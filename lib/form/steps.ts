@@ -35,7 +35,9 @@ import {
   slide44HaarseurumClaimsSchema,
   slide45StylingClaimsSchema,
   slide46CountrySelectionSchema,
+  slide48SloganChoiceSchema,
   slide49QuoteSchema,
+  slide50QRCodeChoiceSchema,
   slide51LogoMerknaamSchema,
   slide52MerknaamSchema,
   slide53LogoUploadSchema,
@@ -698,15 +700,18 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   
   ['slide48', {
     id: 'slide48',
-    key: 'slide48',
+    key: 'sloganChoice',
     title: 'Slogan Keuze',
+    schema: slide48SloganChoiceSchema,
     componentFile: 'Slide48.tsx',
-    showGlobalNext: false, // Auto-continue after selection
+    showGlobalNext: true, // Show button, greyed when no selection
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
-      // Direct navigation - no database storage needed
-      // Navigation logic handled in component via goToStep()
-      return 'slide50' // Fallback to continue questionnaire
+      // Navigation based on slogan choice
+      if (formData.sloganChoice === 'met-slogan') {
+        return 'slide49'
+      }
+      return 'slide50'
     },
   }],
   
@@ -725,8 +730,9 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     id: 'slide50',
     key: 'qrCodeChoice',
     title: 'QR-Code Keuze',
+    schema: slide50QRCodeChoiceSchema,
     componentFile: 'Slide50.tsx',
-    showGlobalNext: true, // Manual continue enabled for returning users
+    showGlobalNext: true, // Show button, greyed when no selection
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
       // Navigation based on QR code choice

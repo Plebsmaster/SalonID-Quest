@@ -340,9 +340,23 @@ export const slide46CountrySelectionSchema = z.object({
   }),
 })
 
+// Step 48: Slogan Choice
+export const slide48SloganChoiceSchema = z.object({
+  sloganChoice: z.enum(['met-slogan', 'zonder-slogan'], {
+    required_error: 'Maak een keuze',
+  }),
+})
+
 // Step 49: Quote/Slogan Input
 export const slide49QuoteSchema = z.object({
   quote: z.string().min(1, 'Voer een slogan in').max(100, 'Quote mag maximaal 100 karakters bevatten'),
+})
+
+// Step 50: QR-Code Choice
+export const slide50QRCodeChoiceSchema = z.object({
+  qrCodeChoice: z.enum(['met-qr', 'zonder-qr'], {
+    required_error: 'Maak een keuze',
+  }),
 })
 
 // Step 51: Logo vs Merknaam Selection
@@ -464,6 +478,9 @@ export const FormDataSchema = z.object({
   
   // Country Selection (Slide 46)
   verkoopland: z.enum(['NL', 'DE', 'BE']).default('NL'),
+  
+  // Slogan Choice (Slide 48)
+  sloganChoice: z.enum(['met-slogan', 'zonder-slogan']).nullable().optional(),
   
   // Quote/Slogan Input (Slide 49)
   quote: z.string().max(100, 'Quote mag maximaal 100 karakters bevatten').default(''),
@@ -791,6 +808,9 @@ export const getDefaultFormData = (): FormData => {
     verkoopland: 'NL',
     
     // Quote/Slogan Input (Slide 49)
+    // Slogan Choice (Slide 48)
+    sloganChoice: undefined,
+    
     quote: '',
     
     // QR-Code Choice (Slide 50)
@@ -1008,7 +1028,9 @@ export const stepSchemas = {
   slide44HaarseurumClaims: slide44HaarseurumClaimsSchema,
   slide45StylingClaims: slide45StylingClaimsSchema,
   slide46CountrySelection: slide46CountrySelectionSchema,
+  slide48SloganChoice: slide48SloganChoiceSchema,
   slide49Quote: slide49QuoteSchema,
+  slide50QRCodeChoice: slide50QRCodeChoiceSchema,
   slide51LogoMerknaam: slide51LogoMerknaamSchema,
   slide52: slide52MerknaamSchema,
   slide53: slide53LogoUploadSchema,
