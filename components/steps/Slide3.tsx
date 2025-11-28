@@ -1,12 +1,12 @@
 "use client"
 
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
 import { useWizard } from "@/lib/form/wizard-context"
-import { requiresVariantSelection, applyDefaultValuesForStyle } from "@/lib/form/style-routing"
+import { requiresVariantSelection, getNextSlideForStyle } from "@/lib/form/style-routing"
 import { emitDebugSelection } from "@/lib/debug/debug-emitter"
 
 type Props = StepProps & {
@@ -15,16 +15,9 @@ type Props = StepProps & {
 }
 
 export default function Slide3({ onBack, onNext, updateFormData: propsUpdateFormData, formData, selectedStyle: globalSelectedStyle, onSelectionChange }: Props) {
-  const { updateFormData } = useWizard()
+  const { goToStep, updateFormData } = useWizard()
   const [localSelectedStyle, setLocalSelectedStyle] = useState<string | null>(formData.elegantStyle || globalSelectedStyle || null)
   const selectedStyle = globalSelectedStyle !== undefined ? globalSelectedStyle : localSelectedStyle
-
-  // Initialize from formData when going back to this step
-  useEffect(() => {
-    if (formData.elegantStyle && formData.elegantStyle !== localSelectedStyle) {
-      setLocalSelectedStyle(formData.elegantStyle)
-    }
-  }, [formData.elegantStyle])
 
   const items = useMemo(
     () => [
@@ -99,10 +92,15 @@ export default function Slide3({ onBack, onNext, updateFormData: propsUpdateForm
     )
 
     // Apply default values for styles that skip variants
+    const { requiresVariantSelection, applyDefaultValuesForStyle } = require('@/lib/form/style-routing')
     if (!requiresVariantSelection(key)) {
       applyDefaultValuesForStyle(key, updateFormData)
     }
-    // Navigation happens via Doorgaan button - no auto-navigation
+
+    // Use route table to determine navigation - let step registry handle routing logic
+    setTimeout(() => {
+      onNext() // Let the step registry nextStep function handle routing via route table
+    }, 100)
   }
 
   return (

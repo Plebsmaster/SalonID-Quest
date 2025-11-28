@@ -1,24 +1,21 @@
 "use client"
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
 
-export default function Slide51({ formData, updateFormData, onNext, onBack }: StepProps) {
+export default function Slide51({ formData, updateFormData, goToStep }: StepProps) {
   const [selectedChoice, setSelectedChoice] = useState<"logo" | "merknaam" | null>(formData.logoOfMerknaam || null)
-
-  // Initialize from formData when going back to this step
-  useEffect(() => {
-    if (formData.logoOfMerknaam && formData.logoOfMerknaam !== selectedChoice) {
-      setSelectedChoice(formData.logoOfMerknaam)
-    }
-  }, [formData.logoOfMerknaam])
 
   const handleChoice = (choice: "logo" | "merknaam") => {
     setSelectedChoice(choice)
-    // Only update form data, navigation happens via Doorgaan button
+    // ATOMIC NAVIGATION: Update form data first, then navigate directly to correct step
     updateFormData({ logoOfMerknaam: choice })
+    
+    // Navigate directly to the appropriate step based on choice
+    const targetStep = choice === "merknaam" ? "slide52" : "slide53"
+    goToStep(targetStep)
   }
 
   return (

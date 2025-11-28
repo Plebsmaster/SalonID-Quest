@@ -1,26 +1,19 @@
 "use client"
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
 import type { StepProps } from "@/lib/form/steps"
 
-export default function Slide48({ formData, updateFormData, onBack }: StepProps) {
-  const [selectedSlogan, setSelectedSlogan] = useState<"met-slogan" | "zonder-slogan" | null>(
-    formData.sloganChoice || null
-  )
-
-  // Initialize from formData when going back to this step
-  useEffect(() => {
-    if (formData.sloganChoice && formData.sloganChoice !== selectedSlogan) {
-      setSelectedSlogan(formData.sloganChoice)
-    }
-  }, [formData.sloganChoice])
+export default function Slide48({ formData, onBack, goToStep }: StepProps) {
+  const [selectedSlogan, setSelectedSlogan] = useState<"met-slogan" | "zonder-slogan" | null>(null)
 
   const handleSloganChoice = (choice: "met-slogan" | "zonder-slogan") => {
     setSelectedSlogan(choice)
-    // Only update form data, navigation happens via Doorgaan button
-    updateFormData({ sloganChoice: choice })
+    
+    // Direct navigation based on choice - no database storage needed
+    const targetStep = choice === "met-slogan" ? "slide49" : "slide50"
+    goToStep(targetStep)
   }
 
   return (

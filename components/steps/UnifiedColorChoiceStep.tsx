@@ -16,7 +16,7 @@ import type { StepProps } from "@/lib/form/steps"
  * This replaces the previous UnifiedColorChoiceStep + ColorChoiceStep architecture.
  */
 export default function UnifiedColorChoiceStep(props: StepProps & { stepId?: string }) {
-  const { formData, updateFormData } = useWizard()
+  const { formData, updateFormData, goToStep } = useWizard()
   
   // Use the stepId prop to determine which configuration to load
   const stepIdToUse = props.stepId || 'slide6'
@@ -98,7 +98,23 @@ export default function UnifiedColorChoiceStep(props: StepProps & { stepId?: str
     }
     
     updateFormData(updates)
-    // Navigation happens via Doorgaan button - no auto-navigation
+    
+    // Smart navigation: Dynamic routing based on style and color choice
+    const getNextSlide = () => {
+      // If user selected 'Kleur' (color), go to color-palette (which uses slide8 for both elegant and modern)
+      if (colorChoice === 'Kleur') {
+        // CONSOLIDATED: Always route to color-palette - let step registry handle template-specific logic
+        return 'color-palette'
+      }
+      // For Zwart (black) or Wit (white), route to unified icon selection
+      // Both elegant and modern now use the same unified component
+      return 'icon-choice-unified'
+    }
+    
+    // Navigate to the determined next slide
+    setTimeout(() => {
+      goToStep(getNextSlide())
+    }, 50) // Small delay to ensure state is committed
   }
 
   // Get the current selection based on the field

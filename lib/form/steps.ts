@@ -174,11 +174,11 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   // Style Selection Flow
   ['style-selection', {
     id: 'style-selection',
-    key: 'style',  // Matches formData.style field
+    key: 'styleSelection',
     title: 'Stijl Selectie',
     schema: styleSelectionSchema,
     componentFile: 'Slide2.tsx',
-    showGlobalNext: true,  // Manual continue - greyed out until selection made
+    showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string | null => {
       if (formData.style === 'elegant') return 'elegant-styles'
@@ -194,7 +194,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     title: 'Elegante Stijlen',
     schema: elegantStyleSchema,
     componentFile: 'Slide3.tsx',
-    showGlobalNext: true,  // Manual continue - greyed out until selection made
+    showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     guards: {
       canEnter: (formData: Partial<FormData>) => formData.style === 'elegant',
@@ -221,7 +221,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     title: 'Stijl Variant Keuze',
     schema: styleVariantSchema,
     componentFile: 'reusable/VariantChoiceStep.tsx',
-    showGlobalNext: true,  // Manual continue - greyed out until selection made
+    showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     guards: {
       canEnter: (formData: Partial<FormData>) => {
@@ -246,7 +246,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     title: 'Moderne Stijlen',
     schema: modernStyleSchema,
     componentFile: 'Slide11.tsx',
-    showGlobalNext: true,  // Manual continue - greyed out until selection made
+    showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     guards: {
       canEnter: (formData: Partial<FormData>) => formData.style === 'modern',
@@ -273,7 +273,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     title: 'Kleur Selectie',
     schema: colorSchemeSchema,
     componentFile: 'UnifiedColorChoiceStep.tsx', // Unified component that loads ColorChoiceStep.tsx - handles ALL color selection with Template 3 logic
-    showGlobalNext: true,  // Manual continue - greyed out until selection made
+    showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
       // Conditional navigation based on color choice and style
@@ -306,10 +306,10 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   // Unified Icon Choice Flow (handles both Elegant and Modern styles)
   ['icon-choice-unified', {
     id: 'icon-choice-unified',
-    key: 'iconChoice',  // Matches formData.iconChoice field
+    key: 'iconChoiceUnified',
     title: 'Icoon Keuze',
     componentFile: 'UnifiedIconChoice.tsx', // Unified component using configuration system
-    showGlobalNext: true,  // Manual continue - greyed out until selection made
+    showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
       // Fallback logic in case component navigation fails
@@ -327,11 +327,11 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   // Unified Icon Selection (handles both icon-selection and slide20)
   ['icon-selection-unified', {
     id: 'icon-selection-unified',
-    key: 'selectedIcon',  // Matches formData.selectedIcon field
+    key: 'iconSelectionUnified',
     title: 'Icoon Selectie',
     schema: iconSelectionSchema,
     componentFile: 'UnifiedIconSelection.tsx', // Unified component for both styles
-    showGlobalNext: true,  // Manual continue - greyed out until selection made
+    showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
       // After icon selection, always go to slide21
@@ -363,7 +363,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
     title: 'Product Namen Selectie',
     schema: productNamingChoiceSchema,
     componentFile: 'Slide21.tsx',
-    showGlobalNext: true,  // Manual continue - greyed out until selection made
+    showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
       // Conditional navigation based on product naming choice
@@ -572,11 +572,11 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   
   ['slide37', {
     id: 'slide37',
-    key: 'metZonderClaim',  // Matches formData.metZonderClaim field
+    key: 'slide37MetZonderClaim',
     title: 'Met/Zonder Claim Keuze',
     schema: slide37MetZonderClaimSchema,
     componentFile: 'Slide37.tsx',
-    showGlobalNext: true,  // Manual continue - greyed out until selection made
+    showGlobalNext: false, // Auto-continue
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
       // Conditional navigation based on claim choice
@@ -698,17 +698,15 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   
   ['slide48', {
     id: 'slide48',
-    key: 'sloganChoice',  // Matches formData.sloganChoice field
+    key: 'slide48',
     title: 'Slogan Keuze',
     componentFile: 'Slide48.tsx',
-    showGlobalNext: true,  // Manual continue - greyed out until selection made
+    showGlobalNext: false, // Auto-continue after selection
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
-      // Navigation based on slogan choice
-      if (formData.sloganChoice === 'met-slogan') {
-        return 'slide49'
-      }
-      return 'slide50' // zonder-slogan goes directly to slide50
+      // Direct navigation - no database storage needed
+      // Navigation logic handled in component via goToStep()
+      return 'slide50' // Fallback to continue questionnaire
     },
   }],
   
@@ -725,10 +723,10 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   
   ['slide50', {
     id: 'slide50',
-    key: 'qrCodeChoice',  // Matches formData.qrCodeChoice field
+    key: 'slide50',
     title: 'QR-Code Keuze',
     componentFile: 'Slide50.tsx',
-    showGlobalNext: true,  // Manual continue - greyed out until selection made
+    showGlobalNext: true, // Manual continue enabled for returning users
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
       // Navigation based on QR code choice
@@ -741,11 +739,11 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   
   ['slide51', {
     id: 'slide51',
-    key: 'logoOfMerknaam',  // Matches formData.logoOfMerknaam field
+    key: 'slide51',
     title: 'Merkidentiteit Keuze',
     schema: slide51LogoMerknaamSchema,
     componentFile: 'Slide51.tsx',
-    showGlobalNext: true,  // Manual continue - greyed out until selection made
+    showGlobalNext: false, // Auto-advance after selection
     showGlobalPrev: true,
     nextStep: (formData: Partial<FormData>): string => {
       // Conditional navigation based on logoOfMerknaam choice
