@@ -397,9 +397,14 @@ export function StepNavigation() {
   const showGlobalPrev = currentStep?.showGlobalPrev !== false // Default to true
   
   // Check if a choice has been made for steps that require selection
+  // All steps with showGlobalNext: false that require a choice should be listed here
   const choiceSteps = [
-    'style-selection', 'elegant-styles', 'modern-styles', 'color-selection', 'color-palette', 'icon-selection', 'ingredients',
-    'slide39', 'slide40', 'slide41', 'slide42', 'slide43', 'slide44', 'slide45'
+    'style-selection', 'elegant-styles', 'modern-styles', 
+    'style-variant', 'color-scheme', 'color-selection', 'color-palette',
+    'icon-choice-unified', 'icon-selection-unified', 'icon-selection',
+    'slide21', 'slide29', 'slide37', 'slide38', 'slide48', 'slide51',
+    'slide39', 'slide40', 'slide41', 'slide42', 'slide43', 'slide44', 'slide45',
+    'ingredients'
   ]
   const isChoiceStep = choiceSteps.includes(currentStepId)
   const hasChoice = isChoiceStep && canGoNext()
