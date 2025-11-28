@@ -368,7 +368,7 @@ export const slide51LogoMerknaamSchema = z.object({
 
 // Step 52: Merknaam Input
 export const slide52MerknaamSchema = z.object({
-  merknaam: z.string().max(100, 'Merknaam mag maximaal 100 karakters bevatten').optional(),
+  merknaam: z.string().min(1, 'Vul een merknaam in').max(100, 'Merknaam mag maximaal 100 karakters bevatten'),
 })
 
 // Step 53: Logo Upload
