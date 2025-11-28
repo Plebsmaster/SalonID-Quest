@@ -4,7 +4,7 @@ import React, { createContext, useContext, ReactNode, Suspense } from 'react'
 import { useMachine } from '@xstate/react'
 import { wizardMachine, wizardGuards, WizardContext as MachineContext, WizardEvent } from './machine'
 import { FormData } from './schema'
-import { getStep, getNextStepId, shouldSkipStep, StepProps, getFlowPath, calculateStableProgress } from './steps'
+import { getStep, getNextStepId, shouldSkipStep, StepProps, getFlowPath, calculateStableProgress, validateStepData } from './steps'
 import { getLazyComponent, preloadSteps, getStepsToPreload } from './lazy-step-loader'
 
 // ===== Context Types =====
@@ -407,7 +407,17 @@ export function StepNavigation() {
     'ingredients'
   ]
   const isChoiceStep = choiceSteps.includes(currentStepId)
-  const hasChoice = isChoiceStep && canGoNext()
+  
+  // For visibility: only check if current step has valid data (not forward navigation guards)
+  // This ensures the button appears when going back to a previously completed step
+  const isCurrentStepValid = React.useMemo(() => {
+    const validation = validateStepData(currentStepId, formData)
+    return validation.isValid
+  }, [currentStepId, formData])
+  
+  // Button is VISIBLE if current step has valid choice data
+  // Button is DISABLED if forward navigation isn't possible (checked via canGoNext)
+  const hasValidChoice = isChoiceStep && isCurrentStepValid
   
   // Custom behavior for Slide56 - navigate to dashboard instead of next step
   const handleNextClick = () => {
@@ -437,7 +447,7 @@ export function StepNavigation() {
         <div className="min-w-[100px]" /> // Consistent spacer width
       )}
       
-      {(showGlobalNext || (isChoiceStep && hasChoice)) ? (
+      {(showGlobalNext || hasValidChoice) ? (
         <button
           onClick={handleNextClick}
           disabled={!canGoNext()}
