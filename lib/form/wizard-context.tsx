@@ -389,7 +389,7 @@ export function WizardProgressBar() {
 
 // ===== Step Navigation Component =====
 export function StepNavigation() {
-  const { canGoPrevious, canGoNext, goToPrevious, goToNext, currentStepId, formData } = useWizard()
+  const { canGoPrevious, canGoNext, goToPrevious, goToNext, goToStep, currentStepId, formData } = useWizard()
   
   // Get current step metadata to determine button visibility
   const currentStep = getStep(currentStepId)
@@ -414,12 +414,24 @@ export function StepNavigation() {
   const stepKey = currentStep?.key as keyof typeof formData | undefined
   const hasCompletedChoice = isChoiceStep && Boolean(stepKey && formData[stepKey])
   
+  // Get the next step ID for direct navigation when canGoNext fails but we have valid data
+  const nextStepId = React.useMemo(() => {
+    if (currentStep?.nextStep && typeof currentStep.nextStep === 'function') {
+      return currentStep.nextStep(formData)
+    }
+    return null
+  }, [currentStep, formData])
+  
   // Custom behavior for Slide56 - navigate to dashboard instead of next step
   const handleNextClick = () => {
     if (currentStepId === 'slide56') {
       if (typeof window !== 'undefined') {
         window.location.href = '/dashboard'
       }
+    } else if (hasCompletedChoice && !canGoNext() && nextStepId) {
+      // When going back to a completed choice step, use direct navigation
+      // This bypasses the canMoveForward guard that may block normal goToNext
+      goToStep(nextStepId)
     } else {
       goToNext()
     }
