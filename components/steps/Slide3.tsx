@@ -1,9 +1,11 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
+import { preloadImages } from "@/lib/utils/image-preloader"
+import { getStepImages } from "@/lib/form/image-registry"
 import type { StepProps } from "@/lib/form/steps"
 import { useWizard } from "@/lib/form/wizard-context"
 import { requiresVariantSelection, getNextSlideForStyle } from "@/lib/form/style-routing"
@@ -18,6 +20,17 @@ export default function Slide3({ onBack, onNext, updateFormData: propsUpdateForm
   const { goToStep, updateFormData } = useWizard()
   const [localSelectedStyle, setLocalSelectedStyle] = useState<string | null>(formData.elegantStyle || globalSelectedStyle || null)
   const selectedStyle = globalSelectedStyle !== undefined ? globalSelectedStyle : localSelectedStyle
+
+  useEffect(() => {
+    const variantImages = [
+      ...getStepImages('elegant-variant1'),
+      ...getStepImages('elegant-variant2'),
+      ...getStepImages('color-scheme'),
+    ]
+    if (variantImages.length > 0) {
+      preloadImages(variantImages).catch(console.warn)
+    }
+  }, [])
 
   const items = useMemo(
     () => [

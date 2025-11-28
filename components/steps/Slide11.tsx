@@ -4,6 +4,8 @@ import { useState, useMemo, useEffect } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
+import { preloadImages } from "@/lib/utils/image-preloader"
+import { getStepImages } from "@/lib/form/image-registry"
 import type { StepProps } from "@/lib/form/steps"
 import { useWizard } from "@/lib/form/wizard-context"
 import { requiresVariantSelection, getNextSlideForStyle } from "@/lib/form/style-routing"
@@ -19,6 +21,18 @@ export default function Slide11({ onBack, onNext, updateFormData: propsUpdateFor
   
   const selectedStyle = globalSelectedStyle !== undefined ? globalSelectedStyle : localSelectedStyle
 
+  useEffect(() => {
+    const variantImages = [
+      ...getStepImages('modern1-variant'),
+      ...getStepImages('modern2-variant'),
+      ...getStepImages('modern3-variant'),
+      ...getStepImages('modern6-variant'),
+      ...getStepImages('color-scheme'),
+    ]
+    if (variantImages.length > 0) {
+      preloadImages(variantImages).catch(console.warn)
+    }
+  }, [])
 
   const items = useMemo(
     () => [

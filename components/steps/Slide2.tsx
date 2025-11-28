@@ -1,9 +1,11 @@
 "use client"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { ChoiceCard } from "@/components/ui/choice-card"
 import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
+import { preloadImages } from "@/lib/utils/image-preloader"
+import { getStepImages } from "@/lib/form/image-registry"
 import type { FormData } from "@/lib/form/schema"
 
 type Props = {
@@ -16,6 +18,16 @@ type Props = {
 
 export default function StyleSelectionStep({ formData, updateFormData, onNext, onBack, goToStep }: Props) {
   const [selectedStyle, setSelectedStyle] = useState<"elegant" | "modern" | null>(formData.style || null)
+
+  useEffect(() => {
+    const elegantImages = getStepImages('elegant-styles')
+    const modernImages = getStepImages('modern-styles')
+    const allImages = [...elegantImages, ...modernImages]
+    
+    if (allImages.length > 0) {
+      preloadImages(allImages).catch(console.warn)
+    }
+  }, [])
 
   const handleStyleChoice = (style: "elegant" | "modern") => {
     setSelectedStyle(style)

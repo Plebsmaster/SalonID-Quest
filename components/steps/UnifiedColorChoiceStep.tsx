@@ -1,10 +1,12 @@
 "use client"
 
-import React from "react"
+import React, { useEffect } from "react"
 import { useWizard } from "@/lib/form/wizard-context"
 import { SlideContainer } from "@/components/ui/slide-container"
 import { ResponsiveCarousel } from "@/components/ui/responsive-carousel"
 import { getTypographyClasses } from "@/lib/typography"
+import { preloadImages } from "@/lib/utils/image-preloader"
+import { getStepImages } from "@/lib/form/image-registry"
 import { getStepConfigWithAlias } from "@/lib/form/step-config"
 import type { StepProps } from "@/lib/form/steps"
 
@@ -17,6 +19,16 @@ import type { StepProps } from "@/lib/form/steps"
  */
 export default function UnifiedColorChoiceStep(props: StepProps & { stepId?: string }) {
   const { formData, updateFormData, goToStep } = useWizard()
+  
+  useEffect(() => {
+    const nextImages = [
+      ...getStepImages('icon-choice-unified'),
+      ...getStepImages('icon-selection-unified'),
+    ]
+    if (nextImages.length > 0) {
+      preloadImages(nextImages).catch(console.warn)
+    }
+  }, [])
   
   // Use the stepId prop to determine which configuration to load
   const stepIdToUse = props.stepId || 'slide6'
