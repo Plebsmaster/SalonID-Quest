@@ -45,11 +45,17 @@ export default function VariantChoiceStep({
   }
   
   // Initialize with existing selection if available
+  // formData.styleVariant contains the dbValue (e.g., "Elegant 2.1")
+  // but selectedVariant needs the key (e.g., "elegant2-1")
+  // So we need to find the variant by dbValue and get its key
   useEffect(() => {
     if (formData.styleVariant && !selectedVariant) {
-      setSelectedVariant(formData.styleVariant)
+      const existingVariant = variants.find(v => v.dbValue === formData.styleVariant)
+      if (existingVariant) {
+        setSelectedVariant(existingVariant.key)
+      }
     }
-  }, [formData.styleVariant, selectedVariant])
+  }, [formData.styleVariant, selectedVariant, variants])
   
   const handleVariantSelect = async (variantKey: string) => {
     const variant = variants.find(v => v.key === variantKey)
