@@ -320,6 +320,7 @@ export const wizardGuards = {
   canMoveForward: ({ context }: { context: WizardContext }) => {
     // Check OTP verification for OTP step
     if (context.currentStepId === 'otp-verification' && !context.otpVerified) {
+      console.log('[canMoveForward] BLOCKED: OTP not verified')
       return false
     }
     
@@ -327,6 +328,7 @@ export const wizardGuards = {
     const validation = validateStepData(context.currentStepId, context.formData)
     
     if (!validation.isValid) {
+      console.log('[canMoveForward] BLOCKED: Validation failed for', context.currentStepId, validation.errors)
       return false
     }
     
@@ -334,11 +336,18 @@ export const wizardGuards = {
     const nextStepId = getNextStepId(context.currentStepId, context.formData)
     
     if (!nextStepId) {
+      console.log('[canMoveForward] BLOCKED: No next step from', context.currentStepId)
       return false
     }
     
     // Check if we can enter the next step
-    return canEnterStep(nextStepId, context.formData)
+    const canEnter = canEnterStep(nextStepId, context.formData)
+    if (!canEnter) {
+      console.log('[canMoveForward] BLOCKED: Cannot enter next step', nextStepId, 'from', context.currentStepId)
+    } else {
+      console.log('[canMoveForward] ALLOWED: Can move from', context.currentStepId, 'to', nextStepId)
+    }
+    return canEnter
   },
   
   canMoveBackward: ({ context }: { context: WizardContext }) => {
