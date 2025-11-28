@@ -396,34 +396,29 @@ export function StepNavigation() {
   const showGlobalNext = currentStep?.showGlobalNext !== false // Default to true (manual continue)
   const showGlobalPrev = currentStep?.showGlobalPrev !== false // Default to true
   
-  // Check if a choice has been made for steps that require selection
-  // All steps with showGlobalNext: false that require a choice should be listed here
+  // Mapping of step IDs to formData field(s) to check for completed choice
+  // Some steps use the step key, others need special handling
+  const getChoiceValue = (stepId: string): boolean => {
+    const stepConfig = getStep(stepId)
+    if (!stepConfig) return false
+    
+    // Default: use the step key to look up formData field
+    const stepKey = stepConfig.key as keyof typeof formData
+    return Boolean(stepKey && formData[stepKey])
+  }
+  
+  // Check if this is a choice step (auto-navigate or requires selection)
+  // Note: Only include steps that store data in formData
+  // Excluded: slide48 (navigates only, no data), ingredients (manual multi-select)
   const choiceSteps = [
     'style-selection', 'elegant-styles', 'modern-styles', 
-    'style-variant', 'color-scheme', 'color-selection', 'color-palette',
-    'icon-choice-unified', 'icon-selection-unified', 'icon-selection',
-    'slide21', 'slide29', 'slide37', 'slide38', 'slide48', 'slide51',
-    'slide39', 'slide40', 'slide41', 'slide42', 'slide43', 'slide44', 'slide45',
-    'ingredients'
+    'style-variant', 'color-scheme', 'color-palette',
+    'icon-choice-unified', 'icon-selection-unified',
+    'slide21', 'slide29', 'slide37', 'slide38', 'slide50', 'slide51'
   ]
   const isChoiceStep = choiceSteps.includes(currentStepId)
+  const hasCompletedChoice = isChoiceStep && getChoiceValue(currentStepId)
   
-  // For visibility: check if the current step's data field has a value
-  // This uses the step's key to directly check formData, avoiding forward navigation guards
-  // The step's key maps to the formData field (e.g., 'styleVariant' for style-variant step)
-  const stepKey = currentStep?.key as keyof typeof formData | undefined
-  const hasCompletedChoice = isChoiceStep && Boolean(stepKey && formData[stepKey])
-  
-  // Debug logging for navigation
-  console.log('[StepNav]', {
-    currentStepId,
-    isChoiceStep,
-    stepKey,
-    stepValue: stepKey ? formData[stepKey] : undefined,
-    hasCompletedChoice,
-    canGoNextResult: canGoNext(),
-    showGlobalNext
-  })
   
   // Get the next step ID for direct navigation when canGoNext fails but we have valid data
   const nextStepId = React.useMemo(() => {

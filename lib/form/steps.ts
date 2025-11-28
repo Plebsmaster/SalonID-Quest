@@ -174,7 +174,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   // Style Selection Flow
   ['style-selection', {
     id: 'style-selection',
-    key: 'styleSelection',
+    key: 'style',
     title: 'Stijl Selectie',
     schema: styleSelectionSchema,
     componentFile: 'Slide2.tsx',
@@ -306,7 +306,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   // Unified Icon Choice Flow (handles both Elegant and Modern styles)
   ['icon-choice-unified', {
     id: 'icon-choice-unified',
-    key: 'iconChoiceUnified',
+    key: 'icoonJaNee',
     title: 'Icoon Keuze',
     componentFile: 'UnifiedIconChoice.tsx', // Unified component using configuration system
     showGlobalNext: false, // Auto-continue
@@ -327,7 +327,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   // Unified Icon Selection (handles both icon-selection and slide20)
   ['icon-selection-unified', {
     id: 'icon-selection-unified',
-    key: 'iconSelectionUnified',
+    key: 'iconChoice',
     title: 'Icoon Selectie',
     schema: iconSelectionSchema,
     componentFile: 'UnifiedIconSelection.tsx', // Unified component for both styles
@@ -469,7 +469,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   // Ingredient Choice (when user chooses how to select ingredients)
   ['slide29', {
     id: 'slide29',
-    key: 'slide29',
+    key: 'ingredientChoice',
     title: 'Ingrediënten Keuze',
     componentFile: 'Slide29.tsx',
     showGlobalNext: false, // Auto-continue on selection
@@ -572,7 +572,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   
   ['slide37', {
     id: 'slide37',
-    key: 'slide37MetZonderClaim',
+    key: 'metZonderClaim',
     title: 'Met/Zonder Claim Keuze',
     schema: slide37MetZonderClaimSchema,
     componentFile: 'Slide37.tsx',
@@ -591,7 +591,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   
   ['slide38', {
     id: 'slide38',
-    key: 'slide38ClaimChoice',
+    key: 'claimChoice',
     title: 'Claim Keuze',
     schema: claimChoiceSchema,
     componentFile: 'Slide38.tsx',
@@ -723,7 +723,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   
   ['slide50', {
     id: 'slide50',
-    key: 'slide50',
+    key: 'qrCodeChoice',
     title: 'QR-Code Keuze',
     componentFile: 'Slide50.tsx',
     showGlobalNext: true, // Manual continue enabled for returning users
@@ -739,7 +739,7 @@ export const stepRegistry: Map<string, StepDefinition> = new Map([
   
   ['slide51', {
     id: 'slide51',
-    key: 'slide51',
+    key: 'logoOfMerknaam',
     title: 'Merkidentiteit Keuze',
     schema: slide51LogoMerknaamSchema,
     componentFile: 'Slide51.tsx',
