@@ -414,6 +414,17 @@ export function StepNavigation() {
   const stepKey = currentStep?.key as keyof typeof formData | undefined
   const hasCompletedChoice = isChoiceStep && Boolean(stepKey && formData[stepKey])
   
+  // Debug logging for navigation
+  console.log('[StepNav]', {
+    currentStepId,
+    isChoiceStep,
+    stepKey,
+    stepValue: stepKey ? formData[stepKey] : undefined,
+    hasCompletedChoice,
+    canGoNextResult: canGoNext(),
+    showGlobalNext
+  })
+  
   // Get the next step ID for direct navigation when canGoNext fails but we have valid data
   const nextStepId = React.useMemo(() => {
     if (currentStep?.nextStep && typeof currentStep.nextStep === 'function') {
