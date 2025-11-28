@@ -8,6 +8,7 @@ import type { FormData } from "@/lib/form/schema"
 import type { StepProps } from "@/lib/form/steps"
 import { getTypographyClasses } from "@/lib/typography"
 import { formatPhoneWithPrefix, COUNTRY_PHONE_CONFIG } from "@/lib/utils/phone-formatter"
+import { isValidPhoneNumber, parsePhoneNumber, CountryCode } from "libphonenumber-js"
 
 interface ValidationErrors {
   firstName?: string
@@ -28,6 +29,64 @@ const countries = COUNTRY_PHONE_CONFIG.map(config => ({
   name: config.name,
   short: config.country
 }))
+
+// Map dial codes to ISO country codes for libphonenumber-js
+const dialCodeToCountry: Record<string, CountryCode> = {
+  '+31': 'NL',
+  '+32': 'BE',
+  '+49': 'DE',
+  '+33': 'FR',
+  '+44': 'GB',
+  '+1': 'US',
+  '+34': 'ES',
+  '+39': 'IT',
+  '+43': 'AT',
+  '+41': 'CH',
+}
+
+// Get specific error message based on country
+const getPhoneErrorMessage = (countryCode: string, phoneNumber: string): string => {
+  const digits = phoneNumber.replace(/\D/g, '')
+  const country = dialCodeToCountry[countryCode] || 'NL'
+  
+  if (!digits) {
+    return 'Telefoonnummer is verplicht'
+  }
+  
+  // Country-specific messages
+  if (country === 'NL') {
+    if (digits.length < 9) {
+      return `Telefoonnummer is te kort (${digits.length}/9 cijfers)`
+    }
+    if (digits.length > 10) {
+      return `Telefoonnummer is te lang (${digits.length}/10 cijfers)`
+    }
+    if (digits.startsWith('6') && digits.length !== 9) {
+      return 'Nederlands mobiel nummer moet 9 cijfers hebben (bijv. 6 12345678)'
+    }
+    return 'Voer een geldig Nederlands telefoonnummer in'
+  }
+  
+  if (country === 'BE') {
+    if (digits.length < 8) {
+      return `Telefoonnummer is te kort (${digits.length}/9 cijfers)`
+    }
+    if (digits.length > 9) {
+      return `Telefoonnummer is te lang (${digits.length}/9 cijfers)`
+    }
+    return 'Voer een geldig Belgisch telefoonnummer in'
+  }
+  
+  // Generic message for other countries
+  if (digits.length < 7) {
+    return `Telefoonnummer is te kort (minimaal 7 cijfers)`
+  }
+  if (digits.length > 15) {
+    return `Telefoonnummer is te lang (maximaal 15 cijfers)`
+  }
+  
+  return 'Voer een geldig telefoonnummer in'
+}
 
 export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
   // Fade animation state
@@ -124,13 +183,22 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
             newErrors.phone = "Telefoonnummer is verplicht"
             newValidationState.phone = "invalid"
           } else {
-            const phoneRegex = /^[\d\s\-+()]+$/
-            if (!phoneRegex.test(value) || value.replace(/\D/g, "").length < 8) {
-              newErrors.phone = "Voer een geldig telefoonnummer in"
+            // Use libphonenumber-js for proper validation
+            const country = dialCodeToCountry[countryCode] || 'NL'
+            const fullNumber = countryCode + value.replace(/\D/g, '')
+            
+            try {
+              const isValid = isValidPhoneNumber(fullNumber, country)
+              if (isValid) {
+                delete newErrors.phone
+                newValidationState.phone = "valid"
+              } else {
+                newErrors.phone = getPhoneErrorMessage(countryCode, value)
+                newValidationState.phone = "invalid"
+              }
+            } catch {
+              newErrors.phone = getPhoneErrorMessage(countryCode, value)
               newValidationState.phone = "invalid"
-            } else {
-              delete newErrors.phone
-              newValidationState.phone = "valid"
             }
           }
           break
@@ -170,8 +238,18 @@ export function NamePhoneStep({ formData, updateFormData, onNext }: StepProps) {
   const isFormValid = () => {
     const hasFirstName = formData.firstName && formData.firstName.trim().length >= 2
     const hasLastName = formData.lastName && formData.lastName.trim().length >= 2
-    const hasValidPhone =
-      formData.phone && /^[\d\s\-+()]+$/.test(formData.phone) && formData.phone.replace(/\D/g, "").length >= 8
+    
+    // Use libphonenumber-js for proper phone validation
+    let hasValidPhone = false
+    if (formData.phone) {
+      const country = dialCodeToCountry[countryCode] || 'NL'
+      const fullNumber = countryCode + formData.phone.replace(/\D/g, '')
+      try {
+        hasValidPhone = isValidPhoneNumber(fullNumber, country)
+      } catch {
+        hasValidPhone = false
+      }
+    }
 
     return hasFirstName && hasLastName && hasValidPhone
   }
