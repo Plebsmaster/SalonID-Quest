@@ -42,7 +42,13 @@
 /* Scroll padding for smooth navigation with sticky header */
 html {
   scroll-padding-top: calc(env(safe-area-inset-top) + var(--dev-toolbar, 0px));
-  scroll-behavior: smooth;
+}
+
+/* Smooth scroll only on desktop - mobile uses native momentum */
+@media (min-width: 768px) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* Hide scrollbar while keeping scroll functionality */
@@ -87,10 +93,15 @@ textarea {
   }
 }
 
-/* Prevent touch callout on mobile */
-* {
+/* Prevent touch callout on interactive elements only (not all elements) */
+a, button, [role="button"], input, select, textarea {
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
+}
+
+/* Allow smooth vertical scrolling on mobile carousels */
+.embla-touch-scroll {
+  touch-action: pan-y pinch-zoom;
 }
 
 .dark {
