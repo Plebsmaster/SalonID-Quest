@@ -456,7 +456,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
           
           {/* Mobile Carousel */}
           <div className="block md:hidden">
-            <div className="overflow-hidden embla-touch-scroll" ref={emblaTestimonialsRef}>
+            <div className="overflow-hidden" ref={emblaTestimonialsRef}>
               <div className="flex">
                 {testimonials.map((testimonial, index) => (
                   <div key={index} className="flex-[0_0_100%] min-w-0 px-2">
@@ -561,7 +561,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
 
           {/* Mobile Carousel */}
           <div className="block md:hidden">
-            <div className="overflow-hidden embla-touch-scroll" ref={emblaHowItWorksRef}>
+            <div className="overflow-hidden" ref={emblaHowItWorksRef}>
               <div className="flex">
                 {[
                   { step: 1, title: "Personaliseer", icon: "✨", description: "Beantwoord vragen over je salon en stijl" },
@@ -659,7 +659,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
 
           {/* Mobile Carousel for benefits */}
           <div className="block lg:hidden mb-8">
-            <div className="overflow-hidden embla-touch-scroll" ref={emblaBenefitsRef}>
+            <div className="overflow-hidden" ref={emblaBenefitsRef}>
               <div className="flex">
                 {[
                   { icon: Award, title: "Gratis professioneel design", description: "Ons designteam maakt het ontwerp voor jou, op basis van je antwoorden." },
