@@ -1,6 +1,90 @@
 import { NextRequest, NextResponse } from 'next/server'
 import crypto from 'crypto'
 
+// Check if order contains Sample box bundle and add tag if needed
+async function addSampleTagIfNeeded(order: ShopifyOrder): Promise<boolean> {
+  const shopDomain = process.env.SHOPIFY_SHOP_DOMAIN
+  const accessToken = process.env.SHOPIFY_ACCESS_TOKEN
+  
+  if (!shopDomain || !accessToken) {
+    console.log('[Shopify Webhook] Missing Shopify credentials for tagging')
+    return false
+  }
+  
+  // Check line items for Sample box bundle
+  let hasSampleBox = false
+  for (const item of order.line_items || []) {
+    const properties = item.properties || []
+    for (const prop of properties) {
+      if (prop.name === '_sb_bundle_title' && 
+          typeof prop.value === 'string' && 
+          prop.value.toLowerCase().includes('sample box')) {
+        hasSampleBox = true
+        break
+      }
+    }
+    if (hasSampleBox) break
+  }
+  
+  if (!hasSampleBox) {
+    return false
+  }
+  
+  console.log('[Shopify Webhook] Sample box detected, adding Sample tag')
+  
+  try {
+    // Get current order tags
+    const orderRes = await fetch(
+      `https://${shopDomain}/admin/api/2024-01/orders/${order.id}.json`,
+      {
+        headers: { 'X-Shopify-Access-Token': accessToken }
+      }
+    )
+    
+    if (!orderRes.ok) {
+      console.error('[Shopify Webhook] Failed to fetch order for tagging:', orderRes.status)
+      return false
+    }
+    
+    const { order: currentOrder } = await orderRes.json()
+    
+    // Add Sample tag if not already present
+    const existingTags = currentOrder.tags ? currentOrder.tags.split(', ').map((t: string) => t.trim()) : []
+    if (existingTags.includes('Sample')) {
+      console.log('[Shopify Webhook] Sample tag already exists')
+      return true
+    }
+    
+    existingTags.push('Sample')
+    
+    // Update order with new tags
+    const updateRes = await fetch(
+      `https://${shopDomain}/admin/api/2024-01/orders/${order.id}.json`,
+      {
+        method: 'PUT',
+        headers: {
+          'X-Shopify-Access-Token': accessToken,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          order: { id: order.id, tags: existingTags.join(', ') }
+        })
+      }
+    )
+    
+    if (updateRes.ok) {
+      console.log('[Shopify Webhook] Sample tag added successfully')
+      return true
+    } else {
+      console.error('[Shopify Webhook] Failed to add Sample tag:', updateRes.status)
+      return false
+    }
+  } catch (error) {
+    console.error('[Shopify Webhook] Error adding Sample tag:', error)
+    return false
+  }
+}
+
 // Direct Supabase REST API helper (bypasses client library issues)
 async function supabaseRest(table: string, method: string, body?: any, query?: string) {
   const supabaseUrl = process.env.SUPABASE_URL
@@ -414,6 +498,13 @@ export async function POST(request: NextRequest) {
       } catch (designError) {
         console.log('[Shopify Webhook] Design response update error (non-fatal):', designError)
       }
+    }
+    
+    // Check for Sample box bundle and add tag if needed (non-blocking)
+    try {
+      await addSampleTagIfNeeded(order)
+    } catch (tagError) {
+      console.log('[Shopify Webhook] Sample tag error (non-fatal):', tagError)
     }
     
     // Return success response
