@@ -60,64 +60,64 @@ async function addMultipleEntries(entries: KnowledgeEntry[]): Promise<void> {
 
 const salonIdFAQ: KnowledgeEntry[] = [
   {
-    title: "What is SalonID Design?",
-    content: "SalonID Design is a custom salon product design platform. We help salon owners and beauty professionals create personalized branding for their products. Our service includes custom label design, product customization, and brand identity creation for hair care, skincare, and beauty products.",
-    category: "general"
+    title: "Wat is SalonID Design?",
+    content: "SalonID Design is een platform voor het ontwerpen van gepersonaliseerde salonproducten. Wij helpen saloneigenaren en beauty professionals met het creëren van een unieke merkidentiteit voor hun producten. Onze diensten omvatten custom labelontwerp, productpersonalisatie en merkidentiteit voor haarverzorging, huidverzorging en beautyproducten.",
+    category: "algemeen"
   },
   {
-    title: "How does the design process work?",
-    content: "The design process is simple: 1) Fill out our questionnaire to tell us about your style preferences, colors, and brand vision. 2) Provide your contact and business details. 3) Verify your phone number with a code. 4) Our team creates your custom design. 5) You receive your personalized product designs ready for production.",
-    category: "process"
+    title: "Hoe werkt het ontwerpproces?",
+    content: "Het ontwerpproces is eenvoudig: 1) Vul onze vragenlijst in om ons te vertellen over je stijlvoorkeuren, kleuren en merkvisie. 2) Geef je contact- en bedrijfsgegevens door. 3) Verifieer je telefoonnummer met een code. 4) Ons team maakt jouw aangepaste ontwerp. 5) Je ontvangt je gepersonaliseerde productontwerpen klaar voor productie.",
+    category: "proces"
   },
   {
-    title: "How long does it take to receive my design?",
-    content: "After completing the questionnaire, you will typically receive your initial design concepts within 3-5 business days. Revisions and final approval usually take an additional 2-3 business days depending on your feedback.",
-    category: "timeline"
+    title: "Hoe lang duurt het voordat ik mijn ontwerp ontvang?",
+    content: "Na het invullen van de vragenlijst ontvang je doorgaans binnen 3-5 werkdagen je eerste ontwerpconcepten. Revisies en definitieve goedkeuring duren meestal nog 2-3 werkdagen, afhankelijk van je feedback.",
+    category: "tijdlijn"
   },
   {
-    title: "What information do I need to provide?",
-    content: "You'll need to provide: your preferred design style (modern, elegant, minimalist, etc.), color preferences, your business name and contact details, phone number for verification, and optionally your company registration number (KVK number for Dutch businesses).",
-    category: "requirements"
+    title: "Welke informatie moet ik verstrekken?",
+    content: "Je moet het volgende verstrekken: je gewenste ontwerpstijl (modern, elegant, minimalistisch, etc.), kleurvoorkeuren, je bedrijfsnaam en contactgegevens, telefoonnummer voor verificatie, en optioneel je KVK-nummer voor Nederlandse bedrijven.",
+    category: "vereisten"
   },
   {
-    title: "Can I make changes to my design?",
-    content: "Yes! We offer revision rounds as part of our design process. After receiving your initial design, you can request changes to colors, fonts, layout, and other elements until you're completely satisfied with the result.",
-    category: "revisions"
+    title: "Kan ik wijzigingen aanbrengen in mijn ontwerp?",
+    content: "Ja! We bieden revisierondes aan als onderdeel van ons ontwerpproces. Na ontvangst van je eerste ontwerp kun je wijzigingen aanvragen voor kleuren, lettertypen, lay-out en andere elementen totdat je volledig tevreden bent met het resultaat.",
+    category: "revisies"
   },
   {
-    title: "What styles are available?",
-    content: "We offer various design styles including: Modern styles (clean, contemporary look), Elegant styles (sophisticated, premium feel), Minimalist designs (simple, refined aesthetics), and Classic designs (timeless, traditional appearance). You can select your preferred style during the questionnaire.",
-    category: "styles"
+    title: "Welke stijlen zijn beschikbaar?",
+    content: "We bieden verschillende ontwerpstijlen aan, waaronder: Moderne stijlen (strakke, hedendaagse uitstraling), Elegante stijlen (verfijnd, premium gevoel), Minimalistische ontwerpen (eenvoudige, geraffineerde esthetiek), en Klassieke ontwerpen (tijdloze, traditionele uitstraling). Je kunt je gewenste stijl selecteren tijdens de vragenlijst.",
+    category: "stijlen"
   },
   {
-    title: "What products can I customize?",
-    content: "SalonID Design offers customization for a wide range of salon products including: shampoos and conditioners, hair treatments and masks, styling products, skincare items, and salon accessories. Each product can be personalized with your unique brand design.",
-    category: "products"
+    title: "Welke producten kan ik personaliseren?",
+    content: "SalonID Design biedt personalisatie voor een breed scala aan salonproducten, waaronder: shampoos en conditioners, haarmaskers en behandelingen, stylingproducten, huidverzorgingsproducten en salonaccessoires. Elk product kan worden gepersonaliseerd met jouw unieke merkontwerp.",
+    category: "producten"
   },
   {
-    title: "How do I contact customer support?",
-    content: "You can reach our customer support team through this chat widget, by email at support@salonid.nl, or by phone during business hours (Monday-Friday, 9:00-17:00 CET). We aim to respond to all inquiries within 24 hours.",
+    title: "Hoe kan ik contact opnemen met klantenservice?",
+    content: "Je kunt ons klantenserviceteam bereiken via deze chat, per e-mail op support@salonid.nl, of telefonisch tijdens kantooruren (maandag-vrijdag, 9:00-17:00 CET). We streven ernaar om alle vragen binnen 24 uur te beantwoorden.",
     category: "support"
   },
   {
-    title: "Is my information secure?",
-    content: "Yes, we take data security seriously. All personal and business information you provide is encrypted and stored securely. We use phone verification (OTP) to ensure only you can access your account. We never share your information with third parties without your consent.",
-    category: "security"
+    title: "Is mijn informatie veilig?",
+    content: "Ja, wij nemen gegevensbeveiliging serieus. Alle persoonlijke en bedrijfsinformatie die je verstrekt wordt versleuteld en veilig opgeslagen. We gebruiken telefoonverificatie (OTP) om ervoor te zorgen dat alleen jij toegang hebt tot je account. We delen je informatie nooit met derden zonder je toestemming.",
+    category: "beveiliging"
   },
   {
-    title: "What payment methods do you accept?",
-    content: "We accept various payment methods including credit/debit cards (Visa, Mastercard), iDEAL (for Dutch customers), bank transfers, and PayPal. Payment details will be provided after your design is approved and ready for production.",
-    category: "payment"
+    title: "Welke betaalmethoden accepteren jullie?",
+    content: "We accepteren verschillende betaalmethoden, waaronder credit-/debitkaarten (Visa, Mastercard), iDEAL (voor Nederlandse klanten), bankoverschrijvingen en PayPal. Betalingsgegevens worden verstrekt nadat je ontwerp is goedgekeurd en klaar is voor productie.",
+    category: "betaling"
   },
   {
-    title: "Do you offer refunds?",
-    content: "We offer refunds for design services that have not yet begun. Once work on your design has started, we cannot offer a full refund, but we will work with you to ensure you're satisfied with the final result. For product orders, please refer to our return policy.",
-    category: "refunds"
+    title: "Bieden jullie restituties aan?",
+    content: "We bieden restituties aan voor ontwerpdiensten die nog niet zijn gestart. Zodra het werk aan je ontwerp is begonnen, kunnen we geen volledige restitutie aanbieden, maar we werken met je samen om ervoor te zorgen dat je tevreden bent met het eindresultaat. Voor productbestellingen verwijzen we naar ons retourbeleid.",
+    category: "restituties"
   },
   {
-    title: "Can I use my own logo?",
-    content: "Absolutely! You can upload your existing logo during the design process, and we will incorporate it into your product designs. If you don't have a logo yet, our design team can help create one that matches your brand vision.",
-    category: "customization"
+    title: "Kan ik mijn eigen logo gebruiken?",
+    content: "Absoluut! Je kunt je bestaande logo uploaden tijdens het ontwerpproces, en wij verwerken het in je productontwerpen. Als je nog geen logo hebt, kan ons ontwerpteam helpen er een te maken die past bij je merkvisie.",
+    category: "personalisatie"
   }
 ]
 
