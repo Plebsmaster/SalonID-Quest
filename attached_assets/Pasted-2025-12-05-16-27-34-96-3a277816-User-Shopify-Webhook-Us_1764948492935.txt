@@ -1,0 +1,185 @@
+2025-12-05 16:27:34.96
+3a277816
+User
+[Shopify Webhook] Using direct REST API calls
+2025-12-05 16:27:34.96
+3a277816
+User
+financialStatus: 'paid',
+2025-12-05 16:27:34.96
+3a277816
+User
+[Shopify Webhook] Supabase config: {
+2025-12-05 16:27:34.96
+3a277816
+User
+[Shopify Webhook] Processing order: {
+2025-12-05 16:27:34.96
+3a277816
+User
+email: 'nino+2003@salonid.com',
+2025-12-05 16:27:34.96
+3a277816
+User
+orderNumber: '#1321',
+2025-12-05 16:27:34.96
+3a277816
+User
+urlPrefix: 'https://zdkonenupofjvqijcdvc.s...'
+2025-12-05 16:27:34.96
+3a277816
+User
+customerId: 9972896792917,
+2025-12-05 16:27:35.35
+3a277816
+User
+[Shopify Webhook] ========================================
+2025-12-05 16:27:35.35
+3a277816
+User
+[Shopify Webhook] Error stack: Error: Supabase error: 500 - {"code":"XX000","details":null,"hint":null,"message":"A requested feature, protocol or option was not found built-in in this libcurl due to a build-time decision."}
+2025-12-05 16:27:35.35
+3a277816
+User
+at p (/home/runner/workspace/.next/server/app/api/webhooks/shopify/orders/route.js:1:1018)
+2025-12-05 16:27:35.35
+3a277816
+User
+at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+2025-12-05 16:27:35.35
+3a277816
+User
+[Shopify Webhook] Error processing order after 395 ms: Error: Supabase error: 500 - {"code":"XX000","details":null,"hint":null,"message":"A requested feature, protocol or option was not found built-in in this libcurl due to a build-time decision."}
+2025-12-05 16:27:35.35
+3a277816
+User
+at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+2025-12-05 16:27:35.35
+3a277816
+User
+at async cacheEntry.responseCache.get.routeKind (/home/runner/workspace/node_modules/next/dist/server/base-server.js:1588:28)
+2025-12-05 16:27:35.35
+3a277816
+User
+at async /home/runner/workspace/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:38411
+2025-12-05 16:27:35.35
+3a277816
+User
+at async d (/home/runner/workspace/.next/server/app/api/webhooks/shopify/orders/route.js:1:4514)
+2025-12-05 16:27:35.35
+3a277816
+User
+at async e_.execute (/home/runner/workspace/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:27880)
+2025-12-05 16:27:35.35
+3a277816
+User
+at async e_.handle (/home/runner/workspace/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:39943)
+2025-12-05 16:27:35.35
+3a277816
+User
+at async d (/home/runner/workspace/.next/server/app/api/webhooks/shopify/orders/route.js:1:4514)
+2025-12-05 16:27:35.35
+3a277816
+User
+at async NextNodeServer.renderPageComponent (/home/runner/workspace/node_modules/next/dist/server/base-server.js:1924:24)
+2025-12-05 16:27:35.35
+3a277816
+User
+at async /home/runner/workspace/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:38411
+2025-12-05 16:27:35.35
+3a277816
+User
+at async NextNodeServer.renderPageComponent (/home/runner/workspace/node_modules/next/dist/server/base-server.js:1924:24)
+2025-12-05 16:27:35.35
+3a277816
+User
+at async e_.execute (/home/runner/workspace/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:27880)
+2025-12-05 16:27:35.35
+3a277816
+User
+at p (/home/runner/workspace/.next/server/app/api/webhooks/shopify/orders/route.js:1:1018)
+2025-12-05 16:27:35.35
+3a277816
+User
+at async doRender (/home/runner/workspace/node_modules/next/dist/server/base-server.js:1366:42)
+2025-12-05 16:27:35.35
+3a277816
+User
+at async e_.handle (/home/runner/workspace/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:39943)
+2025-12-05 16:27:35.35
+3a277816
+User
+at async NextNodeServer.renderToResponseWithComponentsImpl (/home/runner/workspace/node_modules/next/dist/server/base-server.js:1496:28)
+2025-12-05 16:27:35.35
+3a277816
+User
+at async NextNodeServer.renderToResponseWithComponentsImpl (/home/runner/workspace/node_modules/next/dist/server/base-server.js:1496:28)
+2025-12-05 16:27:35.35
+3a277816
+User
+at async doRender (/home/runner/workspace/node_modules/next/dist/server/base-server.js:1366:42)
+2025-12-05 16:27:36.25
+3a277816
+User
+[Shopify Webhook] Order webhook received at: 2025-12-05T15:27:36.256Z
+2025-12-05 16:27:36.25
+3a277816
+User
+hasSignature: true
+2025-12-05 16:27:36.25
+3a277816
+User
+shopifyShopDomain: 'nino-6238.myshopify.com',
+2025-12-05 16:27:36.25
+3a277816
+User
+[Shopify Webhook] Body length: 8260 chars
+2025-12-05 16:27:36.25
+3a277816
+User
+[Shopify Webhook] Using direct REST API calls
+2025-12-05 16:27:36.25
+3a277816
+User
+}
+2025-12-05 16:27:36.25
+3a277816
+User
+[Shopify Webhook] Processing order: {
+2025-12-05 16:27:36.25
+3a277816
+User
+orderNumber: '#1321',
+2025-12-05 16:27:36.25
+3a277816
+User
+hasUrl: true,
+2025-12-05 16:27:36.25
+3a277816
+User
+financialStatus: 'paid',
+2025-12-05 16:27:36.25
+3a277816
+User
+[Shopify Webhook] Supabase config: {
+2025-12-05 16:27:36.25
+3a277816
+User
+hasServiceKey: true,
+
+2025-12-05 16:27:36.58
+3a277816
+User
+at async d (/home/runner/workspace/.next/server/app/api/webhooks/shopify/orders/route.js:1:4514)
+2025-12-05 16:27:36.58
+3a277816
+User
+at async e_.execute (/home/runner/workspace/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:27880)
+2025-12-05 16:27:36.58
+3a277816
+User
+at async e_.execute (/home/runner/workspace/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:27880)
+2025-12-05 16:27:36.58
+3a277816
+User
+at async d (/home/runner/workspace/.next/server/app/api/webhooks/shopify/orders/route.js:1:4514)
