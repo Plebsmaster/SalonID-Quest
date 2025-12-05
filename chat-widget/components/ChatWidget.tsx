@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, MessageCircle } from 'lucide-react'
+import { X, Sparkles } from 'lucide-react'
 import { ChatWindow } from './ChatWindow'
 import { cn } from '@/lib/utils'
 
@@ -34,14 +34,14 @@ export function ChatWidget() {
     if (!isOpen && !isMinimized && !helperDismissed) {
       const interval = setInterval(() => {
         setCurrentTextIndex((prev) => (prev + 1) % helperTexts.length)
-      }, 6000)
+      }, 5000)
       return () => clearInterval(interval)
     }
   }, [isOpen, isMinimized, helperDismissed])
 
   useEffect(() => {
     if (!isOpen && !isMinimized && !helperDismissed) {
-      const timeout = setTimeout(() => setShowHelperText(true), 3000)
+      const timeout = setTimeout(() => setShowHelperText(true), 2000)
       return () => clearTimeout(timeout)
     }
   }, [isOpen, isMinimized, helperDismissed])
@@ -129,34 +129,7 @@ export function ChatWidget() {
 
   if (!isOpen) {
     return (
-      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
-        <AnimatePresence mode="wait">
-          {showHelperText && !isMinimized && !helperDismissed && (
-            <motion.div
-              key={currentTextIndex}
-              initial={{ opacity: 0, y: 8, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-              className="relative"
-            >
-              <div className="relative bg-[#1a1a2e] text-white rounded-2xl pl-4 pr-9 py-3 shadow-xl max-w-[200px]">
-                <p className="text-sm font-medium leading-relaxed">
-                  {helperTexts[currentTextIndex]}
-                </p>
-                <button
-                  onClick={handleDismissHelper}
-                  className="absolute top-2 right-2 w-5 h-5 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors"
-                  aria-label="Sluiten"
-                >
-                  <X className="w-3 h-3 text-white/60" />
-                </button>
-                <div className="absolute -bottom-[6px] right-6 w-3 h-3 bg-[#1a1a2e] transform rotate-45" />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
+      <div className="fixed bottom-6 right-6 z-50">
         {isMinimized ? (
           <motion.button
             initial={{ scale: 0.8, opacity: 0 }}
@@ -183,24 +156,51 @@ export function ChatWidget() {
           </motion.button>
         ) : (
           <motion.button
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
             onClick={handleOpen}
-            className="chat-widget-button"
+            className="assistant-fab group"
             aria-label="Open chat"
           >
-            <div className="chat-widget-glow" />
-            <div className="chat-widget-inner">
-              <img 
-                src="https://cdn.shopify.com/s/files/1/0754/0388/6933/files/Favicon_-_SalonID_2.svg?v=1715093371" 
-                alt="SalonID Assistant" 
-                className="w-10 h-10 object-contain"
-              />
+            <div className="assistant-fab-bg" />
+            <div className="assistant-fab-content">
+              <div className="assistant-fab-avatar">
+                <Sparkles className="w-5 h-5 text-white" />
+              </div>
+              <AnimatePresence mode="wait">
+                {showHelperText && !helperDismissed ? (
+                  <motion.div
+                    key={currentTextIndex}
+                    initial={{ opacity: 0, width: 0 }}
+                    animate={{ opacity: 1, width: "auto" }}
+                    exit={{ opacity: 0, width: 0 }}
+                    transition={{ duration: 0.3, ease: "easeOut" }}
+                    className="assistant-fab-text"
+                  >
+                    <span>{helperTexts[currentTextIndex]}</span>
+                    <button
+                      onClick={handleDismissHelper}
+                      className="ml-2 p-0.5 rounded-full hover:bg-white/20 transition-colors"
+                      aria-label="Sluiten"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </motion.div>
+                ) : (
+                  <motion.span
+                    initial={{ opacity: 0, width: 0 }}
+                    animate={{ opacity: 1, width: "auto" }}
+                    className="assistant-fab-label"
+                  >
+                    Chat
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </div>
-            <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-white z-10" />
+            <div className="assistant-fab-pulse" />
           </motion.button>
         )}
       </div>

@@ -398,77 +398,151 @@ textarea {
   background: rgba(0, 0, 0, 0.35);
 }
 
-/* Chat widget button with rotating gradient border */
-.chat-widget-button {
+/* Premium floating assistant button */
+.assistant-fab {
   position: relative;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
   display: flex;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
   border: none;
-  background: transparent;
+  cursor: pointer;
   padding: 0;
+  background: transparent;
 }
 
-.chat-widget-glow {
+.assistant-fab-bg {
   position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  background: conic-gradient(
-    from var(--glow-angle, 0deg),
-    #e7dbff,
-    #d5e7ff,
-    #d4a574,
-    #d5e7ff,
-    #e7dbff
-  );
-  animation: chat-glow-spin 4s linear infinite;
-  opacity: 0.9;
+  inset: 0;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+  border-radius: 28px;
+  box-shadow: 
+    0 4px 24px rgba(0, 0, 0, 0.25),
+    0 8px 48px rgba(26, 26, 46, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
-.chat-widget-glow::before {
+.assistant-fab-bg::before {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  background: inherit;
-  filter: blur(12px);
-  opacity: 0.6;
+  border-radius: 28px;
+  padding: 1.5px;
+  background: linear-gradient(
+    135deg,
+    rgba(231, 219, 255, 0.5),
+    rgba(213, 231, 255, 0.3),
+    rgba(212, 165, 116, 0.5),
+    rgba(213, 231, 255, 0.3),
+    rgba(231, 219, 255, 0.5)
+  );
+  -webkit-mask: 
+    linear-gradient(#fff 0 0) content-box, 
+    linear-gradient(#fff 0 0);
+  mask: 
+    linear-gradient(#fff 0 0) content-box, 
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: fab-border-shift 4s ease-in-out infinite;
 }
 
-.chat-widget-inner {
+.assistant-fab-content {
   position: relative;
-  width: 56px;
-  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px 10px 12px;
+  z-index: 2;
+}
+
+.assistant-fab-avatar {
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: white;
+  background: linear-gradient(135deg, #d4a574 0%, #c49a6c 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  z-index: 1;
+  box-shadow: 
+    0 2px 8px rgba(212, 165, 116, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
-@keyframes chat-glow-spin {
-  from {
-    --glow-angle: 0deg;
+.assistant-fab-text {
+  display: flex;
+  align-items: center;
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.assistant-fab-label {
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  padding-right: 4px;
+}
+
+.assistant-fab-pulse {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #10b981;
+  border: 2.5px solid #1a1a2e;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+  z-index: 10;
+}
+
+.assistant-fab-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.3);
+  animation: fab-pulse-ring 2s ease-out infinite;
+}
+
+@keyframes fab-border-shift {
+  0%, 100% {
+    opacity: 0.6;
   }
-  to {
-    --glow-angle: 360deg;
+  50% {
+    opacity: 1;
   }
 }
 
-@property --glow-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
+@keyframes fab-pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+.assistant-fab:hover .assistant-fab-bg {
+  box-shadow: 
+    0 6px 32px rgba(0, 0, 0, 0.3),
+    0 12px 56px rgba(26, 26, 46, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.assistant-fab:hover .assistant-fab-avatar {
+  box-shadow: 
+    0 4px 12px rgba(212, 165, 116, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chat-widget-glow {
+  .assistant-fab-bg::before,
+  .assistant-fab-pulse::after {
     animation: none;
   }
 }
