@@ -103,7 +103,11 @@ export function ChatWindow({
 
       <div 
         ref={scrollContainerRef}
-        className="flex-1 overflow-y-auto overflow-x-hidden scroll-smooth"
+        className="flex-1 overflow-y-auto overflow-x-hidden scroll-smooth chat-scrollbar"
+        style={{
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'rgba(0, 0, 0, 0.15) transparent'
+        }}
       >
         <AnimatePresence mode="popLayout">
           {messages.length === 0 ? (
