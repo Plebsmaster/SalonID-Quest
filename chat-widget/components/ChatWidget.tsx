@@ -167,11 +167,11 @@ export function ChatWidget() {
           >
             <div className="assistant-fab-bg" />
             <div className="assistant-fab-content">
-              <div className="assistant-fab-avatar">
+              <div className="assistant-fab-avatar-clean">
                 <img 
                   src="https://cdn.shopify.com/s/files/1/0754/0388/6933/files/Favicon_-_SalonID_2.svg?v=1715093371" 
                   alt="SalonID" 
-                  className="w-6 h-6 object-contain"
+                  className="w-9 h-9 object-contain"
                 />
               </div>
               <AnimatePresence mode="wait">
