@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, Sparkles } from 'lucide-react'
+import { X } from 'lucide-react'
 import { ChatWindow } from './ChatWindow'
 import { cn } from '@/lib/utils'
 
@@ -34,7 +34,7 @@ export function ChatWidget() {
     if (!isOpen && !isMinimized && !helperDismissed) {
       const interval = setInterval(() => {
         setCurrentTextIndex((prev) => (prev + 1) % helperTexts.length)
-      }, 5000)
+      }, 12000)
       return () => clearInterval(interval)
     }
   }, [isOpen, isMinimized, helperDismissed])
@@ -168,7 +168,11 @@ export function ChatWidget() {
             <div className="assistant-fab-bg" />
             <div className="assistant-fab-content">
               <div className="assistant-fab-avatar">
-                <Sparkles className="w-5 h-5 text-white" />
+                <img 
+                  src="https://cdn.shopify.com/s/files/1/0754/0388/6933/files/Favicon_-_SalonID_2.svg?v=1715093371" 
+                  alt="SalonID" 
+                  className="w-6 h-6 object-contain"
+                />
               </div>
               <AnimatePresence mode="wait">
                 {showHelperText && !helperDismissed ? (
