@@ -23,7 +23,31 @@ Key technical implementations and design choices include:
 - A simplified data architecture using `design_responses` as the single source of truth for form submissions, eliminating data redundancy.
 
 ## External Dependencies
-- **Supabase**: Used for backend services, including PostgreSQL database and authentication.
+- **Supabase**: Used for backend services, including PostgreSQL database, authentication, and vector search (pgvector) for AI chat.
 - **Twilio**: Integrated for SMS/OTP functionality for client verification.
 - **Nodemailer**: Utilized for sending emails within the application.
 - **KVK API**: (Dutch Chamber of Commerce) Integrated for looking up and auto-filling company details based on KVK numbers.
+- **OpenAI**: Powers the AI customer support chat widget with text-embedding-3-small for embeddings and GPT-4o for responses.
+
+## AI Chat Widget (RAG Architecture)
+The application includes an AI-powered customer support chat widget located in `/chat-widget/`:
+
+**Architecture:**
+- RAG (Retrieval-Augmented Generation) pattern using Supabase pgvector for semantic search
+- OpenAI text-embedding-3-small (1536 dimensions) for document embeddings
+- GPT-4o for generating contextual responses
+- Server-side only processing with `server-only` imports for security
+
+**Key Files:**
+- `chat-widget/lib/embeddings.ts`: OpenAI embedding generation
+- `chat-widget/lib/vector-search.ts`: Supabase vector similarity search
+- `chat-widget/lib/chat-service.ts`: RAG pipeline and response generation
+- `chat-widget/components/ChatWidget.tsx`: Main widget component
+- `chat-widget/scripts/supabase-setup.sql`: Database setup script (run in Supabase dashboard)
+- `app/api/chat/route.ts`: Chat API endpoint
+
+**Setup Required:**
+Run the SQL script in `chat-widget/scripts/supabase-setup.sql` in your Supabase SQL editor to enable pgvector and create the knowledge base table.
+
+## Shopify Integration
+Webhook endpoint at `/api/webhooks/shopify/orders` receives `orders/paid` events for order tracking.
