@@ -249,6 +249,13 @@ export const fieldDependencies: DependencyMap = {
     ]
   },
 
+  // ===== SLOGAN CHOICE =====
+  'sloganChoice': {
+    clearFields: [
+      'quote'
+    ]
+  },
+
   // ===== LOGO/BRAND CHOICE =====
   'logoOfMerknaam': {
     clearFields: [
