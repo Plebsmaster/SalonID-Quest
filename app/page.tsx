@@ -1,18 +1,12 @@
 "use client"
 
 import { WizardProvider, StepRenderer, WizardProgressBar, StepNavigation, useWizard } from '@/lib/form/wizard-context'
-import { DebugNavigation } from '@/components/ui/debug-navigation'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { QuoteDisplay } from '@/components/ui/quote-display'
-import { useEffect, useRef, useState, lazy, Suspense } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { OTPStep } from '@/components/steps/OTPStep'
-
-// Lazy load debug panel only in development
-const FormDataDebugPanel = process.env.NODE_ENV === 'development' 
-  ? lazy(() => import('@/components/debug/FormDataDebugPanel').then(mod => ({ default: mod.FormDataDebugPanel })))
-  : () => null
 
 // Helper function to determine if current step should show sticky navigation
 function shouldShowStickyNavigation(currentStepId: string): boolean {
@@ -156,8 +150,6 @@ function WizardNavigation() {
   
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-      {/* Debug Navigation - Always at the very top in development */}
-      <DebugNavigation />
       
       {/* Header with Branding and Progress Bar - Only show for slide steps */}
       {showStickyNav && (
@@ -266,14 +258,6 @@ function WizardNavigation() {
         </div>
       )}
       
-      {/* Debug panel in development only - Hidden on mobile */}
-      {process.env.NODE_ENV === 'development' && (
-        <div className="hidden md:block">
-          <Suspense fallback={null}>
-            <FormDataDebugPanel />
-          </Suspense>
-        </div>
-      )}
     </div>
   )
 }
