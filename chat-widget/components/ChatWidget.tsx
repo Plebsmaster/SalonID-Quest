@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { MessageCircle, X } from 'lucide-react'
 import { ChatWindow } from './ChatWindow'
 import { cn } from '@/lib/utils'
@@ -17,6 +17,7 @@ export function ChatWidget() {
   const [isMinimized, setIsMinimized] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [isLoading, setIsLoading] = useState(false)
+  const sessionTokenRef = useRef<string | undefined>(undefined)
 
   const handleSendMessage = useCallback(async (content: string) => {
     const userMessage: Message = {
@@ -35,6 +36,7 @@ export function ChatWidget() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: content,
+          sessionToken: sessionTokenRef.current,
           history: messages.map(m => ({
             id: m.id,
             role: m.role,
@@ -49,6 +51,10 @@ export function ChatWidget() {
       }
 
       const data = await response.json()
+
+      if (data.sessionToken) {
+        sessionTokenRef.current = data.sessionToken
+      }
 
       const assistantMessage: Message = {
         id: crypto.randomUUID(),

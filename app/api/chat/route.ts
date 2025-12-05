@@ -4,7 +4,7 @@ import type { ChatMessage, ChatRequest } from '@/chat-widget/lib/types'
 
 export async function POST(request: NextRequest) {
   try {
-    const body: ChatRequest & { history?: ChatMessage[] } = await request.json()
+    const body: ChatRequest & { history?: ChatMessage[]; sessionToken?: string } = await request.json()
     
     if (!body.message || typeof body.message !== 'string') {
       return NextResponse.json(
@@ -15,7 +15,8 @@ export async function POST(request: NextRequest) {
 
     const response = await generateChatResponse(
       body.message,
-      body.history || []
+      body.history || [],
+      body.sessionToken
     )
 
     return NextResponse.json(response)

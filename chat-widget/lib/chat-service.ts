@@ -1,11 +1,74 @@
 import 'server-only'
 import OpenAI from 'openai'
+import { createClient } from '@supabase/supabase-js'
 import { searchKnowledgeBase } from './vector-search'
 import type { ChatMessage, ChatResponse } from './types'
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY
 })
+
+function getSupabaseClient() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  
+  if (!supabaseUrl || !supabaseKey) {
+    return null
+  }
+  
+  return createClient(supabaseUrl, supabaseKey)
+}
+
+async function getOrCreateSession(sessionToken: string | undefined): Promise<{ sessionId: string; token: string }> {
+  const supabase = getSupabaseClient()
+  if (!supabase) {
+    const newToken = crypto.randomUUID()
+    return { sessionId: newToken, token: newToken }
+  }
+
+  if (sessionToken) {
+    const { data: existingSession } = await supabase
+      .from('chat_sessions')
+      .select('id')
+      .eq('session_token', sessionToken)
+      .single()
+    
+    if (existingSession) {
+      return { sessionId: existingSession.id, token: sessionToken }
+    }
+  }
+
+  const newToken = crypto.randomUUID()
+  const { data: newSession, error } = await supabase
+    .from('chat_sessions')
+    .insert({ session_token: newToken })
+    .select('id')
+    .single()
+
+  if (error || !newSession) {
+    console.error('[Chat] Failed to create session:', error)
+    return { sessionId: newToken, token: newToken }
+  }
+
+  return { sessionId: newSession.id, token: newToken }
+}
+
+async function saveMessage(sessionId: string, role: 'user' | 'assistant', content: string): Promise<void> {
+  const supabase = getSupabaseClient()
+  if (!supabase) return
+
+  const { error } = await supabase
+    .from('chat_messages')
+    .insert({
+      session_id: sessionId,
+      role,
+      content
+    })
+
+  if (error) {
+    console.error('[Chat] Failed to save message:', error)
+  }
+}
 
 const SYSTEM_PROMPT = `Je bent een vriendelijke en behulpzame klantenservice medewerker van SalonID Design. 
 Je helpt klanten met vragen over hun eigen merk, producten, en het design proces.
@@ -21,8 +84,13 @@ Gebruik de volgende context om vragen te beantwoorden:`
 
 export async function generateChatResponse(
   userMessage: string,
-  conversationHistory: ChatMessage[] = []
+  conversationHistory: ChatMessage[] = [],
+  existingSessionToken?: string
 ): Promise<ChatResponse> {
+  const { sessionId, token: sessionToken } = await getOrCreateSession(existingSessionToken)
+
+  await saveMessage(sessionId, 'user', userMessage)
+
   const relevantDocs = await searchKnowledgeBase(userMessage, {
     matchThreshold: 0.75,
     matchCount: 5
@@ -43,7 +111,6 @@ export async function generateChatResponse(
     { role: 'user', content: userMessage }
   ]
 
-  // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
   const completion = await openai.chat.completions.create({
     model: 'gpt-4o',
     messages,
@@ -52,9 +119,7 @@ export async function generateChatResponse(
 
   const assistantMessage = completion.choices[0].message.content || 'Sorry, ik kon geen antwoord genereren.'
 
-  const sessionToken = conversationHistory.length > 0 
-    ? conversationHistory[0].id.split('-')[0] 
-    : crypto.randomUUID()
+  await saveMessage(sessionId, 'assistant', assistantMessage)
 
   return {
     message: assistantMessage,
