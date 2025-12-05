@@ -85,13 +85,32 @@ export default function Slide57({ updateFormData, formData, onNext, onBack }: St
       updates.lastName = formData.lastName as string
     }
     if (formData?.phone && formData.phone !== registrationData.phone) {
-      updates.phone = formData.phone as string // Phone already formatted from name-phone step
+      // Format phone with country prefix immediately
+      const prefix = getPhonePrefixForCountry(registrationData.country)
+      if (prefix) {
+        updates.phone = formatPhoneWithPrefix(formData.phone as string, prefix)
+      } else {
+        updates.phone = formData.phone as string
+      }
     }
     
     if (Object.keys(updates).length > 0) {
       setRegistrationData(prev => ({ ...prev, ...updates }))
     }
   }, [formData?.email, formData?.firstName, formData?.lastName, formData?.phone])
+
+  // Format phone number with prefix on initial mount
+  useEffect(() => {
+    if (registrationData.phone && !registrationData.phone.startsWith('+')) {
+      const prefix = getPhonePrefixForCountry(registrationData.country)
+      if (prefix) {
+        const formattedPhone = formatPhoneWithPrefix(registrationData.phone, prefix)
+        if (formattedPhone !== registrationData.phone) {
+          setRegistrationData(prev => ({ ...prev, phone: formattedPhone }))
+        }
+      }
+    }
+  }, [])
 
   // Update global form data whenever registration data changes (exclude passwordConfirm)
   useEffect(() => {
