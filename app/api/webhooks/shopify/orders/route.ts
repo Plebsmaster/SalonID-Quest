@@ -33,33 +33,22 @@ async function addSampleTagIfNeeded(order: ShopifyOrder): Promise<boolean> {
   console.log('[Shopify Webhook] Sample box detected, adding Sample tag')
   
   try {
-    // Get current order tags
-    const orderRes = await fetch(
-      `https://${shopDomain}/admin/api/2024-01/orders/${order.id}.json`,
-      {
-        headers: { 'X-Shopify-Access-Token': accessToken }
-      }
-    )
+    // Use existing tags from webhook data, add Sample tag
+    const existingTags = order.tags ? order.tags.split(',').map((t: string) => t.trim()).filter(Boolean) : []
     
-    if (!orderRes.ok) {
-      console.error('[Shopify Webhook] Failed to fetch order for tagging:', orderRes.status)
-      return false
-    }
-    
-    const { order: currentOrder } = await orderRes.json()
-    
-    // Add Sample tag if not already present
-    const existingTags = currentOrder.tags ? currentOrder.tags.split(', ').map((t: string) => t.trim()) : []
     if (existingTags.includes('Sample')) {
       console.log('[Shopify Webhook] Sample tag already exists')
       return true
     }
     
     existingTags.push('Sample')
+    const newTags = existingTags.join(', ')
     
-    // Update order with new tags
+    console.log('[Shopify Webhook] Updating order tags:', { orderId: order.id, shopDomain, newTags })
+    
+    // Update order with new tags using 2024-10 API version
     const updateRes = await fetch(
-      `https://${shopDomain}/admin/api/2024-01/orders/${order.id}.json`,
+      `https://${shopDomain}/admin/api/2024-10/orders/${order.id}.json`,
       {
         method: 'PUT',
         headers: {
@@ -67,7 +56,7 @@ async function addSampleTagIfNeeded(order: ShopifyOrder): Promise<boolean> {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          order: { id: order.id, tags: existingTags.join(', ') }
+          order: { id: order.id, tags: newTags }
         })
       }
     )
@@ -76,7 +65,8 @@ async function addSampleTagIfNeeded(order: ShopifyOrder): Promise<boolean> {
       console.log('[Shopify Webhook] Sample tag added successfully')
       return true
     } else {
-      console.error('[Shopify Webhook] Failed to add Sample tag:', updateRes.status)
+      const errorText = await updateRes.text()
+      console.error('[Shopify Webhook] Failed to add Sample tag:', updateRes.status, errorText)
       return false
     }
   } catch (error) {
