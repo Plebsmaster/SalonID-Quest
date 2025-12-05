@@ -397,3 +397,78 @@ textarea {
 .chat-scrollbar::-webkit-scrollbar-thumb:active {
   background: rgba(0, 0, 0, 0.35);
 }
+
+/* Chat widget button with rotating gradient border */
+.chat-widget-button {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+.chat-widget-glow {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from var(--glow-angle, 0deg),
+    #e7dbff,
+    #d5e7ff,
+    #d4a574,
+    #d5e7ff,
+    #e7dbff
+  );
+  animation: chat-glow-spin 4s linear infinite;
+  opacity: 0.9;
+}
+
+.chat-widget-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  filter: blur(12px);
+  opacity: 0.6;
+}
+
+.chat-widget-inner {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  z-index: 1;
+}
+
+@keyframes chat-glow-spin {
+  from {
+    --glow-angle: 0deg;
+  }
+  to {
+    --glow-angle: 360deg;
+  }
+}
+
+@property --glow-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-widget-glow {
+    animation: none;
+  }
+}

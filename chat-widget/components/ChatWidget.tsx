@@ -1,8 +1,8 @@
 "use client"
 
 import { useState, useCallback, useRef, useEffect } from 'react'
-import { motion, AnimatePresence, useMotionValue, useMotionTemplate, animate } from 'framer-motion'
-import { X } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { X, MessageCircle } from 'lucide-react'
 import { ChatWindow } from './ChatWindow'
 import { cn } from '@/lib/utils'
 
@@ -20,8 +20,6 @@ const helperTexts = [
   "Hulp nodig bij het kiezen?"
 ]
 
-const BRAND_COLORS = ["#e7dbff", "#d5e7ff", "#d4a574", "#d5e7ff", "#e7dbff"]
-
 export function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false)
   const [isMinimized, setIsMinimized] = useState(false)
@@ -31,22 +29,6 @@ export function ChatWidget() {
   const [showHelperText, setShowHelperText] = useState(false)
   const [helperDismissed, setHelperDismissed] = useState(false)
   const sessionTokenRef = useRef<string | undefined>(undefined)
-
-  const glowColor = useMotionValue(BRAND_COLORS[0])
-
-  useEffect(() => {
-    const controls = animate(glowColor, BRAND_COLORS, {
-      ease: "easeInOut",
-      duration: 8,
-      repeat: Infinity,
-      repeatType: "mirror",
-    })
-    return () => controls.stop()
-  }, [glowColor])
-
-  const glowBackground = useMotionTemplate`
-    radial-gradient(circle at 50% 50%, ${glowColor} 0%, transparent 70%)
-  `
 
   useEffect(() => {
     if (!isOpen && !isMinimized && !helperDismissed) {
@@ -152,29 +134,24 @@ export function ChatWidget() {
           {showHelperText && !isMinimized && !helperDismissed && (
             <motion.div
               key={currentTextIndex}
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+              initial={{ opacity: 0, y: 8, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -5, scale: 0.95 }}
-              transition={{ 
-                type: "spring", 
-                stiffness: 300, 
-                damping: 25,
-                duration: 0.4
-              }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
               className="relative"
             >
-              <div className="relative bg-white rounded-2xl pl-4 pr-10 py-3 shadow-lg border border-gray-100/80 max-w-[220px] backdrop-blur-sm">
-                <p className="text-sm text-gray-700 font-medium leading-relaxed">
+              <div className="relative bg-[#1a1a2e] text-white rounded-2xl pl-4 pr-9 py-3 shadow-xl max-w-[200px]">
+                <p className="text-sm font-medium leading-relaxed">
                   {helperTexts[currentTextIndex]}
                 </p>
                 <button
                   onClick={handleDismissHelper}
-                  className="absolute top-2 right-2 w-6 h-6 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
+                  className="absolute top-2 right-2 w-5 h-5 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors"
                   aria-label="Sluiten"
                 >
-                  <X className="w-3.5 h-3.5 text-gray-400" />
+                  <X className="w-3 h-3 text-white/60" />
                 </button>
-                <div className="absolute -bottom-[6px] right-8 w-3 h-3 bg-white border-r border-b border-gray-100/80 transform rotate-45" />
+                <div className="absolute -bottom-[6px] right-6 w-3 h-3 bg-[#1a1a2e] transform rotate-45" />
               </div>
             </motion.div>
           )}
@@ -208,35 +185,22 @@ export function ChatWidget() {
           <motion.button
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            whileHover={{ scale: 1.08 }}
+            whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
             onClick={handleOpen}
-            className="relative w-[72px] h-[72px] rounded-full flex items-center justify-center group"
+            className="chat-widget-button"
             aria-label="Open chat"
           >
-            <motion.div
-              className="absolute inset-[-12px] rounded-full opacity-60 blur-xl"
-              style={{ background: glowBackground }}
-            />
-            <motion.div
-              className="absolute inset-[-8px] rounded-full opacity-40 blur-md"
-              style={{ background: glowBackground }}
-            />
-            <motion.div
-              className="absolute inset-[-4px] rounded-full opacity-30 blur-sm"
-              style={{ background: glowBackground }}
-            />
-            
-            <div className="relative w-full h-full rounded-full bg-white shadow-lg overflow-hidden flex items-center justify-center border border-gray-100/50">
+            <div className="chat-widget-glow" />
+            <div className="chat-widget-inner">
               <img 
                 src="https://cdn.shopify.com/s/files/1/0754/0388/6933/files/Favicon_-_SalonID_2.svg?v=1715093371" 
                 alt="SalonID Assistant" 
-                className="w-[85%] h-[85%] object-contain"
+                className="w-10 h-10 object-contain"
               />
             </div>
-            
-            <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full border-2 border-white shadow-sm z-10" />
+            <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-white z-10" />
           </motion.button>
         )}
       </div>
