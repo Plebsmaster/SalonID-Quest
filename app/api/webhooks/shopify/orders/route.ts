@@ -1,6 +1,38 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createApiClient } from '@/lib/supabase/server'
 import crypto from 'crypto'
+
+// Direct Supabase REST API helper (bypasses client library issues)
+async function supabaseRest(table: string, method: string, body?: any, query?: string) {
+  const supabaseUrl = process.env.SUPABASE_URL
+  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+  
+  if (!supabaseUrl || !supabaseKey) {
+    throw new Error('Missing Supabase environment variables')
+  }
+  
+  const url = `${supabaseUrl}/rest/v1/${table}${query ? `?${query}` : ''}`
+  
+  const headers: Record<string, string> = {
+    'apikey': supabaseKey,
+    'Authorization': `Bearer ${supabaseKey}`,
+    'Content-Type': 'application/json',
+    'Prefer': method === 'POST' ? 'return=representation,resolution=merge-duplicates' : 'return=representation'
+  }
+  
+  const response = await fetch(url, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined
+  })
+  
+  if (!response.ok) {
+    const errorText = await response.text()
+    throw new Error(`Supabase error: ${response.status} - ${errorText}`)
+  }
+  
+  const data = await response.json()
+  return data
+}
 
 // Shopify order webhook types
 interface ShopifyAddress {
@@ -212,8 +244,8 @@ export async function POST(request: NextRequest) {
       urlPrefix: supabaseUrl?.substring(0, 30) + '...'
     })
     
-    // Create Supabase API client (simple client without SSR cookies - more reliable for webhooks)
-    const supabase = createApiClient()
+    // Using direct REST API calls to bypass Supabase client library issues
+    console.log('[Shopify Webhook] Using direct REST API calls')
     
     // First, try to find or create the client
     let clientId = null
@@ -221,46 +253,55 @@ export async function POST(request: NextRequest) {
     const shopifyCustomerId = order.customer?.id
     
     if (customerEmail) {
-      // Check if client exists
-      const { data: existingClient } = await supabase
-        .from('clients')
-        .select('id, shopify_customer_id')
-        .eq('email', customerEmail.toLowerCase())
-        .single()
-      
-      if (existingClient) {
-        clientId = existingClient.id
+      try {
+        // Check if client exists using direct REST API
+        const existingClients = await supabaseRest(
+          'clients', 
+          'GET', 
+          undefined, 
+          `email=eq.${encodeURIComponent(customerEmail.toLowerCase())}&select=id,shopify_customer_id`
+        )
         
-        // Update Shopify customer ID if not set
-        if (!existingClient.shopify_customer_id && shopifyCustomerId) {
-          await supabase
-            .from('clients')
-            .update({ 
-              shopify_customer_id: shopifyCustomerId,
-              updated_at: new Date().toISOString()
-            })
-            .eq('id', clientId)
+        const existingClient = existingClients?.[0]
+        
+        if (existingClient) {
+          clientId = existingClient.id
           
-          console.log('[Shopify Webhook] Updated client with Shopify customer ID:', shopifyCustomerId)
+          // Update Shopify customer ID if not set
+          if (!existingClient.shopify_customer_id && shopifyCustomerId) {
+            await supabaseRest(
+              'clients',
+              'PATCH',
+              { 
+                shopify_customer_id: shopifyCustomerId,
+                updated_at: new Date().toISOString()
+              },
+              `id=eq.${clientId}`
+            )
+            console.log('[Shopify Webhook] Updated client with Shopify customer ID:', shopifyCustomerId)
+          }
+        } else if (order.customer) {
+          // Create new client from order customer data
+          const newClients = await supabaseRest(
+            'clients',
+            'POST',
+            {
+              email: customerEmail.toLowerCase(),
+              first_name: order.customer.first_name,
+              last_name: order.customer.last_name,
+              phone: order.customer.phone,
+              shopify_customer_id: shopifyCustomerId
+            }
+          )
+          
+          if (newClients?.[0]) {
+            clientId = newClients[0].id
+            console.log('[Shopify Webhook] Created new client:', clientId)
+          }
         }
-      } else if (order.customer) {
-        // Create new client from order customer data
-        const { data: newClient } = await supabase
-          .from('clients')
-          .insert({
-            email: customerEmail.toLowerCase(),
-            first_name: order.customer.first_name,
-            last_name: order.customer.last_name,
-            phone: order.customer.phone,
-            shopify_customer_id: shopifyCustomerId
-          })
-          .select('id')
-          .single()
-        
-        if (newClient) {
-          clientId = newClient.id
-          console.log('[Shopify Webhook] Created new client:', clientId)
-        }
+      } catch (clientError) {
+        console.log('[Shopify Webhook] Client lookup/create error (non-fatal):', clientError)
+        // Continue without client_id - order can still be saved
       }
     }
     
@@ -316,19 +357,19 @@ export async function POST(request: NextRequest) {
       closed_at: order.closed_at
     }
     
-    // Insert or update order in database
-    const { data: savedOrder, error: orderError } = await supabase
-      .from('shopify_orders')
-      .upsert(orderData, {
-        onConflict: 'shopify_order_id',
-        ignoreDuplicates: false
-      })
-      .select()
-      .single()
+    // Insert or update order in database using direct REST API
+    // Using POST with on_conflict header for upsert behavior
+    const savedOrders = await supabaseRest(
+      'shopify_orders',
+      'POST',
+      orderData,
+      'on_conflict=shopify_order_id'
+    )
     
-    if (orderError) {
-      console.error('[Shopify Webhook] Error saving order:', orderError)
-      throw orderError
+    const savedOrder = savedOrders?.[0]
+    
+    if (!savedOrder) {
+      throw new Error('Failed to save order - no response from database')
     }
     
     console.log('[Shopify Webhook] Order saved successfully:', {
@@ -339,30 +380,39 @@ export async function POST(request: NextRequest) {
     
     // Update design_responses if client exists and has a design
     if (clientId && shopifyCustomerId) {
-      const { data: designResponse } = await supabase
-        .from('design_responses')
-        .select('id, data')
-        .eq('client_id', clientId)
-        .single()
-      
-      if (designResponse) {
-        // Add Shopify customer ID to design data if not present
-        const updatedData = {
-          ...designResponse.data,
-          shopify_customer_id: shopifyCustomerId,
-          last_order_id: order.id,
-          last_order_date: order.created_at
+      try {
+        const designResponses = await supabaseRest(
+          'design_responses',
+          'GET',
+          undefined,
+          `client_id=eq.${clientId}&select=id,data`
+        )
+        
+        const designResponse = designResponses?.[0]
+        
+        if (designResponse) {
+          // Add Shopify customer ID to design data if not present
+          const updatedData = {
+            ...designResponse.data,
+            shopify_customer_id: shopifyCustomerId,
+            last_order_id: order.id,
+            last_order_date: order.created_at
+          }
+          
+          await supabaseRest(
+            'design_responses',
+            'PATCH',
+            { 
+              data: updatedData,
+              updated_at: new Date().toISOString()
+            },
+            `id=eq.${designResponse.id}`
+          )
+          
+          console.log('[Shopify Webhook] Updated design response with Shopify data')
         }
-        
-        await supabase
-          .from('design_responses')
-          .update({ 
-            data: updatedData,
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', designResponse.id)
-        
-        console.log('[Shopify Webhook] Updated design response with Shopify data')
+      } catch (designError) {
+        console.log('[Shopify Webhook] Design response update error (non-fatal):', designError)
       }
     }
     
