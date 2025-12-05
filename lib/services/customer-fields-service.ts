@@ -20,7 +20,8 @@ interface ValidationResult {
 }
 
 interface CustomerResponse {
-  id: number
+  id: number | string
+  shopify_id?: number
   email: string
   first_name: string
   last_name: string
@@ -72,9 +73,13 @@ export class CustomerFieldsService {
       console.log('[v0] DEBUG: Customer created successfully:', response.customer)
       
       // Step 2: Set metafields via Shopify API (custom.kvk or custom.vat)
-      const customerId = response.customer.id
-      if (customerId) {
-        await this.setCustomerMetafields(customerId, customerData)
+      // Note: Customer Fields returns both 'id' (their internal ID) and 'shopify_id' (the actual Shopify customer ID)
+      // We need to use shopify_id for the Shopify GraphQL API
+      const shopifyCustomerId = response.customer.shopify_id || response.customer.id
+      console.log('[Shopify] Customer IDs - CustomerFields ID:', response.customer.id, ', Shopify ID:', response.customer.shopify_id)
+      
+      if (shopifyCustomerId) {
+        await this.setCustomerMetafields(shopifyCustomerId, customerData)
       }
       
       return response.customer
@@ -84,7 +89,7 @@ export class CustomerFieldsService {
     }
   }
 
-  private async setCustomerMetafields(customerId: number, data: CustomerData): Promise<void> {
+  private async setCustomerMetafields(customerId: number | string, data: CustomerData): Promise<void> {
     const metafields: Array<{ namespace: string; key: string; value: string; type: string }> = []
     
     // Add KVK metafield for Dutch customers
