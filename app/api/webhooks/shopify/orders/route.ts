@@ -162,24 +162,33 @@ function verifyWebhook(rawBody: string, signature: string | null): boolean {
 }
 
 export async function POST(request: NextRequest) {
-  console.log('[Shopify Webhook] Order webhook received')
+  const startTime = Date.now()
+  console.log('[Shopify Webhook] ========================================')
+  console.log('[Shopify Webhook] Order webhook received at:', new Date().toISOString())
+  console.log('[Shopify Webhook] Headers:', {
+    contentType: request.headers.get('content-type'),
+    shopifyTopic: request.headers.get('X-Shopify-Topic'),
+    shopifyShopDomain: request.headers.get('X-Shopify-Shop-Domain'),
+    hasSignature: !!request.headers.get('X-Shopify-Hmac-Sha256')
+  })
   
   try {
     // Get raw body for verification
     const rawBody = await request.text()
+    console.log('[Shopify Webhook] Body length:', rawBody.length, 'chars')
+    
     const signature = request.headers.get('X-Shopify-Hmac-Sha256')
     
-    // Skip verification in development if secret not set
-    if (process.env.NODE_ENV === 'production') {
-      if (!verifyWebhook(rawBody, signature)) {
-        console.error('[Shopify Webhook] Invalid signature')
-        return NextResponse.json(
-          { error: 'Unauthorized' },
-          { status: 401 }
-        )
-      }
-    } else {
-      console.log('[Shopify Webhook] Skipping signature verification in development')
+    // Verify webhook signature
+    const isValid = verifyWebhook(rawBody, signature)
+    console.log('[Shopify Webhook] Signature verification:', isValid ? 'PASSED' : 'FAILED')
+    
+    if (!isValid) {
+      console.error('[Shopify Webhook] Invalid signature - rejecting request')
+      return NextResponse.json(
+        { error: 'Unauthorized', message: 'Invalid webhook signature' },
+        { status: 401 }
+      )
     }
     
     // Parse order data
@@ -189,7 +198,18 @@ export async function POST(request: NextRequest) {
       orderId: order.id,
       orderNumber: order.name,
       email: order.email,
-      customerId: order.customer?.id
+      customerId: order.customer?.id,
+      financialStatus: order.financial_status,
+      totalPrice: order.total_price
+    })
+    
+    // Check Supabase config
+    const supabaseUrl = process.env.SUPABASE_URL
+    const hasServiceKey = !!process.env.SUPABASE_SERVICE_ROLE_KEY
+    console.log('[Shopify Webhook] Supabase config:', { 
+      hasUrl: !!supabaseUrl, 
+      hasServiceKey,
+      urlPrefix: supabaseUrl?.substring(0, 30) + '...'
     })
     
     // Create Supabase service role client (bypasses RLS)
@@ -311,7 +331,11 @@ export async function POST(request: NextRequest) {
       throw orderError
     }
     
-    console.log('[Shopify Webhook] Order saved successfully:', savedOrder.id)
+    console.log('[Shopify Webhook] Order saved successfully:', {
+      id: savedOrder.id,
+      shopifyOrderId: order.id,
+      clientId
+    })
     
     // Update design_responses if client exists and has a design
     if (clientId && shopifyCustomerId) {
@@ -343,19 +367,29 @@ export async function POST(request: NextRequest) {
     }
     
     // Return success response
+    const duration = Date.now() - startTime
+    console.log('[Shopify Webhook] ========================================')
+    console.log('[Shopify Webhook] Completed successfully in', duration, 'ms')
+    
     return NextResponse.json({
       success: true,
       message: 'Order processed successfully',
       orderId: savedOrder.id,
-      shopifyOrderId: order.id
+      shopifyOrderId: order.id,
+      duration
     })
     
   } catch (error) {
-    console.error('[Shopify Webhook] Error processing order:', error)
+    const duration = Date.now() - startTime
+    console.error('[Shopify Webhook] ========================================')
+    console.error('[Shopify Webhook] Error processing order after', duration, 'ms:', error)
+    console.error('[Shopify Webhook] Error stack:', error instanceof Error ? error.stack : 'No stack')
+    
     return NextResponse.json(
       {
         error: 'Failed to process order',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: error instanceof Error ? error.message : 'Unknown error',
+        duration
       },
       { status: 500 }
     )
