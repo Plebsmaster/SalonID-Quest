@@ -12,6 +12,12 @@ const ChatWidget = dynamic(
   { ssr: false }
 )
 
+// Debug overlay - only rendered in development
+const GlobalDebugOverlay = dynamic(
+  () => import("@/components/debug/GlobalDebugOverlay").then(mod => mod.GlobalDebugOverlay),
+  { ssr: false }
+)
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -39,6 +45,7 @@ export default function RootLayout({
             <ConnectionStatus />
             {children}
             <ChatWidget />
+            {process.env.NODE_ENV === 'development' && <GlobalDebugOverlay />}
           </Suspense>
         </ErrorBoundary>
         <Analytics />
