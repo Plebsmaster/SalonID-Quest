@@ -85,10 +85,11 @@ export class CustomerFieldsService {
     }
 
     // Add custom fields based on country
+    // These map to Shopify metafields: custom.kvk and custom.vat
     if (data.country === 'NL' && data.kvknummertekst) {
-      customerPayload.kvknummertekst = data.kvknummertekst
+      customerPayload['custom.kvk'] = data.kvknummertekst
     } else if (data.country !== 'NL' && data.tax_id) {
-      customerPayload.tax_id = data.tax_id
+      customerPayload['custom.vat'] = data.tax_id
     }
 
     // Add address if provided
@@ -109,8 +110,8 @@ export class CustomerFieldsService {
     console.log('[CustomerFields] Creating customer:', {
       email: customerPayload.email,
       country: data.country,
-      hasKvk: !!customerPayload.kvknummertekst,
-      hasTaxId: !!customerPayload.tax_id
+      hasKvk: !!customerPayload['custom.kvk'],
+      hasVat: !!customerPayload['custom.vat']
     })
 
     const response = await fetch(
