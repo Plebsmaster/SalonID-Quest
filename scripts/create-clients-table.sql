@@ -1,4 +1,4 @@
--- Create clients table to store known clients
+  -- Create clients table to store known clients
 CREATE TABLE IF NOT EXISTS clients (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   email TEXT UNIQUE NOT NULL,
