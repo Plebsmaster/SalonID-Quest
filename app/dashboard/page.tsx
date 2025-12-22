@@ -39,13 +39,27 @@ interface DesignResponse {
 
 interface OrderStatus {
   hasValidOrder: boolean
+  hasRealOrder?: boolean
+  hasSampleOrderOnly?: boolean
+  totalOrders?: number
+  totalRealOrders?: number
+  totalSampleOrders?: number
   orderDetails?: {
     order_number: string
     created_at: string
     total_price: number
     currency?: string
     line_items?: any[]
+    isSample?: boolean
   }
+  allOrders?: Array<{
+    order_number: string
+    orderId: string
+    created_at: string
+    total_price: string
+    currency: string
+    isSample: boolean
+  }>
 }
 
 interface ShopifyAddress {
