@@ -249,17 +249,10 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   const [markup, setMarkup] = useState(2.5) // 2.5x markup
   const [redirectCountdown, setRedirectCountdown] = useState(30) // Default to 30s for no-order state
   const [isPaused, setIsPaused] = useState(false) // Allow pausing the countdown
-  const [showAllOrders, setShowAllOrders] = useState(false) // Toggle for previous orders list
 
   // Touch/Swipe state for mobile navigation
   const [touchStart, setTouchStart] = useState<number | null>(null)
   const [touchEnd, setTouchEnd] = useState<number | null>(null)
-
-  // Derived order status values
-  const hasRealOrder = orderStatus?.hasRealOrder || false
-  const hasSampleOrderOnly = orderStatus?.hasSampleOrderOnly || false
-  const totalRealOrders = orderStatus?.totalRealOrders || 0
-  const totalSampleOrders = orderStatus?.totalSampleOrders || 0
 
   // Format currency
   const formatCurrency = useCallback((amount: number) => {
@@ -545,25 +538,13 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
             <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-green-500 rounded-full flex items-center justify-center animate-bounce">
               <Check className="w-8 h-8 sm:w-10 sm:h-10 text-white" strokeWidth={3} />
             </div>
-            {hasSampleOrderOnly ? (
-              <>
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Bedankt voor je sample bestelling!</h1>
-                <p className="text-green-600 font-semibold text-base sm:text-lg mb-1 sm:mb-2">✅ Sample order ontvangen</p>
-                <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">
-                  We gaan aan de slag met je sample. Na ontvangst kun je een volledig pakket bestellen.
-                </p>
-              </>
-            ) : (
-              <>
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Bedankt voor je bestelling!</h1>
-                <p className="text-green-600 font-semibold text-base sm:text-lg mb-1 sm:mb-2">✅ Bestelling ontvangen</p>
-                <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">
-                  {orderStatus.totalOrders > 1 
-                    ? 'Je bestelling wordt verwerkt met jouw bestaande merknaam'
-                    : 'We zijn begonnen met de productie van jouw eigen merk'}
-                </p>
-              </>
-            )}
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Bedankt voor je bestelling!</h1>
+            <p className="text-green-600 font-semibold text-base sm:text-lg mb-1 sm:mb-2">✅ Bestelling ontvangen</p>
+            <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">
+              {orderStatus.totalOrders > 1 
+                ? 'Je bestelling wordt verwerkt met jouw bestaande merknaam'
+                : 'We zijn begonnen met de productie van jouw eigen merk'}
+            </p>
           </div>
 
           {/* Success Box with Order Details */}
@@ -598,8 +579,8 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                   </div>
                 )}
 
-                {/* What happens next timeline - show when it's the first real order (regardless of sample orders) */}
-                {totalRealOrders === 1 && !hasSampleOrderOnly && (
+                {/* What happens next timeline - only for first order */}
+                {orderStatus.totalOrders === 1 && (
                   <div className="mt-6">
                     <h4 className="text-base font-semibold text-gray-900 mb-4">Wat gebeurt er nu?</h4>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -633,42 +614,6 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                         </div>
                       ))}
                     </div>
-                  </div>
-                )}
-
-                {/* Show previous orders button when there are multiple orders */}
-                {orderStatus.totalOrders > 1 && (
-                  <div className="mt-4">
-                    <button 
-                      onClick={() => setShowAllOrders(!showAllOrders)}
-                      className="text-[#AB8FE9] font-semibold hover:underline flex items-center gap-2"
-                    >
-                      {showAllOrders ? 'Verberg' : 'Bekijk je vorige bestellingen'}
-                      <ChevronRight className={`w-4 h-4 transition-transform ${showAllOrders ? 'rotate-90' : ''}`} />
-                    </button>
-
-                    {showAllOrders && orderStatus.allOrders && (
-                      <div className="mt-4 space-y-3">
-                        {orderStatus.allOrders.slice(1).map((order: any) => (
-                          <div key={order.orderId} className="bg-white border border-gray-200 rounded-lg p-4">
-                            <div className="flex justify-between items-start">
-                              <div>
-                                <h4 className="font-semibold text-gray-900">
-                                  Bestelling {order.order_number}
-                                  {order.isSample && <span className="ml-2 text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">Sample</span>}
-                                </h4>
-                                <p className="text-sm text-gray-600 mt-1">
-                                  {new Date(order.created_at).toLocaleDateString('nl-NL')}
-                                </p>
-                              </div>
-                              <p className="font-medium text-gray-900">
-                                {formatCurrency(parseFloat(order.total_price))}
-                              </p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
                   </div>
                 )}
               </div>
