@@ -558,7 +558,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                 <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Bedankt voor je bestelling!</h1>
                 <p className="text-green-600 font-semibold text-base sm:text-lg mb-1 sm:mb-2">✅ Bestelling ontvangen</p>
                 <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">
-                  {totalRealOrders > 1 
+                  {orderStatus.totalOrders > 1 
                     ? 'Je bestelling wordt verwerkt met jouw bestaande merknaam'
                     : 'We zijn begonnen met de productie van jouw eigen merk'}
                 </p>
@@ -598,8 +598,8 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                   </div>
                 )}
 
-                {/* What happens next timeline - only for first real order (not sample orders) */}
-                {totalRealOrders === 1 && !hasSampleOrderOnly && (
+                {/* What happens next timeline - only when exactly 1 order total and it's a real order */}
+                {orderStatus.totalOrders === 1 && !hasSampleOrderOnly && (
                   <div className="mt-6">
                     <h4 className="text-base font-semibold text-gray-900 mb-4">Wat gebeurt er nu?</h4>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
