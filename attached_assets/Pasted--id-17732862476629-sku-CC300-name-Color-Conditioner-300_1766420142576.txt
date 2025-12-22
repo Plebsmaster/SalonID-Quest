@@ -1,0 +1,82 @@
+[
+  {
+    "id": 17732862476629,
+    "sku": "CC300",
+    "name": "Color Conditioner - 300 ml",
+    "grams": 0,
+    "price": "13.95",
+    "title": "Color Conditioner",
+    "duties": [],
+    "vendor": "SalonID",
+    "taxable": true,
+    "quantity": 1,
+    "gift_card": false,
+    "price_set": {
+      "shop_money": {
+        "amount": "13.95",
+        "currency_code": "EUR"
+      },
+      "presentment_money": {
+        "amount": "13.95",
+        "currency_code": "EUR"
+      }
+    },
+    "tax_lines": [
+      {
+        "rate": 0.21,
+        "price": "2.93",
+        "title": "NL btw",
+        "price_set": {
+          "shop_money": {
+            "amount": "2.93",
+            "currency_code": "EUR"
+          },
+          "presentment_money": {
+            "amount": "2.93",
+            "currency_code": "EUR"
+          }
+        },
+        "channel_liable": false
+      }
+    ],
+    "product_id": 8590425358677,
+    "properties": [
+      {
+        "name": "_sb_bundle_title",
+        "value": "Sample box samenstellen - SalonID – 1 Sample | SKU: Sample 1"
+      },
+      {
+        "name": "_sb_bundle_group",
+        "value": "abab6469 (1/1)"
+      },
+      {
+        "name": "_sb_bundle_variant_id_qty",
+        "value": "51582811603285:1"
+      }
+    ],
+    "variant_id": 49178156761429,
+    "variant_title": "300 ml",
+    "product_exists": true,
+    "total_discount": "0.00",
+    "current_quantity": 1,
+    "attributed_staffs": [],
+    "requires_shipping": true,
+    "fulfillment_status": null,
+    "total_discount_set": {
+      "shop_money": {
+        "amount": "0.00",
+        "currency_code": "EUR"
+      },
+      "presentment_money": {
+        "amount": "0.00",
+        "currency_code": "EUR"
+      }
+    },
+    "fulfillment_service": "manual",
+    "admin_graphql_api_id": "gid://shopify/LineItem/17732862476629",
+    "discount_allocations": [],
+    "fulfillable_quantity": 1,
+    "sales_line_item_group_id": 17411998037,
+    "variant_inventory_management": "shopify"
+  }
+]

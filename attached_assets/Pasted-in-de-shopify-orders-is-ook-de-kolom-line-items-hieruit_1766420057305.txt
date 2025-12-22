@@ -1,0 +1,45 @@
+in de shopify_orders is ook de kolom line_items hieruit kan je halen (voorbeeld klant) :
+Hier zie je bij SKU een keer sample staan. er moet dus een uitzondering komen:
+
+Bij 1 bestelling (totalOrders === 1) én géén SKU Sample:
+
+Tekst: "We zijn begonnen met de productie van jouw eigen merk"
+Toont de volledige "Wat gebeurt er nu?" tijdlijn (4 stappen)
+
+Bij meerdere bestellingen (totalOrders > 1) en minstens 1 order met géén SKU Sample:
+
+Tekst: "Je bestelling wordt verwerkt met jouw bestaande merknaam"
+Geen tijdlijn (die kennen ze al)
+Knop "Bekijk eerdere bestellingen" met uitklapbare lijst van alle orders
+
+Bij 1 bestelling (totalOrders === 1) én deze is met SKU Sample:
+
+Tekst: "Bedankt voor je sample order!"
+geen tijdlijn
+
+Bij meerdere bestellingen (totalOrders > 1) en deze bevatten allemaal SKU sample
+
+Tekst: "Bedankt voor je sample order!"
+geen tijdlijn
+Knop "Bekijk eerdere bestellingen" met uitklapbare lijst van alle orders
+
+Let me verify the logic is correct. Looking at the code flow:
+
+Sample orders DO contain valid SKUs (like CC300), so they ARE included in validOrders
+The isSampleOrder() function checks if ALL line items have _sb_bundle_title containing "sample"
+For a customer with 1 real + 1 sample order:
+totalOrders = 2 (both have valid SKUs)
+totalRealOrders = 1
+Header condition: 2 > 1 || 1 > 1 = true → "verwerkt met bestaande merknaam" ✓
+
+when a customer has 1 real order + sample orders, the totalRealOrders is 1, so it still shows the timeline. but then we need the timeline ? if it is 1 sample order and 1 real or 2 sample order and 1 real
+
+Dashboard Display Logic:
+
+1 real order (with or without sample orders) → Shows the full timeline with "We zijn begonnen met de productie van jouw eigen merk"
+
+2+ real orders → No timeline, shows "Je bestelling wordt verwerkt met jouw bestaande merknaam"
+
+Sample orders only (no real orders) → Shows sample message "We gaan aan de slag met je sample...", no timeline
+
+So now if a customer orders a sample box first, then places their first real order, they'll still see the production timeline because it's their first real product order.

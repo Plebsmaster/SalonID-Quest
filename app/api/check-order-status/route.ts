@@ -17,6 +17,17 @@ const VALID_SKUS = [
   'SALONID-CUSTOM'
 ];
 
+// Check if an order is a sample order (ALL line items have _sb_bundle_title containing "sample")
+function isSampleOrder(order: any): boolean {
+  const lineItems = order.line_items || [];
+  if (lineItems.length === 0) return false;
+  
+  return lineItems.every((item: any) => {
+    const bundleTitle = item.properties?.find((p: any) => p.name === '_sb_bundle_title')?.value || '';
+    return bundleTitle.toLowerCase().includes('sample');
+  });
+}
+
 export async function GET(request: NextRequest) {
   console.log('[check-order-status] Request received');
 
@@ -84,31 +95,45 @@ export async function GET(request: NextRequest) {
       );
     });
 
-    const hasValidOrder = validOrders.length > 0;
+    // Separate sample orders from real orders
+    const sampleOrders = validOrders.filter(order => isSampleOrder(order));
+    const realOrders = validOrders.filter(order => !isSampleOrder(order));
 
-    const validOrderDetails = hasValidOrder ? {
-      order_number: validOrders[0].order_number,
-      orderId: validOrders[0].shopify_order_id,
-      created_at: validOrders[0].shopify_created_at || validOrders[0].created_at,
-      total_price: validOrders[0].total_price,
-      currency: validOrders[0].currency
+    const hasValidOrder = validOrders.length > 0;
+    const hasRealOrder = realOrders.length > 0;
+    const hasSampleOrderOnly = sampleOrders.length > 0 && realOrders.length === 0;
+
+    // Use the most recent real order for details, or sample order if no real orders
+    const primaryOrder = realOrders[0] || sampleOrders[0];
+    const validOrderDetails = primaryOrder ? {
+      order_number: primaryOrder.order_number,
+      orderId: primaryOrder.shopify_order_id,
+      created_at: primaryOrder.shopify_created_at || primaryOrder.created_at,
+      total_price: primaryOrder.total_price,
+      currency: primaryOrder.currency,
+      isSample: isSampleOrder(primaryOrder)
     } : null;
 
-    console.log('[check-order-status] Valid SalonID orders found:', hasValidOrder, '- Total:', validOrders.length);
+    console.log('[check-order-status] Orders found - Total:', validOrders.length, 'Real:', realOrders.length, 'Sample:', sampleOrders.length);
 
     return NextResponse.json({ 
       hasValidOrder,
+      hasRealOrder,
+      hasSampleOrderOnly,
       orderDetails: validOrderDetails,
       totalOrders: validOrders.length,
+      totalRealOrders: realOrders.length,
+      totalSampleOrders: sampleOrders.length,
       allOrders: validOrders.map(order => ({
         order_number: order.order_number,
         orderId: order.shopify_order_id,
         created_at: order.shopify_created_at || order.created_at,
         total_price: order.total_price,
-        currency: order.currency
+        currency: order.currency,
+        isSample: isSampleOrder(order)
       })),
       message: hasValidOrder 
-        ? `Found ${validOrders.length} valid SalonID order(s)` 
+        ? `Found ${validOrders.length} order(s): ${realOrders.length} real, ${sampleOrders.length} sample` 
         : 'No valid SalonID orders found'
     });
 
