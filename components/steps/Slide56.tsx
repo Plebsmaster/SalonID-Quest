@@ -559,29 +559,27 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           </div>
 
           {/* Success Box with Order Details */}
-          <div className="bg-green-50 border-2 border-green-200 rounded-lg p-6 mb-8">
-            <div className="flex items-start gap-4">
-              <div className="flex-shrink-0">
-                <Check className="w-8 h-8 text-green-600" />
-              </div>
-              <div className="flex-grow">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  Bestelling {orderStatus.orderDetails?.order_number}
-                  {orderStatus.orderDetails?.isSample && (
-                    <span className="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">
-                      Sample
-                    </span>
-                  )}
-                </h3>
-                <p className="text-gray-700 mb-4">
-                  {orderStatus.orderDetails?.isSample 
-                    ? 'Je sample bestelling is ontvangen.'
-                    : 'Je bestelling is ontvangen en wordt nu verwerkt.'}
-                </p>
-
-                {/* Order details if available */}
-                {orderStatus.orderDetails && (
-                  <div className="grid grid-cols-2 gap-4 mb-6">
+          {orderStatus.orderDetails && (
+            <div className="mt-8 bg-green-50 border-2 border-green-200 rounded-lg p-6">
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0">
+                  <Check className="w-8 h-8 text-green-600" />
+                </div>
+                <div className="flex-grow">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    Bestelling {orderStatus.orderDetails.order_number}
+                    {orderStatus.orderDetails.isSample && (
+                      <span className="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">
+                        Sample
+                      </span>
+                    )}
+                  </h3>
+                  <p className="text-gray-700 mb-4">
+                    {orderStatus.orderDetails.isSample 
+                      ? 'Je sample bestelling is ontvangen.'
+                      : 'Je bestelling is ontvangen en wordt nu verwerkt.'}
+                  </p>
+                  <div className="grid grid-cols-2 gap-4">
                     <div>
                       <p className="text-sm text-gray-500">Besteldatum:</p>
                       <p className="font-medium">
@@ -595,51 +593,51 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                       </p>
                     </div>
                   </div>
-                )}
-
-                {/* What happens next timeline - only for first real order (samples don't count) */}
-                {orderStatus.hasRealOrder && orderStatus.totalRealOrders === 1 && (
-                  <div className="mt-6">
-                    <h4 className="text-base font-semibold text-gray-900 mb-4">Wat gebeurt er nu?</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                      {[
-                        { title: "Design klaar maken", description: "2-3 werkdagen", status: "active" },
-                        { title: "Contact opnemen", description: "Voor goedkeuring", status: "pending" },
-                        { title: "Productie", description: "Na goedkeuring", status: "pending" },
-                        { title: "Verzending", description: "Binnen 2 weken", status: "pending" },
-                      ].map((step, index) => (
-                        <div key={index} className="relative">
-                          <div className={`p-3 rounded-lg border-2 ${
-                            step.status === 'active' 
-                              ? 'border-[#AB8FE9] bg-[#AB8FE9]/5' 
-                              : 'border-gray-200 bg-gray-50'
-                          }`}>
-                            <div className={`w-6 h-6 rounded-full flex items-center justify-center mb-2 text-xs font-bold ${
-                              step.status === 'active' 
-                                ? 'bg-[#AB8FE9] text-white' 
-                                : 'bg-gray-300 text-gray-600'
-                            }`}>
-                              {index + 1}
-                            </div>
-                            <h5 className="font-semibold text-sm text-gray-900 mb-1">{step.title}</h5>
-                            <p className="text-xs text-gray-600">{step.description}</p>
-                          </div>
-                          {index < 3 && (
-                            <div className="hidden md:block absolute top-1/2 -right-2 transform -translate-y-1/2">
-                              <ChevronRight className="w-4 h-4 text-gray-400" />
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                </div>
               </div>
             </div>
-          </div>
+          )}
+
+          {/* What happens next timeline - only for first real order (samples don't count) */}
+          {orderStatus.hasRealOrder && orderStatus.totalRealOrders === 1 && (
+            <div className="mt-12">
+              <h3 className="text-xl font-bold text-gray-900 mb-6">Wat gebeurt er nu?</h3>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                {[
+                  { title: "Design klaar maken", description: "2-3 werkdagen", status: "active" },
+                  { title: "Contact opnemen", description: "Voor goedkeuring", status: "pending" },
+                  { title: "Productie", description: "Na goedkeuring", status: "pending" },
+                  { title: "Verzending", description: "Binnen 2 weken", status: "pending" },
+                ].map((step, index) => (
+                  <div key={index} className="relative">
+                    <div className={`p-4 rounded-lg border-2 ${
+                      step.status === 'active' 
+                        ? 'border-[#AB8FE9] bg-[#AB8FE9]/5' 
+                        : 'border-gray-200 bg-gray-50'
+                    }`}>
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center mb-3 ${
+                        step.status === 'active' 
+                          ? 'bg-[#AB8FE9] text-white' 
+                          : 'bg-gray-300 text-gray-600'
+                      }`}>
+                        {index + 1}
+                      </div>
+                      <h4 className="font-semibold text-gray-900 mb-1">{step.title}</h4>
+                      <p className="text-sm text-gray-600">{step.description}</p>
+                    </div>
+                    {index < 3 && (
+                      <div className="hidden md:block absolute top-1/2 -right-3 transform -translate-y-1/2">
+                        <ChevronRight className="w-6 h-6 text-gray-400" />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Dashboard Redirect */}
-          <div className="text-center">
+          <div className="text-center mt-8">
             <div className="inline-block bg-white border-2 border-gray-200 rounded-lg p-6 shadow-sm">
               <p className="text-gray-700 mb-3">
                 Je wordt over <span className="font-bold text-[#AB8FE9]">{redirectCountdown}</span> seconden doorgestuurd naar je dashboard
