@@ -56,10 +56,9 @@ Webhook endpoint at `/api/webhooks/shopify/orders` receives `orders/paid` events
 The system detects sample orders via the `_sb_bundle_title` line item property containing "sample". Orders are classified as sample when ALL line items have this property.
 
 **Dashboard Display Logic (4 scenarios):**
-1. **1 real order only** → Full timeline shown, "We zijn begonnen met de productie..."
-2. **1 real + 1+ sample orders** → No timeline, "Je bestelling wordt verwerkt met jouw bestaande merknaam"
-3. **2+ real orders** → No timeline, "Je bestelling wordt verwerkt met jouw bestaande merknaam"
-4. **Sample orders only** → Sample message, no timeline, "We gaan aan de slag met je sample..."
+1. **1 real order (with or without samples)** → Full timeline shown, "We zijn begonnen met de productie..."
+2. **2+ real orders** → No timeline, "Je bestelling wordt verwerkt met jouw bestaande merknaam"
+3. **Sample orders only** → Sample message, no timeline, "We gaan aan de slag met je sample..."
 
 **API Response Flags:**
 - `hasRealOrder`: At least one real (non-sample) order exists

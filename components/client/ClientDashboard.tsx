@@ -405,7 +405,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                       <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Bedankt voor je bestelling!</h1>
                       <p className="text-green-600 font-semibold text-base sm:text-lg mb-1 sm:mb-2">✅ Bestelling ontvangen</p>
                       <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">
-                        {orderStatus.totalOrders > 1 || totalRealOrders > 1
+                        {totalRealOrders > 1
                           ? 'Je bestelling wordt verwerkt met jouw bestaande merknaam'
                           : 'We zijn begonnen met de productie van jouw eigen merk'}
                       </p>
@@ -755,8 +755,8 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                   </div>
                 </div>
 
-                {/* Show timeline only for first real order AND no other orders */}
-                {hasRealOrder && totalRealOrders === 1 && orderStatus.totalOrders === 1 && (
+                {/* Show timeline when there's exactly 1 real order (samples don't affect this) */}
+                {hasRealOrder && totalRealOrders === 1 && (
                   <div className="mt-12">
                     <h3 className="text-xl font-bold text-gray-900 mb-6">Wat gebeurt er nu?</h3>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
