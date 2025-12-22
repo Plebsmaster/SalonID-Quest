@@ -236,10 +236,10 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   const [submissionError, setSubmissionError] = useState<string | null>(null)
   const [orderStatus, setOrderStatus] = useState<any>(null)
   const [isCheckingOrder, setIsCheckingOrder] = useState(true)
-  const refAnimationInstance = useRef<any>(null)
+  const [confettiInstance, setConfettiInstance] = useState<any>(null)
 
   const getInstance = useCallback((instance: any) => {
-    refAnimationInstance.current = instance
+    setConfettiInstance(instance)
   }, [])
   const { submitForm } = useWizard()
   const router = useRouter()
@@ -266,13 +266,14 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
 
   // Confetti animation
   const makeShot = useCallback((particleRatio: number, opts: any) => {
-    refAnimationInstance.current &&
-      refAnimationInstance.current({
+    if (confettiInstance?.confetti) {
+      confettiInstance.confetti({
         ...opts,
         origin: { y: 0.7 },
         particleCount: Math.floor(200 * particleRatio),
       })
-  }, [])
+    }
+  }, [confettiInstance])
 
   // Check order status on mount using the API route
   useEffect(() => {
@@ -342,10 +343,10 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
 
   // Fire confetti for successful orders
   useEffect(() => {
-    if (orderStatus?.hasValidOrder && refAnimationInstance.current) {
+    if (orderStatus?.hasValidOrder && confettiInstance?.confetti) {
       const fireConfetti = () => {
-        if (refAnimationInstance.current) {
-          refAnimationInstance.current({
+        if (confettiInstance?.confetti) {
+          confettiInstance.confetti({
             particleCount: 100,
             spread: 70,
             origin: { y: 0.6 },
@@ -358,7 +359,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       setTimeout(fireConfetti, 1200)
       setTimeout(fireConfetti, 2000)
     }
-  }, [orderStatus])
+  }, [orderStatus, confettiInstance])
 
   // Countdown timer for dashboard redirect
   useEffect(() => {
