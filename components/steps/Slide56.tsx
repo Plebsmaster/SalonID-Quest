@@ -598,8 +598,8 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                   </div>
                 )}
 
-                {/* What happens next timeline - only when exactly 1 order total and it's a real order */}
-                {orderStatus.totalOrders === 1 && !hasSampleOrderOnly && (
+                {/* What happens next timeline - show when it's the first real order (regardless of sample orders) */}
+                {totalRealOrders === 1 && !hasSampleOrderOnly && (
                   <div className="mt-6">
                     <h4 className="text-base font-semibold text-gray-900 mb-4">Wat gebeurt er nu?</h4>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

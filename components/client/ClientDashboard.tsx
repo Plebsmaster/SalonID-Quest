@@ -750,7 +750,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                 </div>
 
                 {/* Timeline only shown for first real order (not sample orders) */}
-                {orderStatus.totalOrders === 1 && !hasSampleOrderOnly && (
+                {totalRealOrders === 1 && !hasSampleOrderOnly && (
                   <div className="mt-12">
                     <h3 className="text-xl font-bold text-gray-900 mb-6">Wat gebeurt er nu?</h3>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
