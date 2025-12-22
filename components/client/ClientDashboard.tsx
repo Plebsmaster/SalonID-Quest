@@ -160,9 +160,6 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
 
   const isLoadingOrder = orderStatus === null || orderStatus === undefined
   const hasOrder = orderStatus?.hasValidOrder || false
-  const hasRealOrder = orderStatus?.hasRealOrder || false
-  const hasOnlySampleOrders = orderStatus?.hasOnlySampleOrders || false
-  const totalRealOrders = orderStatus?.totalRealOrders || 0
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('nl-NL', {
@@ -392,25 +389,13 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                   <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-green-500 rounded-full flex items-center justify-center animate-bounce">
                     <Check className="w-8 h-8 sm:w-10 sm:h-10 text-white" strokeWidth={3} />
                   </div>
-                  {hasOnlySampleOrders ? (
-                    <>
-                      <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Bedankt voor je sample bestelling!</h1>
-                      <p className="text-green-600 font-semibold text-base sm:text-lg mb-1 sm:mb-2">✅ Sample bestelling ontvangen</p>
-                      <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">
-                        We gaan aan de slag met je sample. Zodra je een volledig pakket bestelt, starten we met de productie van jouw eigen merk.
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Bedankt voor je bestelling!</h1>
-                      <p className="text-green-600 font-semibold text-base sm:text-lg mb-1 sm:mb-2">✅ Bestelling ontvangen</p>
-                      <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">
-                        {totalRealOrders > 1
-                          ? 'Je bestelling wordt verwerkt met jouw bestaande merknaam'
-                          : 'We zijn begonnen met de productie van jouw eigen merk'}
-                      </p>
-                    </>
-                  )}
+                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Bedankt voor je bestelling!</h1>
+                  <p className="text-green-600 font-semibold text-base sm:text-lg mb-1 sm:mb-2">✅ Bestelling ontvangen</p>
+                  <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">
+                    {orderStatus.totalOrders > 1 
+                      ? 'Je bestelling wordt verwerkt met jouw bestaande merknaam'
+                      : 'We zijn begonnen met de productie van jouw eigen merk'}
+                  </p>
                 </>
               ) : (
                 <>
@@ -724,18 +709,11 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                       <Check className="w-8 h-8 text-green-600" />
                     </div>
                     <div className="flex-grow">
-                      <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                      <h3 className="text-lg font-semibold text-gray-900 mb-2">
                         Bestelling {orderStatus.orderDetails.order_number}
-                        {orderStatus.orderDetails.isSample && (
-                          <span className="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">
-                            Sample
-                          </span>
-                        )}
                       </h3>
                       <p className="text-gray-700 mb-4">
-                        {orderStatus.orderDetails.isSample 
-                          ? 'Je sample bestelling is ontvangen.'
-                          : 'Je bestelling is ontvangen en wordt nu verwerkt.'}
+                        Je bestelling is ontvangen en wordt nu verwerkt.
                       </p>
                       <div className="grid grid-cols-2 gap-4">
                         <div>
@@ -755,8 +733,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                   </div>
                 </div>
 
-                {/* Show timeline when there's exactly 1 real order (samples don't affect this) */}
-                {hasRealOrder && totalRealOrders === 1 && (
+                {orderStatus.totalOrders === 1 && (
                   <div className="mt-12">
                     <h3 className="text-xl font-bold text-gray-900 mb-6">Wat gebeurt er nu?</h3>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -809,13 +786,8 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                           <div key={order.orderId} className="bg-white border border-gray-200 rounded-lg p-4">
                             <div className="flex justify-between items-start">
                               <div>
-                                <h4 className="font-semibold text-gray-900 flex items-center gap-2">
+                                <h4 className="font-semibold text-gray-900">
                                   Bestelling {order.order_number}
-                                  {order.isSample && (
-                                    <span className="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">
-                                      Sample
-                                    </span>
-                                  )}
                                 </h4>
                                 <p className="text-sm text-gray-600 mt-1">
                                   {new Date(order.created_at).toLocaleDateString('nl-NL')}
