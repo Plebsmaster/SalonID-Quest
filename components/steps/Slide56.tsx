@@ -7,6 +7,7 @@ import type { StepProps } from "@/lib/form/steps"
 import { useWizard } from "@/lib/form/wizard-context"
 import { useRouter } from "next/navigation"
 import ReactCanvasConfetti from "react-canvas-confetti"
+import { resolveOrderScenario, type OrderStatus } from "@/lib/orders/order-scenarios"
 
 // Custom hook for animated counter with enhanced smooth effect
 const useAnimatedCounter = (value: number, duration = 1200) => {
@@ -517,6 +518,9 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
 
   // SUCCESS STATE - Customer has placed an order
   if (orderStatus?.hasValidOrder) {
+    const scenarioResult = resolveOrderScenario(orderStatus as OrderStatus)
+    const isSampleScenario = scenarioResult.scenario === 'single_sample_order' || scenarioResult.scenario === 'multiple_all_sample'
+    
     return (
       <SlideContainer>
         <ReactCanvasConfetti
@@ -538,12 +542,12 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
             <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-green-500 rounded-full flex items-center justify-center animate-bounce">
               <Check className="w-8 h-8 sm:w-10 sm:h-10 text-white" strokeWidth={3} />
             </div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Bedankt voor je bestelling!</h1>
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">
+              {isSampleScenario ? 'Bedankt voor je sample order!' : 'Bedankt voor je bestelling!'}
+            </h1>
             <p className="text-green-600 font-semibold text-base sm:text-lg mb-1 sm:mb-2">✅ Bestelling ontvangen</p>
             <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">
-              {orderStatus.totalOrders > 1 
-                ? 'Je bestelling wordt verwerkt met jouw bestaande merknaam'
-                : 'We zijn begonnen met de productie van jouw eigen merk'}
+              {scenarioResult.message}
             </p>
           </div>
 
@@ -579,8 +583,8 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                   </div>
                 )}
 
-                {/* What happens next timeline - only for first order */}
-                {orderStatus.totalOrders === 1 && (
+                {/* What happens next timeline - based on scenario */}
+                {scenarioResult.showTimeline && (
                   <div className="mt-6">
                     <h4 className="text-base font-semibold text-gray-900 mb-4">Wat gebeurt er nu?</h4>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

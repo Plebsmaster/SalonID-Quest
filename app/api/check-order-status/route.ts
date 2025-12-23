@@ -17,6 +17,20 @@ const VALID_SKUS = [
   'SALONID-CUSTOM'
 ];
 
+// Check if an order is a Sample order based on line_items properties
+function isSampleOrder(lineItems: any[]): boolean {
+  if (!lineItems || !Array.isArray(lineItems)) return false;
+  
+  return lineItems.some((item: any) => {
+    const properties = item.properties || [];
+    return properties.some((prop: any) => 
+      prop.name === '_sb_bundle_title' && 
+      typeof prop.value === 'string' && 
+      prop.value.toLowerCase().includes('sample')
+    );
+  });
+}
+
 export async function GET(request: NextRequest) {
   console.log('[check-order-status] Request received');
 
@@ -76,39 +90,58 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // Filter alleen orders met SalonID SKU's
+    // Filter alleen orders met SalonID SKU's en voeg isSample flag toe
     const validOrders = (allOrders || []).filter(order => {
       const lineItems = order.line_items || [];
       return lineItems.some((item: any) => 
         VALID_SKUS.includes(item.sku)
       );
-    });
+    }).map(order => ({
+      ...order,
+      isSample: isSampleOrder(order.line_items || [])
+    }));
 
     const hasValidOrder = validOrders.length > 0;
+    const totalOrders = validOrders.length;
+    const totalSampleOrders = validOrders.filter(o => o.isSample).length;
+    const totalNonSampleOrders = validOrders.filter(o => !o.isSample).length;
+    const hasAnyNonSample = totalNonSampleOrders > 0;
+    const latestOrderIsSample = validOrders.length > 0 ? validOrders[0].isSample : false;
+    const isFirstNonSample = totalNonSampleOrders === 1 && totalOrders > 1 && !latestOrderIsSample;
 
     const validOrderDetails = hasValidOrder ? {
       order_number: validOrders[0].order_number,
       orderId: validOrders[0].shopify_order_id,
       created_at: validOrders[0].shopify_created_at || validOrders[0].created_at,
       total_price: validOrders[0].total_price,
-      currency: validOrders[0].currency
+      currency: validOrders[0].currency,
+      isSample: validOrders[0].isSample
     } : null;
 
-    console.log('[check-order-status] Valid SalonID orders found:', hasValidOrder, '- Total:', validOrders.length);
+    console.log('[check-order-status] Valid SalonID orders found:', hasValidOrder, 
+      '- Total:', totalOrders, 
+      '- Sample:', totalSampleOrders, 
+      '- Non-sample:', totalNonSampleOrders);
 
     return NextResponse.json({ 
       hasValidOrder,
       orderDetails: validOrderDetails,
-      totalOrders: validOrders.length,
+      totalOrders,
+      totalSampleOrders,
+      totalNonSampleOrders,
+      hasAnyNonSample,
+      isFirstNonSample,
+      latestOrderIsSample,
       allOrders: validOrders.map(order => ({
         order_number: order.order_number,
         orderId: order.shopify_order_id,
         created_at: order.shopify_created_at || order.created_at,
         total_price: order.total_price,
-        currency: order.currency
+        currency: order.currency,
+        isSample: order.isSample
       })),
       message: hasValidOrder 
-        ? `Found ${validOrders.length} valid SalonID order(s)` 
+        ? `Found ${totalOrders} valid SalonID order(s) (${totalNonSampleOrders} non-sample)` 
         : 'No valid SalonID orders found'
     });
 

@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from "react"
 import { Package, ChevronLeft, ChevronRight, AlertCircle, ShoppingCart, Check, Milk } from "lucide-react"
 import ReactCanvasConfetti from "react-canvas-confetti"
+import { resolveOrderScenario, type OrderStatus } from "@/lib/orders/order-scenarios"
 
 // Custom hook for animated counter with enhanced smooth effect
 const useAnimatedCounter = (value: number, duration = 1200) => {
@@ -160,6 +161,11 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
 
   const isLoadingOrder = orderStatus === null || orderStatus === undefined
   const hasOrder = orderStatus?.hasValidOrder || false
+
+  const scenarioResult = useMemo(() => {
+    if (!hasOrder || !orderStatus) return null
+    return resolveOrderScenario(orderStatus as OrderStatus)
+  }, [hasOrder, orderStatus])
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('nl-NL', {
@@ -384,17 +390,19 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
         ) : (
           <>
             <div className="text-center mb-6 sm:mb-8 mt-8 sm:mt-12 lg:mt-16">
-              {hasOrder ? (
+              {hasOrder && scenarioResult ? (
                 <>
                   <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-green-500 rounded-full flex items-center justify-center animate-bounce">
                     <Check className="w-8 h-8 sm:w-10 sm:h-10 text-white" strokeWidth={3} />
                   </div>
-                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Bedankt voor je bestelling!</h1>
+                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">
+                    {scenarioResult.scenario === 'single_sample_order' || scenarioResult.scenario === 'multiple_all_sample'
+                      ? 'Bedankt voor je sample order!'
+                      : 'Bedankt voor je bestelling!'}
+                  </h1>
                   <p className="text-green-600 font-semibold text-base sm:text-lg mb-1 sm:mb-2">✅ Bestelling ontvangen</p>
                   <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">
-                    {orderStatus.totalOrders > 1 
-                      ? 'Je bestelling wordt verwerkt met jouw bestaande merknaam'
-                      : 'We zijn begonnen met de productie van jouw eigen merk'}
+                    {scenarioResult.message}
                   </p>
                 </>
               ) : (
@@ -733,7 +741,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                   </div>
                 </div>
 
-                {orderStatus.totalOrders === 1 && (
+                {scenarioResult?.showTimeline && (
                   <div className="mt-12">
                     <h3 className="text-xl font-bold text-gray-900 mb-6">Wat gebeurt er nu?</h3>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -770,13 +778,13 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                   </div>
                 )}
 
-                {orderStatus.totalOrders > 1 && (
+                {scenarioResult?.showOrdersButton && orderStatus.totalOrders > 1 && (
                   <div className="mt-4">
                     <button 
                       onClick={() => setShowAllOrders(!showAllOrders)}
                       className="text-[#AB8FE9] font-semibold hover:underline flex items-center gap-2"
                     >
-                      {showAllOrders ? 'Verberg' : 'Bekijk je vorige bestellingen'}
+                      {showAllOrders ? 'Verberg' : 'Bekijk je eerdere bestellingen'}
                       <ChevronRight className={`w-4 h-4 transition-transform ${showAllOrders ? 'rotate-90' : ''}`} />
                     </button>
 
@@ -788,6 +796,9 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                               <div>
                                 <h4 className="font-semibold text-gray-900">
                                   Bestelling {order.order_number}
+                                  {order.isSample && (
+                                    <span className="ml-2 text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Sample</span>
+                                  )}
                                 </h4>
                                 <p className="text-sm text-gray-600 mt-1">
                                   {new Date(order.created_at).toLocaleDateString('nl-NL')}
