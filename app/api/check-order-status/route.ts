@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
   console.log('[check-order-status] Request received');
 
   try {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const sessionCookie = cookieStore.get('sid_client') || cookieStore.get('client-session');
 
     if (!sessionCookie) {

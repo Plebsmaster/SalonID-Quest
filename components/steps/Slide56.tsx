@@ -326,8 +326,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         setIsSubmittingData(true)
         await submitForm()
         
-        // CRITICAL: Re-check order status AFTER form submit
-        // The cookie is now set, so we can properly check for existing orders
+        // Re-check order status AFTER form submit with the new session cookie
         console.log('[Slide56] Form submitted, re-checking order status with new session...')
         const updatedOrderStatus = await checkOrderStatusFromAPI()
         console.log('[Slide56] Updated order status after submit:', updatedOrderStatus)
