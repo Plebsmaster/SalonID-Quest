@@ -185,7 +185,9 @@ function WizardNavigation() {
                 : slideAlignment === 'top'
                   ? "min-h-[calc(100vh-8rem)] pt-8"
                   : "min-h-[calc(100vh-8rem)] flex items-center justify-center pt-12")
-            : "pt-6"
+            : useFullWidth 
+              ? "" // Full-width steps without sticky nav (like email) - no padding, they handle their own layout
+              : "pt-6"
         }
         style={{
           paddingBottom: showStickyNav && !useFullWidth ? 'calc(var(--footer-height) + 2rem)' : '0'
