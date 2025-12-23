@@ -55,15 +55,34 @@ export async function POST(request: NextRequest) {
     }
 
     console.log("[v0] Successfully processed form submission")
+    console.log("[v0] Transaction result:", JSON.stringify(transactionResult))
+    
+    // Fallback: If RPC didn't return client_id, look up the client by email
+    let clientId = transactionResult?.client_id
+    if (!clientId && fullSubmissionData.email) {
+      console.log("[v0] No client_id in RPC result, looking up client by email...")
+      const { data: clientLookup, error: lookupError } = await supabase
+        .from('clients')
+        .select('id')
+        .eq('email', fullSubmissionData.email)
+        .single()
+      
+      if (lookupError) {
+        console.error("[v0] Error looking up client by email:", lookupError)
+      } else if (clientLookup) {
+        clientId = clientLookup.id
+        console.log("[v0] Found client by email lookup:", clientId)
+      }
+    }
 
     // Sync with HubSpot - update heyflow_vragenlijst_ontwerp_ingevuld to true
-    if (transactionResult?.client_id) {
+    if (clientId) {
       try {
         const edgeFunctionUrl = process.env.SUPABASE_EDGE_FUNCTION_URL
         const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
         
         if (edgeFunctionUrl && serviceRoleKey) {
-          console.log("[Submit Form] Syncing with HubSpot for client:", transactionResult.client_id)
+          console.log("[Submit Form] Syncing with HubSpot for client:", clientId)
           
           const hubspotResponse = await fetch(edgeFunctionUrl, {
             method: 'POST',
@@ -72,7 +91,7 @@ export async function POST(request: NextRequest) {
               'Authorization': `Bearer ${serviceRoleKey}`,
             },
             body: JSON.stringify({
-              clientId: transactionResult.client_id,
+              clientId: clientId,
               email: formData.email,
             }),
           })
@@ -95,8 +114,8 @@ export async function POST(request: NextRequest) {
 
     // Handle Shopify customer registration if shopifyRegistration data is present and not already completed
     let shopifyCustomerId = null
-    if (formData.shopifyRegistration && transactionResult?.client_id && !formData.shopifyRegistrationComplete) {
-      console.log("[v0] Processing Shopify customer registration for client:", transactionResult.client_id)
+    if (formData.shopifyRegistration && clientId && !formData.shopifyRegistrationComplete) {
+      console.log("[v0] Processing Shopify customer registration for client:", clientId)
       
       try {
         const customerFieldsService = new CustomerFieldsService()
@@ -134,7 +153,7 @@ export async function POST(request: NextRequest) {
             province: addressData.province,
             updated_at: new Date().toISOString()
           })
-          .eq('id', transactionResult.client_id)
+          .eq('id', clientId)
         
         if (updateError) {
           console.error("[v0] Error updating client with shopify_customer_id and address data:", updateError)
@@ -147,7 +166,7 @@ export async function POST(request: NextRequest) {
         // Don't fail the entire submission if Shopify customer creation fails
         // The form data is already saved, this is just an additional step
       }
-    } else if (formData.shopifyRegistrationComplete && formData.shopifyCustomerId && transactionResult?.client_id) {
+    } else if (formData.shopifyRegistrationComplete && formData.shopifyCustomerId && clientId) {
       // Customer was already created in registration step, just update the clients table with existing ID
       console.log("[v0] Customer already exists, checking Shopify customer ID format:", formData.shopifyCustomerId)
       
@@ -224,7 +243,7 @@ export async function POST(request: NextRequest) {
               province: addressData.province,
               updated_at: new Date().toISOString()
             })
-            .eq('id', transactionResult.client_id)
+            .eq('id', clientId)
           
           if (updateError) {
             console.error("[v0] Error updating client with existing shopify_customer_id and address data:", updateError)
@@ -246,12 +265,13 @@ export async function POST(request: NextRequest) {
       message: "Form submitted successfully",
       data: {
         ...transactionResult,
+        client_id: clientId,
         shopify_customer_id: shopifyCustomerId
       },
     })
 
-    // Set session cookie if we have a client_id from the transaction
-    if (transactionResult?.client_id) {
+    // Set session cookie if we have a client_id
+    if (clientId) {
       const isProduction = process.env.NODE_ENV === "production"
       const host = request.headers.get("host") || ""
       
@@ -263,10 +283,10 @@ export async function POST(request: NextRequest) {
         cookieDomain = host
       }
 
-      console.log(`[v0] Setting session cookies for client: ${transactionResult.client_id}`)
+      console.log(`[v0] Setting session cookies for client: ${clientId}`)
       response.cookies.set({
         name: "sid_client",
-        value: transactionResult.client_id,
+        value: clientId,
         path: "/",
         httpOnly: true,
         secure: process.env.NODE_ENV === "production", // Only secure in production
@@ -289,7 +309,7 @@ export async function POST(request: NextRequest) {
       })
       console.log("[v0] Session cookies set successfully")
     } else {
-      console.log("[v0] No client_id in transaction result, skipping cookie")
+      console.log("[v0] No client_id found, skipping cookie")
     }
 
     return response
