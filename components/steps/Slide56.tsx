@@ -502,15 +502,20 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     }
   }, [])
 
-  // Loading state
+  // Loading state - matching ClientDashboard style
   if (isCheckingOrder) {
     return (
-      <SlideContainer>
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#AB8FE9] mx-auto mb-4"></div>
-            <p className="text-gray-600">Bestellingsstatus controleren...</p>
+      <SlideContainer width="wide">
+        <div className="text-center mb-6 sm:mb-8 mt-8 sm:mt-12 lg:mt-16">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4">
+            <div className="animate-spin rounded-full h-full w-full border-b-2 border-[#AB8FE9]"></div>
           </div>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">
+            Dashboard laden...
+          </h1>
+          <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">
+            Even geduld
+          </p>
         </div>
       </SlideContainer>
     )
@@ -522,7 +527,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     const isSampleScenario = scenarioResult.scenario === 'single_sample_order' || scenarioResult.scenario === 'multiple_all_sample'
     
     return (
-      <SlideContainer>
+      <SlideContainer width="wide">
         <ReactCanvasConfetti
           onInit={getInstance}
           style={{
@@ -536,9 +541,9 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           }}
         />
 
-        <section className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Success Header */}
-          <div className="text-center mb-8">
+        <section className="w-full">
+          {/* Success Header - matching ClientDashboard style */}
+          <div className="text-center mb-6 sm:mb-8 mt-8 sm:mt-12 lg:mt-16">
             <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-green-500 rounded-full flex items-center justify-center animate-bounce">
               <Check className="w-8 h-8 sm:w-10 sm:h-10 text-white" strokeWidth={3} />
             </div>
@@ -659,9 +664,9 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
         }}
       />
 
-      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-hidden">
-        {/* Header */}
-        <div className="text-center mb-6 sm:mb-8">
+      <section className="w-full overflow-x-hidden">
+        {/* Header - matching ClientDashboard style */}
+        <div className="text-center mb-6 sm:mb-8 mt-8 sm:mt-12 lg:mt-16">
           <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-[#AB8FE9] rounded-full flex items-center justify-center animate-pulse">
             <AlertCircle className="w-8 h-8 sm:w-10 sm:h-10 text-white" strokeWidth={2} />
           </div>
