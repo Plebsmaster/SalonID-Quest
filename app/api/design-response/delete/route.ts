@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createServiceRoleClient } from "@/lib/supabase/server"
 import { cookies } from "next/headers"
+import { getCookieDomain } from "@/lib/cookies"
 
 async function syncHubSpotStatus(clientId: string) {
   const edgeFunctionUrl = process.env.SUPABASE_EDGE_FUNCTION_URL
@@ -74,14 +75,19 @@ export async function DELETE(request: NextRequest) {
       message: "Design deleted successfully" 
     })
 
-    // Clear session cookies
+    // Clear session cookies with proper domain for subdomains
+    const host = request.headers.get("host") || "localhost"
+    const cookieDomain = getCookieDomain(host)
+    
     response.cookies.set("sid_client", "", {
       path: "/",
       expires: new Date(0),
+      domain: cookieDomain,
     })
     response.cookies.set("sid_verified", "", {
       path: "/",
       expires: new Date(0),
+      domain: cookieDomain,
     })
 
     return response

@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createServiceRoleClient } from "@/lib/supabase/server"
+import { getCookieDomain } from "@/lib/cookies"
 
 export async function POST(request: NextRequest) {
   try {
@@ -85,19 +86,8 @@ export async function POST(request: NextRequest) {
       const response = NextResponse.json({ ok: true })
 
       const host = request.headers.get("host") || "localhost"
-      const isProduction = process.env.NODE_ENV === "production"
-
-      // Logic to determine the correct cookie domain
-      let cookieDomain: string | undefined
-      if (isProduction) {
-        // For production, scope to the root domain to include all subdomains
-        // Assumes your production host is something like 'www.elixify.com' or 'elixify.com'
-        cookieDomain = host.replace(/^www\./, "")
-      } else if (host !== "localhost") {
-        // For Vercel previews (and other non-localhost dev environments), use the exact host
-        cookieDomain = host
-      }
-      // For localhost, cookieDomain remains undefined, which is correct.
+      const cookieDomain = getCookieDomain(host)
+      console.log(`[v0] Setting session cookie with domain: ${cookieDomain}`)
 
       const cookieOptions = {
         name: "sid_client",

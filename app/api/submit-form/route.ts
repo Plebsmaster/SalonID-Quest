@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { createClient, createServiceRoleClient } from "@/lib/supabase/server"
 import { createDesignData, createSubmissionData } from "@/lib/database/field-mappings"
 import { CustomerFieldsService } from "@/lib/services/customer-fields-service"
+import { getCookieDomain } from "@/lib/cookies"
 
 const CURRENT_SCHEMA_VERSION = 1
 
@@ -272,18 +273,10 @@ export async function POST(request: NextRequest) {
 
     // Set session cookie if we have a client_id
     if (clientId) {
-      const isProduction = process.env.NODE_ENV === "production"
       const host = request.headers.get("host") || ""
-      
-      // Logic to determine the correct cookie domain
-      let cookieDomain: string | undefined
-      if (isProduction) {
-        cookieDomain = host.replace(/^www\./, "")
-      } else if (host !== "localhost") {
-        cookieDomain = host
-      }
+      const cookieDomain = getCookieDomain(host)
 
-      console.log(`[v0] Setting session cookies for client: ${clientId}`)
+      console.log(`[v0] Setting session cookies for client: ${clientId}, domain: ${cookieDomain}`)
       response.cookies.set({
         name: "sid_client",
         value: clientId,

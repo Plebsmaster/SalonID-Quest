@@ -48,3 +48,6 @@ build = ["npm", "run", "build"]
 
 [userenv.shared]
 SUPABASE_EDGE_FUNCTION_URL = "https://zdkonenupofjvqijcdvc.supabase.co/functions/v1/quick-service"
+
+[userenv.production]
+COOKIE_DOMAIN = ".salonid.com"

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
+import { getCookieDomain } from "@/lib/cookies"
 
 export async function POST(request: NextRequest) {
   try {
@@ -13,15 +14,8 @@ export async function POST(request: NextRequest) {
     
     // Clear the session cookie server-side using the same parameters as when it was set
     const host = request.headers.get("host") || "localhost"
-    const isProduction = process.env.NODE_ENV === "production"
-
-    // Logic to determine the correct cookie domain (same as when setting)
-    let cookieDomain: string | undefined
-    if (isProduction) {
-      cookieDomain = host.replace(/^www\./, "")
-    } else if (host !== "localhost") {
-      cookieDomain = host
-    }
+    const cookieDomain = getCookieDomain(host)
+    console.log(`[v0] Logout: Clearing cookies with domain: ${cookieDomain}`)
 
     const cookieOptions = {
       name: "sid_client",
@@ -62,14 +56,7 @@ export async function POST(request: NextRequest) {
     
     // Still try to clear cookie on error
     const host = request.headers.get("host") || "localhost"
-    const isProduction = process.env.NODE_ENV === "production"
-
-    let cookieDomain: string | undefined
-    if (isProduction) {
-      cookieDomain = host.replace(/^www\./, "")
-    } else if (host !== "localhost") {
-      cookieDomain = host
-    }
+    const cookieDomain = getCookieDomain(host)
 
     response.cookies.set({
       name: "sid_client",
