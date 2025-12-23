@@ -14,6 +14,7 @@ interface WizardContextValue {
   formData: FormData
   errors: Record<string, string[]>
   isSubmitting: boolean
+  submissionCompleted: boolean
   visitedSteps: string[]
   progress: number
   
@@ -24,6 +25,7 @@ interface WizardContextValue {
   goToStep: (stepId: string) => void
   debugGoToStep: (stepId: string) => void  // Debug-only bypass for development
   submitForm: () => void
+  submitFormAsync: () => Promise<void>  // Async version that waits for completion
   resetForm: () => void
   validateCurrentStep: () => boolean
   
@@ -168,6 +170,56 @@ export function WizardProvider({ children }: { children: ReactNode }) {
     send({ type: 'SUBMIT' })
   }, [send])
   
+  // Async version that returns a Promise and waits for submission to complete
+  const submitFormAsync = React.useCallback((): Promise<void> => {
+    return new Promise((resolve, reject) => {
+      let hasStartedSubmitting = false
+      let isSettled = false
+      let timeoutId: NodeJS.Timeout | null = null
+      let subscriptionRef: { unsubscribe: () => void } | null = null
+      
+      const settle = (success: boolean, error?: Error) => {
+        if (isSettled) return
+        isSettled = true
+        if (subscriptionRef) subscriptionRef.unsubscribe()
+        if (timeoutId) clearTimeout(timeoutId)
+        success ? resolve() : reject(error || new Error('Submission failed'))
+      }
+      
+      // Subscribe to state changes to detect completion
+      subscriptionRef = service.subscribe((snapshot) => {
+        // Track when submission starts (isSubmitting becomes true)
+        if (snapshot.context.isSubmitting) {
+          hasStartedSubmitting = true
+        }
+        
+        // Only check for completion AFTER we've started submitting
+        // This prevents resolving immediately if submissionCompleted was already true
+        if (!hasStartedSubmitting) return
+        
+        // Resolve when submission completes successfully
+        if (snapshot.context.submissionCompleted) {
+          settle(true)
+          return
+        }
+        
+        // Detect error: was submitting, now back to idle without completion
+        if (!snapshot.context.isSubmitting && !snapshot.context.submissionCompleted) {
+          settle(false, new Error('Submission failed'))
+          return
+        }
+      })
+      
+      // Start the submission
+      send({ type: 'SUBMIT' })
+      
+      // Timeout after 30 seconds
+      timeoutId = setTimeout(() => {
+        settle(false, new Error('Submission timeout'))
+      }, 30000)
+    })
+  }, [send, service])
+  
   const resetForm = React.useCallback(() => {
     send({ type: 'RESET' })
   }, [send])
@@ -204,6 +256,7 @@ export function WizardProvider({ children }: { children: ReactNode }) {
     formData: state.context.formData,
     errors: state.context.errors,
     isSubmitting: state.context.isSubmitting,
+    submissionCompleted: state.context.submissionCompleted,
     visitedSteps: state.context.visitedSteps,
     progress,
     
@@ -214,6 +267,7 @@ export function WizardProvider({ children }: { children: ReactNode }) {
     goToStep,
     debugGoToStep,
     submitForm,
+    submitFormAsync,
     resetForm,
     validateCurrentStep,
     

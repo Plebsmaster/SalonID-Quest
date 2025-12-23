@@ -287,6 +287,7 @@ export const wizardActions = {
   
   startSubmission: assign({
     isSubmitting: true,
+    submissionCompleted: false,  // Reset on each new submission
   }),
   
   handleSubmissionSuccess: assign({

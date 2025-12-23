@@ -242,7 +242,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
   const getInstance = useCallback((instance: any) => {
     setConfettiInstance(instance)
   }, [])
-  const { submitForm } = useWizard()
+  const { submitFormAsync } = useWizard()
   const router = useRouter()
 
   // Carousel state
@@ -317,17 +317,19 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     }
   }, [orderStatus, isCheckingOrder])
 
-  // Submit form data when order status is determined
+  // Submit form and re-check order status when complete
   useEffect(() => {
-    const submitQuestionnaireData = async () => {
+    const submitAndCheckOrders = async () => {
       if (hasSubmittedData || isCheckingOrder || orderStatus === null) return
 
       try {
         setIsSubmittingData(true)
-        await submitForm()
+        console.log('[Slide56] Starting form submission via wizard...')
         
-        // Re-check order status AFTER form submit with the new session cookie
-        console.log('[Slide56] Form submitted, re-checking order status with new session...')
+        // Wait for submission to complete (this awaits the API response)
+        await submitFormAsync()
+        
+        console.log('[Slide56] Form submission completed, re-checking order status...')
         const updatedOrderStatus = await checkOrderStatusFromAPI()
         console.log('[Slide56] Updated order status after submit:', updatedOrderStatus)
         setOrderStatus(updatedOrderStatus)
@@ -343,14 +345,14 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
           makeShot(0.25, { spread: 60, startVelocity: 55, origin: { x: 0.9, y: 0.4 } })
         }
       } catch (error) {
-        console.log("Form submission not completed:", error instanceof Error ? error.message : 'Unknown error')
+        console.log("Form submission error:", error instanceof Error ? error.message : 'Unknown error')
         setSubmissionError("Er is een fout opgetreden bij het verzenden van je gegevens.")
       } finally {
         setIsSubmittingData(false)
       }
     }
-    submitQuestionnaireData()
-  }, [submitForm, hasSubmittedData, isCheckingOrder, orderStatus, makeShot, checkOrderStatusFromAPI])
+    submitAndCheckOrders()
+  }, [submitFormAsync, hasSubmittedData, isCheckingOrder, orderStatus, checkOrderStatusFromAPI, makeShot])
 
   // Fire confetti for successful orders
   useEffect(() => {
