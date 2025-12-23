@@ -51,3 +51,9 @@ Run the SQL script in `chat-widget/scripts/supabase-setup.sql` in your Supabase 
 
 ## Shopify Integration
 Webhook endpoint at `/api/webhooks/shopify/orders` receives `orders/paid` events for order tracking.
+
+## Cookie Domain Configuration
+For subdomain deployments (e.g., design.salonid.com), the application uses a centralized cookie domain helper (`lib/cookies.ts`) that:
+- In production: Uses `COOKIE_DOMAIN` env var if set, otherwise derives root domain (e.g., `.salonid.com`) from host
+- In development: Uses exact host or undefined for localhost
+- All API routes (submit-form, otp/verify, logout, design-response/delete) use this helper for consistent cookie handling
