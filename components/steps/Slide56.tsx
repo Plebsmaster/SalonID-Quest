@@ -276,35 +276,38 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     }
   }, [confettiInstance])
 
-  // Check order status on mount using the API route
-  useEffect(() => {
-    const checkOrderStatus = async () => {
-      try {
-        console.log('[Slide56] Checking order status via API...')
-        const response = await fetch('/api/check-order-status', {
-          method: 'GET',
-          credentials: 'include', // Include cookies for session
-        })
+  // Reusable function to check order status
+  const checkOrderStatusFromAPI = useCallback(async () => {
+    try {
+      console.log('[Slide56] Checking order status via API...')
+      const response = await fetch('/api/check-order-status', {
+        method: 'GET',
+        credentials: 'include',
+      })
 
-        if (!response.ok) {
-          console.error('[Slide56] API error:', response.status)
-          setOrderStatus({ hasValidOrder: false })
-          setIsCheckingOrder(false)
-          return
-        }
-
-        const data = await response.json()
-        console.log('[Slide56] Order status response:', data)
-        setOrderStatus(data)
-      } catch (error) {
-        console.error('[Slide56] Error checking order status:', error)
-        setOrderStatus({ hasValidOrder: false })
-      } finally {
-        setIsCheckingOrder(false)
+      if (!response.ok) {
+        console.error('[Slide56] API error:', response.status)
+        return { hasValidOrder: false }
       }
+
+      const data = await response.json()
+      console.log('[Slide56] Order status response:', data)
+      return data
+    } catch (error) {
+      console.error('[Slide56] Error checking order status:', error)
+      return { hasValidOrder: false }
     }
-    checkOrderStatus()
   }, [])
+
+  // Check order status on mount
+  useEffect(() => {
+    const doInitialCheck = async () => {
+      const data = await checkOrderStatusFromAPI()
+      setOrderStatus(data)
+      setIsCheckingOrder(false)
+    }
+    doInitialCheck()
+  }, [checkOrderStatusFromAPI])
 
   // Set different countdown times based on order status
   useEffect(() => {
@@ -322,10 +325,18 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       try {
         setIsSubmittingData(true)
         await submitForm()
+        
+        // CRITICAL: Re-check order status AFTER form submit
+        // The cookie is now set, so we can properly check for existing orders
+        console.log('[Slide56] Form submitted, re-checking order status with new session...')
+        const updatedOrderStatus = await checkOrderStatusFromAPI()
+        console.log('[Slide56] Updated order status after submit:', updatedOrderStatus)
+        setOrderStatus(updatedOrderStatus)
+        
         setHasSubmittedData(true)
 
-        // Trigger confetti on successful submission
-        if (orderStatus.hasValidOrder) {
+        // Trigger confetti on successful submission if order found
+        if (updatedOrderStatus.hasValidOrder) {
           makeShot(0.25, { spread: 60, startVelocity: 55, origin: { x: 0.1, y: 0.4 } })
           makeShot(0.2, { spread: 80, startVelocity: 50, origin: { x: 0.3, y: 0.5 } })
           makeShot(0.35, { spread: 120, decay: 0.91, scalar: 0.8, origin: { x: 0.5, y: 0.6 } })
@@ -340,7 +351,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
       }
     }
     submitQuestionnaireData()
-  }, [submitForm, hasSubmittedData, isCheckingOrder, orderStatus, makeShot])
+  }, [submitForm, hasSubmittedData, isCheckingOrder, orderStatus, makeShot, checkOrderStatusFromAPI])
 
   // Fire confetti for successful orders
   useEffect(() => {
