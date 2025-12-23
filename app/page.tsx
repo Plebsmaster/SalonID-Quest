@@ -139,13 +139,12 @@ function WizardNavigation() {
     goToNext()
   }
 
-  // Set CSS variables for dev toolbar offset and footer height
+  // Set CSS variables for footer height
   useEffect(() => {
-    const isDev = process.env.NODE_ENV === 'development'
-    // Set dev toolbar offset (52px in dev for Replit toolbar, 0 in production)
-    document.documentElement.style.setProperty('--dev-toolbar', isDev ? '52px' : '0px')
     // Set footer height for consistent spacing
     document.documentElement.style.setProperty('--footer-height', '72px')
+    // Reset dev toolbar offset to 0 (no longer needed)
+    document.documentElement.style.setProperty('--dev-toolbar', '0px')
   }, [])
   
   return (
