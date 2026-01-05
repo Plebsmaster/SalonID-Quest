@@ -467,24 +467,28 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               Professionele formules met jouw logo. Full-colour print. Gratis verzending.
             </p>
 
-            {/* Mobile USP Pills - 2x2 Grid */}
-            <div className="grid grid-cols-2 gap-2 mb-4">
-              {[
-                { text: 'Vanaf 4 stuks', icon: Package },
-                { text: 'Gratis verzending', icon: Truck },
-                { text: 'Full-colour print', icon: Palette },
-                { text: 'CPNP inbegrepen', icon: Shield }
-              ].map(({ text, icon: Icon }) => (
-                <div 
-                  key={text} 
-                  className="flex items-center gap-2 bg-white/80 backdrop-blur-sm border border-gray-100 rounded-xl px-3 py-2.5 shadow-sm"
-                >
-                  <div className="w-7 h-7 bg-gradient-to-br from-amber-100 to-amber-200 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <Icon className="w-3.5 h-3.5 text-amber-700" />
+            {/* Mobile USP Pills - Sliding marquee aligned with images */}
+            <div className="relative overflow-hidden mb-4 -mx-4">
+              <div className="flex gap-3 animate-marquee-slow whitespace-nowrap px-4">
+                {[...Array(2)].map((_, setIndex) => (
+                  <div key={setIndex} className="flex gap-3 shrink-0">
+                    {[
+                      { text: 'Vanaf 4 stuks', icon: Package },
+                      { text: 'Gratis verzending', icon: Truck },
+                      { text: 'Full-colour print', icon: Palette },
+                      { text: 'CPNP inbegrepen', icon: Shield }
+                    ].map(({ text, icon: Icon }) => (
+                      <div 
+                        key={`${setIndex}-${text}`}
+                        className="flex items-center gap-2 bg-white/90 backdrop-blur-sm border border-gray-100 rounded-full px-3 py-2 shadow-sm shrink-0"
+                      >
+                        <Icon className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                        <span className="text-xs font-medium text-gray-700">{text}</span>
+                      </div>
+                    ))}
                   </div>
-                  <span className="text-xs font-semibold text-gray-800">{text}</span>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
 
             {/* Mobile Moving Gallery */}

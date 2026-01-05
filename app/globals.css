@@ -70,6 +70,15 @@ body {
   animation: shimmer 3s ease-in-out infinite;
 }
 
+/* Slow marquee for USP pills */
+@keyframes marquee-slow {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee-slow {
+  animation: marquee-slow 20s linear infinite;
+}
+
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {
   display: none; /* Chrome, Safari, Opera */
