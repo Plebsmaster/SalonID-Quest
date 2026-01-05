@@ -452,15 +452,28 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
             </div>
 
             {/* Subhead */}
-            <p className="text-base text-gray-600 mb-5 leading-relaxed">
+            <p className="text-base text-gray-600 mb-4 leading-relaxed">
               Professionele formules met jouw logo. Full-colour print. Gratis verzending.
             </p>
 
+            {/* Mobile USP Pills - Horizontal scroll */}
+            <div className="flex gap-2 overflow-x-auto pb-2 mb-4 -mx-4 px-4 scrollbar-hide">
+              {['Vanaf 4 stuks', 'Gratis verzending', 'Full-colour print', 'CPNP inbegrepen'].map((text) => (
+                <div 
+                  key={text} 
+                  className="flex-shrink-0 flex items-center gap-1.5 bg-white border border-gray-200 rounded-full px-3 py-1.5 shadow-sm"
+                >
+                  <Check className="w-3.5 h-3.5 text-amber-600 flex-shrink-0" />
+                  <span className="text-xs font-medium text-gray-700 whitespace-nowrap">{text}</span>
+                </div>
+              ))}
+            </div>
+
             {/* Mobile Moving Gallery */}
-            <MobileMovingGallery images={galleryImages} className="mb-6" />
+            <MobileMovingGallery images={galleryImages} className="mb-5" />
 
             {/* CTA Buttons - Stacked on mobile, bigger */}
-            <div className="flex flex-col gap-3 mb-5">
+            <div className="flex flex-col gap-3 mb-4">
               <button
                 style={{ backgroundColor: '#7d55e1' }}
                 className="w-full hover:opacity-90 text-white font-bold text-base px-6 py-4 shadow-lg transition-all rounded-xl inline-flex items-center justify-center gap-2 uppercase tracking-wide active:scale-[0.98]"
@@ -572,12 +585,12 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       </section>
 
       {/* Benefits Section */}
-      <section className="py-12 md:py-24 bg-gray-50 relative overflow-hidden">
+      <section className="py-10 md:py-24 bg-gray-50 relative overflow-hidden">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full filter blur-3xl opacity-20 hidden md:block"></div>
         <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full filter blur-3xl opacity-20 hidden md:block"></div>
 
         <div className="container mx-auto px-4 max-w-6xl relative z-10">
-          <ScrollFadeUp className="text-center mb-8 md:mb-16">
+          <ScrollFadeUp className="text-center mb-6 md:mb-16">
             <p className="text-xs md:text-sm font-bold uppercase tracking-wider text-amber-700 mb-2 md:mb-3">
               Voordelen
             </p>
@@ -649,9 +662,9 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       </section>
 
       {/* Testimonials Section */}
-      <section className="py-16 md:py-24 relative overflow-hidden bg-white">
+      <section className="py-10 md:py-24 relative overflow-hidden bg-white">
         <div className="container mx-auto px-4 max-w-6xl">
-          <ScrollFadeUp className="text-center mb-12 md:mb-16">
+          <ScrollFadeUp className="text-center mb-8 md:mb-16">
             <p className="text-sm font-bold uppercase tracking-wider text-amber-700 mb-3">
               Getuigenissen
             </p>
@@ -716,7 +729,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       </section>
 
       {/* Investment Section - Premium 2026 Design */}
-      <section ref={sliderRef} className="relative py-16 md:py-28 overflow-hidden" id="investment">
+      <section ref={sliderRef} className="relative py-10 md:py-28 overflow-hidden" id="investment">
         {/* Luxury gradient background */}
         <div className="absolute inset-0 bg-gradient-to-br from-[#f8f5ff] via-white to-[#faf9f7]" />
         <div 
@@ -741,7 +754,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               Investering
             </p>
             <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-3 md:mb-4">
-              Je start met <span className="bg-gradient-to-r from-[#AB8FE9] to-[#8B5CF6] bg-clip-text text-transparent">voorsprong</span>
+              Je start met <span className="text-amber-700">voorsprong</span>
             </h2>
             <p className="text-base md:text-xl text-gray-600 max-w-2xl mx-auto">
               Alles wat je nodig hebt om direct te beginnen met je eigen productlijn
