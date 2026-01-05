@@ -714,7 +714,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <p className="text-xs md:text-sm font-bold uppercase tracking-wider text-[#AB8FE9] mb-2 md:mb-3">
+            <p className="text-xs md:text-sm font-bold uppercase tracking-wider text-amber-700 mb-2 md:mb-3">
               Investering
             </p>
             <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-3 md:mb-4">
@@ -1018,7 +1018,6 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               Claim jouw plek nu
               <ChevronRight className="w-5 h-5 ml-2" />
             </Button>
-            <p className="text-gray-500 text-sm mt-4">Geen creditcard nodig om te starten</p>
           </motion.div>
         </div>
       </section>
@@ -1145,7 +1144,9 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
           >
             <p className="text-gray-600 mb-4">Staat je vraag er niet bij?</p>
             <a 
-              href="mailto:info@salonid.nl" 
+              href="https://salonid.com/pages/contact" 
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-amber-700 font-semibold hover:text-amber-800 transition-colors group"
             >
               <span>Neem contact met ons op</span>
