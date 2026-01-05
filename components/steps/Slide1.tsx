@@ -434,10 +434,10 @@ export default function Slide1({ onNext }: StepProps) {
             {/* Desktop Steps */}
             <div className="grid md:grid-cols-4 gap-6 lg:gap-8">
               {[
-                { num: 1, title: 'Registreer', desc: 'Maak gratis een account aan en ontdek alle mogelijkheden', icon: UserPlus },
-                { num: 2, title: 'Bestel Samples', desc: 'Test onze premium formules vanaf slechts 4 stuks', icon: Package },
-                { num: 3, title: 'Design Jouw Label', desc: 'Creëer jouw unieke merkidentiteit met ons ontwerpteam', icon: Sparkles },
-                { num: 4, title: 'Wij Leveren', desc: 'Full-colour print productie en snelle levering', icon: Truck }
+                { num: 1, title: 'Registreer', desc: 'Maak gratis een account aan en ontdek alle mogelijkheden', icon: UserPlus, img: '/img/slide1/logos/salon-logo-modern.jpg' },
+                { num: 2, title: 'Bestel Samples', desc: 'Test onze premium formules vanaf slechts 4 stuks', icon: Package, img: '/img/slide1/logos/luxury-salon-branding.jpg' },
+                { num: 3, title: 'Design Jouw Label', desc: 'Creëer jouw unieke merkidentiteit met ons ontwerpteam', icon: Sparkles, img: '/img/slide1/logos/modern-hair-studio-logo.jpg' },
+                { num: 4, title: 'Wij Leveren', desc: 'Full-colour print productie en snelle levering', icon: Truck, img: '/img/slide1/success-stories/salon-owner-with-custom-products.jpg' }
               ].map((step, index) => (
                 <motion.div 
                   key={step.num}
@@ -447,12 +447,22 @@ export default function Slide1({ onNext }: StepProps) {
                   transition={{ delay: index * 0.1 }}
                   className="relative"
                 >
-                  <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all border border-gray-100 h-full">
-                    <div 
-                      className="w-14 h-14 rounded-xl flex items-center justify-center mb-4 shadow-md"
-                      style={{ background: 'linear-gradient(135deg, #7d55e1 0%, #6b45d1 100%)' }}
-                    >
-                      <step.icon className="w-7 h-7 text-white" />
+                  <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all border border-gray-100 h-full flex flex-col">
+                    {/* Image */}
+                    <div className="relative w-full h-32 rounded-xl overflow-hidden mb-4">
+                      <img 
+                        src={step.img} 
+                        alt={step.title}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+                      <div 
+                        className="absolute bottom-3 left-3 w-10 h-10 rounded-lg flex items-center justify-center shadow-md"
+                        style={{ background: 'linear-gradient(135deg, #7d55e1 0%, #6b45d1 100%)' }}
+                      >
+                        <step.icon className="w-5 h-5 text-white" />
+                      </div>
                     </div>
                     <div className="flex items-center justify-between mb-2">
                       <h3 className="font-bold text-[#2d2d2d] text-lg">{step.title}</h3>
