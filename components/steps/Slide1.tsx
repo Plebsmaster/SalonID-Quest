@@ -1,32 +1,37 @@
 "use client"
 
-import React, { useState, useEffect } from "react"
-import { Card, CardContent } from "@/components/ui/card"
+import React from "react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { SlideContainer } from "@/components/ui/slide-container"
-import useEmblaCarousel from "embla-carousel-react"
 import { motion } from "framer-motion"
 import {
   ChevronRight,
   Check,
-  Star,
-  Award,
   Sparkles,
   Package,
   Truck,
   HelpCircle,
+  Award,
 } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
 import { usePreloadNextSteps } from "@/lib/hooks/useImagePreload"
 import { cn } from "@/lib/utils"
 import { TypewriterEffect } from "@/components/ui/marketing/typewriter-effect"
+import { ThreeColumnTestimonials } from "@/components/ui/marketing/three-column-testimonials"
 
 const testimonials = [
-  { quote: "SalonID heeft ons geholpen om eindelijk ons eigen merk te lanceren. Onze klanten zijn super enthousiast!", name: "Sarah van den Berg", salon: "Salon Elegance", stat: "+45% productomzet" },
-  { quote: "Onze klanten zijn dol op onze private label producten. Het verschil met grote merken is niet te zien.", name: "Martijn de Vries", salon: "Hair Studio MV", stat: "+32% klantretentie" },
-  { quote: "Full-colour direct print maakt het verschil. De kwaliteit is echt premium.", name: "Emma Jansen", salon: "Beauty House", stat: "€800 extra omzet/maand" },
-  { quote: "De lage MOQ van 4 stuks was perfect om te starten zonder groot risico.", name: "Lisa Peters", salon: "Salon Lisa", stat: "Binnen 2 weken gestart" },
-  { quote: "CPNP registratie is allemaal geregeld. Geen gedoe, gewoon verkopen.", name: "Tom Bakker", salon: "Bakker Hair Design", stat: "100% compliant" }
+  { quote: "SalonID heeft ons geholpen om eindelijk ons eigen merk te lanceren. Onze klanten zijn super enthousiast!", name: "Sarah van den Berg", salon: "Salon Elegance" },
+  { quote: "Onze klanten zijn dol op onze private label producten. Het verschil met grote merken is niet te zien.", name: "Martijn de Vries", salon: "Hair Studio MV" },
+  { quote: "Full-colour direct print maakt het verschil. De kwaliteit is echt premium.", name: "Emma Jansen", salon: "Beauty House" },
+  { quote: "De lage MOQ van 4 stuks was perfect om te starten zonder groot risico.", name: "Lisa Peters", salon: "Salon Lisa" },
+  { quote: "CPNP registratie is allemaal geregeld. Geen gedoe, gewoon verkopen.", name: "Tom Bakker", salon: "Bakker Hair Design" },
+  { quote: "Binnen 3 weken hadden we onze eigen productlijn. De samples waren al een hit bij onze klanten.", name: "Michelle Smit", salon: "Hair & Beauty Studio" },
+  { quote: "Het design team heeft perfect begrepen wat ik wilde. Mijn producten zien er duurder uit dan ze zijn!", name: "Fleur de Jong", salon: "Salon Fleur" },
+  { quote: "Eindelijk een merk dat echt bij mijn salon past. Klanten vragen nu specifiek naar mijn producten.", name: "Kevin Visser", salon: "Kevin's Barbershop" },
+  { quote: "De ondersteuning is geweldig. Elke vraag wordt snel en professioneel beantwoord.", name: "Anouk Vermeer", salon: "Anouk Hair" },
+  { quote: "Ik was sceptisch, maar de kwaliteit overtreft mijn verwachtingen. Mijn klanten merken het verschil.", name: "Dennis Mulder", salon: "Salon DM" },
+  { quote: "Het nabestellen is zo makkelijk. Met één klik heb ik nieuwe voorraad besteld.", name: "Sophie Klein", salon: "Sophie's Styling" },
+  { quote: "Mijn omzet is gestegen sinds ik mijn eigen merk heb. Klanten kopen nu ook producten voor thuis.", name: "Robert Janssen", salon: "Robert's Hair" }
 ]
 
 const faqs = [
@@ -38,31 +43,16 @@ const faqs = [
   { value: 'reorder', q: 'Hoe werkt nabestellen?', a: 'Nabestellen is eenvoudig via je persoonlijke dashboard. Je design wordt opgeslagen zodat je met één klik kunt nabestellen wanneer je voorraad aanvult.' }
 ]
 
-export default function Slide1({ formData, updateFormData, onNext }: StepProps) {
+export default function Slide1({ onNext }: StepProps) {
   const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>('fading-in')
   
   usePreloadNextSteps(['style-selection', 'elegant-styles', 'modern-styles'])
-  
-  const [currentTestimonialIndex, setCurrentTestimonialIndex] = useState(0)
   
   React.useEffect(() => {
     const id = requestAnimationFrame(() => {
       requestAnimationFrame(() => setFadeState('visible'))
     })
     return () => cancelAnimationFrame(id)
-  }, [])
-
-  const [emblaRef] = useEmblaCarousel({ 
-    loop: true,
-    align: 'start',
-    skipSnaps: false,
-  })
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentTestimonialIndex((prev) => (prev + 1) % testimonials.length)
-    }, 5000)
-    return () => clearInterval(interval)
   }, [])
 
   const handleCTAClick = () => {
@@ -361,11 +351,8 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
           </div>
         </section>
 
-        {/* Testimonials Section */}
-        <section className="py-16 md:py-24 relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-b from-[#f8f6fc] via-[#faf8f5] to-white" />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-amber-50/30 to-transparent opacity-60" />
-          
+        {/* Testimonials Section - 3 Column Sliding */}
+        <section className="py-16 md:py-24 bg-white relative overflow-hidden">
           <div className="container mx-auto px-4 max-w-6xl relative z-10">
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
@@ -380,120 +367,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               <p className="text-lg md:text-xl text-[#6b7280]">Sluit je aan bij 500+ succesvolle salon ondernemers</p>
             </motion.div>
 
-            {/* Desktop Grid - First row of 3, second row of 2 centered */}
-            <div className="hidden md:block">
-              {/* First row - 3 testimonials */}
-              <div className="grid md:grid-cols-3 gap-6 lg:gap-8 mb-6">
-                {testimonials.slice(0, 3).map((testimonial, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.15 }}
-                  >
-                    <Card className="h-full bg-white/80 backdrop-blur-sm border border-gray-100 shadow-lg hover:shadow-xl transition-all">
-                      <CardContent className="p-6">
-                        <div className="flex gap-1 mb-4">
-                          {[...Array(5)].map((_, i) => (
-                            <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                          ))}
-                        </div>
-                        <blockquote className="text-[#3a3a3a] text-base leading-relaxed mb-6 italic">
-                          "{testimonial.quote}"
-                        </blockquote>
-                        <div className="flex items-center gap-3 mb-4">
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center text-white font-bold text-sm">
-                            {testimonial.name.charAt(0)}
-                          </div>
-                          <div>
-                            <p className="font-bold text-[#2d2d2d] text-sm">{testimonial.name}</p>
-                            <p className="text-[#6b7280] text-xs">{testimonial.salon}</p>
-                          </div>
-                        </div>
-                        <div className="inline-flex items-center gap-2 bg-amber-50 text-amber-800 font-bold px-3 py-1.5 rounded-full text-sm">
-                          <Award className="w-4 h-4" />
-                          <span>{testimonial.stat}</span>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
-              </div>
-              {/* Second row - 2 testimonials centered */}
-              <div className="grid md:grid-cols-2 gap-6 lg:gap-8 max-w-2xl mx-auto">
-                {testimonials.slice(3, 5).map((testimonial, index) => (
-                  <motion.div
-                    key={index + 3}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: (index + 3) * 0.15 }}
-                  >
-                    <Card className="h-full bg-white/80 backdrop-blur-sm border border-gray-100 shadow-lg hover:shadow-xl transition-all">
-                      <CardContent className="p-6">
-                        <div className="flex gap-1 mb-4">
-                          {[...Array(5)].map((_, i) => (
-                            <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                          ))}
-                        </div>
-                        <blockquote className="text-[#3a3a3a] text-base leading-relaxed mb-6 italic">
-                          "{testimonial.quote}"
-                        </blockquote>
-                        <div className="flex items-center gap-3 mb-4">
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center text-white font-bold text-sm">
-                            {testimonial.name.charAt(0)}
-                          </div>
-                          <div>
-                            <p className="font-bold text-[#2d2d2d] text-sm">{testimonial.name}</p>
-                            <p className="text-[#6b7280] text-xs">{testimonial.salon}</p>
-                          </div>
-                        </div>
-                        <div className="inline-flex items-center gap-2 bg-amber-50 text-amber-800 font-bold px-3 py-1.5 rounded-full text-sm">
-                          <Award className="w-4 h-4" />
-                          <span>{testimonial.stat}</span>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-
-            {/* Mobile Carousel */}
-            <div className="md:hidden overflow-hidden" ref={emblaRef}>
-              <div className="flex">
-                {testimonials.map((testimonial, index) => (
-                  <div key={index} className="flex-[0_0_90%] min-w-0 pr-4">
-                    <Card className="h-full bg-white/80 backdrop-blur-sm border border-gray-100 shadow-lg">
-                      <CardContent className="p-5">
-                        <div className="flex gap-1 mb-3">
-                          {[...Array(5)].map((_, i) => (
-                            <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                          ))}
-                        </div>
-                        <blockquote className="text-[#3a3a3a] text-sm leading-relaxed mb-4 italic">
-                          "{testimonial.quote}"
-                        </blockquote>
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center text-white font-bold text-xs">
-                            {testimonial.name.charAt(0)}
-                          </div>
-                          <div>
-                            <p className="font-bold text-[#2d2d2d] text-sm">{testimonial.name}</p>
-                            <p className="text-[#6b7280] text-xs">{testimonial.salon}</p>
-                          </div>
-                        </div>
-                        <div className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 font-bold px-2.5 py-1 rounded-full text-xs">
-                          <Award className="w-3.5 h-3.5" />
-                          <span>{testimonial.stat}</span>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <ThreeColumnTestimonials testimonials={testimonials} />
           </div>
         </section>
 

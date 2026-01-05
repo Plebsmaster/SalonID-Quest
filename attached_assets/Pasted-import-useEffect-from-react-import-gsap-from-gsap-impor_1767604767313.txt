@@ -1,0 +1,139 @@
+import { useEffect } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
+export function useParallaxLayers() {
+  useEffect(() => {
+    ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+    
+    const parallaxElements = document.querySelectorAll('[data-parallax]');
+    
+    parallaxElements.forEach((element) => {
+      const speed = element.getAttribute('data-parallax') || '0.5';
+      const yStart = `${parseFloat(speed) * -100}px`;
+      const yEnd = `${parseFloat(speed) * 100}px`;
+      
+      gsap.fromTo(element, 
+        { y: yStart },
+        {
+          y: yEnd, ease: 'none',
+          scrollTrigger: {
+            trigger: element, start: 'top bottom', end: 'bottom top',
+            scrub: true, invalidateOnRefresh: true
+          }
+        }
+      );
+    });
+    
+    return () => ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+  }, []);
+}
+
+export function useStaggeredReveals() {
+  useEffect(() => {
+    const staggerContainers = document.querySelectorAll('[data-stagger]');
+    
+    staggerContainers.forEach((container) => {
+      const items = container.querySelectorAll('[data-stagger-item]');
+      
+      gsap.set(items, { opacity: 0, y: 60, scale: 0.95 });
+      
+      ScrollTrigger.create({
+        trigger: container, start: 'top 80%',
+        onEnter: () => {
+          gsap.to(items, {
+            opacity: 1, y: 0, scale: 1, duration: 0.6,
+            stagger: { each: 0.1, from: 'start', ease: 'power2.inOut' },
+            ease: 'power3.out'
+          });
+        },
+        once: true
+      });
+    });
+    
+    return () => ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+  }, []);
+}
+
+export function useTimelineProgress() {
+  useEffect(() => {
+    const timeline = document.querySelector('[data-timeline]');
+    if (!timeline) return;
+    
+    const progressLine = timeline.querySelector('[data-timeline-progress]');
+    const timelineItems = timeline.querySelectorAll('[data-timeline-item]');
+    
+    if (progressLine) {
+      gsap.fromTo(progressLine,
+        { scaleY: 0 },
+        {
+          scaleY: 1, transformOrigin: 'top', ease: 'none',
+          scrollTrigger: { trigger: timeline, start: 'top 60%', end: 'bottom 40%', scrub: 1 }
+        }
+      );
+    }
+    
+    timelineItems.forEach((item, index) => {
+      const dot = item.querySelector('[data-timeline-dot]');
+      const content = item.querySelector('[data-timeline-content]');
+      
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: item, start: 'top 70%', toggleActions: 'play none none reverse' }
+      });
+      
+      if (dot) {
+        tl.from(dot, { scale: 0, duration: 0.5, ease: 'back.out(1.7)' }, 0);
+        tl.to(dot, { scale: 1.2, duration: 0.3, ease: 'power2.inOut', yoyo: true, repeat: 1 }, 0.5);
+      }
+      
+      if (content) {
+        const direction = index % 2 === 0 ? -50 : 50;
+        tl.from(content, { x: direction, opacity: 0, duration: 0.6, ease: 'power3.out' }, 0.2);
+      }
+    });
+    
+    return () => ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+  }, []);
+}
+
+export function useScrollProgress() {
+  useEffect(() => {
+    const progressBar = document.createElement('div');
+    progressBar.className = 'scroll-progress-bar';
+    progressBar.style.cssText = `
+      position: fixed; top: 0; left: 0; height: 3px;
+      background: linear-gradient(90deg, #7d55e1, #d4a574);
+      z-index: 9999; transform-origin: left; transform: scaleX(0);
+      transition: transform 0.1s ease-out; pointer-events: none;
+    `;
+    document.body.appendChild(progressBar);
+    
+    gsap.to(progressBar, {
+      scaleX: 1, ease: 'none',
+      scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.3 }
+    });
+    
+    return () => {
+      progressBar.remove();
+      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+    };
+  }, []);
+}
+
+// Master hook to enable all scroll animations
+export function useAdvancedScrollAnimations() {
+  useParallaxLayers();
+  useStaggeredReveals();
+  useTimelineProgress();
+  useScrollProgress();
+}
+
+// Utility function to add scroll animation attributes
+export function addScrollAnimationAttributes() {
+  document.querySelectorAll('.sl-hero-bg, .sl-bg-effects').forEach(el => el.setAttribute('data-parallax', '0.3'));
+  document.querySelectorAll('.sl-floating').forEach(el => el.setAttribute('data-parallax', '0.5'));
+  document.querySelectorAll('.sl-benefits-grid, .sl-kits-grid').forEach(el => el.setAttribute('data-stagger', ''));
+  document.querySelectorAll('.sl-benefit-card, .sl-kit-card').forEach(el => el.setAttribute('data-stagger-item', ''));
+}
