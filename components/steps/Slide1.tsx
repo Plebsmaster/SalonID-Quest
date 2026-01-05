@@ -237,12 +237,17 @@ function DesktopHowItWorks() {
       }
     };
     
-    updateProgressBar();
+    // Initial update after DOM is ready
+    const timeoutId = setTimeout(updateProgressBar, 100);
     window.addEventListener('resize', updateProgressBar);
-    return () => window.removeEventListener('resize', updateProgressBar);
+    return () => {
+      clearTimeout(timeoutId);
+      window.removeEventListener('resize', updateProgressBar);
+    };
   }, []);
   
-  const progressHeight = `${((activeStep + 1) / 4) * 100}%`;
+  // Calculate progress: 0% at step 0, 33% at step 1, 67% at step 2, 100% at step 3
+  const progressHeight = `${(activeStep / 3) * 100}%`;
 
   return (
     <motion.section 
