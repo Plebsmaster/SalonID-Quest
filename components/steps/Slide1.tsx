@@ -365,21 +365,40 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
   return (
     <div className={`transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] ${animationClasses}`}>
       <SlideContainer width="full" className="bg-background">
-        {/* Top banner - Desktop static, Mobile marquee */}
-        <div className="bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 text-white py-2.5 md:py-3 overflow-hidden">
-          {/* Desktop - static centered */}
-          <div className="hidden md:flex items-center justify-center gap-2 px-4">
-            <span className="font-medium text-sm">Exclusief voor salons · Geen online concurrentie · Gratis design inbegrepen</span>
+        {/* Top banner - Premium glassmorphism ribbon */}
+        <div className="relative bg-gray-950 py-2.5 md:py-3 overflow-hidden">
+          {/* Animated gradient shimmer overlay */}
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-shimmer" />
+          
+          {/* Gradient accent line at bottom */}
+          <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-500 via-purple-500 to-amber-500" />
+          
+          {/* Desktop - centered with sparkle */}
+          <div className="hidden md:flex items-center justify-center gap-3 px-4 relative z-10">
+            <Sparkles className="h-4 w-4 text-amber-400" />
+            <span className="text-sm font-medium text-white/90 tracking-wide">
+              <span className="text-amber-400 font-semibold">Exclusief voor salons</span>
+              <span className="mx-2 text-white/40">·</span>
+              Geen online concurrentie
+              <span className="mx-2 text-white/40">·</span>
+              Gratis design inbegrepen
+            </span>
+            <Sparkles className="h-4 w-4 text-amber-400" />
           </div>
           
           {/* Mobile - sliding marquee */}
-          <div className="md:hidden relative">
-            <div className="mobile-banner-marquee flex items-center gap-8 whitespace-nowrap">
+          <div className="md:hidden relative z-10">
+            <div className="mobile-banner-marquee flex items-center gap-6 whitespace-nowrap">
               {[1, 2].map((set) => (
-                <div key={set} className="flex items-center gap-8 animate-marquee">
-                  <span className="text-sm font-medium">Exclusief voor salons</span>
-                  <span className="text-sm font-medium">Geen online concurrentie</span>
-                  <span className="text-sm font-medium">Gratis design inbegrepen</span>
+                <div key={set} className="flex items-center gap-6 animate-marquee">
+                  <span className="flex items-center gap-2 text-sm font-medium text-white/90">
+                    <Sparkles className="h-3.5 w-3.5 text-amber-400" />
+                    <span className="text-amber-400">Exclusief</span> voor salons
+                  </span>
+                  <span className="text-white/40">·</span>
+                  <span className="text-sm font-medium text-white/90">Geen online concurrentie</span>
+                  <span className="text-white/40">·</span>
+                  <span className="text-sm font-medium text-white/90">Gratis design inbegrepen</span>
                 </div>
               ))}
             </div>
