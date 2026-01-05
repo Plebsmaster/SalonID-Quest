@@ -12,6 +12,7 @@ import {
   Truck,
   HelpCircle,
   Award,
+  UserPlus,
 } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
 import { usePreloadNextSteps } from "@/lib/hooks/useImagePreload"
@@ -260,8 +261,8 @@ export default function Slide1({ onNext }: StepProps) {
           </div>
         </section>
 
-        {/* How It Works Section */}
-        <section className="py-16 md:py-24 bg-[#faf9f7] relative overflow-hidden">
+        {/* How It Works Section - Desktop */}
+        <section className="hidden md:block py-16 md:py-24 bg-[#faf9f7] relative overflow-hidden">
           <div className="absolute top-0 right-0 w-[40vw] h-[40vw] rounded-full opacity-20 blur-[100px]" 
                style={{ background: 'radial-gradient(circle, #e7dbff 0%, transparent 60%)' }} />
           
@@ -271,16 +272,16 @@ export default function Slide1({ onNext }: StepProps) {
               <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold text-[#2d2d2d] mb-3 md:mb-4">
                 Hoe het <span className="text-amber-700">werkt</span>
               </h2>
-              <p className="text-base md:text-xl text-[#6b7280] max-w-2xl mx-auto">Van vragenlijst naar eigen productlijn in no-time</p>
+              <p className="text-base md:text-xl text-[#6b7280] max-w-2xl mx-auto">Van idee tot eigen merklijn in no-time</p>
             </div>
 
             {/* Desktop Steps */}
-            <div className="hidden md:grid md:grid-cols-4 gap-6 lg:gap-8">
+            <div className="grid md:grid-cols-4 gap-6 lg:gap-8">
               {[
-                { num: 1, title: 'Vul vragenlijst in', desc: 'Beantwoord vragen over je stijl, kleuren en voorkeuren', icon: Sparkles },
-                { num: 2, title: 'Ontvang design', desc: 'Wij maken een uniek design gebaseerd op jouw antwoorden', icon: Award },
-                { num: 3, title: 'Kies producten', desc: 'Selecteer de producten die passen bij jouw salon', icon: Package },
-                { num: 4, title: 'Start verkopen', desc: 'Ontvang je producten en start met verkopen', icon: Truck }
+                { num: 1, title: 'Registreer', desc: 'Maak gratis een account aan en ontdek alle mogelijkheden', icon: UserPlus },
+                { num: 2, title: 'Bestel Samples', desc: 'Test onze premium formules vanaf slechts 4 stuks', icon: Package },
+                { num: 3, title: 'Design Jouw Label', desc: 'Creëer jouw unieke merkidentiteit met ons ontwerpteam', icon: Sparkles },
+                { num: 4, title: 'Wij Leveren', desc: 'Full-colour print productie en snelle levering', icon: Truck }
               ].map((step, index) => (
                 <motion.div 
                   key={step.num}
@@ -313,40 +314,68 @@ export default function Slide1({ onNext }: StepProps) {
                 </motion.div>
               ))}
             </div>
+          </div>
+        </section>
 
-            {/* Mobile Steps */}
-            <div className="md:hidden space-y-4">
-              {[
-                { num: 1, title: 'Vul vragenlijst in', desc: 'Beantwoord vragen over je stijl, kleuren en voorkeuren', icon: Sparkles },
-                { num: 2, title: 'Ontvang design', desc: 'Wij maken een uniek design gebaseerd op jouw antwoorden', icon: Award },
-                { num: 3, title: 'Kies producten', desc: 'Selecteer de producten die passen bij jouw salon', icon: Package },
-                { num: 4, title: 'Start verkopen', desc: 'Ontvang je producten en start met verkopen', icon: Truck }
-              ].map((step, index) => (
-                <motion.div 
-                  key={step.num}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className="flex items-start gap-4"
-                >
-                  <div 
-                    className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 shadow-md"
-                    style={{ background: 'linear-gradient(135deg, #7d55e1 0%, #6b45d1 100%)' }}
-                  >
-                    <step.icon className="w-6 h-6 text-white" />
-                  </div>
-                  <div className="flex-1 pb-4 border-b border-gray-200/60">
-                    <div className="flex items-center justify-between mb-1">
-                      <h3 className="font-bold text-[#2d2d2d] text-base">{step.title}</h3>
-                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-600">
-                        {step.num}/4
-                      </span>
-                    </div>
-                    <p className="text-sm text-[#6b7280] leading-relaxed">{step.desc}</p>
-                  </div>
-                </motion.div>
-              ))}
+        {/* How It Works Section - Mobile with Progress Line */}
+        <section className="md:hidden relative py-12 bg-[#faf9f7] overflow-hidden">
+          <div className="relative z-10 container mx-auto px-5">
+            <div className="text-center mb-10">
+              <p className="text-xs font-bold uppercase tracking-widest text-amber-700 mb-2">4 Simpele Stappen</p>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                Hoe het <span className="text-amber-700">werkt</span>
+              </h2>
+              <p className="text-sm text-gray-600">Van idee tot eigen merklijn in no-time</p>
+            </div>
+            
+            {/* Progress line + steps */}
+            <div className="relative">
+              {/* Vertical progress line */}
+              <div className="absolute left-7 top-10 bottom-16 w-0.5 bg-gray-200 rounded-full overflow-hidden">
+                <div 
+                  className="w-full h-full rounded-full"
+                  style={{ background: 'linear-gradient(180deg, #7d55e1 0%, #d4a574 100%)' }}
+                />
+              </div>
+              
+              <div className="space-y-2">
+                {[
+                  { num: 1, title: 'Registreer', desc: 'Maak gratis een account aan en ontdek alle mogelijkheden', icon: UserPlus },
+                  { num: 2, title: 'Bestel Samples', desc: 'Test onze premium formules vanaf slechts 4 stuks', icon: Package },
+                  { num: 3, title: 'Design Jouw Label', desc: 'Creëer jouw unieke merkidentiteit met ons ontwerpteam', icon: Sparkles },
+                  { num: 4, title: 'Wij Leveren', desc: 'Full-colour print productie en snelle levering', icon: Truck }
+                ].map((step, index, arr) => {
+                  const Icon = step.icon;
+                  const isLast = index === arr.length - 1;
+                  return (
+                    <motion.div 
+                      key={step.num}
+                      initial={{ opacity: 0, x: -20 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: index * 0.1 }}
+                      className="flex items-start gap-4 pl-1"
+                    >
+                      <div 
+                        className="relative z-10 w-14 h-14 rounded-xl flex items-center justify-center shrink-0 shadow-md"
+                        style={{ background: 'linear-gradient(135deg, #7d55e1 0%, #6b45d1 100%)' }}
+                      >
+                        <Icon className="w-6 h-6 text-white" />
+                      </div>
+                      
+                      <div className={`flex-1 pb-5 ${!isLast ? 'border-b border-gray-200/60' : ''}`}>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <h3 className="font-bold text-gray-900 text-lg">{step.title}</h3>
+                          <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-purple-100 text-purple-600">
+                            {step.num}/4
+                          </span>
+                        </div>
+                        <p className="text-sm text-gray-500 leading-relaxed">{step.desc}</p>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>
