@@ -11,6 +11,8 @@ import { getLazyComponent, preloadSteps, getStepsToPreload } from './lazy-step-l
 interface WizardContextValue {
   // State
   currentStepId: string
+  displayedStepId: string  // The step currently being displayed (lags during transitions)
+  isTransitioning: boolean  // Whether a transition is in progress
   formData: FormData
   errors: Record<string, string[]>
   isSubmitting: boolean
@@ -47,6 +49,42 @@ const WizardContext = createContext<WizardContextValue | undefined>(undefined)
 // ===== Provider Component =====
 export function WizardProvider({ children }: { children: ReactNode }) {
   const [state, send, service] = useMachine(wizardMachine)
+  
+  // Track displayed step ID (lags behind currentStepId during transitions)
+  const [displayedStepId, setDisplayedStepId] = React.useState(state.context.currentStepId)
+  const [isTransitioning, setIsTransitioning] = React.useState(false)
+  const transitionTimerRef = React.useRef<NodeJS.Timeout>()
+  
+  // Handle step transitions with proper timing
+  React.useEffect(() => {
+    const currentStepId = state.context.currentStepId
+    
+    if (displayedStepId !== currentStepId) {
+      // Clear any existing timer
+      if (transitionTimerRef.current) {
+        clearTimeout(transitionTimerRef.current)
+      }
+      
+      // Mark as transitioning
+      setIsTransitioning(true)
+      
+      // Wait for fade-out to complete before updating displayed step
+      transitionTimerRef.current = setTimeout(() => {
+        setDisplayedStepId(currentStepId)
+        
+        // Mark transition complete after fade-in
+        setTimeout(() => {
+          setIsTransitioning(false)
+        }, 700)
+      }, 700) // Match transition duration for fade-out
+    }
+    
+    return () => {
+      if (transitionTimerRef.current) {
+        clearTimeout(transitionTimerRef.current)
+      }
+    }
+  }, [state.context.currentStepId, displayedStepId])
   
   // Calculate progress using stable position-based calculation
   const progress = React.useMemo(() => {
@@ -253,6 +291,8 @@ export function WizardProvider({ children }: { children: ReactNode }) {
   const value: WizardContextValue = {
     // State
     currentStepId: state.context.currentStepId,
+    displayedStepId,
+    isTransitioning,
     formData: state.context.formData,
     errors: state.context.errors,
     isSubmitting: state.context.isSubmitting,
@@ -301,13 +341,12 @@ export function useWizard() {
 
 // ===== Step Renderer Component with Premium Fade Transitions =====
 export function StepRenderer() {
-  const { formData, updateFormData, goToNext, goToPrevious, goToStep, currentStepId, verifyOtp, sendOtp } = useWizard()
+  const { formData, updateFormData, goToNext, goToPrevious, goToStep, currentStepId, displayedStepId, isTransitioning, verifyOtp, sendOtp } = useWizard()
   
-  // Track transition state
-  const [displayedStepId, setDisplayedStepId] = React.useState(currentStepId)
+  // Track fade state for CSS transitions (separate from isTransitioning which is for container decisions)
   const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>('visible')
   const transitionTimerRef = React.useRef<NodeJS.Timeout>()
-  const previousStepIdRef = React.useRef<string>(currentStepId)
+  const previousDisplayedStepRef = React.useRef<string>(displayedStepId)
   
   // Load component based on displayed step - always call this hook
   const Component = getLazyComponent(displayedStepId)
@@ -317,47 +356,40 @@ export function StepRenderer() {
     verifyOtp() // State machine handles navigation automatically via moveToNextStep action
   }, [verifyOtp])
   
-  // Detect step changes and trigger animation
+  // Detect step changes and trigger fade animation
   React.useEffect(() => {
-    if (displayedStepId !== currentStepId) {
+    if (currentStepId !== displayedStepId) {
+      // Start fade out when transition begins
+      setFadeState('fading-out')
+    }
+  }, [currentStepId, displayedStepId])
+  
+  // Handle fade-in when displayed step changes
+  React.useEffect(() => {
+    if (previousDisplayedStepRef.current !== displayedStepId) {
+      // displayedStepId just changed - start fade in
+      setFadeState('fading-in')
+      
       // Clear any existing timer
       if (transitionTimerRef.current) {
         clearTimeout(transitionTimerRef.current)
       }
       
-      // Start fade out
-      setFadeState('fading-out')
-      
-      // After fade out completes, switch step and fade in
+      // Use setTimeout with 50ms delay to ensure browser renders fading-in state
+      // before triggering transition to visible
       transitionTimerRef.current = setTimeout(() => {
-        setDisplayedStepId(currentStepId)
-        setFadeState('fading-in')
-        
-        // Use setTimeout with 50ms delay to ensure browser renders fading-in state
-        // before triggering transition to visible
-        setTimeout(() => {
-          setFadeState('visible')
-        }, 50)
-      }, 700) // Match transition duration for fade-out
+        setFadeState('visible')
+      }, 50)
       
-      previousStepIdRef.current = currentStepId
-      
-      return () => {
-        if (transitionTimerRef.current) {
-          clearTimeout(transitionTimerRef.current)
-        }
-      }
+      previousDisplayedStepRef.current = displayedStepId
     }
-  }, [currentStepId, displayedStepId])
-  
-  // Cleanup timer on unmount
-  React.useEffect(() => {
+    
     return () => {
       if (transitionTimerRef.current) {
         clearTimeout(transitionTimerRef.current)
       }
     }
-  }, [])
+  }, [displayedStepId])
   
   // Determine animation classes based on fade state
   const animationClasses = React.useMemo(() => {

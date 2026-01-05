@@ -128,11 +128,12 @@ function useMobileScrollFade() {
 
 // Thin wrapper component that provides navigation UI
 function WizardNavigation() {
-  const { currentStepId, goToNext } = useWizard()
+  const { currentStepId, displayedStepId, goToNext } = useWizard()
   const showStickyNav = shouldShowStickyNavigation(currentStepId)
   const showProgressBar = shouldShowProgressBar(currentStepId)
-  const useFullWidth = shouldUseFullWidth(currentStepId)
-  const slideAlignment = getSlideAlignment(currentStepId)
+  // Use displayedStepId for container layout to prevent jarring transitions
+  const useFullWidth = shouldUseFullWidth(displayedStepId)
+  const slideAlignment = getSlideAlignment(displayedStepId)
   const { isScrolling, isMobile, hasScrolledPastThreshold } = useMobileScrollFade()
   
   // Welcome slide CTA handler
