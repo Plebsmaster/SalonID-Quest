@@ -211,80 +211,45 @@ function MobileHowItWorks() {
 
 function DesktopHowItWorks() {
   const [activeStep, setActiveStep] = useState(0);
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const [progressPercent, setProgressPercent] = useState(0);
-  const [isFixed, setIsFixed] = useState(false);
-  const [fixedOffset, setFixedOffset] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
   
-  // Handle page scroll to activate steps and fix/unfix content
-  useEffect(() => {
-    const handleScroll = () => {
-      if (!sectionRef.current) return;
-      
-      const section = sectionRef.current;
-      const rect = section.getBoundingClientRect();
-      const sectionHeight = section.offsetHeight;
-      const viewportHeight = window.innerHeight;
-      
-      // Section starts when top hits viewport top, ends when bottom hits viewport bottom
-      const sectionTop = rect.top;
-      const sectionBottom = rect.bottom;
-      
-      // Determine if content should be fixed
-      const shouldFix = sectionTop <= 0 && sectionBottom > viewportHeight;
-      setIsFixed(shouldFix);
-      
-      // When section has scrolled past (bottom <= viewportHeight), position content at bottom
-      if (sectionBottom <= viewportHeight) {
-        setFixedOffset(sectionHeight - viewportHeight);
-      } else {
-        setFixedOffset(0);
-      }
-      
-      // Calculate scroll progress through the section
-      const scrolledIntoSection = -sectionTop;
-      const scrollableDistance = sectionHeight - viewportHeight;
-      
-      if (scrollableDistance <= 0) return;
-      
-      // Calculate progress (0 to 1), clamped
-      const scrollRatio = Math.min(Math.max(scrolledIntoSection / scrollableDistance, 0), 1);
-      
-      // Map scroll position to step (0-3)
-      const stepIndex = Math.min(Math.floor(scrollRatio * 4), 3);
-      setActiveStep(stepIndex);
-      
-      // Progress bar: fill proportionally, max 100%
-      setProgressPercent(Math.min(scrollRatio * 100, 100));
-    };
-    
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll(); // Initial call
-    
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  // Scroll-based image scale effect
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"]
+  });
+  const imageScale = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0.95, 1, 1, 0.95]);
+  
+  // Progress bar based on active step (click-based)
+  const progressHeight = `${((activeStep + 1) / 4) * 100}%`;
 
   return (
-    <div 
+    <section 
       ref={sectionRef}
-      className="hidden md:block relative"
-      style={{ 
-        background: 'linear-gradient(180deg, #faf9f7 0%, #f5f1ec 100%)',
-        height: '300vh', // Tall section to scroll through
-      }}
+      data-scroll-lock-section
+      className="hidden md:block relative h-[150vh] lg:h-[200vh]"
     >
-      {/* Content that stays fixed in viewport while scrolling through section */}
-      <div 
-        className="h-screen overflow-hidden"
-        style={{ 
-          position: isFixed ? 'fixed' : 'absolute',
-          top: isFixed ? 0 : fixedOffset,
-          left: 0,
-          right: 0,
-          zIndex: isFixed ? 40 : 1,
-          background: 'linear-gradient(180deg, #faf9f7 0%, #f5f1ec 100%)',
-        }}
-      >
+      {/* Sticky Container - stays fixed while scrolling through the section */}
+      <div className="sticky top-0 h-screen overflow-hidden" style={{ willChange: 'transform' }}>
+        {/* Premium Background */}
+        <div className="absolute inset-0 bg-[#faf9f7]">
+          <div className="absolute top-0 left-0 w-full h-full" style={{ transform: 'translateZ(0)' }}>
+            <div className="absolute top-[-20%] right-[-10%] w-[60vw] h-[60vw] rounded-full opacity-40 blur-[80px] lg:blur-[120px]" 
+                 style={{ background: 'radial-gradient(circle, #e7dbff 0%, transparent 60%)' }} />
+            <div className="absolute bottom-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full opacity-35 blur-[70px] lg:blur-[100px]" 
+                 style={{ background: 'radial-gradient(circle, #d5e7ff 0%, transparent 60%)' }} />
+            <div className="absolute top-[40%] left-[30%] w-[30vw] h-[30vw] rounded-full opacity-25 blur-[60px] lg:blur-[80px]" 
+                 style={{ background: 'radial-gradient(circle, #d4a574 0%, transparent 60%)' }} />
+          </div>
+          {/* Grid pattern */}
+          <div className="hidden lg:block absolute inset-0 opacity-[0.03]" 
+               style={{ 
+                 backgroundImage: 'linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)',
+                 backgroundSize: '60px 60px'
+               }} />
+        </div>
+        
+        {/* Content */}
         <div className="relative z-10 h-full flex items-center">
           <div className="container mx-auto px-4 md:px-8 max-w-[1400px]">
             
@@ -292,12 +257,13 @@ function DesktopHowItWorks() {
               
               {/* Left: Image Container (60%) */}
               <div className="flex-[1.2] relative">
-                <div 
+                <motion.div 
                   className="relative rounded-[32px] overflow-hidden"
                   style={{ 
                     height: '70vh',
                     maxHeight: '650px',
                     boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+                    scale: imageScale,
                   }}
                 >
                   <AnimatePresence mode="wait">
@@ -338,7 +304,7 @@ function DesktopHowItWorks() {
                       ))}
                     </div>
                   </div>
-                </div>
+                </motion.div>
                 
                 <div 
                   className="absolute -inset-12 rounded-[50px] -z-10 blur-3xl opacity-60 transition-all duration-500 hidden lg:block"
@@ -375,7 +341,7 @@ function DesktopHowItWorks() {
                     <div 
                       className="w-full rounded-full transition-all duration-300"
                       style={{ 
-                        height: `${progressPercent}%`,
+                        height: progressHeight,
                         background: 'linear-gradient(180deg, #7d55e1 0%, #d4a574 100%)',
                       }}
                     />
@@ -388,7 +354,11 @@ function DesktopHowItWorks() {
                       const isPast = activeStep > index;
                       
                       return (
-                        <div key={step.num} className="flex items-start gap-5">
+                        <button
+                          key={step.num}
+                          onClick={() => setActiveStep(index)}
+                          className="w-full text-left flex items-start gap-5 group hover:translate-x-1 transition-transform duration-200"
+                        >
                           <div className="relative z-10 flex-shrink-0">
                             <div 
                               className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-300 ${
@@ -430,7 +400,7 @@ function DesktopHowItWorks() {
                               {step.desc}
                             </p>
                           </div>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
@@ -440,7 +410,7 @@ function DesktopHowItWorks() {
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 
