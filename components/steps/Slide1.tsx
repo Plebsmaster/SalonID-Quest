@@ -30,7 +30,8 @@ import { getTypographyClasses } from "@/lib/typography"
 import { usePreloadNextSteps } from "@/lib/hooks/useImagePreload"
 import { cn } from "@/lib/utils"
 import { ImageGallery } from "@/components/ui/marketing/image-gallery"
-import { TestimonialsColumn } from "@/components/ui/marketing/testimonials-column"
+import { ThreeColumnTestimonials } from "@/components/ui/three-column-testimonials"
+import { ScrollFadeUp } from "@/components/ui/scroll-fade-up"
 import CTAWithVerticalMarquee from "@/components/ui/marketing/cta-with-vertical-marquee"
 import { BenefitsGrid } from "@/components/ui/marketing/benefits-grid"
 import { TypewriterEffect } from "@/components/ui/typewriter-effect"
@@ -571,108 +572,70 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </section>
 
-      {/* Testimonials with TestimonialsColumn */}
-      <section className="py-12 sm:py-16 md:py-20 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4">
-          <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-12 text-gray-900")}>
-            Wat salon eigenaren zeggen
-          </h2>
-          
-          {/* Mobile Carousel */}
-          <div className="block md:hidden">
-            <div className="overflow-hidden" ref={emblaTestimonialsRef}>
-              <div className="flex">
-                {testimonials.map((testimonial, index) => (
-                  <div key={index} className="flex-[0_0_100%] min-w-0 px-2">
-                    <Card className="p-6 shadow-xl border-0 bg-gradient-to-br from-white to-slate-50">
-                      <CardContent className="text-center">
-                        <div className="flex justify-center mb-4">
-                          {[...Array(5)].map((_, i) => (
-                            <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-                          ))}
-                        </div>
+      {/* Testimonials Section */}
+      <section className="py-16 md:py-24 relative overflow-hidden bg-white">
+        <div className="container mx-auto px-4 max-w-6xl">
+          <ScrollFadeUp className="text-center mb-12 md:mb-16">
+            <p className="text-sm font-bold uppercase tracking-wider text-amber-700 mb-3">
+              Getuigenissen
+            </p>
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
+              Wat salon eigenaren <span className="text-amber-700">zeggen</span>
+            </h2>
+            <p className="text-lg md:text-xl text-gray-600">
+              Sluit je aan bij 500+ succesvolle salon ondernemers
+            </p>
+          </ScrollFadeUp>
 
-                        <blockquote
-                          className={cn(
-                            getTypographyClasses("testimonialQuote", { alignment: "center" }),
-                            "mb-6 text-balance leading-relaxed text-sm"
-                          )}
-                        >
-                          "{testimonial.text}"
-                        </blockquote>
-
-                        <div className="flex items-center justify-center gap-3">
-                          <img
-                            src={testimonial.image || "/img/slide1/testimonials/placeholder-portrait.svg"}
-                            alt={testimonial.author}
-                            className="w-12 h-12 rounded-full border-3 border-white shadow-lg"
-                          />
-                          <div className="text-left">
-                            <div className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "text-sm")}>
-                              {testimonial.author}
-                            </div>
-                            <div className={cn(getTypographyClasses("cardDescription", { removeSpacing: true }), "text-xs")}>
-                              {testimonial.salon}
-                            </div>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
-                ))}
-              </div>
-            </div>
-            
-            {/* Mobile dots indicator */}
-            <div className="flex justify-center gap-2 mt-6">
-              {testimonials.map((_, index) => (
-                <button
-                  key={index}
-                  className={cn(
-                    "w-2 h-2 rounded-full transition-all duration-300",
-                    currentTestimonial === index 
-                      ? "bg-[#AB8FE9] w-6" 
-                      : "bg-gray-300"
-                  )}
-                  onClick={() => emblaTestimonialsApi?.scrollTo(index)}
-                />
-              ))}
-            </div>
-          </div>
-          
-          {/* Desktop scrolling columns */}
-          <div className="hidden md:grid md:grid-cols-3 gap-6 h-[600px] relative z-0">
-            <TestimonialsColumn
-              testimonials={testimonials.map(t => ({
-                quote: t.text,
-                author: t.author,
-                role: "Salon Eigenaar",
-                salonName: t.salon,
-                avatarSrc: t.image
-              }))}
-              duration={15}
-            />
-            <TestimonialsColumn
-              testimonials={testimonials.map(t => ({
-                quote: t.text,
-                author: t.author,
-                role: "Salon Eigenaar",
-                salonName: t.salon,
-                avatarSrc: t.image
-              }))}
-              duration={20}
-            />
-            <TestimonialsColumn
-              testimonials={testimonials.map(t => ({
-                quote: t.text,
-                author: t.author,
-                role: "Salon Eigenaar",
-                salonName: t.salon,
-                avatarSrc: t.image
-              }))}
-              duration={18}
-            />
-          </div>
+          <ScrollFadeUp delay={0.2}>
+            <ThreeColumnTestimonials testimonials={[
+              {
+                quote: "SalonID heeft ons geholpen om eindelijk ons eigen merk te lanceren. De kwaliteit is top en het proces was super eenvoudig!",
+                name: "Sarah van den Berg",
+                salon: "Salon Elegance"
+              },
+              {
+                quote: "Onze klanten zijn dol op onze private label producten. Het heeft onze omzet met 30% verhoogd!",
+                name: "Martijn de Vries",
+                salon: "Hair Studio MV"
+              },
+              {
+                quote: "Full-colour direct print maakt het verschil. Geen goedkope stickers maar echte premium uitstraling.",
+                name: "Emma Jansen",
+                salon: "Beauty House"
+              },
+              {
+                quote: "De lage MOQ van 4 stuks was perfect om te starten. Nu bestellen we maandelijks!",
+                name: "Lisa Peters",
+                salon: "Salon Lisa"
+              },
+              {
+                quote: "CPNP registratie is allemaal geregeld. Wij focussen op verkopen, SalonID regelt de rest.",
+                name: "Tom Bakker",
+                salon: "Bakker Hair Design"
+              },
+              {
+                quote: "Binnen 2 weken hadden we onze eigen shampoo lijn. Klanten vragen er nu naar!",
+                name: "Anna Visser",
+                salon: "Salon Anna"
+              },
+              {
+                quote: "Eindelijk een partner die ons serieus neemt. Professionele service en top producten.",
+                name: "Mark Hendriks",
+                salon: "The Hair Lab"
+              },
+              {
+                quote: "Het design team heeft iets moois gemaakt dat perfect bij onze salon past.",
+                name: "Sophie de Jong",
+                salon: "Sophie's Beauty"
+              },
+              {
+                quote: "Gratis verzending en snelle levering. Onze klanten merken het verschil in kwaliteit.",
+                name: "Kevin Smit",
+                salon: "Kapper Kevin"
+              }
+            ]} />
+          </ScrollFadeUp>
         </div>
       </section>
 

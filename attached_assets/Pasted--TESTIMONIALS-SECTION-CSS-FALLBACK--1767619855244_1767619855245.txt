@@ -1,0 +1,117 @@
+/* ========================================
+   TESTIMONIALS SECTION - CSS FALLBACK
+   ======================================== */
+
+/* If you need these for non-Tailwind projects */
+
+.testimonials-section {
+  padding: 4rem 0;
+  position: relative;
+  overflow: hidden;
+  background: white;
+}
+
+@media (min-width: 768px) {
+  .testimonials-section {
+    padding: 6rem 0;
+  }
+}
+
+.testimonial-card {
+  background: white;
+  padding: 1.25rem;
+  border: 1px solid #f3f4f6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.3s ease;
+}
+
+@media (min-width: 768px) {
+  .testimonial-card {
+    padding: 1.5rem;
+  }
+}
+
+.testimonial-card:hover {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Star rating */
+.star-rating {
+  display: flex;
+  gap: 0;
+  margin-bottom: 0.75rem;
+}
+
+.star-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: #fbbf24;
+  fill: #fbbf24;
+}
+
+@media (min-width: 768px) {
+  .star-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+/* Author avatar */
+.author-avatar {
+  width: 2.25rem;
+  height: 2.25rem;
+  background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 0.75rem;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+@media (min-width: 768px) {
+  .author-avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+/* Fade gradients */
+.fade-gradient-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 6rem;
+  background: linear-gradient(to bottom, white 0%, white 20%, transparent 100%);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.fade-gradient-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6rem;
+  background: linear-gradient(to top, white 0%, white 20%, transparent 100%);
+  pointer-events: none;
+  z-index: 10;
+}
+
+@media (min-width: 768px) {
+  .fade-gradient-top,
+  .fade-gradient-bottom {
+    height: 8rem;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .testimonial-column {
+    animation: none !important;
+    transform: none !important;
+  }
+}
