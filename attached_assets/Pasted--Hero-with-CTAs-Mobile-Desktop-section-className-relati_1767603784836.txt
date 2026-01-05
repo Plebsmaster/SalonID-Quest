@@ -1,0 +1,71 @@
+// Hero with CTAs - Mobile & Desktop
+<section className="relative overflow-x-clip bg-gradient-to-br from-[#f8f6fc] via-[#f5f9ff] to-[#faf8f5] min-h-[100svh] md:min-h-[80vh] flex items-center py-6 md:pt-16">
+  {/* Background Gradient Orbs */}
+  <div className="sl-bg-effects">
+    <div className="sl-gradient-orb sl-gradient-orb--1 blur-[40px] md:blur-[80px]"></div>
+    <div className="sl-gradient-orb sl-gradient-orb--2 blur-[40px] md:blur-[80px]"></div>
+    <div className="sl-gradient-orb sl-gradient-orb--3 blur-[30px] md:blur-[60px]"></div>
+  </div>
+
+  <div className="container mx-auto px-4 md:px-6 max-w-7xl relative z-10">
+    {/* Social Proof Badge */}
+    <div className="inline-flex items-center gap-3 mb-4 bg-gradient-to-r from-amber-50 to-amber-100 px-4 py-2 rounded-full shadow-sm">
+      <div className="flex -space-x-2">
+        {/* Avatar stack */}
+      </div>
+      <div className="flex items-center gap-2">
+        <span className="relative flex h-2.5 w-2.5">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+        </span>
+        <span className="text-sm font-medium text-gray-700">
+          Deze maand al <span className="font-bold text-amber-700">237</span> salons gestart
+        </span>
+      </div>
+    </div>
+
+    {/* Headline */}
+    <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-8 leading-tight">
+      <span className="block uppercase mb-4">START JOUW EIGEN MERK <span className="text-amber-700">—</span></span>
+    </h1>
+    
+    {/* Rotating text */}
+    <div className="mb-8">
+      <span style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 400, fontStyle: 'italic' }}>
+        <TypewriterEffect 
+          phrases={['Vanaf 4 stuks', 'Vanaf 107 Euro', 'Inclusief design', 'Geen contract']}
+          holdDuration={8000}
+          showCursor={false}
+        />
+      </span>
+    </div>
+
+    {/* Subhead */}
+    <p className="text-lg md:text-xl text-gray-700 mb-8 leading-relaxed">
+      Professionele formules met jouw logo. Full-colour print. Gratis verzending. CPNP & PIF inbegrepen.
+    </p>
+
+    {/* Trust Pills */}
+    <div className="flex flex-wrap gap-3 mb-8">
+      <div className="sl-pill sl-trust-pill">
+        <Check className="w-4 h-4 sl-pill-icon" />
+        <span>Vanaf 4 stuks</span>
+      </div>
+      {/* More pills... */}
+    </div>
+
+    {/* CTA Buttons */}
+    <div className="flex flex-row gap-3 mb-6">
+      <button
+        style={{ backgroundColor: '#7d55e1' }}
+        className="hover:opacity-90 text-white font-bold text-lg px-8 py-4 shadow-lg hover:shadow-xl transition-all rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide"
+      >
+        START JE EIGEN MERK
+        <ChevronRight className="w-5 h-5" />
+      </button>
+      <button className="bg-white border-2 border-gray-300 hover:border-gray-400 text-gray-900 font-semibold text-lg px-8 py-4 shadow-md hover:shadow-lg transition-all rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide">
+        BESTEL SAMPLE
+      </button>
+    </div>
+  </div>
+</section>

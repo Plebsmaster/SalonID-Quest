@@ -1,84 +1,50 @@
 "use client"
 
-import React, { useState, useEffect, useRef } from "react"
-import { Button } from "@/components/ui/button"
+import React, { useState, useEffect } from "react"
 import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
-import { Slider } from "@/components/ui/slider"
 import { SlideContainer } from "@/components/ui/slide-container"
 import useEmblaCarousel from "embla-carousel-react"
 import { motion } from "framer-motion"
 import {
-  ChevronLeft,
   ChevronRight,
+  Check,
   Star,
-  CheckCircle,
-  Clock,
   Award,
   Sparkles,
-  TrendingUp,
-  Shield,
-  Zap,
-  Users,
   Package,
+  Truck,
+  HelpCircle,
 } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
-import { getTypographyClasses } from "@/lib/typography"
 import { usePreloadNextSteps } from "@/lib/hooks/useImagePreload"
 import { cn } from "@/lib/utils"
-import { ImageGallery } from "@/components/ui/marketing/image-gallery"
-import { TestimonialsColumn } from "@/components/ui/marketing/testimonials-column"
-import CTAWithVerticalMarquee from "@/components/ui/marketing/cta-with-vertical-marquee"
-import { BenefitsGrid } from "@/components/ui/marketing/benefits-grid"
+import { TypewriterEffect } from "@/components/ui/marketing/typewriter-effect"
 
-const AnimatedNumber = ({ value, duration = 800 }: { value: number; duration?: number }) => {
-  const [displayValue, setDisplayValue] = useState(value)
-  const [isAnimating, setIsAnimating] = useState(false)
+const testimonials = [
+  { quote: "SalonID heeft ons geholpen om eindelijk ons eigen merk te lanceren. Onze klanten zijn super enthousiast!", name: "Sarah van den Berg", salon: "Salon Elegance", stat: "+45% productomzet" },
+  { quote: "Onze klanten zijn dol op onze private label producten. Het verschil met grote merken is niet te zien.", name: "Martijn de Vries", salon: "Hair Studio MV", stat: "+32% klantretentie" },
+  { quote: "Full-colour direct print maakt het verschil. De kwaliteit is echt premium.", name: "Emma Jansen", salon: "Beauty House", stat: "€800 extra omzet/maand" },
+  { quote: "De lage MOQ van 4 stuks was perfect om te starten zonder groot risico.", name: "Lisa Peters", salon: "Salon Lisa", stat: "Binnen 2 weken gestart" },
+  { quote: "CPNP registratie is allemaal geregeld. Geen gedoe, gewoon verkopen.", name: "Tom Bakker", salon: "Bakker Hair Design", stat: "100% compliant" }
+]
 
-  useEffect(() => {
-    if (value !== displayValue) {
-      setIsAnimating(true)
-      const startValue = displayValue
-      const endValue = value
-      const startTime = Date.now()
-      const animate = () => {
-        const elapsed = Date.now() - startTime
-        const progress = Math.min(elapsed / duration, 1)
-        const easeOut = 1 - Math.pow(1 - progress, 3)
-        const currentValue = Math.round(startValue + (endValue - startValue) * easeOut)
-        setDisplayValue(currentValue)
-        if (progress < 1) {
-          requestAnimationFrame(animate)
-        } else {
-          setIsAnimating(false)
-        }
-      }
-      requestAnimationFrame(animate)
-    }
-  }, [value, displayValue, duration])
-
-  return (
-    <span className={cn("transition-all duration-200", isAnimating && "scale-110 text-green-600")}>€{displayValue}</span>
-  )
-}
+const faqs = [
+  { value: 'samples', q: 'Kan ik eerst samples bestellen?', a: 'Ja! Je kunt een sample kit bestellen om de kwaliteit te ervaren voordat je grotere bestellingen plaatst. Zo kun je zelf beoordelen of onze producten bij jouw salon passen.' },
+  { value: 'moq', q: 'Wat is de minimale bestelhoeveelheid?', a: 'Onze minimale bestelling is slechts 4 stuks per product. Dit maakt het eenvoudig om te starten zonder grote investeringen of overstock.' },
+  { value: 'design', q: 'Is design inbegrepen?', a: 'Ja! Ons ontwerpteam maakt gratis professionele label ontwerpen op basis van jouw voorkeuren uit de vragenlijst. Je krijgt een design dat perfect past bij jouw salon.' },
+  { value: 'cpnp', q: 'Hoe zit het met CPNP registratie?', a: 'Wij regelen de volledige CPNP registratie voor je producten. Dit is wettelijk verplicht voor cosmetica in de EU en is bij ons inbegrepen.' },
+  { value: 'delivery', q: 'Hoe snel kan ik mijn producten ontvangen?', a: 'Na goedkeuring van je design worden je producten binnen 2-3 weken geproduceerd en geleverd. Verzending is gratis binnen Nederland.' },
+  { value: 'reorder', q: 'Hoe werkt nabestellen?', a: 'Nabestellen is eenvoudig via je persoonlijke dashboard. Je design wordt opgeslagen zodat je met één klik kunt nabestellen wanneer je voorraad aanvult.' }
+]
 
 export default function Slide1({ formData, updateFormData, onNext }: StepProps) {
-  // Fade animation state
   const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>('fading-in')
   
-  // Preload all style images at the earliest possible moment (welcome page)
   usePreloadNextSteps(['style-selection', 'elegant-styles', 'modern-styles'])
   
-  const [userName, setUserName] = useState("Welkom")
-  const [currentTestimonial, setCurrentTestimonial] = useState(0)
-  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
-  const [remainingSpots, setRemainingSpots] = useState(0)
-  const [animatedStats, setAnimatedStats] = useState({ salons: 0, years: 2017, products: 0 })
-  const [markup, setMarkup] = useState([2.5])
-  const [animatingNumbers, setAnimatingNumbers] = useState(false)
+  const [currentTestimonialIndex, setCurrentTestimonialIndex] = useState(0)
   
-  // Play initial entrance animation once
   React.useEffect(() => {
     const id = requestAnimationFrame(() => {
       requestAnimationFrame(() => setFadeState('visible'))
@@ -86,237 +52,30 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
     return () => cancelAnimationFrame(id)
   }, [])
 
-  const testimonialRef = useRef<HTMLDivElement>(null)
-  const statsRef = useRef<HTMLDivElement>(null)
-  const sliderRef = useRef<HTMLDivElement>(null)
-  const [statsAnimated, setStatsAnimated] = useState(false)
-  const [sliderAnimated, setSliderAnimated] = useState(false)
-  const productCounterRef = useRef<number>(0)
-
-  const testimonials = [
-    {
-      text: "Binnen twee weken lagen onze eigen flessen in de salon—klanten waren meteen enthousiast.",
-      author: "Sanne Jansen",
-      salon: "Salon Lumi",
-      image: "/img/slide1/testimonials/salon-owner-woman-portrait.jpg",
-    },
-    {
-      text: "Geen gedoe met ontwerp: ik vulde de vragenlijst in en kreeg een stijl die perfect past.",
-      author: "Mehmet Kaya",
-      salon: "Studio MK",
-      image: "/img/slide1/testimonials/salon-owner-man-portrait.jpg",
-    },
-    {
-      text: "Door mijn eigen merk verkopen klanten minder online—ze komen terug naar míjn salon.",
-      author: "Fleur de Vries",
-      salon: "Atelier Fleur",
-      image: "/img/slide1/testimonials/hair-stylist-woman-portrait.jpg",
-    },
-  ]
-  
-  // Mobile carousel for testimonials
-  const [emblaTestimonialsRef, emblaTestimonialsApi] = useEmblaCarousel({ 
+  const [emblaRef] = useEmblaCarousel({ 
     loop: true,
-    align: 'center',
-    skipSnaps: false,
-    dragFree: false
-  })
-  
-  // Mobile carousel for "How it works" section
-  const [emblaHowItWorksRef, emblaHowItWorksApi] = useEmblaCarousel({
-    loop: false,
-    align: 'center',
-    skipSnaps: false,
-    dragFree: false
-  })
-  
-  // Mobile carousel for benefits section
-  const [emblaBenefitsRef, emblaBenefitsApi] = useEmblaCarousel({
-    loop: false,
     align: 'start',
     skipSnaps: false,
-    dragFree: false
   })
-  
-  // Track current slide for testimonials carousel
-  useEffect(() => {
-    if (!emblaTestimonialsApi) return
-    
-    emblaTestimonialsApi.on('select', () => {
-      setCurrentTestimonial(emblaTestimonialsApi.selectedScrollSnap())
-    })
-  }, [emblaTestimonialsApi])
-
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search)
-    const nameParam = urlParams.get("name")
-    if (nameParam) {
-      setUserName(nameParam)
-    } else {
-      const storedName = localStorage.getItem("salonUserName")
-      if (storedName) setUserName(storedName)
-    }
-
-    const today = new Date().toDateString()
-    const storedDate = localStorage.getItem("spotsDate")
-    const storedSpots = localStorage.getItem("remainingSpots")
-
-    if (storedDate !== today || !storedSpots) {
-      const randomSpots = Math.floor(Math.random() * 4) + 3
-      setRemainingSpots(randomSpots)
-      localStorage.setItem("remainingSpots", randomSpots.toString())
-      localStorage.setItem("spotsDate", today)
-    } else {
-      setRemainingSpots(Number.parseInt(storedSpots))
-    }
-  }, [])
-
-  useEffect(() => {
-    const calculateTimeLeft = () => {
-      const now = new Date()
-      const endOfWeek = new Date(now)
-      endOfWeek.setDate(now.getDate() + (7 - now.getDay()))
-      endOfWeek.setHours(23, 59, 59, 999)
-      const difference = endOfWeek.getTime() - now.getTime()
-      if (difference > 0) {
-        setTimeLeft({
-          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-          minutes: Math.floor((difference / 1000 / 60) % 60),
-          seconds: Math.floor((difference / 1000) % 60),
-        })
-      }
-    }
-    calculateTimeLeft()
-    const timer = setInterval(calculateTimeLeft, 1000)
-    return () => clearInterval(timer)
-  }, [])
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentTestimonial((prev) => (prev + 1) % testimonials.length)
+      setCurrentTestimonialIndex((prev) => (prev + 1) % testimonials.length)
     }, 5000)
     return () => clearInterval(interval)
-  }, [testimonials.length])
-
-  useEffect(() => {
-    const storedCount = localStorage.getItem("productCount")
-    const storedTime = localStorage.getItem("productCountTime")
-    const now = Date.now()
-    let startCount = 15000
-    if (storedCount && storedTime) {
-      const timeDiff = now - Number.parseInt(storedTime)
-      const incrementsSinceLastVisit = Math.floor(timeDiff / 3000)
-      startCount = Math.min(Number.parseInt(storedCount) + incrementsSinceLastVisit, 25000)
-    }
-    productCounterRef.current = startCount
-    setAnimatedStats((prev) => ({ ...prev, products: startCount }))
-    const productInterval = setInterval(() => {
-      productCounterRef.current += 1
-      setAnimatedStats((prev) => ({ ...prev, products: productCounterRef.current }))
-      localStorage.setItem("productCount", productCounterRef.current.toString())
-      localStorage.setItem("productCountTime", Date.now().toString())
-    }, 3000)
-    return () => clearInterval(productInterval)
   }, [])
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && !statsAnimated) {
-            setStatsAnimated(true)
-            let salonCount = 0
-            const salonInterval = setInterval(() => {
-              salonCount += 25
-              if (salonCount >= 1000) {
-                salonCount = 1000
-                clearInterval(salonInterval)
-              }
-              setAnimatedStats((prev) => ({ ...prev, salons: salonCount }))
-            }, 30)
-            let yearCount = 2017
-            const yearInterval = setInterval(() => {
-              yearCount += 1
-              if (yearCount >= 2024) {
-                yearCount = 2024
-                clearInterval(yearInterval)
-              }
-              setAnimatedStats((prev) => ({ ...prev, years: yearCount }))
-            }, 200)
-          }
-        })
-      },
-      { threshold: 0.5 }
-    )
-    if (statsRef.current) observer.observe(statsRef.current)
-    return () => observer.disconnect()
-  }, [statsAnimated])
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && !sliderAnimated) {
-            setSliderAnimated(true)
-            setTimeout(() => {
-              const startValue = 2.0
-              const targetValue = 2.5
-              const duration = 3000
-              const startTime = Date.now()
-              const animateSlider = () => {
-                const elapsed = Date.now() - startTime
-                const progress = Math.min(elapsed / duration, 1)
-                const easeOut = 1 - Math.pow(1 - progress, 2)
-                const currentValue = startValue + (targetValue - startValue) * easeOut
-                setMarkup([currentValue])
-                setAnimatingNumbers(true)
-                if (progress < 1) {
-                  requestAnimationFrame(animateSlider)
-                } else {
-                  setAnimatingNumbers(false)
-                }
-              }
-              requestAnimationFrame(animateSlider)
-            }, 1000)
-          }
-        })
-      },
-      { threshold: 0.3 }
-    )
-    if (sliderRef.current) observer.observe(sliderRef.current)
-    return () => observer.disconnect()
-  }, [sliderAnimated])
-
-  const handleMarkupChange = (value: number[]) => {
-    setMarkup(value)
-    setAnimatingNumbers(true)
-    setTimeout(() => {
-      setAnimatingNumbers(false)
-    }, 1000)
-  }
-
-  const calculateRevenue = (markupValue: number) => {
-    const basePrice = 107
-    return Math.round(basePrice * markupValue)
-  }
-
-  const calculateProfit = (markupValue: number) => {
-    const revenue = calculateRevenue(markupValue)
-    return revenue - 107
-  }
 
   const handleCTAClick = () => {
     if (typeof window !== "undefined" && (window as any).dataLayer) {
       (window as any).dataLayer.push({ event: "start_questionnaire_clicked" })
     }
-
-    // Use onNext for consistent navigation flow
     onNext()
   }
 
+  const scrollToFAQ = () => {
+    document.getElementById('faq-section')?.scrollIntoView({ behavior: 'smooth' })
+  }
 
-  // Determine animation classes based on fade state
   const animationClasses = React.useMemo(() => {
     switch (fadeState) {
       case 'fading-out':
@@ -331,697 +90,521 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
 
   return (
     <div className={`transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] ${animationClasses}`}>
-      <SlideContainer width="full" className="bg-background">
-        {/* Top banner (contained) */}
-        <div className="bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white py-3 px-4 text-center text-sm">
-        <div className="flex items-center justify-center gap-2">
-          <CheckCircle className="h-4 w-4" />
-          <span className="font-medium">Exclusief voor salons · Geen online concurrentie · Gratis design inbegrepen</span>
-        </div>
-      </div>
-
-      {/* Hero Section: full-width background, contained content */}
-      <section className="relative py-8 sm:py-16 md:py-20 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-50 to-white" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(171,143,233,0.1),transparent_50%)]" />
-
-        <div className="relative z-10 max-w-4xl mx-auto px-4">
-          {/* Logo - smaller on mobile */}
-          <div className="mb-4 md:mb-8">
-            <div className="w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 mx-auto">
-              <img src="/favicon.svg" alt="SalonID Logo" className="w-full h-full" />
-            </div>
+      <SlideContainer width="full" className="bg-[#faf9f7]">
+        
+        {/* Hero Section */}
+        <section className="relative overflow-x-clip bg-gradient-to-br from-[#f8f6fc] via-[#f5f9ff] to-[#faf8f5] min-h-[85vh] md:min-h-[80vh] flex items-center py-8 md:py-16">
+          {/* Background Gradient Orbs */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            <div className="absolute -top-20 -left-20 w-[40vw] h-[40vw] rounded-full opacity-40 blur-[80px]" 
+                 style={{ background: 'radial-gradient(circle, #e7dbff 0%, transparent 60%)' }} />
+            <div className="absolute top-1/3 -right-20 w-[35vw] h-[35vw] rounded-full opacity-30 blur-[80px]" 
+                 style={{ background: 'radial-gradient(circle, #d4e8ff 0%, transparent 60%)' }} />
+            <div className="absolute -bottom-10 left-1/3 w-[30vw] h-[30vw] rounded-full opacity-25 blur-[60px]" 
+                 style={{ background: 'radial-gradient(circle, #ffe8d4 0%, transparent 60%)' }} />
           </div>
 
-          {/* Title - responsive sizing */}
-          <h1
-            className={cn(
-              getTypographyClasses("heroTitle", { alignment: "center", removeSpacing: true }),
-              "mb-4 md:mb-6 pb-2 text-balance bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent leading-relaxed",
-              "text-2xl sm:text-3xl md:text-5xl"
-            )}
-          >
-            {userName}<br />
-            <span className="text-xl sm:text-2xl md:text-4xl">Jouw salon. Jouw merk. Vandaag.</span>
-          </h1>
-
-          {/* Description - hide on mobile, show short version */}
-          <p
-            className={cn(
-              getTypographyClasses("leadParagraph", { alignment: "center" }),
-              "mb-6 md:mb-10 max-w-3xl mx-auto text-pretty leading-relaxed",
-              "text-sm sm:text-base md:text-lg"
-            )}
-          >
-            <span className="block md:hidden">1000+ salons gingen je voor. Start nu!</span>
-            <span className="hidden md:block">Welkom bij de SalonID Designvragenlijst – meer dan 1000+ salons gingen je voor. Start nu en zet de stap naar je eigen, exclusieve productlijn.</span>
-          </p>
-
-          {/* CTA section - simplified for mobile */}
-          <div className="mb-6 md:mb-8">
-            <Button
-              size="lg"
-              className="w-full sm:w-auto text-sm sm:text-lg px-4 md:px-10 py-3 md:py-6 mb-3 md:mb-4 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-200"
-              onClick={handleCTAClick}
-            >
-              Start mijn designvragenlijst
-            </Button>
-            <div
-              className={cn(
-                getTypographyClasses("label", { removeSpacing: true }),
-                "flex items-center justify-center gap-2 text-slate-500",
-                "text-xs sm:text-sm"
-              )}
-            >
-              <Clock className="h-3 w-3 sm:h-4 sm:w-4" />
-              <span className="hidden sm:inline">Duurt 10–15 minuten · Je gegevens zijn al ingevuld</span>
-              <span className="sm:hidden">10-15 min · Gegevens ingevuld</span>
-            </div>
-          </div>
-
-          {/* Bottom text - hide on mobile */}
-          <p
-            className={cn(
-              getTypographyClasses("label", { alignment: "center", removeSpacing: true }),
-              "max-w-2xl mx-auto text-slate-500 hidden sm:block"
-            )}
-          >
-            Je antwoorden bepalen het ontwerp dat wij voor je maken—volledig op maat.
-          </p>
-        </div>
-      </section>
-
-      {/* Authority & Stats: full-width bg, contained content */}
-      <section ref={statsRef} className="relative py-12 sm:py-16 md:py-20 bg-slate-50">
-        <div className="max-w-6xl mx-auto px-4">
-          <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-12 text-gray-900 text-center")}>
-            Waarom salons voor SalonID kiezen
-          </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-8 mb-16 text-center">
-            <div className="flex flex-col items-center group">
-              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")} style={{ color: "#AB8FE9" }}>
-                {animatedStats.salons}+
-              </div>
-              <div className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "text-slate-600 font-medium")}>
-                salons in Nederland
-              </div>
-            </div>
-            <div className="flex flex-col items-center group">
-              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")} style={{ color: "#AB8FE9" }}>
-                Sinds 2024
-              </div>
-              <div className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "text-slate-600 font-medium")}>
-                actief
-              </div>
-            </div>
-            <div className="flex flex-col items-center group">
-              <div className={cn(getTypographyClasses("statNumber", { removeSpacing: true }), "group-hover:scale-110 transition-transform")} style={{ color: "#AB8FE9" }}>
-                {animatedStats.products.toLocaleString()}+
-              </div>
-              <div className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "text-slate-600 font-medium")}>
-                producten gepersonaliseerd
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials with TestimonialsColumn */}
-      <section className="py-12 sm:py-16 md:py-20 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4">
-          <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-12 text-gray-900")}>
-            Wat salon eigenaren zeggen
-          </h2>
-          
-          {/* Mobile Carousel */}
-          <div className="block md:hidden">
-            <div className="overflow-hidden" ref={emblaTestimonialsRef}>
-              <div className="flex">
-                {testimonials.map((testimonial, index) => (
-                  <div key={index} className="flex-[0_0_100%] min-w-0 px-2">
-                    <Card className="p-6 shadow-xl border-0 bg-gradient-to-br from-white to-slate-50">
-                      <CardContent className="text-center">
-                        <div className="flex justify-center mb-4">
-                          {[...Array(5)].map((_, i) => (
-                            <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-                          ))}
-                        </div>
-
-                        <blockquote
-                          className={cn(
-                            getTypographyClasses("testimonialQuote", { alignment: "center" }),
-                            "mb-6 text-balance leading-relaxed text-sm"
-                          )}
-                        >
-                          "{testimonial.text}"
-                        </blockquote>
-
-                        <div className="flex items-center justify-center gap-3">
-                          <img
-                            src={testimonial.image || "/img/slide1/testimonials/placeholder-portrait.svg"}
-                            alt={testimonial.author}
-                            className="w-12 h-12 rounded-full border-3 border-white shadow-lg"
-                          />
-                          <div className="text-left">
-                            <div className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "text-sm")}>
-                              {testimonial.author}
-                            </div>
-                            <div className={cn(getTypographyClasses("cardDescription", { removeSpacing: true }), "text-xs")}>
-                              {testimonial.salon}
-                            </div>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
+          <div className="container mx-auto px-4 md:px-6 max-w-7xl relative z-10">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+              {/* Left Column - Content */}
+              <div>
+                {/* Social Proof Badge */}
+                <motion.div 
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                  className="inline-flex items-center gap-3 mb-6 bg-gradient-to-r from-amber-50 to-amber-100 px-4 py-2 rounded-full shadow-sm"
+                >
+                  <div className="flex -space-x-2">
+                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 border-2 border-white" />
+                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 border-2 border-white" />
+                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-pink-400 to-pink-600 border-2 border-white" />
                   </div>
-                ))}
-              </div>
-            </div>
-            
-            {/* Mobile dots indicator */}
-            <div className="flex justify-center gap-2 mt-6">
-              {testimonials.map((_, index) => (
-                <button
-                  key={index}
-                  className={cn(
-                    "w-2 h-2 rounded-full transition-all duration-300",
-                    currentTestimonial === index 
-                      ? "bg-[#AB8FE9] w-6" 
-                      : "bg-gray-300"
-                  )}
-                  onClick={() => emblaTestimonialsApi?.scrollTo(index)}
-                />
-              ))}
-            </div>
-          </div>
-          
-          {/* Desktop scrolling columns */}
-          <div className="hidden md:grid md:grid-cols-3 gap-6 h-[600px] relative z-0">
-            <TestimonialsColumn
-              testimonials={testimonials.map(t => ({
-                quote: t.text,
-                author: t.author,
-                role: "Salon Eigenaar",
-                salonName: t.salon,
-                avatarSrc: t.image
-              }))}
-              duration={15}
-            />
-            <TestimonialsColumn
-              testimonials={testimonials.map(t => ({
-                quote: t.text,
-                author: t.author,
-                role: "Salon Eigenaar",
-                salonName: t.salon,
-                avatarSrc: t.image
-              }))}
-              duration={20}
-            />
-            <TestimonialsColumn
-              testimonials={testimonials.map(t => ({
-                quote: t.text,
-                author: t.author,
-                role: "Salon Eigenaar",
-                salonName: t.salon,
-                avatarSrc: t.image
-              }))}
-              duration={18}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works: full-width bg, contained content */}
-      <section className="relative py-12 sm:py-16 md:py-20 bg-slate-50">
-        <div className="max-w-6xl mx-auto px-4">
-          <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-12 md:mb-16 text-gray-900 text-center")}>
-            Hoe het werkt
-          </h2>
-
-          {/* Mobile Carousel */}
-          <div className="block md:hidden">
-            <div className="overflow-hidden" ref={emblaHowItWorksRef}>
-              <div className="flex">
-                {[
-                  { step: 1, title: "Personaliseer", icon: "✨", description: "Beantwoord vragen over je salon en stijl" },
-                  { step: 2, title: "Bestel", icon: "🛒", description: "Kies je starterspakket vanaf €107" },
-                  { step: 3, title: "Ontvang je design", icon: "🚀", description: "Binnen 2 weken je eigen productlijn" },
-                ].map((item) => (
-                  <div key={item.step} className="flex-[0_0_85%] min-w-0 px-2">
-                    <Card className="p-6 shadow-xl border-0 bg-white">
-                      <CardContent className="text-center">
-                        <div className="text-3xl mb-3">{item.icon}</div>
-                        <div className="w-10 h-10 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white rounded-full flex items-center justify-center mx-auto mb-4 font-bold text-sm">
-                          {item.step}
-                        </div>
-                        <h3 className={cn(getTypographyClasses("cardTitle", { alignment: "center" }), "text-base")}>{item.title}</h3>
-                        <p className={cn(getTypographyClasses("cardDescription", { alignment: "center" }), "mt-2 text-sm")}>
-                          {item.description}
-                        </p>
-                      </CardContent>
-                    </Card>
+                  <div className="flex items-center gap-2">
+                    <span className="relative flex h-2.5 w-2.5">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+                    </span>
+                    <span className="text-sm font-medium text-gray-700">
+                      Deze maand al <span className="font-bold text-amber-700">237</span> salons gestart
+                    </span>
                   </div>
-                ))}
-              </div>
-            </div>
-            
-            {/* Mobile dots indicator */}
-            <div className="flex justify-center gap-2 mt-6">
-              {[1, 2, 3].map((_, index) => (
-                <button
-                  key={index}
-                  className={cn(
-                    "w-2 h-2 rounded-full transition-all duration-300 bg-gray-300"
-                  )}
-                  onClick={() => emblaHowItWorksApi?.scrollTo(index)}
-                />
-              ))}
-            </div>
-          </div>
+                </motion.div>
 
-          {/* Desktop Grid */}
-          <div className="hidden md:grid md:grid-cols-3 gap-8">
-            {[
-              { step: 1, title: "Personaliseer", icon: "✨", description: "Beantwoord vragen over je salon en stijl" },
-              { step: 2, title: "Bestel", icon: "🛒", description: "Kies je starterspakket vanaf €107" },
-              { step: 3, title: "Ontvang je design", icon: "🚀", description: "Binnen 2 weken je eigen productlijn" },
-            ].map((item) => (
-              <Card
-                key={item.step}
-                className="p-8 hover:shadow-xl transition-all duration-300 cursor-pointer group border-0 bg-white"
-              >
-                <CardContent className="text-center">
-                  <div className="text-4xl mb-4">{item.icon}</div>
-                  <div className="w-12 h-12 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white rounded-full flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform font-bold">
-                    {item.step}
-                  </div>
-                  <h3 className={cn(getTypographyClasses("cardTitle", { alignment: "center" }))}>{item.title}</h3>
-                  <p className={cn(getTypographyClasses("cardDescription", { alignment: "center" }), "mt-2")}>
-                    {item.description}
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Image Gallery with Parallax Scroll */}
-      <ImageGallery
-        images={[
-          { src: "/img/gallery/hairstylist-working.png", alt: "Professional hairstylist at work" },
-          { src: "/img/gallery/happy-client.png", alt: "Happy salon client" },
-          { src: "/img/gallery/product-bottles.png", alt: "Premium product bottles" },
-          { src: "/img/gallery/product-collection.png", alt: "Product collection display" },
-          { src: "/img/gallery/product-label.png", alt: "Custom product label" },
-          { src: "/img/gallery/salon-interior.png", alt: "Modern salon interior" },
-        ]}
-        overlayText="Van Concept Tot Realiteit - Jouw Eigen Merk"
-      />
-
-      {/* Investment section with ROI Calculator - Enhanced with motion */}
-      <section ref={sliderRef} className="relative py-12 sm:py-16 md:py-20 bg-gradient-to-br from-[#AB8FE9]/10 via-white to-[#8EBBDD]/10">
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2
-              className={cn(
-                getTypographyClasses("displayTitle", { alignment: "center" }),
-                "mb-6 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] bg-clip-text text-transparent"
-              )}
-            >
-              Je start met voorsprong
-            </h2>
-            <p className={cn(getTypographyClasses("leadParagraph", { alignment: "center" }), "max-w-3xl mx-auto")}>
-              Alles wat je nodig hebt om direct te beginnen met je eigen productlijn
-            </p>
-          </div>
-
-          {/* Mobile Carousel for benefits */}
-          <div className="block lg:hidden mb-8">
-            <div className="overflow-hidden" ref={emblaBenefitsRef}>
-              <div className="flex">
-                {[
-                  { icon: Award, title: "Gratis professioneel design", description: "Ons designteam maakt het ontwerp voor jou, op basis van je antwoorden." },
-                  { icon: TrendingUp, title: "Vanaf 12 premium producten voor €107", description: "Direct retail-size producten met jouw eigen branding en design" },
-                  { icon: Shield, title: "100% exclusief verkrijgbaar", description: "Geen online concurrentie - alleen jouw klanten kunnen jouw producten kopen" },
-                  { icon: Clock, title: "Uitbreiden in je eigen tempo", description: "Begin klein en bouw je productlijn uit wanneer jij er klaar voor bent" }
-                ].map((benefit, index) => (
-                  <div key={index} className="flex-[0_0_100%] min-w-0 px-2">
-                    <Card className="p-6 bg-white border-0 shadow-lg">
-                      <CardContent className="flex items-start gap-3">
-                        <div className="w-10 h-10 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-xl flex items-center justify-center flex-shrink-0">
-                          <benefit.icon className="h-5 w-5 text-white" />
-                        </div>
-                        <div>
-                          <h3 className={cn(getTypographyClasses("cardTitle"), "text-base mb-1")}>{benefit.title}</h3>
-                          <p className={cn(getTypographyClasses("paragraph"), "text-sm")}>
-                            {benefit.description}
-                          </p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
-                ))}
-              </div>
-            </div>
-            
-            {/* Mobile dots indicator */}
-            <div className="flex justify-center gap-2 mt-6">
-              {[0, 1, 2, 3].map((index) => (
-                <button
-                  key={index}
-                  className={cn(
-                    "w-2 h-2 rounded-full transition-all duration-300 bg-gray-300"
-                  )}
-                  onClick={() => emblaBenefitsApi?.scrollTo(index)}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="grid gap-8 lg:grid-cols-2 lg:gap-12 items-center mb-12">
-            {/* Desktop benefits list */}
-            <div className="hidden lg:block space-y-8">
-              <div className="flex items-start gap-4 group">
-                <div className="w-12 h-12 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                  <Award className="h-6 w-6 text-white" />
-                </div>
-                <div>
-                  <h3 className={cn(getTypographyClasses("cardTitle"))}>Gratis professioneel design</h3>
-                  <p className={cn(getTypographyClasses("paragraph"))}>
-                    Ons designteam maakt het ontwerp voor jou, op basis van je antwoorden.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4 group">
-                <div className="w-12 h-12 bg-gradient-to-r from-[#8EBBDD] to-[#AB8FE9] rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                  <TrendingUp className="h-6 w-6 text-white" />
-                </div>
-                <div>
-                  <h3 className={cn(getTypographyClasses("cardTitle"))}>Vanaf 12 premium producten voor €107</h3>
-                  <p className={cn(getTypographyClasses("paragraph"))}>
-                    Direct retail-size producten met jouw eigen branding en design
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4 group">
-                <div className="w-12 h-12 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                  <Shield className="h-6 w-6 text-white" />
-                </div>
-                <div>
-                  <h3 className={cn(getTypographyClasses("cardTitle"))}>100% exclusief verkrijgbaar</h3>
-                  <p className={cn(getTypographyClasses("paragraph"))}>
-                    Geen online concurrentie - alleen jouw klanten kunnen jouw producten kopen
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4 group">
-                <div className="w-12 h-12 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                  <Clock className="h-6 w-6 text-white" />
-                </div>
-                <div>
-                  <h3 className={cn(getTypographyClasses("cardTitle"))}>Uitbreiden in je eigen tempo</h3>
-                  <p className={cn(getTypographyClasses("paragraph"))}>
-                    Begin klein en bouw je productlijn uit wanneer jij er klaar voor bent
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Enhanced ROI Calculator with motion */}
-            <motion.div 
-              className="relative"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <motion.div 
-                className="bg-gradient-to-br from-white via-slate-50 to-white rounded-2xl p-8 shadow-2xl border border-white/20"
-                whileHover={{ scale: 1.02 }}
-                transition={{ duration: 0.3 }}
-              >
-                <div className="text-center">
-                  <motion.div 
-                    className="w-20 h-20 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-full flex items-center justify-center mx-auto mb-6"
-                    whileHover={{ rotate: 360 }}
-                    transition={{ duration: 0.6 }}
-                  >
-                    <Zap className="h-10 w-10 text-white" />
-                  </motion.div>
-                  <h4
-                    className={cn(
-                      getTypographyClasses("displayTitle", { alignment: "center" }),
-                      "mb-4 text-gray-900 text-2xl"
-                    )}
-                  >
-                    Jouw investering
-                  </h4>
-                  <motion.div 
-                    className="text-5xl font-bold text-[#AB8FE9] mb-2"
-                    initial={{ scale: 0.8 }}
-                    whileInView={{ scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
-                  >
-                    €107
-                  </motion.div>
-                  <p className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "mb-6")}>
-                    Eenmalige startkosten
-                  </p>
-
-                  <div className="mb-6">
-                    <label className={cn(getTypographyClasses("label", { removeSpacing: true }), "block mb-3 text-center")}>
-                      Jouw markup: {markup[0].toFixed(1)}x
-                    </label>
-                    <Slider value={markup} onValueChange={handleMarkupChange} max={3} min={2} step={0.1} className="mb-4" />
-                    <div className="flex justify-between text-xs text-gray-500">
-                      <span>2x</span>
-                      <span>3x</span>
-                    </div>
-                  </div>
-
-                  <motion.div 
-                    className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200 relative overflow-hidden"
-                    animate={animatingNumbers ? { scale: [1, 1.05, 1] } : {}}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <motion.div
-                      className="absolute inset-0 bg-gradient-to-r from-green-100/50 to-emerald-100/50"
-                      initial={{ x: "-100%" }}
-                      animate={animatingNumbers ? { x: "100%" } : {}}
-                      transition={{ duration: 0.6 }}
+                {/* Headline */}
+                <motion.h1 
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                  className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-[#2d2d2d] mb-4 leading-tight"
+                  style={{ fontFamily: 'Poppins, sans-serif' }}
+                >
+                  <span className="block uppercase mb-2">Start jouw eigen merk <span className="text-amber-700">—</span></span>
+                </motion.h1>
+                
+                {/* Rotating text */}
+                <motion.div 
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 }}
+                  className="mb-6 text-2xl md:text-3xl lg:text-4xl text-[#7d55e1]"
+                >
+                  <span style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 400, fontStyle: 'italic' }}>
+                    <TypewriterEffect 
+                      phrases={['Vanaf 4 stuks', 'Vanaf €107', 'Inclusief design', 'Geen contract']}
+                      holdDuration={3000}
+                      showCursor={false}
                     />
-                    <p className="text-sm font-medium text-green-800 mb-1 relative z-10">Jouw verkoopprijs</p>
-                    <p className="text-2xl font-bold text-green-700 relative z-10">
-                      <AnimatedNumber value={calculateRevenue(markup[0])} />
-                    </p>
-                    <p className="text-sm text-green-600 relative z-10">
-                      Winst: <AnimatedNumber value={calculateProfit(markup[0])} />
-                    </p>
+                  </span>
+                </motion.div>
+
+                {/* Subhead */}
+                <motion.p 
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5 }}
+                  className="text-base md:text-lg lg:text-xl text-[#3a3a3a] mb-6 leading-relaxed max-w-xl"
+                >
+                  Professionele formules met jouw logo. Full-colour print. Gratis verzending. CPNP & PIF inbegrepen.
+                </motion.p>
+
+                {/* Trust Pills */}
+                <motion.div 
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.6 }}
+                  className="flex flex-wrap gap-2 mb-8"
+                >
+                  {['Vanaf 4 stuks', 'Gratis design', 'CPNP inbegrepen', 'Geen contract'].map((pill, i) => (
+                    <div 
+                      key={i}
+                      className="inline-flex items-center gap-1.5 bg-white/80 backdrop-blur-sm border border-gray-200 px-3 py-1.5 rounded-full text-sm text-gray-700 shadow-sm"
+                    >
+                      <Check className="w-3.5 h-3.5 text-green-500" />
+                      <span>{pill}</span>
+                    </div>
+                  ))}
+                </motion.div>
+
+                {/* CTA Buttons */}
+                <motion.div 
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.7 }}
+                  className="flex flex-col sm:flex-row gap-3 mb-6"
+                >
+                  <button
+                    onClick={handleCTAClick}
+                    style={{ backgroundColor: '#7d55e1' }}
+                    className="hover:opacity-90 text-white font-bold text-base md:text-lg px-6 md:px-8 py-3 md:py-4 shadow-lg hover:shadow-xl transition-all rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide"
+                  >
+                    Start vragenlijst
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                  <button 
+                    onClick={scrollToFAQ}
+                    className="bg-white border-2 border-gray-300 hover:border-gray-400 text-[#2d2d2d] font-semibold text-base md:text-lg px-6 md:px-8 py-3 md:py-4 shadow-md hover:shadow-lg transition-all rounded-lg inline-flex items-center justify-center gap-2"
+                  >
+                    <HelpCircle className="w-5 h-5" />
+                    Veelgestelde vragen
+                  </button>
+                </motion.div>
+              </div>
+
+              {/* Right Column - Decorative Visual */}
+              <motion.div 
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.5, duration: 0.6 }}
+                className="hidden lg:block relative"
+              >
+                <div className="relative w-full aspect-square max-w-md mx-auto">
+                  {/* Abstract gradient shapes */}
+                  <motion.div 
+                    animate={{ scale: [1, 1.05, 1], rotate: [0, 5, 0] }}
+                    transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+                    className="absolute top-8 left-8 w-48 h-48 rounded-3xl"
+                    style={{ 
+                      background: 'linear-gradient(135deg, #7d55e1 0%, #9b7ae8 100%)',
+                      boxShadow: '0 20px 40px rgba(125, 85, 225, 0.3)'
+                    }}
+                  />
+                  <motion.div 
+                    animate={{ scale: [1, 1.08, 1], rotate: [0, -3, 0] }}
+                    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+                    className="absolute top-24 right-4 w-40 h-40 rounded-2xl"
+                    style={{ 
+                      background: 'linear-gradient(135deg, #d4a574 0%, #e8c49a 100%)',
+                      boxShadow: '0 20px 40px rgba(212, 165, 116, 0.3)'
+                    }}
+                  />
+                  <motion.div 
+                    animate={{ scale: [1, 1.03, 1], rotate: [0, 2, 0] }}
+                    transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+                    className="absolute bottom-16 left-16 w-36 h-52 rounded-2xl overflow-hidden"
+                    style={{ 
+                      background: 'linear-gradient(135deg, #f8f6fc 0%, #e7dbff 100%)',
+                      boxShadow: '0 20px 40px rgba(0, 0, 0, 0.1)'
+                    }}
+                  >
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <Sparkles className="w-12 h-12 text-[#7d55e1] opacity-60" />
+                    </div>
+                  </motion.div>
+                  {/* Success story image overlay */}
+                  <motion.div 
+                    animate={{ y: [0, -8, 0] }}
+                    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+                    className="absolute bottom-8 right-12 w-44 h-56 rounded-2xl overflow-hidden"
+                    style={{ boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)' }}
+                  >
+                    <img 
+                      src="/img/slide1/success-stories/salon-owner-with-custom-products.jpg" 
+                      alt="Salon eigenaar met eigen producten" 
+                      className="w-full h-full object-cover"
+                    />
                   </motion.div>
                 </div>
               </motion.div>
-
-              <motion.div 
-                className="absolute -top-4 -right-4 w-24 h-24 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-full opacity-20"
-                animate={{ scale: [1, 1.2, 1], rotate: [0, 180, 360] }}
-                transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-              />
-              <motion.div 
-                className="absolute -bottom-4 -left-4 w-16 h-16 bg-gradient-to-r from-[#8EBBDD] to-[#AB8FE9] rounded-full opacity-20"
-                animate={{ scale: [1, 1.3, 1], rotate: [360, 180, 0] }}
-                transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
-              />
-            </motion.div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Benefits Grid Section */}
-      <BenefitsGrid
-        title="Waarom meer dan 1000 salons voor SalonID kozen"
-        subtitle="Voordelen"
-        benefits={[
-          {
-            icon: TrendingUp,
-            title: "Hogere omzet",
-            description: "Verhoog je winst met eigen merkproducten en behoud klanten in je salon"
-          },
-          {
-            icon: Users,
-            title: "Loyale klanten",
-            description: "Klanten kopen exclusief bij jou, geen online concurrentie"
-          },
-          {
-            icon: Package,
-            title: "Minimale bestelling",
-            description: "Start vanaf slechts 4 stuks, perfect voor elk salon"
-          },
-          {
-            icon: Zap,
-            title: "Snel geleverd",
-            description: "Binnen 2 weken jouw complete productlijn in huis"
-          }
-        ]}
-      />
+        {/* How It Works Section */}
+        <section className="py-16 md:py-24 bg-[#faf9f7] relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-[40vw] h-[40vw] rounded-full opacity-20 blur-[100px]" 
+               style={{ background: 'radial-gradient(circle, #e7dbff 0%, transparent 60%)' }} />
+          
+          <div className="container mx-auto px-4 max-w-6xl relative z-10">
+            <div className="text-center mb-12 md:mb-16">
+              <p className="text-xs md:text-sm font-bold uppercase tracking-widest text-amber-700 mb-2 md:mb-3">4 Simpele Stappen</p>
+              <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold text-[#2d2d2d] mb-3 md:mb-4">
+                Hoe het <span className="text-amber-700">werkt</span>
+              </h2>
+              <p className="text-base md:text-xl text-[#6b7280] max-w-2xl mx-auto">Van vragenlijst naar eigen productlijn in no-time</p>
+            </div>
 
-      {/* Urgency section: full-width dark bg + contained content */}
-      <section className="relative py-12 sm:py-14 md:py-16 bg-gray-900 text-white overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_70%,rgba(171,143,233,0.15),transparent_50%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(142,187,221,0.15),transparent_50%)]" />
-
-        <div className="relative z-10 max-w-4xl mx-auto px-4 text-center">
-          <div className="mb-8">
-            <Badge className="bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white border-0 px-4 py-2 text-sm font-medium shadow-lg">
-              ⚡ Beperkte tijd beschikbaar
-            </Badge>
-          </div>
-
-          <h3
-            className={cn(
-              getTypographyClasses("displayTitle", { alignment: "center", color: "text-white" }),
-              "mb-4 text-balance"
-            )}
-          >
-            Deze week nog beperkt aantal designplekken beschikbaar
-          </h3>
-          <p
-            className={cn(
-              getTypographyClasses("leadParagraph", { alignment: "center", color: "text-gray-300" }),
-              "mb-8 max-w-2xl mx-auto"
-            )}
-          >
-            Mis het niet—start vandaag en claim jouw plek in de exclusieve SalonID community
-          </p>
-
-          <div className="flex flex-wrap sm:flex-nowrap justify-center gap-2 md:gap-4 mb-8">
-            {[
-              { value: timeLeft.days, label: "dagen" },
-              { value: timeLeft.hours, label: "uren" },
-              { value: timeLeft.minutes, label: "minuten" },
-              { value: timeLeft.seconds, label: "seconden" },
-            ].map((item, index) => (
-              <div key={index} className="relative group">
-                <div className="bg-white/10 backdrop-blur-sm border border-white/20 p-4 md:p-6 rounded-2xl shadow-2xl transform group-hover:scale-105 transition-all duration-300 min-w-[80px] md:min-w-[100px] hover:bg-white/15">
-                  <div className="absolute inset-0 bg-gradient-to-br from-[#AB8FE9]/20 to-[#8EBBDD]/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  <div className="relative z-10">
-                    <div className={cn(getTypographyClasses("displayTitle", { alignment: "center", color: "text-white" }), "mb-1")}>
-                      {item.value.toString().padStart(2, "0")}
+            {/* Desktop Steps */}
+            <div className="hidden md:grid md:grid-cols-4 gap-6 lg:gap-8">
+              {[
+                { num: 1, title: 'Vul vragenlijst in', desc: 'Beantwoord vragen over je stijl, kleuren en voorkeuren', icon: Sparkles },
+                { num: 2, title: 'Ontvang design', desc: 'Wij maken een uniek design gebaseerd op jouw antwoorden', icon: Award },
+                { num: 3, title: 'Kies producten', desc: 'Selecteer de producten die passen bij jouw salon', icon: Package },
+                { num: 4, title: 'Start verkopen', desc: 'Ontvang je producten en start met verkopen', icon: Truck }
+              ].map((step, index) => (
+                <motion.div 
+                  key={step.num}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  className="relative"
+                >
+                  <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all border border-gray-100 h-full">
+                    <div 
+                      className="w-14 h-14 rounded-xl flex items-center justify-center mb-4 shadow-md"
+                      style={{ background: 'linear-gradient(135deg, #7d55e1 0%, #6b45d1 100%)' }}
+                    >
+                      <step.icon className="w-7 h-7 text-white" />
                     </div>
-                    <div className={cn(getTypographyClasses("label", { alignment: "center", color: "text-gray-300" }))}>
-                      {item.label}
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="font-bold text-[#2d2d2d] text-lg">{step.title}</h3>
+                      <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-purple-100 text-purple-600">
+                        {step.num}/4
+                      </span>
                     </div>
+                    <p className="text-sm text-[#6b7280] leading-relaxed">{step.desc}</p>
                   </div>
-                </div>
-                <div className="absolute inset-0 bg-gradient-to-br from-[#AB8FE9]/30 to-[#8EBBDD]/30 rounded-2xl blur-xl opacity-0 group-hover:opacity-40 transition-opacity duration-300 -z-10" />
-              </div>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-center gap-4 mb-6">
-            <div className="flex -space-x-2">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <div
-                  key={i}
-                  className="w-8 h-8 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-full border-2 border-white shadow-lg"
-                />
+                  {index < 3 && (
+                    <div className="hidden lg:block absolute top-1/2 -right-4 transform -translate-y-1/2 z-10">
+                      <ChevronRight className="w-6 h-6 text-gray-300" />
+                    </div>
+                  )}
+                </motion.div>
               ))}
             </div>
-            <Badge className="bg-white/20 backdrop-blur-sm text-white border-white/30 px-3 py-1 shadow-lg">
-              Nog {remainingSpots} designplekken deze week
-            </Badge>
+
+            {/* Mobile Steps */}
+            <div className="md:hidden space-y-4">
+              {[
+                { num: 1, title: 'Vul vragenlijst in', desc: 'Beantwoord vragen over je stijl, kleuren en voorkeuren', icon: Sparkles },
+                { num: 2, title: 'Ontvang design', desc: 'Wij maken een uniek design gebaseerd op jouw antwoorden', icon: Award },
+                { num: 3, title: 'Kies producten', desc: 'Selecteer de producten die passen bij jouw salon', icon: Package },
+                { num: 4, title: 'Start verkopen', desc: 'Ontvang je producten en start met verkopen', icon: Truck }
+              ].map((step, index) => (
+                <motion.div 
+                  key={step.num}
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  className="flex items-start gap-4"
+                >
+                  <div 
+                    className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 shadow-md"
+                    style={{ background: 'linear-gradient(135deg, #7d55e1 0%, #6b45d1 100%)' }}
+                  >
+                    <step.icon className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="flex-1 pb-4 border-b border-gray-200/60">
+                    <div className="flex items-center justify-between mb-1">
+                      <h3 className="font-bold text-[#2d2d2d] text-base">{step.title}</h3>
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-600">
+                        {step.num}/4
+                      </span>
+                    </div>
+                    <p className="text-sm text-[#6b7280] leading-relaxed">{step.desc}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
           </div>
+        </section>
 
-          <Button
-            size="lg"
-            className="w-full sm:w-auto bg-white text-gray-900 hover:bg-gray-100 px-6 md:px-8 py-4 text-base md:text-lg font-semibold shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-200"
-            onClick={handleCTAClick}
-          >
-            Claim jouw plek nu
-          </Button>
-        </div>
-      </section>
+        {/* Testimonials Section */}
+        <section className="py-16 md:py-24 relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-b from-[#f8f6fc] via-[#faf8f5] to-white" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-amber-50/30 to-transparent opacity-60" />
+          
+          <div className="container mx-auto px-4 max-w-6xl relative z-10">
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-12 md:mb-16"
+            >
+              <p className="text-sm font-bold uppercase tracking-wider text-amber-700 mb-3">Getuigenissen</p>
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-[#2d2d2d] mb-4">
+                Wat salon eigenaren <span className="text-amber-700">zeggen</span>
+              </h2>
+              <p className="text-lg md:text-xl text-[#6b7280]">Sluit je aan bij 500+ succesvolle salon ondernemers</p>
+            </motion.div>
 
+            {/* Desktop Grid - First row of 3, second row of 2 centered */}
+            <div className="hidden md:block">
+              {/* First row - 3 testimonials */}
+              <div className="grid md:grid-cols-3 gap-6 lg:gap-8 mb-6">
+                {testimonials.slice(0, 3).map((testimonial, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.15 }}
+                  >
+                    <Card className="h-full bg-white/80 backdrop-blur-sm border border-gray-100 shadow-lg hover:shadow-xl transition-all">
+                      <CardContent className="p-6">
+                        <div className="flex gap-1 mb-4">
+                          {[...Array(5)].map((_, i) => (
+                            <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                          ))}
+                        </div>
+                        <blockquote className="text-[#3a3a3a] text-base leading-relaxed mb-6 italic">
+                          "{testimonial.quote}"
+                        </blockquote>
+                        <div className="flex items-center gap-3 mb-4">
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center text-white font-bold text-sm">
+                            {testimonial.name.charAt(0)}
+                          </div>
+                          <div>
+                            <p className="font-bold text-[#2d2d2d] text-sm">{testimonial.name}</p>
+                            <p className="text-[#6b7280] text-xs">{testimonial.salon}</p>
+                          </div>
+                        </div>
+                        <div className="inline-flex items-center gap-2 bg-amber-50 text-amber-800 font-bold px-3 py-1.5 rounded-full text-sm">
+                          <Award className="w-4 h-4" />
+                          <span>{testimonial.stat}</span>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </div>
+              {/* Second row - 2 testimonials centered */}
+              <div className="grid md:grid-cols-2 gap-6 lg:gap-8 max-w-2xl mx-auto">
+                {testimonials.slice(3, 5).map((testimonial, index) => (
+                  <motion.div
+                    key={index + 3}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: (index + 3) * 0.15 }}
+                  >
+                    <Card className="h-full bg-white/80 backdrop-blur-sm border border-gray-100 shadow-lg hover:shadow-xl transition-all">
+                      <CardContent className="p-6">
+                        <div className="flex gap-1 mb-4">
+                          {[...Array(5)].map((_, i) => (
+                            <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                          ))}
+                        </div>
+                        <blockquote className="text-[#3a3a3a] text-base leading-relaxed mb-6 italic">
+                          "{testimonial.quote}"
+                        </blockquote>
+                        <div className="flex items-center gap-3 mb-4">
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center text-white font-bold text-sm">
+                            {testimonial.name.charAt(0)}
+                          </div>
+                          <div>
+                            <p className="font-bold text-[#2d2d2d] text-sm">{testimonial.name}</p>
+                            <p className="text-[#6b7280] text-xs">{testimonial.salon}</p>
+                          </div>
+                        </div>
+                        <div className="inline-flex items-center gap-2 bg-amber-50 text-amber-800 font-bold px-3 py-1.5 rounded-full text-sm">
+                          <Award className="w-4 h-4" />
+                          <span>{testimonial.stat}</span>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
 
-      {/* FAQ: full-width bg + contained content - Enhanced with gradients */}
-      <section className="relative py-12 sm:py-16 md:py-20 bg-slate-50">
-        <div className="max-w-3xl mx-auto px-4">
-          <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-16 text-gray-900 text-center")}>
-            Veelgestelde vragen
-          </h2>
+            {/* Mobile Carousel */}
+            <div className="md:hidden overflow-hidden" ref={emblaRef}>
+              <div className="flex">
+                {testimonials.map((testimonial, index) => (
+                  <div key={index} className="flex-[0_0_90%] min-w-0 pr-4">
+                    <Card className="h-full bg-white/80 backdrop-blur-sm border border-gray-100 shadow-lg">
+                      <CardContent className="p-5">
+                        <div className="flex gap-1 mb-3">
+                          {[...Array(5)].map((_, i) => (
+                            <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                          ))}
+                        </div>
+                        <blockquote className="text-[#3a3a3a] text-sm leading-relaxed mb-4 italic">
+                          "{testimonial.quote}"
+                        </blockquote>
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center text-white font-bold text-xs">
+                            {testimonial.name.charAt(0)}
+                          </div>
+                          <div>
+                            <p className="font-bold text-[#2d2d2d] text-sm">{testimonial.name}</p>
+                            <p className="text-[#6b7280] text-xs">{testimonial.salon}</p>
+                          </div>
+                        </div>
+                        <div className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 font-bold px-2.5 py-1 rounded-full text-xs">
+                          <Award className="w-3.5 h-3.5" />
+                          <span>{testimonial.stat}</span>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
 
-          <Accordion type="single" collapsible className="space-y-4">
-            <AccordionItem value="duration" className="bg-white rounded-xl border-2 border-transparent hover:border-gradient-to-r hover:from-[#AB8FE9] hover:to-[#8EBBDD] shadow-sm hover:shadow-xl transition-all duration-300 relative group overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
-              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline relative z-10")}>
-                Hoe lang duurt de vragenlijst?
-              </AccordionTrigger>
-              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4 relative z-10")}>
-                Ongeveer 10–15 minuten. Je gegevens zijn al ingevuld, dus je hoeft alleen je voorkeuren aan te geven.
-              </AccordionContent>
-            </AccordionItem>
+        {/* FAQ Section */}
+        <section id="faq-section" className="py-16 md:py-24 bg-[#faf9f7] relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-[60vw] h-[60vw] rounded-full opacity-40 blur-[120px]" 
+               style={{ background: 'radial-gradient(circle, #e7dbff 0%, transparent 60%)' }} />
+          
+          <div className="container mx-auto px-4 max-w-4xl relative z-10">
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-12 md:mb-16"
+            >
+              <p className="text-xs md:text-sm font-bold uppercase tracking-wider text-amber-700 mb-2 md:mb-3">Vragen</p>
+              <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold text-[#2d2d2d] mb-3 md:mb-4">
+                Veelgestelde <span className="text-amber-700">vragen</span>
+              </h2>
+              <p className="text-base md:text-xl text-[#6b7280] max-w-2xl mx-auto">
+                Alles wat je wilt weten over het starten van jouw eigen merk
+              </p>
+            </motion.div>
+            
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+            >
+              <Accordion type="single" collapsible className="space-y-3">
+                {faqs.map((faq, index) => (
+                  <AccordionItem 
+                    key={faq.value}
+                    value={faq.value} 
+                    className="bg-white/80 backdrop-blur-sm border border-gray-100 hover:border-amber-200 hover:shadow-lg transition-all rounded-xl overflow-hidden"
+                  >
+                    <AccordionTrigger className="text-left font-semibold text-[#2d2d2d] text-base md:text-lg px-5 md:px-6 py-4 md:py-5 hover:no-underline hover:text-amber-700 [&[data-state=open]]:text-amber-700">
+                      {faq.q}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-[#6b7280] text-sm md:text-base leading-relaxed px-5 md:px-6 pb-4 md:pb-5">
+                      {faq.a}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </motion.div>
+          </div>
+        </section>
 
-            <AccordionItem value="design" className="bg-white rounded-xl border-2 border-transparent hover:border-gradient-to-r hover:from-[#AB8FE9] hover:to-[#8EBBDD] shadow-sm hover:shadow-xl transition-all duration-300 relative group overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
-              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline relative z-10")}>
-                Moet ik zelf ontwerpen?
-              </AccordionTrigger>
-              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4 relative z-10")}>
-                Nee. Ons designteam maakt het ontwerp voor jou, op basis van je antwoorden. Je krijgt een professioneel design zonder zelf te hoeven ontwerpen.
-              </AccordionContent>
-            </AccordionItem>
+        {/* Final CTA Section */}
+        <section className="py-16 md:py-24 bg-gray-900 text-white relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-[50vw] h-[50vw] rounded-full opacity-20 blur-[150px]" 
+               style={{ background: 'radial-gradient(circle, #7d55e1 0%, transparent 60%)' }} />
+          <div className="absolute bottom-0 left-0 w-[40vw] h-[40vw] rounded-full opacity-15 blur-[120px]" 
+               style={{ background: 'radial-gradient(circle, #d4a574 0%, transparent 60%)' }} />
+          
+          <div className="container mx-auto px-4 max-w-4xl text-center relative z-10">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              <p className="text-xs md:text-sm font-bold uppercase tracking-wider text-amber-400 mb-3 md:mb-4">
+                Begin Vandaag
+              </p>
+              
+              <h2 className="text-2xl sm:text-4xl md:text-5xl font-bold mb-4 md:mb-6 text-white">
+                Klaar om jouw merk te lanceren?
+              </h2>
+              <p className="text-base sm:text-lg md:text-xl mb-8 md:mb-10 text-gray-300 max-w-2xl mx-auto">
+                Sluit je aan bij 500+ salons die al hun eigen productlijn verkopen
+              </p>
+              
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center mb-8 md:mb-10">
+                <button 
+                  onClick={handleCTAClick}
+                  style={{ backgroundColor: '#7d55e1' }}
+                  className="hover:opacity-90 text-white font-bold text-sm sm:text-lg px-6 sm:px-8 py-3 sm:py-4 shadow-lg rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide"
+                >
+                  Start vragenlijst
+                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                </button>
+                <button 
+                  onClick={scrollToFAQ}
+                  className="bg-white/10 backdrop-blur-sm border border-white/30 hover:bg-white hover:text-gray-900 text-white font-bold text-sm sm:text-lg px-6 sm:px-8 py-3 sm:py-4 rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide transition-all"
+                >
+                  <HelpCircle className="w-4 h-4 sm:w-5 sm:h-5" />
+                  Veelgestelde vragen
+                </button>
+              </div>
+              
+              <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-gray-400 text-xs sm:text-sm">
+                <div className="flex items-center gap-1.5">
+                  <Check className="w-4 h-4 text-green-400" />
+                  <span>Gratis verzending</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Check className="w-4 h-4 text-green-400" />
+                  <span>Vanaf 4 stuks</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Check className="w-4 h-4 text-green-400" />
+                  <span>Geen contract</span>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
 
-            <AccordionItem value="timeline" className="bg-white rounded-xl border-2 border-transparent hover:border-gradient-to-r hover:from-[#AB8FE9] hover:to-[#8EBBDD] shadow-sm hover:shadow-xl transition-all duration-300 relative group overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
-              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline relative z-10")}>
-                Wanneer zie ik mijn design?
-              </AccordionTrigger>
-              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4 relative z-10")}>
-                Na het invullen van de vragenlijst en het plaatsen van je eerste order gaan wij direct aan de slag. Binnen 48 uur ontvang je de eerste concepten.
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="save" className="bg-white rounded-xl border-2 border-transparent hover:border-gradient-to-r hover:from-[#AB8FE9] hover:to-[#8EBBDD] shadow-sm hover:shadow-xl transition-all duration-300 relative group overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
-              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline relative z-10")}>
-                Kan ik later doorgaan?
-              </AccordionTrigger>
-              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4 relative z-10")}>
-                Nee, als je begint met de vragenlijst moet je hem helemaal afmaken. Dit zorgt voor de beste resultaten en voorkomt dat informatie verloren gaat.
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="cost" className="bg-white rounded-xl border-2 border-transparent hover:border-gradient-to-r hover:from-[#AB8FE9] hover:to-[#8EBBDD] shadow-sm hover:shadow-xl transition-all duration-300 relative group overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
-              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline relative z-10")}>
-                Wat kost het?
-              </AccordionTrigger>
-              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4 relative z-10")}>
-                Je start voor €107 inclusief design en 12 premium producten. Er zijn geen verborgen kosten en je bent nergens aan gebonden.
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </div>
-      </section>
-
-      {/* CTA with Vertical Marquee */}
-      <CTAWithVerticalMarquee
-        title="Start Vandaag Met Jouw Salon Merk"
-        description="Minimale bestelling vanaf 4 stuks. Transformeer jouw salon met eigen merk haarverzorging. Gratis verzending en snelle levering."
-        primaryButtonText="Start mijn designvragenlijst"
-        marqueeItems={["Premium Kwaliteit", "Snelle Levering", "Vanaf 4 Stuks", "Jouw Merk", "40+ Jaar Ervaring"]}
-        onPrimaryClick={handleCTAClick}
-      />
-
-      {/* Bottom spacer to prevent sticky footer overlay */}
-      <div className="h-40 bg-slate-50" />
-    </SlideContainer>
+      </SlideContainer>
     </div>
   )
 }
