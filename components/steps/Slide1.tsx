@@ -33,7 +33,6 @@ import { ThreeColumnTestimonials } from "@/components/ui/three-column-testimonia
 import { ScrollFadeUp, StaggerContainer, StaggerItem } from "@/components/ui/scroll-fade-up"
 import { PremiumBenefitCard } from "@/components/ui/premium-benefit-card"
 import { MobileBenefitCard } from "@/components/ui/mobile-benefit-card"
-import { BenefitsGrid } from "@/components/ui/marketing/benefits-grid"
 import { TypewriterEffect } from "@/components/ui/typewriter-effect"
 import { MovingImagesColumns, MobileMovingGallery } from "@/components/ui/moving-images-gallery"
 
@@ -873,34 +872,6 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
           </div>
         </div>
       </section>
-
-      {/* Benefits Grid Section */}
-      <BenefitsGrid
-        title="Waarom meer dan 1000 salons voor SalonID kozen"
-        subtitle="Voordelen"
-        benefits={[
-          {
-            icon: TrendingUp,
-            title: "Hogere omzet",
-            description: "Verhoog je winst met eigen merkproducten en behoud klanten in je salon"
-          },
-          {
-            icon: Users,
-            title: "Loyale klanten",
-            description: "Klanten kopen exclusief bij jou, geen online concurrentie"
-          },
-          {
-            icon: Package,
-            title: "Minimale bestelling",
-            description: "Start vanaf slechts 4 stuks, perfect voor elk salon"
-          },
-          {
-            icon: Zap,
-            title: "Snel geleverd",
-            description: "Binnen 2 weken jouw complete productlijn in huis"
-          }
-        ]}
-      />
 
       {/* Urgency section: full-width dark bg + contained content */}
       <section className="relative py-12 sm:py-14 md:py-16 bg-gray-900 text-white overflow-hidden">
