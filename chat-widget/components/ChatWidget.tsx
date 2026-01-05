@@ -155,15 +155,18 @@ export function ChatWidget() {
             />
           </motion.button>
         ) : (
-          <motion.button
+          <motion.div
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
             onClick={handleOpen}
-            className="assistant-fab group"
+            className="assistant-fab group cursor-pointer"
+            role="button"
+            tabIndex={0}
             aria-label="Open chat"
+            onKeyDown={(e) => e.key === 'Enter' && handleOpen()}
           >
             <div className="assistant-fab-bg" />
             <div className="assistant-fab-content">
@@ -205,7 +208,7 @@ export function ChatWidget() {
               </AnimatePresence>
             </div>
             <div className="assistant-fab-pulse" />
-          </motion.button>
+          </motion.div>
         )}
       </div>
     )
