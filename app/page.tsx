@@ -203,8 +203,9 @@ function WizardNavigation() {
           paddingBottom: showStickyNav && !useFullWidth ? 'calc(var(--footer-height) + 2rem)' : '0'
         }}
       >
-        {/* Single StepRenderer instance - wrapper div changes but StepRenderer stays mounted */}
-        <div className={useFullWidth ? "" : "max-w-4xl mx-auto px-4 w-full"}>
+        {/* Single StepRenderer instance - STABLE container to prevent width jumps during transitions */}
+        {/* Full-width slides (welcome/email) handle their own full-bleed visuals internally */}
+        <div className="max-w-5xl mx-auto px-4 w-full">
           <StepRenderer />
         </div>
         

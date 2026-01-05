@@ -345,9 +345,9 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
   }
 
   return (
-    <SlideContainer width="full" className="bg-background">
-        {/* Top banner - Premium glassmorphism ribbon */}
-        <div className="relative bg-gray-950 py-2.5 md:py-3 overflow-hidden">
+    <SlideContainer width="full" className="bg-background relative">
+        {/* Top banner - Premium glassmorphism ribbon - FULL BLEED */}
+        <div className="relative bg-gray-950 py-2.5 md:py-3 overflow-hidden -mx-4 md:-mx-8 lg:-mx-16" style={{ marginLeft: 'calc(-50vw + 50%)', marginRight: 'calc(-50vw + 50%)', width: '100vw' }}>
           {/* Animated gradient shimmer overlay */}
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-shimmer" />
           
@@ -386,8 +386,11 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
           </div>
         </div>
 
-      {/* Hero Section: full-width background with animated orbs */}
-      <section className="relative overflow-x-clip bg-gradient-to-br from-[#f8f6fc] via-[#f5f9ff] to-[#faf8f5] min-h-[80svh] md:min-h-[70vh] flex items-center py-8 md:pt-16">
+      {/* Hero Section: full-width background with animated orbs - FULL BLEED */}
+      <section 
+        className="relative overflow-x-clip bg-gradient-to-br from-[#f8f6fc] via-[#f5f9ff] to-[#faf8f5] min-h-[80svh] md:min-h-[70vh] flex items-center py-8 md:pt-16"
+        style={{ marginLeft: 'calc(-50vw + 50%)', marginRight: 'calc(-50vw + 50%)', width: '100vw' }}
+      >
         {/* Background Gradient Orbs */}
         <div className="sl-bg-effects">
           <div className="sl-gradient-orb sl-gradient-orb--1 blur-[40px] md:blur-[80px]"></div>
@@ -395,7 +398,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
           <div className="sl-gradient-orb sl-gradient-orb--3 blur-[30px] md:blur-[60px]"></div>
         </div>
 
-        <div className="container mx-auto px-4 md:px-6 max-w-7xl relative z-10">
+        <div className="container mx-auto px-4 md:px-6 max-w-5xl relative z-10">
           
           {/* Mobile Layout */}
           <div className="md:hidden flex flex-col">
@@ -595,12 +598,15 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </section>
 
-      {/* Benefits Section */}
-      <section className="py-10 md:py-24 bg-gray-50 relative overflow-hidden">
+      {/* Benefits Section - FULL BLEED */}
+      <section 
+        className="py-10 md:py-24 bg-gray-50 relative overflow-hidden"
+        style={{ marginLeft: 'calc(-50vw + 50%)', marginRight: 'calc(-50vw + 50%)', width: '100vw' }}
+      >
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full filter blur-3xl opacity-20 hidden md:block"></div>
         <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full filter blur-3xl opacity-20 hidden md:block"></div>
 
-        <div className="container mx-auto px-4 max-w-6xl relative z-10">
+        <div className="container mx-auto px-4 max-w-5xl relative z-10">
           <ScrollFadeUp className="text-center mb-6 md:mb-16">
             <p className="text-xs md:text-sm font-bold uppercase tracking-wider text-amber-700 mb-2 md:mb-3">
               Voordelen
@@ -672,9 +678,12 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      <section className="py-10 md:py-24 relative overflow-hidden bg-white">
-        <div className="container mx-auto px-4 max-w-6xl">
+      {/* Testimonials Section - FULL BLEED */}
+      <section 
+        className="py-10 md:py-24 relative overflow-hidden bg-white"
+        style={{ marginLeft: 'calc(-50vw + 50%)', marginRight: 'calc(-50vw + 50%)', width: '100vw' }}
+      >
+        <div className="container mx-auto px-4 max-w-5xl">
           <ScrollFadeUp className="text-center mb-8 md:mb-16">
             <p className="text-sm font-bold uppercase tracking-wider text-amber-700 mb-3">
               Getuigenissen
@@ -739,8 +748,13 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </section>
 
-      {/* Investment Section - Premium 2026 Design */}
-      <section ref={sliderRef} className="relative py-10 md:py-28 overflow-hidden" id="investment">
+      {/* Investment Section - Premium 2026 Design - FULL BLEED */}
+      <section 
+        ref={sliderRef} 
+        className="relative py-10 md:py-28 overflow-hidden" 
+        id="investment"
+        style={{ marginLeft: 'calc(-50vw + 50%)', marginRight: 'calc(-50vw + 50%)', width: '100vw' }}
+      >
         {/* Luxury gradient background */}
         <div className="absolute inset-0 bg-gradient-to-br from-[#f8f5ff] via-white to-[#faf9f7]" />
         <div 
@@ -752,7 +766,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
           style={{ background: 'radial-gradient(circle, #fef3c7 0%, transparent 60%)' }}
         />
         
-        <div className="container mx-auto px-4 max-w-6xl relative z-10">
+        <div className="container mx-auto px-4 max-w-5xl relative z-10">
           {/* Section Header */}
           <motion.div 
             className="text-center mb-12 md:mb-20"
@@ -884,8 +898,12 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </section>
 
-      {/* Design Spaces Section - Premium Dark Theme */}
-      <section className="relative py-16 md:py-24 bg-gray-950 text-white overflow-hidden" id="design-spaces">
+      {/* Design Spaces Section - Premium Dark Theme - FULL BLEED */}
+      <section 
+        className="relative py-16 md:py-24 bg-gray-950 text-white overflow-hidden" 
+        id="design-spaces"
+        style={{ marginLeft: 'calc(-50vw + 50%)', marginRight: 'calc(-50vw + 50%)', width: '100vw' }}
+      >
         {/* Animated gradient background */}
         <div className="absolute inset-0 bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_80%,rgba(139,92,246,0.15),transparent_50%)]" />
@@ -1024,8 +1042,12 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       </section>
 
 
-      {/* FAQ Section - Enhanced with luxury gradients */}
-      <section className="py-16 md:py-28 relative overflow-hidden" id="faq">
+      {/* FAQ Section - Enhanced with luxury gradients - FULL BLEED */}
+      <section 
+        className="py-16 md:py-28 relative overflow-hidden" 
+        id="faq"
+        style={{ marginLeft: 'calc(-50vw + 50%)', marginRight: 'calc(-50vw + 50%)', width: '100vw' }}
+      >
         {/* Luxury gradient background */}
         <div className="absolute inset-0 bg-[#faf9f7]" />
         <div 
@@ -1035,7 +1057,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
           className="absolute bottom-0 left-0 w-[50vw] h-[50vw] rounded-full opacity-30 blur-[100px] faq-bg-gradient-blue" 
         />
         
-        <div className="container mx-auto px-4 max-w-6xl relative z-10">
+        <div className="container mx-auto px-4 max-w-5xl relative z-10">
           {/* Section Header */}
           <motion.div 
             className="text-center mb-12 md:mb-20"
