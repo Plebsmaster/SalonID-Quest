@@ -153,7 +153,7 @@ function WizardNavigation() {
   
   // Scroll to top when step changes
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    window.scrollTo(0, 0)
   }, [currentStepId])
   
   return (
