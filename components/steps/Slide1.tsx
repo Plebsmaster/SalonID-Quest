@@ -365,13 +365,36 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
   return (
     <div className={`transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] ${animationClasses}`}>
       <SlideContainer width="full" className="bg-background">
-        {/* Top banner (contained) */}
-        <div className="bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white py-3 px-4 text-center text-sm">
-        <div className="flex items-center justify-center gap-2">
-          <CheckCircle className="h-4 w-4" />
-          <span className="font-medium">Exclusief voor salons · Geen online concurrentie · Gratis design inbegrepen</span>
+        {/* Top banner - Desktop static, Mobile marquee */}
+        <div className="bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white py-2.5 md:py-3 overflow-hidden">
+          {/* Desktop - static centered */}
+          <div className="hidden md:flex items-center justify-center gap-2 px-4">
+            <CheckCircle className="h-4 w-4 flex-shrink-0" />
+            <span className="font-medium text-sm">Exclusief voor salons · Geen online concurrentie · Gratis design inbegrepen</span>
+          </div>
+          
+          {/* Mobile - sliding marquee */}
+          <div className="md:hidden relative">
+            <div className="mobile-banner-marquee flex items-center gap-8 whitespace-nowrap">
+              {[1, 2].map((set) => (
+                <div key={set} className="flex items-center gap-8 animate-marquee">
+                  <span className="flex items-center gap-2 text-sm font-medium">
+                    <CheckCircle className="h-4 w-4 flex-shrink-0" />
+                    Exclusief voor salons
+                  </span>
+                  <span className="flex items-center gap-2 text-sm font-medium">
+                    <CheckCircle className="h-4 w-4 flex-shrink-0" />
+                    Geen online concurrentie
+                  </span>
+                  <span className="flex items-center gap-2 text-sm font-medium">
+                    <CheckCircle className="h-4 w-4 flex-shrink-0" />
+                    Gratis design inbegrepen
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
 
       {/* Hero Section: full-width background with animated orbs */}
       <section className="relative overflow-x-clip bg-gradient-to-br from-[#f8f6fc] via-[#f5f9ff] to-[#faf8f5] min-h-[80svh] md:min-h-[70vh] flex items-center py-8 md:pt-16">
@@ -436,21 +459,21 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
             {/* Mobile Moving Gallery */}
             <MobileMovingGallery images={galleryImages} className="mb-6" />
 
-            {/* CTA Buttons - Side by side, less prominent */}
-            <div className="flex flex-row gap-2 mb-5">
+            {/* CTA Buttons - Stacked on mobile, bigger */}
+            <div className="flex flex-col gap-3 mb-5">
               <button
                 style={{ backgroundColor: '#7d55e1' }}
-                className="flex-1 hover:opacity-90 text-white font-semibold text-sm px-4 py-3 shadow-md transition-all rounded-lg inline-flex items-center justify-center gap-1.5 uppercase tracking-wide active:scale-[0.98]"
+                className="w-full hover:opacity-90 text-white font-bold text-base px-6 py-4 shadow-lg transition-all rounded-xl inline-flex items-center justify-center gap-2 uppercase tracking-wide active:scale-[0.98]"
                 onClick={handleCTAClick}
               >
                 START VRAGENLIJST
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-5 h-5" />
               </button>
               <button
-                className="flex-1 bg-white border border-gray-200 hover:border-gray-300 text-gray-700 font-medium text-sm px-4 py-3 shadow-sm transition-all rounded-lg inline-flex items-center justify-center gap-1.5 uppercase tracking-wide active:scale-[0.98]"
+                className="w-full bg-white border border-gray-200 hover:border-gray-300 text-gray-700 font-semibold text-base px-6 py-3.5 shadow-sm transition-all rounded-xl inline-flex items-center justify-center gap-2 uppercase tracking-wide active:scale-[0.98]"
                 onClick={handleFAQClick}
               >
-                <HelpCircle className="w-4 h-4" />
+                <HelpCircle className="w-5 h-5" />
                 FAQ
               </button>
             </div>
@@ -813,28 +836,28 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               <div className="absolute -top-6 -right-6 w-32 h-32 bg-gradient-to-br from-[#AB8FE9]/20 to-[#8B5CF6]/20 rounded-full blur-2xl" />
               <div className="absolute -bottom-6 -left-6 w-24 h-24 bg-gradient-to-br from-amber-200/30 to-amber-300/20 rounded-full blur-2xl" />
               
-              <div className="investment-calculator-card relative bg-white/90 backdrop-blur-xl border border-white/50 rounded-3xl p-8 shadow-2xl">
+              <div className="investment-calculator-card relative bg-white/90 backdrop-blur-xl border border-white/50 rounded-2xl md:rounded-3xl p-5 md:p-8 shadow-2xl">
                 {/* Gradient border effect */}
-                <div className="absolute inset-0 rounded-3xl p-[1px] bg-gradient-to-br from-[#AB8FE9]/40 via-transparent to-amber-300/40 -z-10" />
+                <div className="absolute inset-0 rounded-2xl md:rounded-3xl p-[1px] bg-gradient-to-br from-[#AB8FE9]/40 via-transparent to-amber-300/40 -z-10" />
                 
                 <div className="text-center">
-                  {/* Icon with glow */}
+                  {/* Icon with glow - smaller on mobile */}
                   <motion.div 
-                    className="relative w-20 h-20 mx-auto mb-6"
+                    className="relative w-14 h-14 md:w-20 md:h-20 mx-auto mb-4 md:mb-6"
                     whileHover={{ scale: 1.1 }}
                     transition={{ duration: 0.3 }}
                   >
-                    <div className="absolute inset-0 bg-gradient-to-br from-[#AB8FE9] to-[#8B5CF6] rounded-2xl blur-lg opacity-40" />
-                    <div className="relative w-full h-full bg-gradient-to-br from-[#AB8FE9] to-[#8B5CF6] rounded-2xl flex items-center justify-center shadow-xl">
-                      <Zap className="h-10 w-10 text-white" />
+                    <div className="absolute inset-0 bg-gradient-to-br from-[#AB8FE9] to-[#8B5CF6] rounded-xl md:rounded-2xl blur-lg opacity-40" />
+                    <div className="relative w-full h-full bg-gradient-to-br from-[#AB8FE9] to-[#8B5CF6] rounded-xl md:rounded-2xl flex items-center justify-center shadow-xl">
+                      <Zap className="h-7 w-7 md:h-10 md:w-10 text-white" />
                     </div>
                   </motion.div>
                   
-                  <h4 className="text-2xl font-bold text-gray-900 mb-2">
+                  <h4 className="text-xl md:text-2xl font-bold text-gray-900 mb-1 md:mb-2">
                     Jouw investering
                   </h4>
                   <motion.div 
-                    className="text-5xl font-bold text-[#AB8FE9] mb-2"
+                    className="text-4xl md:text-5xl font-bold text-[#AB8FE9] mb-1 md:mb-2"
                     initial={{ scale: 0.8 }}
                     whileInView={{ scale: 1 }}
                     viewport={{ once: true }}
@@ -842,15 +865,15 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
                   >
                     €107
                   </motion.div>
-                  <p className={cn(getTypographyClasses("paragraph", { alignment: "center" }), "mb-6")}>
+                  <p className="text-sm md:text-base text-gray-600 mb-4 md:mb-6">
                     Eenmalige startkosten
                   </p>
 
-                  <div className="mb-6">
-                    <label className={cn(getTypographyClasses("label", { removeSpacing: true }), "block mb-3 text-center")}>
-                      Jouw markup: {markup[0].toFixed(1)}x
+                  <div className="mb-4 md:mb-6">
+                    <label className="block mb-2 md:mb-3 text-center text-sm md:text-base font-medium text-gray-700">
+                      Jouw markup: <span className="text-[#8B5CF6] font-bold">{markup[0].toFixed(1)}x</span>
                     </label>
-                    <Slider value={markup} onValueChange={handleMarkupChange} max={3} min={2} step={0.1} className="mb-4" />
+                    <Slider value={markup} onValueChange={handleMarkupChange} max={3} min={2} step={0.1} className="mb-3 md:mb-4" />
                     <div className="flex justify-between text-xs text-gray-500">
                       <span>2x</span>
                       <span>3x</span>
@@ -858,8 +881,8 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
                   </div>
 
                   <motion.div 
-                    className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200 relative overflow-hidden"
-                    animate={animatingNumbers ? { scale: [1, 1.05, 1] } : {}}
+                    className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-3 md:p-4 border border-green-200 relative overflow-hidden"
+                    animate={animatingNumbers ? { scale: [1, 1.02, 1] } : {}}
                     transition={{ duration: 0.3 }}
                   >
                     <motion.div
@@ -868,12 +891,12 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
                       animate={animatingNumbers ? { x: "100%" } : {}}
                       transition={{ duration: 0.6 }}
                     />
-                    <p className="text-sm font-medium text-green-800 mb-1 relative z-10">Jouw verkoopprijs</p>
-                    <p className="text-2xl font-bold text-green-700 relative z-10">
+                    <p className="text-xs md:text-sm font-medium text-green-800 mb-0.5 md:mb-1 relative z-10">Jouw verkoopprijs</p>
+                    <p className="text-xl md:text-2xl font-bold text-green-700 relative z-10">
                       <AnimatedNumber value={calculateRevenue(markup[0])} />
                     </p>
-                    <p className="text-sm text-green-600 relative z-10">
-                      Winst: <AnimatedNumber value={calculateProfit(markup[0])} />
+                    <p className="text-xs md:text-sm text-green-600 relative z-10">
+                      Winst: <span className="font-bold"><AnimatedNumber value={calculateProfit(markup[0])} /></span>
                     </p>
                   </motion.div>
                 </div>
