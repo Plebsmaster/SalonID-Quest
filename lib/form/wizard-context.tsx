@@ -319,29 +319,23 @@ export function StepRenderer() {
   
   // Detect step changes and trigger animation
   React.useEffect(() => {
-    console.log('[Transition] Effect running - currentStepId:', currentStepId, 'displayedStepId:', displayedStepId, 'fadeState:', fadeState)
     if (displayedStepId !== currentStepId) {
-      console.log('[Transition] Step change detected! Starting fade-out from', displayedStepId, 'to', currentStepId)
       // Clear any existing timer
       if (transitionTimerRef.current) {
         clearTimeout(transitionTimerRef.current)
       }
       
-      // All other transitions: use existing 3-phase system
       // Start fade out
-      console.log('[Transition] Setting fadeState to fading-out')
       setFadeState('fading-out')
       
       // After fade out completes, switch step and fade in
       transitionTimerRef.current = setTimeout(() => {
-        console.log('[Transition] 700ms elapsed - switching component and setting fading-in')
         setDisplayedStepId(currentStepId)
         setFadeState('fading-in')
         
         // Use setTimeout with 50ms delay to ensure browser renders fading-in state
         // before triggering transition to visible
         setTimeout(() => {
-          console.log('[Transition] 50ms elapsed - setting visible')
           setFadeState('visible')
         }, 50)
       }, 700) // Match transition duration for fade-out
@@ -367,20 +361,15 @@ export function StepRenderer() {
   
   // Determine animation classes based on fade state
   const animationClasses = React.useMemo(() => {
-    let classes = ''
     switch (fadeState) {
       case 'fading-out':
-        classes = 'opacity-0 scale-98 blur-sm'
-        break
+        return 'opacity-0 scale-98 blur-sm'
       case 'fading-in':
-        classes = 'opacity-0 scale-102 blur-sm'
-        break
+        return 'opacity-0 scale-102 blur-sm'
       case 'visible':
       default:
-        classes = 'opacity-100 scale-100 blur-0'
+        return 'opacity-100 scale-100 blur-0'
     }
-    console.log('[Transition] animationClasses for', fadeState, ':', classes)
-    return classes
   }, [fadeState])
   
   // Handle missing component case WITHOUT early return (to maintain hook order)

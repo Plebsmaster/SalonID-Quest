@@ -186,6 +186,7 @@ function WizardNavigation() {
       )}
       
       {/* Main Content - Top-aligned for content slides, centered for simple question slides */}
+      {/* StepRenderer is rendered ONCE in a stable wrapper to prevent remounting during step changes */}
       <div 
         className={
           showStickyNav 
@@ -202,32 +203,24 @@ function WizardNavigation() {
           paddingBottom: showStickyNav && !useFullWidth ? 'calc(var(--footer-height) + 2rem)' : '0'
         }}
       >
-        {useFullWidth ? (
-          /* Full-width steps (like email with video background) - no width constraints */
-          <>
-            <StepRenderer />
-            {/* Quotes for full-width steps without sticky navigation */}
-            {showStickyNav && (
-              <div className={`fixed left-0 right-0 z-30 pointer-events-none ${
-                currentStepId === 'welcome' ? 'bottom-32' : 'bottom-20'
-              }`}>
-                <div className="max-w-4xl mx-auto px-4">
-                  <QuoteDisplay textColor={currentStepId === 'email' ? 'text-white' : 'text-gray-600'} />
-                </div>
-              </div>
-            )}
-          </>
-        ) : (
-          /* Constrained steps - standard max-width layout */
-          <div className="max-w-4xl mx-auto px-4 w-full">
-            <StepRenderer />
-            
-            {/* Quotes at bottom of slide content for pages with sticky navigation */}
-            {showStickyNav && (
-              <div className="mt-16 mb-8">
-                <QuoteDisplay textColor={currentStepId === 'email' ? 'text-white' : 'text-gray-600'} />
-              </div>
-            )}
+        {/* Single StepRenderer instance - wrapper div changes but StepRenderer stays mounted */}
+        <div className={useFullWidth ? "" : "max-w-4xl mx-auto px-4 w-full"}>
+          <StepRenderer />
+        </div>
+        
+        {/* Quotes - positioned based on layout type */}
+        {useFullWidth && showStickyNav && (
+          <div className={`fixed left-0 right-0 z-30 pointer-events-none ${
+            currentStepId === 'welcome' ? 'bottom-32' : 'bottom-20'
+          }`}>
+            <div className="max-w-4xl mx-auto px-4">
+              <QuoteDisplay textColor={currentStepId === 'email' ? 'text-white' : 'text-gray-600'} />
+            </div>
+          </div>
+        )}
+        {!useFullWidth && showStickyNav && (
+          <div className="max-w-4xl mx-auto px-4 w-full mt-16 mb-8">
+            <QuoteDisplay textColor={currentStepId === 'email' ? 'text-white' : 'text-gray-600'} />
           </div>
         )}
       </div>
