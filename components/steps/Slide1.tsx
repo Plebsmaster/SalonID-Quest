@@ -212,67 +212,60 @@ function MobileHowItWorks() {
 function DesktopHowItWorks() {
   const [activeStep, setActiveStep] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
-  const stepsContainerRef = useRef<HTMLDivElement>(null);
-  const firstIconRef = useRef<HTMLDivElement>(null);
-  const lastIconRef = useRef<HTMLDivElement>(null);
-  const [progressBarDimensions, setProgressBarDimensions] = useState({ top: 0, height: 0 });
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [progressPercent, setProgressPercent] = useState(0);
   
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"]
-  });
-  const imageScale = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0.95, 1, 1, 0.95]);
-  
+  // Handle scroll-based step activation
   useEffect(() => {
-    const updateProgressBar = () => {
-      if (firstIconRef.current && lastIconRef.current && stepsContainerRef.current) {
-        const containerRect = stepsContainerRef.current.getBoundingClientRect();
-        const firstRect = firstIconRef.current.getBoundingClientRect();
-        const lastRect = lastIconRef.current.getBoundingClientRect();
-        
-        const top = firstRect.top - containerRect.top + firstRect.height / 2;
-        const bottom = lastRect.top - containerRect.top + lastRect.height / 2;
-        
-        setProgressBarDimensions({ top, height: bottom - top });
-      }
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    
+    const handleScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } = container;
+      const maxScroll = scrollHeight - clientHeight;
+      
+      if (maxScroll <= 0) return;
+      
+      // Calculate scroll progress (0 to 1), clamped
+      const scrollRatio = Math.min(Math.max(scrollTop / maxScroll, 0), 1);
+      
+      // Map scroll position to step (0-3)
+      const stepIndex = Math.min(Math.floor(scrollRatio * 4), 3);
+      setActiveStep(stepIndex);
+      
+      // Progress bar: fill proportionally, max 100%
+      setProgressPercent(Math.min(scrollRatio * 100, 100));
     };
     
-    // Initial update after DOM is ready
-    const timeoutId = setTimeout(updateProgressBar, 100);
-    window.addEventListener('resize', updateProgressBar);
-    return () => {
-      clearTimeout(timeoutId);
-      window.removeEventListener('resize', updateProgressBar);
-    };
+    container.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll(); // Initial call
+    
+    return () => container.removeEventListener('scroll', handleScroll);
   }, []);
-  
-  // Calculate progress: 0% at step 0, 33% at step 1, 67% at step 2, 100% at step 3
-  const progressHeight = `${(activeStep / 3) * 100}%`;
 
   return (
     <motion.section 
       ref={sectionRef}
-      className="hidden md:block relative py-24 overflow-hidden"
-      style={{ background: 'linear-gradient(180deg, #faf9f7 0%, #f5f1ec 100%)' }}
+      className="hidden md:block relative overflow-hidden"
+      style={{ 
+        background: 'linear-gradient(180deg, #faf9f7 0%, #f5f1ec 100%)',
+        height: '100vh',
+      }}
     >
-      <div className="relative z-10 h-full flex items-center">
-        <div className="container mx-auto px-4 md:px-8 max-w-[1400px]">
+      <div className="relative z-10 h-full">
+        <div className="container mx-auto px-4 md:px-8 max-w-[1400px] h-full">
           
-          <div className="flex items-center gap-12 lg:gap-20 min-h-[85vh]">
+          <div className="flex gap-12 lg:gap-20 h-full">
             
-            {/* Left: Large Image Container (65%) */}
-            <div className="flex-[1.3] relative" style={{ willChange: 'transform' }}>
-              <motion.div 
-                className="relative"
-                style={{ scale: imageScale, transform: 'translateZ(0)' }}
-              >
+            {/* Left: Sticky Image Container (60%) */}
+            <div className="flex-[1.2] relative flex items-center py-12">
+              <div className="sticky top-[10vh] w-full">
                 <div 
                   className="relative rounded-[32px] overflow-hidden"
                   style={{ 
-                    height: '80vh',
-                    maxHeight: '800px',
+                    height: '75vh',
+                    maxHeight: '700px',
                     boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-                    transform: 'translateZ(0)',
                   }}
                 >
                   <AnimatePresence mode="wait">
@@ -283,7 +276,6 @@ function DesktopHowItWorks() {
                           src={img}
                           alt={`Stap ${index + 1}`}
                           className="absolute inset-0 w-full h-full object-cover rounded-[32px]"
-                          style={{ willChange: 'opacity' }}
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
@@ -325,15 +317,15 @@ function DesktopHowItWorks() {
                       'radial-gradient(circle at 50% 30%, #7d55e1 0%, transparent 50%)',
                       'radial-gradient(circle at 50% 70%, #d4a574 0%, transparent 50%)',
                     ][activeStep],
-                    transform: 'translateZ(0)',
                   }}
                 />
-              </motion.div>
+              </div>
             </div>
             
-            {/* Right: Steps Panel (35%) */}
-            <div className="flex-1 max-w-md">
-              <div className="mb-12">
+            {/* Right: Scrollable Steps Panel (40%) with scroll-snap */}
+            <div className="flex-1 max-w-md flex flex-col h-full py-12">
+              {/* Header - stays at top */}
+              <div className="mb-8 flex-shrink-0">
                 <motion.p 
                   className="text-sm font-bold uppercase tracking-wider text-amber-700 mb-3"
                   initial={{ opacity: 0, y: 20 }}
@@ -362,38 +354,42 @@ function DesktopHowItWorks() {
                 </motion.p>
               </div>
               
-              <div className="relative" ref={stepsContainerRef}>
-                <div 
-                  className="absolute left-[23px] w-[2px] bg-gray-200 rounded-full overflow-hidden"
-                  style={{ top: progressBarDimensions.top, height: progressBarDimensions.height }}
-                >
-                  <motion.div 
-                    className="w-full rounded-full"
+              {/* Scrollable steps with snap */}
+              <div className="relative flex-1 min-h-0">
+                {/* Progress bar background */}
+                <div className="absolute left-[23px] top-6 bottom-6 w-[2px] bg-gray-200 rounded-full overflow-hidden z-10">
+                  <div 
+                    className="w-full rounded-full transition-all duration-300"
                     style={{ 
-                      height: progressHeight,
+                      height: `${progressPercent}%`,
                       background: 'linear-gradient(180deg, #7d55e1 0%, #d4a574 100%)',
                     }}
                   />
                 </div>
                 
-                <div className="space-y-2">
+                {/* Scrollable container with snap */}
+                <div 
+                  ref={scrollContainerRef}
+                  className="h-full overflow-y-auto scrollbar-hide pr-4"
+                  style={{ 
+                    scrollSnapType: 'y mandatory',
+                    scrollBehavior: 'smooth',
+                  }}
+                >
                   {howItWorksSteps.map((step, index) => {
                     const Icon = step.icon;
                     const isActive = activeStep === index;
                     const isPast = activeStep > index;
-                    const isFirst = index === 0;
-                    const isLast = index === 3;
                     
                     return (
-                      <button
+                      <div
                         key={step.num}
-                        onClick={() => setActiveStep(index)}
-                        className="relative w-full text-left group hover:translate-x-1 transition-transform duration-200"
+                        className="min-h-[25%] flex items-center py-4"
+                        style={{ scrollSnapAlign: 'start' }}
                       >
-                        <div className="flex items-start gap-5">
-                          <div className="relative z-10 flex-shrink-0">
+                        <div className="flex items-start gap-5 w-full">
+                          <div className="relative z-20 flex-shrink-0">
                             <div 
-                              ref={isFirst ? firstIconRef : isLast ? lastIconRef : undefined}
                               className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-300 ${
                                 isActive ? 'shadow-lg shadow-purple-500/30 scale-110' : 'scale-100'
                               }`}
@@ -410,8 +406,8 @@ function DesktopHowItWorks() {
                           </div>
                           
                           <div 
-                            className={`flex-1 py-3 px-5 rounded-2xl transition-all duration-300 ${
-                              isActive ? 'bg-white shadow-xl border border-gray-100' : 'hover:bg-white/50'
+                            className={`flex-1 py-4 px-5 rounded-2xl transition-all duration-300 ${
+                              isActive ? 'bg-white shadow-xl border border-gray-100' : ''
                             }`}
                           >
                             <div className="flex items-center gap-2 mb-1">
@@ -422,23 +418,23 @@ function DesktopHowItWorks() {
                                 Stap {step.num}
                               </span>
                             </div>
-                            <h3 className={`text-lg font-bold mb-1 transition-colors duration-300 ${
+                            <h3 className={`text-lg font-bold mb-2 transition-colors duration-300 ${
                               isActive ? 'text-gray-900' : 'text-gray-600'
                             }`}>
                               {step.title}
                             </h3>
-                            <p 
-                              className={`text-sm text-gray-500 leading-relaxed transition-all duration-300 overflow-hidden ${
-                                isActive ? 'max-h-20 opacity-100' : 'max-h-0 opacity-0'
-                              }`}
-                            >
+                            <p className={`text-sm text-gray-500 leading-relaxed transition-opacity duration-300 ${
+                              isActive ? 'opacity-100' : 'opacity-60'
+                            }`}>
                               {step.desc}
                             </p>
                           </div>
                         </div>
-                      </button>
+                      </div>
                     );
                   })}
+                  {/* Spacer to allow scrolling to last item */}
+                  <div className="h-[75%]" />
                 </div>
               </div>
             </div>
