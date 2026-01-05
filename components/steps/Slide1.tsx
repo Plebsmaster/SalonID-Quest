@@ -22,6 +22,8 @@ import {
   Zap,
   Users,
   Package,
+  Check,
+  HelpCircle,
 } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
 import { getTypographyClasses } from "@/lib/typography"
@@ -31,6 +33,8 @@ import { ImageGallery } from "@/components/ui/marketing/image-gallery"
 import { TestimonialsColumn } from "@/components/ui/marketing/testimonials-column"
 import CTAWithVerticalMarquee from "@/components/ui/marketing/cta-with-vertical-marquee"
 import { BenefitsGrid } from "@/components/ui/marketing/benefits-grid"
+import { TypewriterEffect } from "@/components/ui/typewriter-effect"
+import { MovingImagesColumns, MobileMovingGallery } from "@/components/ui/moving-images-gallery"
 
 const AnimatedNumber = ({ value, duration = 800 }: { value: number; duration?: number }) => {
   const [displayValue, setDisplayValue] = useState(value)
@@ -64,8 +68,8 @@ const AnimatedNumber = ({ value, duration = 800 }: { value: number; duration?: n
 }
 
 export default function Slide1({ formData, updateFormData, onNext }: StepProps) {
-  // Fade animation state
-  const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>('fading-in')
+  // Fade animation state - start visible to ensure content is shown immediately
+  const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>('visible')
   
   // Preload all style images at the earliest possible moment (welcome page)
   usePreloadNextSteps(['style-selection', 'elegant-styles', 'modern-styles'])
@@ -113,6 +117,22 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       image: "/img/slide1/testimonials/hair-stylist-woman-portrait.jpg",
     },
   ]
+
+  const galleryImages = [
+    "/img/slide1/testimonials/salon-owner-woman-portrait.jpg",
+    "/img/slide1/logos/salon-logo-modern.jpg",
+    "/img/slide1/testimonials/salon-owner-man-portrait.jpg",
+    "/img/slide1/logos/beauty-salon-logo-elegant.jpg",
+    "/img/slide1/testimonials/hair-stylist-woman-portrait.jpg",
+    "/img/slide1/logos/hair-salon-brand-logo.jpg",
+  ]
+
+  const handleFAQClick = () => {
+    const faqSection = document.getElementById('faq-section')
+    if (faqSection) {
+      faqSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
   
   // Mobile carousel for testimonials
   const [emblaTestimonialsRef, emblaTestimonialsApi] = useEmblaCarousel({ 
@@ -340,74 +360,236 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </div>
 
-      {/* Hero Section: full-width background, contained content */}
-      <section className="relative py-8 sm:py-16 md:py-20 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-50 to-white" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(171,143,233,0.1),transparent_50%)]" />
+      {/* Hero Section: full-width background with animated orbs */}
+      <section className="relative overflow-x-clip bg-gradient-to-br from-[#f8f6fc] via-[#f5f9ff] to-[#faf8f5] min-h-[80svh] md:min-h-[70vh] flex items-center py-8 md:pt-16">
+        {/* Background Gradient Orbs */}
+        <div className="sl-bg-effects">
+          <div className="sl-gradient-orb sl-gradient-orb--1 blur-[40px] md:blur-[80px]"></div>
+          <div className="sl-gradient-orb sl-gradient-orb--2 blur-[40px] md:blur-[80px]"></div>
+          <div className="sl-gradient-orb sl-gradient-orb--3 blur-[30px] md:blur-[60px]"></div>
+        </div>
 
-        <div className="relative z-10 max-w-4xl mx-auto px-4">
-          {/* Logo - smaller on mobile */}
-          <div className="mb-4 md:mb-8">
-            <div className="w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 mx-auto">
-              <img src="/favicon.svg" alt="SalonID Logo" className="w-full h-full" />
+        <div className="container mx-auto px-4 md:px-6 max-w-7xl relative z-10">
+          
+          {/* Mobile Layout */}
+          <div className="md:hidden flex flex-col">
+            {/* Social Proof Badge */}
+            <div className="flex items-center gap-2 mb-4 bg-gradient-to-r from-amber-50/80 to-amber-100/80 backdrop-blur-sm px-3 py-2 rounded-full shadow-sm w-fit">
+              <div className="flex -space-x-1.5">
+                {testimonials.slice(0, 3).map((t, i) => (
+                  <div key={i} className="w-6 h-6 rounded-full border-2 border-white shadow-sm overflow-hidden">
+                    <img src={t.image} alt="" className="w-full h-full object-cover" loading="lazy" />
+                  </div>
+                ))}
+                <div className="w-6 h-6 rounded-full border-2 border-white shadow-sm bg-amber-100 flex items-center justify-center">
+                  <span className="text-[8px] font-bold text-amber-700">+24</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                </span>
+                <span className="text-xs font-medium text-gray-700">
+                  <span className="font-bold text-amber-700">{animatedStats.salons}+</span> salons gestart
+                </span>
+              </div>
+            </div>
+
+            {/* Headline */}
+            <h1 className="text-[1.75rem] leading-tight font-bold text-gray-900 mb-3">
+              <span className="block uppercase">START JOUW EIGEN MERK <span className="text-amber-700">—</span></span>
+            </h1>
+            
+            {/* Rotating Text */}
+            <div className="mb-4">
+              <span 
+                className="text-xl tracking-wide text-gray-800"
+                style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 400, fontStyle: 'italic' }}
+              >
+                <TypewriterEffect 
+                  phrases={['Vanaf 4 stuks', 'Vanaf 107 Euro', 'Inclusief design', 'Geen contract']}
+                  holdDuration={4000}
+                  showCursor={false}
+                />
+              </span>
+            </div>
+
+            {/* Subhead */}
+            <p className="text-base text-gray-600 mb-5 leading-relaxed">
+              Professionele formules met jouw logo. Full-colour print. Gratis verzending.
+            </p>
+
+            {/* Mobile Moving Gallery */}
+            <MobileMovingGallery images={galleryImages} className="mb-6" />
+
+            {/* CTA Buttons */}
+            <div className="flex flex-col gap-3 mb-5">
+              <button
+                style={{ backgroundColor: '#7d55e1' }}
+                className="w-full min-h-[52px] hover:opacity-90 text-white font-bold text-base px-6 py-4 shadow-lg transition-all rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide active:scale-[0.98]"
+                onClick={handleCTAClick}
+              >
+                START VRAGENLIJST
+                <ChevronRight className="w-5 h-5" />
+              </button>
+              <button
+                className="w-full min-h-[52px] bg-white border-2 border-gray-200 hover:border-gray-300 text-gray-900 font-semibold text-base px-6 py-4 shadow-sm transition-all rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide active:scale-[0.98]"
+                onClick={handleFAQClick}
+              >
+                <HelpCircle className="w-5 h-5" />
+                VEELGESTELDE VRAGEN
+              </button>
+            </div>
+
+            {/* Trust Indicators */}
+            <div className="flex items-center justify-center gap-4 py-3 border-t border-gray-200/50">
+              <span className="flex items-center gap-1 text-xs text-gray-600">
+                <Star className="w-3.5 h-3.5 text-amber-500" /><span className="font-semibold">4.9/5</span>
+              </span>
+              <span className="flex items-center gap-1 text-xs text-gray-600">
+                <Package className="w-3.5 h-3.5 text-amber-500" /><span className="font-semibold">24u</span>
+              </span>
+              <span className="flex items-center gap-1 text-xs text-gray-600">
+                <Award className="w-3.5 h-3.5 text-amber-500" /><span className="font-semibold">40+ jaar</span>
+              </span>
             </div>
           </div>
 
-          {/* Title - responsive sizing */}
-          <h1
-            className={cn(
-              getTypographyClasses("heroTitle", { alignment: "center", removeSpacing: true }),
-              "mb-4 md:mb-6 pb-2 text-balance bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent leading-relaxed",
-              "text-2xl sm:text-3xl md:text-5xl"
-            )}
-          >
-            {userName}<br />
-            <span className="text-xl sm:text-2xl md:text-4xl">Jouw salon. Jouw merk. Vandaag.</span>
-          </h1>
+          {/* Desktop Layout */}
+          <div className="hidden md:grid grid-cols-2 gap-16 lg:gap-20 xl:gap-28 items-center relative">
+            {/* Left Content */}
+            <div className="relative z-[2]">
+              {/* Glowing Orb with Logo */}
+              <div 
+                className="absolute z-[-1] pointer-events-none hidden md:block"
+                style={{ width: '140px', height: '140px', right: '2rem', top: '10px' }}
+              >
+                <div className="absolute rounded-full" style={{ 
+                  inset: '-20%',
+                  background: 'radial-gradient(circle, rgba(185, 167, 255, 0.5) 0%, rgba(185, 167, 255, 0) 70%)',
+                  animation: 'glowRadiate 5s ease-in-out infinite'
+                }} />
+                <div className="absolute rounded-full" style={{ 
+                  inset: '-10%',
+                  background: 'radial-gradient(circle, rgba(185, 167, 255, 0.4) 0%, rgba(185, 167, 255, 0) 65%)',
+                  animation: 'glowRadiate 4s ease-in-out infinite 1.5s'
+                }} />
+                <div className="absolute inset-0 rounded-full" style={{ 
+                  background: 'radial-gradient(circle, rgba(185, 167, 255, 0.45) 0%, rgba(185, 167, 255, 0.2) 50%, transparent 75%)',
+                  animation: 'glowRadiate 3.5s ease-in-out infinite 0.8s'
+                }} />
+                <div className="absolute rounded-full" style={{ 
+                  inset: '20%',
+                  background: 'radial-gradient(circle, rgba(185, 167, 255, 0.6) 0%, rgba(185, 167, 255, 0) 60%)',
+                  animation: 'glowPulseCore 2.5s ease-in-out infinite'
+                }} />
+                <img 
+                  src="/favicon.svg"
+                  alt=""
+                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+                  style={{ width: '160px', height: '160px', filter: 'drop-shadow(0 0 20px rgba(185, 167, 255, 0.7))' }}
+                />
+              </div>
 
-          {/* Description - hide on mobile, show short version */}
-          <p
-            className={cn(
-              getTypographyClasses("leadParagraph", { alignment: "center" }),
-              "mb-6 md:mb-10 max-w-3xl mx-auto text-pretty leading-relaxed",
-              "text-sm sm:text-base md:text-lg"
-            )}
-          >
-            <span className="block md:hidden">1000+ salons gingen je voor. Start nu!</span>
-            <span className="hidden md:block">Welkom bij de SalonID Designvragenlijst – meer dan 1000+ salons gingen je voor. Start nu en zet de stap naar je eigen, exclusieve productlijn.</span>
-          </p>
+              {/* Social Proof Badge */}
+              <div className="inline-flex items-center gap-3 mb-4 bg-gradient-to-r from-amber-50 to-amber-100 px-4 py-2 rounded-full shadow-sm">
+                <div className="flex -space-x-2">
+                  {testimonials.slice(0, 3).map((t, i) => (
+                    <div key={i} className="w-7 h-7 rounded-full border-2 border-white shadow-sm overflow-hidden">
+                      <img src={t.image} alt="" className="w-full h-full object-cover" />
+                    </div>
+                  ))}
+                  <div className="w-7 h-7 rounded-full border-2 border-white shadow-sm bg-gradient-to-br from-amber-100 to-amber-200 flex items-center justify-center">
+                    <span className="text-[10px] font-bold text-amber-700">+24</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="relative flex h-2.5 w-2.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+                  </span>
+                  <span className="text-sm font-medium text-gray-700">
+                    Deze maand al <span className="font-bold text-amber-700">{animatedStats.salons}+</span> salons gestart
+                  </span>
+                </div>
+              </div>
 
-          {/* CTA section - simplified for mobile */}
-          <div className="mb-6 md:mb-8">
-            <Button
-              size="lg"
-              className="w-full sm:w-auto text-sm sm:text-lg px-4 md:px-10 py-3 md:py-6 mb-3 md:mb-4 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] hover:from-[#9B7FE6] hover:to-[#7EABDA] shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-200"
-              onClick={handleCTAClick}
-            >
-              Start mijn designvragenlijst
-            </Button>
-            <div
-              className={cn(
-                getTypographyClasses("label", { removeSpacing: true }),
-                "flex items-center justify-center gap-2 text-slate-500",
-                "text-xs sm:text-sm"
-              )}
-            >
-              <Clock className="h-3 w-3 sm:h-4 sm:w-4" />
-              <span className="hidden sm:inline">Duurt 10–15 minuten · Je gegevens zijn al ingevuld</span>
-              <span className="sm:hidden">10-15 min · Gegevens ingevuld</span>
+              {/* Headline */}
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-8 leading-tight">
+                <span className="block uppercase mb-4">START JOUW EIGEN MERK <span className="text-amber-700">—</span></span>
+              </h1>
+              
+              {/* Rotating Text */}
+              <div className="mb-8">
+                <span 
+                  className="text-3xl md:text-4xl lg:text-5xl whitespace-nowrap tracking-wide text-gray-800"
+                  style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 400, fontStyle: 'italic' }}
+                >
+                  <TypewriterEffect 
+                    phrases={['Vanaf 4 stuks', 'Vanaf 107 Euro', 'Inclusief design', 'Geen contract', 'Al vanaf 1 product']}
+                    holdDuration={8000}
+                    showCursor={false}
+                  />
+                </span>
+              </div>
+
+              {/* Subhead */}
+              <p className="text-lg md:text-xl text-gray-700 mb-8 leading-relaxed">
+                Professionele formules met jouw logo. Full-colour print. Gratis verzending. CPNP & PIF inbegrepen.
+              </p>
+
+              {/* Trust Pills */}
+              <div className="flex flex-wrap gap-3 mb-8">
+                {['Vanaf 4 stuks', 'Gratis verzending', 'Full-colour print', 'CPNP & PIF inbegrepen'].map((text) => (
+                  <div key={text} className="sl-pill sl-trust-pill">
+                    <Check className="w-4 h-4 sl-pill-icon" />
+                    <span>{text}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* CTA Buttons */}
+              <div className="sl-fade-in-up flex flex-row gap-3 mb-6">
+                <button
+                  style={{ backgroundColor: '#7d55e1' }}
+                  className="hover:opacity-90 text-white font-bold text-lg px-8 py-4 shadow-lg hover:shadow-xl transition-all rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide"
+                  onClick={handleCTAClick}
+                >
+                  START VRAGENLIJST
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+                <button
+                  className="bg-white border-2 border-gray-300 hover:border-gray-400 text-gray-900 font-semibold text-lg px-8 py-4 shadow-md hover:shadow-lg transition-all rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide"
+                  onClick={handleFAQClick}
+                >
+                  <HelpCircle className="w-5 h-5" />
+                  VEELGESTELDE VRAGEN
+                </button>
+              </div>
+
+              {/* Trust indicators */}
+              <div className="flex items-center gap-6">
+                <span className="flex items-center gap-1.5 text-sm text-gray-600">
+                  <Star className="w-4 h-4 text-amber-500" /><span className="font-semibold">4.9/5 beoordeling</span>
+                </span>
+                <span className="flex items-center gap-1.5 text-sm text-gray-600">
+                  <Package className="w-4 h-4 text-amber-500" /><span className="font-semibold">24u verzending</span>
+                </span>
+                <span className="flex items-center gap-1.5 text-sm text-gray-600">
+                  <Award className="w-4 h-4 text-amber-500" /><span className="font-semibold">40+ jaar ervaring</span>
+                </span>
+              </div>
+            </div>
+            
+            {/* Right Content - Moving Images */}
+            <div className="relative">
+              <MovingImagesColumns 
+                leftImages={galleryImages.slice(0, 3)}
+                rightImages={galleryImages.slice(3)}
+              />
             </div>
           </div>
-
-          {/* Bottom text - hide on mobile */}
-          <p
-            className={cn(
-              getTypographyClasses("label", { alignment: "center", removeSpacing: true }),
-              "max-w-2xl mx-auto text-slate-500 hidden sm:block"
-            )}
-          >
-            Je antwoorden bepalen het ontwerp dat wij voor je maken—volledig op maat.
-          </p>
         </div>
       </section>
 
