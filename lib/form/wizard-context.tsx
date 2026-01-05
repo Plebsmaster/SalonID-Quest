@@ -334,16 +334,12 @@ export function StepRenderer() {
         setDisplayedStepId(currentStepId)
         setFadeState('fading-in')
         
-        // Fix setState during render by using proper async scheduling
-        const completeTransition = () => {
+        // Use setTimeout with 50ms delay to ensure browser renders fading-in state
+        // before triggering transition to visible
+        setTimeout(() => {
           setFadeState('visible')
-        }
-        
-        // Use double RAF to ensure render is complete before state update
-        requestAnimationFrame(() => {
-          requestAnimationFrame(completeTransition)
-        })
-      }, 700) // Match transition duration
+        }, 50)
+      }, 700) // Match transition duration for fade-out
       
       previousStepIdRef.current = currentStepId
       
