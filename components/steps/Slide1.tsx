@@ -692,48 +692,69 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </section>
 
-      {/* Investment section with ROI Calculator - Enhanced with motion */}
-      <section ref={sliderRef} className="relative py-12 sm:py-16 md:py-20 bg-gradient-to-br from-[#AB8FE9]/10 via-white to-[#8EBBDD]/10">
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2
-              className={cn(
-                getTypographyClasses("displayTitle", { alignment: "center" }),
-                "mb-6 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] bg-clip-text text-transparent"
-              )}
-            >
-              Je start met voorsprong
+      {/* Investment Section - Premium 2026 Design */}
+      <section ref={sliderRef} className="relative py-16 md:py-28 overflow-hidden" id="investment">
+        {/* Luxury gradient background */}
+        <div className="absolute inset-0 bg-gradient-to-br from-[#f8f5ff] via-white to-[#faf9f7]" />
+        <div 
+          className="absolute top-0 left-0 w-[60vw] h-[60vw] rounded-full opacity-30 blur-[150px]"
+          style={{ background: 'radial-gradient(circle, #AB8FE9 0%, transparent 60%)' }}
+        />
+        <div 
+          className="absolute bottom-0 right-0 w-[50vw] h-[50vw] rounded-full opacity-20 blur-[120px]"
+          style={{ background: 'radial-gradient(circle, #fef3c7 0%, transparent 60%)' }}
+        />
+        
+        <div className="container mx-auto px-4 max-w-6xl relative z-10">
+          {/* Section Header */}
+          <motion.div 
+            className="text-center mb-12 md:mb-20"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+          >
+            <p className="text-xs md:text-sm font-bold uppercase tracking-wider text-[#AB8FE9] mb-2 md:mb-3">
+              Investering
+            </p>
+            <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-3 md:mb-4">
+              Je start met <span className="bg-gradient-to-r from-[#AB8FE9] to-[#8B5CF6] bg-clip-text text-transparent">voorsprong</span>
             </h2>
-            <p className={cn(getTypographyClasses("leadParagraph", { alignment: "center" }), "max-w-3xl mx-auto")}>
+            <p className="text-base md:text-xl text-gray-600 max-w-2xl mx-auto">
               Alles wat je nodig hebt om direct te beginnen met je eigen productlijn
             </p>
-          </div>
+          </motion.div>
 
           {/* Mobile Carousel for benefits */}
-          <div className="block lg:hidden mb-8">
+          <div className="block lg:hidden mb-10">
             <div className="overflow-hidden" ref={emblaBenefitsRef}>
               <div className="flex">
                 {[
-                  { icon: Award, title: "Gratis professioneel design", description: "Ons designteam maakt het ontwerp voor jou, op basis van je antwoorden." },
-                  { icon: TrendingUp, title: "Vanaf 12 premium producten voor €107", description: "Direct retail-size producten met jouw eigen branding en design" },
-                  { icon: Shield, title: "100% exclusief verkrijgbaar", description: "Geen online concurrentie - alleen jouw klanten kunnen jouw producten kopen" },
-                  { icon: Clock, title: "Uitbreiden in je eigen tempo", description: "Begin klein en bouw je productlijn uit wanneer jij er klaar voor bent" }
+                  { icon: Award, title: "Gratis design", description: "Ons designteam maakt het ontwerp voor jou" },
+                  { icon: TrendingUp, title: "12 producten €107", description: "Direct retail-size met jouw branding" },
+                  { icon: Shield, title: "100% exclusief", description: "Geen online concurrentie" },
+                  { icon: Clock, title: "In je eigen tempo", description: "Bouw uit wanneer jij klaar bent" }
                 ].map((benefit, index) => (
-                  <div key={index} className="flex-[0_0_100%] min-w-0 px-2">
-                    <Card className="p-6 bg-white border-0 shadow-lg">
-                      <CardContent className="flex items-start gap-3">
-                        <div className="w-10 h-10 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-xl flex items-center justify-center flex-shrink-0">
-                          <benefit.icon className="h-5 w-5 text-white" />
+                  <motion.div 
+                    key={index} 
+                    className="flex-[0_0_85%] min-w-0 px-2"
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: index * 0.1 }}
+                  >
+                    <div className="investment-card bg-white/80 backdrop-blur-sm border border-gray-100 rounded-2xl p-5 shadow-lg">
+                      <div className="flex items-start gap-4">
+                        <div className="w-12 h-12 bg-gradient-to-br from-[#AB8FE9] to-[#8B5CF6] rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-purple-500/20">
+                          <benefit.icon className="h-6 w-6 text-white" />
                         </div>
                         <div>
-                          <h3 className={cn(getTypographyClasses("cardTitle"), "text-base mb-1")}>{benefit.title}</h3>
-                          <p className={cn(getTypographyClasses("paragraph"), "text-sm")}>
-                            {benefit.description}
-                          </p>
+                          <h3 className="font-bold text-gray-900 text-base mb-1">{benefit.title}</h3>
+                          <p className="text-gray-600 text-sm">{benefit.description}</p>
                         </div>
-                      </CardContent>
-                    </Card>
-                  </div>
+                      </div>
+                    </div>
+                  </motion.div>
                 ))}
               </div>
             </div>
@@ -743,94 +764,73 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               {[0, 1, 2, 3].map((index) => (
                 <button
                   key={index}
-                  className={cn(
-                    "w-2 h-2 rounded-full transition-all duration-300 bg-gray-300"
-                  )}
+                  className="w-2 h-2 rounded-full transition-all duration-300 bg-purple-300 hover:bg-purple-500"
                   onClick={() => emblaBenefitsApi?.scrollTo(index)}
                 />
               ))}
             </div>
           </div>
 
-          <div className="grid gap-8 lg:grid-cols-2 lg:gap-12 items-center mb-12">
+          <div className="grid gap-8 lg:grid-cols-2 lg:gap-16 items-center">
             {/* Desktop benefits list */}
-            <div className="hidden lg:block space-y-8">
-              <div className="flex items-start gap-4 group">
-                <div className="w-12 h-12 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                  <Award className="h-6 w-6 text-white" />
-                </div>
-                <div>
-                  <h3 className={cn(getTypographyClasses("cardTitle"))}>Gratis professioneel design</h3>
-                  <p className={cn(getTypographyClasses("paragraph"))}>
-                    Ons designteam maakt het ontwerp voor jou, op basis van je antwoorden.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4 group">
-                <div className="w-12 h-12 bg-gradient-to-r from-[#8EBBDD] to-[#AB8FE9] rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                  <TrendingUp className="h-6 w-6 text-white" />
-                </div>
-                <div>
-                  <h3 className={cn(getTypographyClasses("cardTitle"))}>Vanaf 12 premium producten voor €107</h3>
-                  <p className={cn(getTypographyClasses("paragraph"))}>
-                    Direct retail-size producten met jouw eigen branding en design
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4 group">
-                <div className="w-12 h-12 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                  <Shield className="h-6 w-6 text-white" />
-                </div>
-                <div>
-                  <h3 className={cn(getTypographyClasses("cardTitle"))}>100% exclusief verkrijgbaar</h3>
-                  <p className={cn(getTypographyClasses("paragraph"))}>
-                    Geen online concurrentie - alleen jouw klanten kunnen jouw producten kopen
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4 group">
-                <div className="w-12 h-12 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                  <Clock className="h-6 w-6 text-white" />
-                </div>
-                <div>
-                  <h3 className={cn(getTypographyClasses("cardTitle"))}>Uitbreiden in je eigen tempo</h3>
-                  <p className={cn(getTypographyClasses("paragraph"))}>
-                    Begin klein en bouw je productlijn uit wanneer jij er klaar voor bent
-                  </p>
-                </div>
-              </div>
+            <div className="hidden lg:block space-y-6">
+              {[
+                { icon: Award, title: "Gratis professioneel design", description: "Ons designteam maakt het ontwerp voor jou, op basis van je antwoorden." },
+                { icon: TrendingUp, title: "Vanaf 12 premium producten voor €107", description: "Direct retail-size producten met jouw eigen branding en design" },
+                { icon: Shield, title: "100% exclusief verkrijgbaar", description: "Geen online concurrentie - alleen jouw klanten kunnen jouw producten kopen" },
+                { icon: Clock, title: "Uitbreiden in je eigen tempo", description: "Begin klein en bouw je productlijn uit wanneer jij er klaar voor bent" }
+              ].map((benefit, index) => (
+                <motion.div 
+                  key={index}
+                  className="group"
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                >
+                  <div className="flex items-start gap-5 p-4 rounded-2xl transition-all duration-300 hover:bg-white/60 hover:shadow-lg">
+                    <div className="w-14 h-14 bg-gradient-to-br from-[#AB8FE9] to-[#8B5CF6] rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-purple-500/20 group-hover:scale-110 group-hover:shadow-xl group-hover:shadow-purple-500/30 transition-all duration-300">
+                      <benefit.icon className="h-7 w-7 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-gray-900 text-lg mb-1 group-hover:text-[#8B5CF6] transition-colors">{benefit.title}</h3>
+                      <p className="text-gray-600 leading-relaxed">{benefit.description}</p>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
             </div>
 
-            {/* Enhanced ROI Calculator with motion */}
+            {/* Enhanced ROI Calculator */}
             <motion.div 
               className="relative"
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <motion.div 
-                className="bg-gradient-to-br from-white via-slate-50 to-white rounded-2xl p-8 shadow-2xl border border-white/20"
-                whileHover={{ scale: 1.02 }}
-                transition={{ duration: 0.3 }}
-              >
+              {/* Decorative elements */}
+              <div className="absolute -top-6 -right-6 w-32 h-32 bg-gradient-to-br from-[#AB8FE9]/20 to-[#8B5CF6]/20 rounded-full blur-2xl" />
+              <div className="absolute -bottom-6 -left-6 w-24 h-24 bg-gradient-to-br from-amber-200/30 to-amber-300/20 rounded-full blur-2xl" />
+              
+              <div className="investment-calculator-card relative bg-white/90 backdrop-blur-xl border border-white/50 rounded-3xl p-8 shadow-2xl">
+                {/* Gradient border effect */}
+                <div className="absolute inset-0 rounded-3xl p-[1px] bg-gradient-to-br from-[#AB8FE9]/40 via-transparent to-amber-300/40 -z-10" />
+                
                 <div className="text-center">
+                  {/* Icon with glow */}
                   <motion.div 
-                    className="w-20 h-20 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-full flex items-center justify-center mx-auto mb-6"
-                    whileHover={{ rotate: 360 }}
-                    transition={{ duration: 0.6 }}
+                    className="relative w-20 h-20 mx-auto mb-6"
+                    whileHover={{ scale: 1.1 }}
+                    transition={{ duration: 0.3 }}
                   >
-                    <Zap className="h-10 w-10 text-white" />
+                    <div className="absolute inset-0 bg-gradient-to-br from-[#AB8FE9] to-[#8B5CF6] rounded-2xl blur-lg opacity-40" />
+                    <div className="relative w-full h-full bg-gradient-to-br from-[#AB8FE9] to-[#8B5CF6] rounded-2xl flex items-center justify-center shadow-xl">
+                      <Zap className="h-10 w-10 text-white" />
+                    </div>
                   </motion.div>
-                  <h4
-                    className={cn(
-                      getTypographyClasses("displayTitle", { alignment: "center" }),
-                      "mb-4 text-gray-900 text-2xl"
-                    )}
-                  >
+                  
+                  <h4 className="text-2xl font-bold text-gray-900 mb-2">
                     Jouw investering
                   </h4>
                   <motion.div 
@@ -877,98 +877,149 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
                     </p>
                   </motion.div>
                 </div>
-              </motion.div>
-
-              <motion.div 
-                className="absolute -top-4 -right-4 w-24 h-24 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-full opacity-20"
-                animate={{ scale: [1, 1.2, 1], rotate: [0, 180, 360] }}
-                transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-              />
-              <motion.div 
-                className="absolute -bottom-4 -left-4 w-16 h-16 bg-gradient-to-r from-[#8EBBDD] to-[#AB8FE9] rounded-full opacity-20"
-                animate={{ scale: [1, 1.3, 1], rotate: [360, 180, 0] }}
-                transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
-              />
+              </div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Urgency section: full-width dark bg + contained content */}
-      <section className="relative py-12 sm:py-14 md:py-16 bg-gray-900 text-white overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_70%,rgba(171,143,233,0.15),transparent_50%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(142,187,221,0.15),transparent_50%)]" />
+      {/* Design Spaces Section - Premium Dark Theme */}
+      <section className="relative py-16 md:py-24 bg-gray-950 text-white overflow-hidden" id="design-spaces">
+        {/* Animated gradient background */}
+        <div className="absolute inset-0 bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_80%,rgba(139,92,246,0.15),transparent_50%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_20%,rgba(180,83,9,0.1),transparent_50%)]" />
+        
+        {/* Floating orbs */}
+        <motion.div 
+          className="absolute top-20 left-[10%] w-64 h-64 bg-gradient-to-br from-[#8B5CF6]/20 to-purple-600/10 rounded-full blur-3xl"
+          animate={{ y: [0, -30, 0], opacity: [0.3, 0.5, 0.3] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div 
+          className="absolute bottom-20 right-[10%] w-48 h-48 bg-gradient-to-br from-amber-500/15 to-amber-600/10 rounded-full blur-3xl"
+          animate={{ y: [0, 20, 0], opacity: [0.2, 0.4, 0.2] }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+        />
 
-        <div className="relative z-10 max-w-4xl mx-auto px-4 text-center">
-          <div className="mb-8">
-            <Badge className="bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white border-0 px-4 py-2 text-sm font-medium shadow-lg">
-              ⚡ Beperkte tijd beschikbaar
+        <div className="container mx-auto px-4 max-w-5xl relative z-10">
+          {/* Badge */}
+          <motion.div 
+            className="flex justify-center mb-8"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
+            <Badge className="bg-gradient-to-r from-amber-500 to-amber-600 text-white border-0 px-5 py-2 text-sm font-semibold shadow-lg shadow-amber-500/20">
+              <Sparkles className="w-4 h-4 mr-2" />
+              Beperkte tijd beschikbaar
             </Badge>
-          </div>
+          </motion.div>
 
-          <h3
-            className={cn(
-              getTypographyClasses("displayTitle", { alignment: "center", color: "text-white" }),
-              "mb-4 text-balance"
-            )}
+          {/* Heading */}
+          <motion.div 
+            className="text-center mb-10"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
           >
-            Deze week nog beperkt aantal designplekken beschikbaar
-          </h3>
-          <p
-            className={cn(
-              getTypographyClasses("leadParagraph", { alignment: "center", color: "text-gray-300" }),
-              "mb-8 max-w-2xl mx-auto"
-            )}
-          >
-            Mis het niet—start vandaag en claim jouw plek in de exclusieve SalonID community
-          </p>
+            <h3 className="text-2xl md:text-4xl lg:text-5xl font-bold text-white mb-4 leading-tight">
+              Deze week nog beperkt aantal{' '}
+              <span className="bg-gradient-to-r from-amber-400 to-amber-500 bg-clip-text text-transparent">
+                designplekken
+              </span>{' '}
+              beschikbaar
+            </h3>
+            <p className="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto">
+              Mis het niet—start vandaag en claim jouw plek in de exclusieve SalonID community
+            </p>
+          </motion.div>
 
-          <div className="flex flex-wrap sm:flex-nowrap justify-center gap-2 md:gap-4 mb-8">
+          {/* Countdown Timer */}
+          <motion.div 
+            className="flex flex-wrap sm:flex-nowrap justify-center gap-3 md:gap-5 mb-10"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
             {[
               { value: timeLeft.days, label: "dagen" },
               { value: timeLeft.hours, label: "uren" },
-              { value: timeLeft.minutes, label: "minuten" },
-              { value: timeLeft.seconds, label: "seconden" },
+              { value: timeLeft.minutes, label: "min" },
+              { value: timeLeft.seconds, label: "sec" },
             ].map((item, index) => (
-              <div key={index} className="relative group">
-                <div className="bg-white/10 backdrop-blur-sm border border-white/20 p-4 md:p-6 rounded-2xl shadow-2xl transform group-hover:scale-105 transition-all duration-300 min-w-[80px] md:min-w-[100px] hover:bg-white/15">
-                  <div className="absolute inset-0 bg-gradient-to-br from-[#AB8FE9]/20 to-[#8EBBDD]/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  <div className="relative z-10">
-                    <div className={cn(getTypographyClasses("displayTitle", { alignment: "center", color: "text-white" }), "mb-1")}>
+              <motion.div 
+                key={index} 
+                className="countdown-card group"
+                whileHover={{ scale: 1.05, y: -5 }}
+                transition={{ duration: 0.2 }}
+              >
+                <div className="relative bg-white/5 backdrop-blur-md border border-white/10 p-4 md:p-6 rounded-2xl min-w-[70px] md:min-w-[90px] overflow-hidden">
+                  {/* Gradient overlay on hover */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#8B5CF6]/20 to-amber-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl" />
+                  
+                  {/* Glow effect */}
+                  <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" style={{ boxShadow: 'inset 0 0 20px rgba(139, 92, 246, 0.2)' }} />
+                  
+                  <div className="relative z-10 text-center">
+                    <div className="text-3xl md:text-4xl font-bold text-white mb-1 tabular-nums">
                       {item.value.toString().padStart(2, "0")}
                     </div>
-                    <div className={cn(getTypographyClasses("label", { alignment: "center", color: "text-gray-300" }))}>
+                    <div className="text-xs md:text-sm text-gray-400 uppercase tracking-wider font-medium">
                       {item.label}
                     </div>
                   </div>
                 </div>
-                <div className="absolute inset-0 bg-gradient-to-br from-[#AB8FE9]/30 to-[#8EBBDD]/30 rounded-2xl blur-xl opacity-0 group-hover:opacity-40 transition-opacity duration-300 -z-10" />
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
 
-          <div className="flex items-center justify-center gap-4 mb-6">
-            <div className="flex -space-x-2">
+          {/* Social proof */}
+          <motion.div 
+            className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+          >
+            <div className="flex -space-x-3">
               {[1, 2, 3, 4, 5].map((i) => (
                 <div
                   key={i}
-                  className="w-8 h-8 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-full border-2 border-white shadow-lg"
-                />
+                  className="w-10 h-10 bg-gradient-to-br from-[#8B5CF6] to-purple-600 rounded-full border-2 border-gray-950 shadow-lg flex items-center justify-center"
+                >
+                  <Users className="w-4 h-4 text-white/80" />
+                </div>
               ))}
             </div>
-            <Badge className="bg-white/20 backdrop-blur-sm text-white border-white/30 px-3 py-1 shadow-lg">
-              Nog {remainingSpots} designplekken deze week
-            </Badge>
-          </div>
+            <div className="flex items-center gap-2">
+              <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30 px-4 py-2 font-semibold">
+                Nog {remainingSpots} plekken deze week
+              </Badge>
+            </div>
+          </motion.div>
 
-          <Button
-            size="lg"
-            className="w-full sm:w-auto bg-white text-gray-900 hover:bg-gray-100 px-6 md:px-8 py-4 text-base md:text-lg font-semibold shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-200"
-            onClick={handleCTAClick}
+          {/* CTA Button */}
+          <motion.div 
+            className="text-center"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.4 }}
           >
-            Claim jouw plek nu
-          </Button>
+            <Button
+              size="lg"
+              className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white px-8 md:px-10 py-6 text-base md:text-lg font-bold shadow-xl shadow-amber-500/25 hover:shadow-2xl hover:shadow-amber-500/40 transition-all duration-300"
+              onClick={handleCTAClick}
+            >
+              Claim jouw plek nu
+              <ChevronRight className="w-5 h-5 ml-2" />
+            </Button>
+            <p className="text-gray-500 text-sm mt-4">Geen creditcard nodig om te starten</p>
+          </motion.div>
         </div>
       </section>
 
