@@ -204,10 +204,17 @@ function WizardNavigation() {
         }}
       >
         {/* Single StepRenderer instance - STABLE container to prevent width jumps during transitions */}
-        {/* Full-width slides (welcome/email) handle their own full-bleed visuals internally */}
-        <div className="max-w-5xl mx-auto px-4 w-full">
-          <StepRenderer />
-        </div>
+        {/* Full-width slides (welcome/email) need no constraints - they handle their own layout */}
+        {/* Other slides get the max-w-5xl container for consistent formatting */}
+        {useFullWidth ? (
+          <div className="w-full">
+            <StepRenderer />
+          </div>
+        ) : (
+          <div className="max-w-5xl mx-auto px-4 w-full">
+            <StepRenderer />
+          </div>
+        )}
         
         {/* Quotes - positioned based on layout type */}
         {useFullWidth && showStickyNav && (
