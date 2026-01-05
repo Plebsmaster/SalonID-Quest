@@ -78,7 +78,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
   const [currentTestimonial, setCurrentTestimonial] = useState(0)
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
   const [remainingSpots, setRemainingSpots] = useState(0)
-  const [animatedStats, setAnimatedStats] = useState({ salons: 0, years: 2017, products: 0 })
+  const [animatedStats, setAnimatedStats] = useState({ salons: 27, years: 2017, products: 0 })
   const [markup, setMarkup] = useState([2.5])
   const [animatingNumbers, setAnimatingNumbers] = useState(false)
   
@@ -233,20 +233,41 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
   }, [])
 
   useEffect(() => {
+    const storedSalonCount = localStorage.getItem("salonCount")
+    const storedSalonTime = localStorage.getItem("salonCountTime")
+    const now = Date.now()
+    const baseCount = 24
+    let startSalonCount = baseCount
+    
+    if (storedSalonCount && storedSalonTime) {
+      const timeDiff = now - Number.parseInt(storedSalonTime)
+      const hoursSinceLastVisit = timeDiff / (1000 * 60 * 60)
+      const incrementsSinceLastVisit = Math.floor(hoursSinceLastVisit * 2)
+      startSalonCount = Math.min(Number.parseInt(storedSalonCount) + incrementsSinceLastVisit, 99)
+    }
+    
+    setAnimatedStats((prev) => ({ ...prev, salons: startSalonCount }))
+    localStorage.setItem("salonCount", startSalonCount.toString())
+    localStorage.setItem("salonCountTime", now.toString())
+    
+    const salonInterval = setInterval(() => {
+      setAnimatedStats((prev) => {
+        const newCount = Math.min(prev.salons + 1, 99)
+        localStorage.setItem("salonCount", newCount.toString())
+        localStorage.setItem("salonCountTime", Date.now().toString())
+        return { ...prev, salons: newCount }
+      })
+    }, 45000)
+    
+    return () => clearInterval(salonInterval)
+  }, [])
+
+  useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting && !statsAnimated) {
             setStatsAnimated(true)
-            let salonCount = 0
-            const salonInterval = setInterval(() => {
-              salonCount += 25
-              if (salonCount >= 1000) {
-                salonCount = 1000
-                clearInterval(salonInterval)
-              }
-              setAnimatedStats((prev) => ({ ...prev, salons: salonCount }))
-            }, 30)
             let yearCount = 2017
             const yearInterval = setInterval(() => {
               yearCount += 1
