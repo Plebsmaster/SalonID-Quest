@@ -29,12 +29,10 @@ import type { StepProps } from "@/lib/form/steps"
 import { getTypographyClasses } from "@/lib/typography"
 import { usePreloadNextSteps } from "@/lib/hooks/useImagePreload"
 import { cn } from "@/lib/utils"
-import { ImageGallery } from "@/components/ui/marketing/image-gallery"
 import { ThreeColumnTestimonials } from "@/components/ui/three-column-testimonials"
 import { ScrollFadeUp, StaggerContainer, StaggerItem } from "@/components/ui/scroll-fade-up"
 import { PremiumBenefitCard } from "@/components/ui/premium-benefit-card"
 import { MobileBenefitCard } from "@/components/ui/mobile-benefit-card"
-import CTAWithVerticalMarquee from "@/components/ui/marketing/cta-with-vertical-marquee"
 import { BenefitsGrid } from "@/components/ui/marketing/benefits-grid"
 import { TypewriterEffect } from "@/components/ui/typewriter-effect"
 import { MovingImagesColumns, MobileMovingGallery } from "@/components/ui/moving-images-gallery"
@@ -757,19 +755,6 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
         </div>
       </section>
 
-      {/* Image Gallery with Parallax Scroll */}
-      <ImageGallery
-        images={[
-          { src: "/img/gallery/hairstylist-working.png", alt: "Professional hairstylist at work" },
-          { src: "/img/gallery/happy-client.png", alt: "Happy salon client" },
-          { src: "/img/gallery/product-bottles.png", alt: "Premium product bottles" },
-          { src: "/img/gallery/product-collection.png", alt: "Product collection display" },
-          { src: "/img/gallery/product-label.png", alt: "Custom product label" },
-          { src: "/img/gallery/salon-interior.png", alt: "Modern salon interior" },
-        ]}
-        overlayText="Van Concept Tot Realiteit - Jouw Eigen Merk"
-      />
-
       {/* Investment section with ROI Calculator - Enhanced with motion */}
       <section ref={sliderRef} className="relative py-12 sm:py-16 md:py-20 bg-gradient-to-br from-[#AB8FE9]/10 via-white to-[#8EBBDD]/10">
         <div className="max-w-6xl mx-auto px-4">
@@ -1139,15 +1124,6 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
           </Accordion>
         </div>
       </section>
-
-      {/* CTA with Vertical Marquee */}
-      <CTAWithVerticalMarquee
-        title="Start Vandaag Met Jouw Salon Merk"
-        description="Minimale bestelling vanaf 4 stuks. Transformeer jouw salon met eigen merk haarverzorging. Gratis verzending en snelle levering."
-        primaryButtonText="Start mijn designvragenlijst"
-        marqueeItems={["Premium Kwaliteit", "Snelle Levering", "Vanaf 4 Stuks", "Jouw Merk", "40+ Jaar Ervaring"]}
-        onPrimaryClick={handleCTAClick}
-      />
 
       {/* Bottom spacer to prevent sticky footer overlay */}
       <div className="h-40 bg-slate-50" />
