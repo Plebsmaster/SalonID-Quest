@@ -454,6 +454,7 @@ export default function Slide1({ onNext }: StepProps) {
   }, [fadeState])
 
   return (
+    <>
     <div className={`transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] ${animationClasses}`}>
       <SlideContainer width="full" className="bg-[#faf9f7]">
         
@@ -635,8 +636,7 @@ export default function Slide1({ onNext }: StepProps) {
           </div>
         </section>
 
-        {/* How It Works Section */}
-        <DesktopHowItWorks />
+        {/* Mobile How It Works - stays inside SlideContainer */}
         <MobileHowItWorks />
 
         {/* Testimonials Section - 3 Column Sliding */}
@@ -768,5 +768,9 @@ export default function Slide1({ onNext }: StepProps) {
 
       </SlideContainer>
     </div>
+    
+    {/* Desktop How It Works - OUTSIDE transform wrapper for sticky to work */}
+    <DesktopHowItWorks />
+    </>
   )
 }
