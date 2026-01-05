@@ -447,38 +447,6 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
           <div className="hidden md:grid grid-cols-2 gap-16 lg:gap-20 xl:gap-28 items-center relative">
             {/* Left Content */}
             <div className="relative z-[2]">
-              {/* Glowing Orb with Logo */}
-              <div 
-                className="absolute z-[-1] pointer-events-none hidden md:block"
-                style={{ width: '140px', height: '140px', right: '2rem', top: '10px' }}
-              >
-                <div className="absolute rounded-full" style={{ 
-                  inset: '-20%',
-                  background: 'radial-gradient(circle, rgba(185, 167, 255, 0.5) 0%, rgba(185, 167, 255, 0) 70%)',
-                  animation: 'glowRadiate 5s ease-in-out infinite'
-                }} />
-                <div className="absolute rounded-full" style={{ 
-                  inset: '-10%',
-                  background: 'radial-gradient(circle, rgba(185, 167, 255, 0.4) 0%, rgba(185, 167, 255, 0) 65%)',
-                  animation: 'glowRadiate 4s ease-in-out infinite 1.5s'
-                }} />
-                <div className="absolute inset-0 rounded-full" style={{ 
-                  background: 'radial-gradient(circle, rgba(185, 167, 255, 0.45) 0%, rgba(185, 167, 255, 0.2) 50%, transparent 75%)',
-                  animation: 'glowRadiate 3.5s ease-in-out infinite 0.8s'
-                }} />
-                <div className="absolute rounded-full" style={{ 
-                  inset: '20%',
-                  background: 'radial-gradient(circle, rgba(185, 167, 255, 0.6) 0%, rgba(185, 167, 255, 0) 60%)',
-                  animation: 'glowPulseCore 2.5s ease-in-out infinite'
-                }} />
-                <img 
-                  src="/favicon.svg"
-                  alt=""
-                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-                  style={{ width: '160px', height: '160px', filter: 'drop-shadow(0 0 20px rgba(185, 167, 255, 0.7))' }}
-                />
-              </div>
-
               {/* Social Proof Badge */}
               <div className="inline-flex items-center gap-3 mb-4 bg-gradient-to-r from-amber-50 to-amber-100 px-4 py-2 rounded-full shadow-sm">
                 <div className="flex -space-x-2">
