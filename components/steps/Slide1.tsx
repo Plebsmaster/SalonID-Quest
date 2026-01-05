@@ -366,10 +366,9 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
     <div className={`transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] ${animationClasses}`}>
       <SlideContainer width="full" className="bg-background">
         {/* Top banner - Desktop static, Mobile marquee */}
-        <div className="bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white py-2.5 md:py-3 overflow-hidden">
+        <div className="bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 text-white py-2.5 md:py-3 overflow-hidden">
           {/* Desktop - static centered */}
           <div className="hidden md:flex items-center justify-center gap-2 px-4">
-            <CheckCircle className="h-4 w-4 flex-shrink-0" />
             <span className="font-medium text-sm">Exclusief voor salons · Geen online concurrentie · Gratis design inbegrepen</span>
           </div>
           
@@ -378,18 +377,9 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
             <div className="mobile-banner-marquee flex items-center gap-8 whitespace-nowrap">
               {[1, 2].map((set) => (
                 <div key={set} className="flex items-center gap-8 animate-marquee">
-                  <span className="flex items-center gap-2 text-sm font-medium">
-                    <CheckCircle className="h-4 w-4 flex-shrink-0" />
-                    Exclusief voor salons
-                  </span>
-                  <span className="flex items-center gap-2 text-sm font-medium">
-                    <CheckCircle className="h-4 w-4 flex-shrink-0" />
-                    Geen online concurrentie
-                  </span>
-                  <span className="flex items-center gap-2 text-sm font-medium">
-                    <CheckCircle className="h-4 w-4 flex-shrink-0" />
-                    Gratis design inbegrepen
-                  </span>
+                  <span className="text-sm font-medium">Exclusief voor salons</span>
+                  <span className="text-sm font-medium">Geen online concurrentie</span>
+                  <span className="text-sm font-medium">Gratis design inbegrepen</span>
                 </div>
               ))}
             </div>
