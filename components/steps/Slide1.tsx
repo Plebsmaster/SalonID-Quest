@@ -24,6 +24,8 @@ import {
   Package,
   Check,
   HelpCircle,
+  Truck,
+  Palette,
 } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
 import { getTypographyClasses } from "@/lib/typography"
@@ -465,15 +467,22 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               Professionele formules met jouw logo. Full-colour print. Gratis verzending.
             </p>
 
-            {/* Mobile USP Pills - Horizontal scroll */}
-            <div className="flex gap-2 overflow-x-auto pb-2 mb-4 -mx-4 px-4 scrollbar-hide">
-              {['Vanaf 4 stuks', 'Gratis verzending', 'Full-colour print', 'CPNP inbegrepen'].map((text) => (
+            {/* Mobile USP Pills - 2x2 Grid */}
+            <div className="grid grid-cols-2 gap-2 mb-4">
+              {[
+                { text: 'Vanaf 4 stuks', icon: Package },
+                { text: 'Gratis verzending', icon: Truck },
+                { text: 'Full-colour print', icon: Palette },
+                { text: 'CPNP inbegrepen', icon: Shield }
+              ].map(({ text, icon: Icon }) => (
                 <div 
                   key={text} 
-                  className="flex-shrink-0 flex items-center gap-1.5 bg-white border border-gray-200 rounded-full px-3 py-1.5 shadow-sm"
+                  className="flex items-center gap-2 bg-white/80 backdrop-blur-sm border border-gray-100 rounded-xl px-3 py-2.5 shadow-sm"
                 >
-                  <Check className="w-3.5 h-3.5 text-amber-600 flex-shrink-0" />
-                  <span className="text-xs font-medium text-gray-700 whitespace-nowrap">{text}</span>
+                  <div className="w-7 h-7 bg-gradient-to-br from-amber-100 to-amber-200 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <Icon className="w-3.5 h-3.5 text-amber-700" />
+                  </div>
+                  <span className="text-xs font-semibold text-gray-800">{text}</span>
                 </div>
               ))}
             </div>
@@ -552,12 +561,22 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
                 Professionele formules met jouw logo. Full-colour print. Gratis verzending. CPNP & PIF inbegrepen.
               </p>
 
-              {/* Trust Pills */}
+              {/* Trust Pills - Premium styling */}
               <div className="flex flex-wrap gap-3 mb-8">
-                {['Vanaf 4 stuks', 'Gratis verzending', 'Full-colour print', 'CPNP & PIF inbegrepen'].map((text) => (
-                  <div key={text} className="sl-pill sl-trust-pill">
-                    <Check className="w-4 h-4 sl-pill-icon" />
-                    <span>{text}</span>
+                {[
+                  { text: 'Vanaf 4 stuks', icon: Package },
+                  { text: 'Gratis verzending', icon: Truck },
+                  { text: 'Full-colour print', icon: Palette },
+                  { text: 'CPNP & PIF inbegrepen', icon: Shield }
+                ].map(({ text, icon: Icon }) => (
+                  <div 
+                    key={text} 
+                    className="group flex items-center gap-2.5 bg-white/90 backdrop-blur-sm border border-gray-100 rounded-xl px-4 py-2.5 shadow-sm hover:shadow-md hover:border-purple-200 transition-all duration-200"
+                  >
+                    <div className="w-8 h-8 bg-gradient-to-br from-amber-100 to-amber-200 rounded-lg flex items-center justify-center group-hover:from-purple-100 group-hover:to-purple-200 transition-all duration-200">
+                      <Icon className="w-4 h-4 text-amber-700 group-hover:text-purple-700 transition-colors" />
+                    </div>
+                    <span className="text-sm font-medium text-gray-700">{text}</span>
                   </div>
                 ))}
               </div>
@@ -769,52 +788,6 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               Alles wat je nodig hebt om direct te beginnen met je eigen productlijn
             </p>
           </motion.div>
-
-          {/* Mobile Carousel for benefits */}
-          <div className="block lg:hidden mb-10">
-            <div className="overflow-hidden" ref={emblaBenefitsRef}>
-              <div className="flex">
-                {[
-                  { icon: Award, title: "Gratis design", description: "Ons designteam maakt het ontwerp voor jou" },
-                  { icon: TrendingUp, title: "12 producten €107", description: "Direct retail-size met jouw branding" },
-                  { icon: Shield, title: "100% exclusief", description: "Geen online concurrentie" },
-                  { icon: Clock, title: "In je eigen tempo", description: "Bouw uit wanneer jij klaar bent" }
-                ].map((benefit, index) => (
-                  <motion.div 
-                    key={index} 
-                    className="flex-[0_0_85%] min-w-0 px-2"
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: index * 0.1 }}
-                  >
-                    <div className="investment-card bg-white/80 backdrop-blur-sm border border-gray-100 rounded-2xl p-5 shadow-lg">
-                      <div className="flex items-start gap-4">
-                        <div className="w-12 h-12 bg-gradient-to-br from-[#AB8FE9] to-[#8B5CF6] rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-purple-500/20">
-                          <benefit.icon className="h-6 w-6 text-white" />
-                        </div>
-                        <div>
-                          <h3 className="font-bold text-gray-900 text-base mb-1">{benefit.title}</h3>
-                          <p className="text-gray-600 text-sm">{benefit.description}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-            
-            {/* Mobile dots indicator */}
-            <div className="flex justify-center gap-2 mt-6">
-              {[0, 1, 2, 3].map((index) => (
-                <button
-                  key={index}
-                  className="w-2 h-2 rounded-full transition-all duration-300 bg-purple-300 hover:bg-purple-500"
-                  onClick={() => emblaBenefitsApi?.scrollTo(index)}
-                />
-              ))}
-            </div>
-          </div>
 
           <div className="grid gap-8 lg:grid-cols-2 lg:gap-16 items-center">
             {/* Desktop benefits list */}
