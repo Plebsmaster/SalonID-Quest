@@ -638,7 +638,14 @@ export default function Slide1({ onNext }: StepProps) {
 
         {/* Mobile How It Works - stays inside SlideContainer */}
         <MobileHowItWorks />
-
+      </SlideContainer>
+    </div>
+    
+    {/* Desktop How It Works - OUTSIDE transform wrapper for sticky to work */}
+    <DesktopHowItWorks />
+    
+    {/* Rest of content - no transforms needed */}
+    <div className="bg-[#faf9f7]">
         {/* Testimonials Section - 3 Column Sliding */}
         <section className="py-16 md:py-24 bg-white relative overflow-hidden">
           <div className="container mx-auto px-4 max-w-6xl relative z-10">
@@ -765,12 +772,7 @@ export default function Slide1({ onNext }: StepProps) {
             </motion.div>
           </div>
         </section>
-
-      </SlideContainer>
     </div>
-    
-    {/* Desktop How It Works - OUTSIDE transform wrapper for sticky to work */}
-    <DesktopHowItWorks />
     </>
   )
 }
