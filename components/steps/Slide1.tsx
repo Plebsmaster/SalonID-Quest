@@ -87,6 +87,12 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
   const [statsAnimated, setStatsAnimated] = useState(false)
   const [sliderAnimated, setSliderAnimated] = useState(false)
   const productCounterRef = useRef<number>(0)
+  const [isMounted, setIsMounted] = useState(false)
+  
+  // Set mounted state to avoid hydration mismatch with Slider
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
 
   const testimonials = [
     {
@@ -845,7 +851,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
                     <label className="block mb-2 md:mb-3 text-center text-sm md:text-base font-medium text-gray-700">
                       Jouw markup: <span className="text-[#8B5CF6] font-bold">{markup[0].toFixed(1)}x</span>
                     </label>
-                    <Slider value={markup} onValueChange={handleMarkupChange} max={3} min={2} step={0.1} className="mb-3 md:mb-4" />
+                    {isMounted && <Slider value={markup} onValueChange={handleMarkupChange} max={3} min={2} step={0.1} className="mb-3 md:mb-4" />}
                     <div className="flex justify-between text-xs text-gray-500">
                       <span>2x</span>
                       <span>3x</span>
