@@ -130,7 +130,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
   ]
 
   const handleFAQClick = () => {
-    const faqSection = document.getElementById('faq-section')
+    const faqSection = document.getElementById('faq')
     if (faqSection) {
       faqSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
@@ -346,8 +346,11 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       (window as any).dataLayer.push({ event: "start_questionnaire_clicked" })
     }
 
-    // Use onNext for consistent navigation flow
-    onNext()
+    // Trigger fade-out animation before navigating
+    setFadeState('fading-out')
+    setTimeout(() => {
+      onNext()
+    }, 400)
   }
 
 
