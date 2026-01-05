@@ -206,17 +206,26 @@ function WizardNavigation() {
         {/* Single StepRenderer instance - STABLE container to prevent width jumps during transitions */}
         {/* Full-width slides (welcome/email) need no constraints - they handle their own layout */}
         {/* Other slides get the max-w-5xl container for consistent formatting */}
+        {/* Non-full-width slides use flex-col to stack content and quotes vertically */}
         {useFullWidth ? (
           <div className="w-full">
             <StepRenderer />
           </div>
         ) : (
-          <div className="max-w-5xl mx-auto px-4 w-full">
-            <StepRenderer />
+          <div className="flex flex-col w-full">
+            <div className="max-w-5xl mx-auto px-4 w-full">
+              <StepRenderer />
+            </div>
+            {/* Quotes for non-full-width slides - stacked below content */}
+            {showStickyNav && (
+              <div className="max-w-4xl mx-auto px-4 w-full mt-16 mb-8">
+                <QuoteDisplay textColor="text-gray-600" />
+              </div>
+            )}
           </div>
         )}
         
-        {/* Quotes - positioned based on layout type */}
+        {/* Quotes for full-width slides - fixed position overlay */}
         {useFullWidth && showStickyNav && (
           <div className={`fixed left-0 right-0 z-30 pointer-events-none ${
             currentStepId === 'welcome' ? 'bottom-32' : 'bottom-20'
@@ -224,11 +233,6 @@ function WizardNavigation() {
             <div className="max-w-4xl mx-auto px-4">
               <QuoteDisplay textColor={currentStepId === 'email' ? 'text-white' : 'text-gray-600'} />
             </div>
-          </div>
-        )}
-        {!useFullWidth && showStickyNav && (
-          <div className="max-w-4xl mx-auto px-4 w-full mt-16 mb-8">
-            <QuoteDisplay textColor={currentStepId === 'email' ? 'text-white' : 'text-gray-600'} />
           </div>
         )}
       </div>
