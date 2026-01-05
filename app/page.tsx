@@ -7,6 +7,7 @@ import { QuoteDisplay } from '@/components/ui/quote-display'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { OTPStep } from '@/components/steps/OTPStep'
+import { SlideDebugPanel } from '@/components/debug/SlideDebugPanel'
 
 // Helper function to determine if current step should show sticky navigation
 function shouldShowStickyNavigation(currentStepId: string): boolean {
@@ -258,6 +259,9 @@ function WizardNavigation() {
           )}
         </div>
       )}
+      
+      {/* Debug Panel - Only visible in development */}
+      <SlideDebugPanel />
       
     </div>
   )
