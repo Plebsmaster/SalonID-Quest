@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, ReactNode } from 'react';
+import { useRef, ReactNode, useEffect, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 
 interface ScrollFadeUpProps {
@@ -11,19 +11,38 @@ interface ScrollFadeUpProps {
   once?: boolean;
   amount?: number;
   y?: number;
+  skipInitialAnimation?: boolean;
 }
 
 export function ScrollFadeUp({
   children,
   className = '',
   delay = 0,
-  duration = 0.5,
+  duration = 0.4,
   once = true,
-  amount = 0.2,
-  y = 30,
+  amount = 0.1,
+  y = 20,
+  skipInitialAnimation = false,
 }: ScrollFadeUpProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once, amount });
+  const [hasHydrated, setHasHydrated] = useState(false);
+  const [wasInitiallyVisible, setWasInitiallyVisible] = useState(false);
+
+  useEffect(() => {
+    if (ref.current) {
+      const rect = ref.current.getBoundingClientRect();
+      const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
+      setWasInitiallyVisible(isVisible);
+    }
+    setHasHydrated(true);
+  }, []);
+
+  const shouldSkipAnimation = skipInitialAnimation || (wasInitiallyVisible && hasHydrated);
+
+  if (shouldSkipAnimation && isInView) {
+    return <div className={className}>{children}</div>;
+  }
 
   return (
     <motion.div
@@ -33,7 +52,7 @@ export function ScrollFadeUp({
       animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y }}
       transition={{
         duration,
-        delay,
+        delay: wasInitiallyVisible ? 0 : delay,
         ease: [0.25, 0.1, 0.25, 1],
       }}
     >
@@ -53,12 +72,27 @@ interface StaggerContainerProps {
 export function StaggerContainer({
   children,
   className = '',
-  staggerDelay = 0.1,
+  staggerDelay = 0.08,
   once = true,
-  amount = 0.2,
+  amount = 0.1,
 }: StaggerContainerProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once, amount });
+  const [hasHydrated, setHasHydrated] = useState(false);
+  const [wasInitiallyVisible, setWasInitiallyVisible] = useState(false);
+
+  useEffect(() => {
+    if (ref.current) {
+      const rect = ref.current.getBoundingClientRect();
+      const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
+      setWasInitiallyVisible(isVisible);
+    }
+    setHasHydrated(true);
+  }, []);
+
+  if (wasInitiallyVisible && hasHydrated && isInView) {
+    return <div className={className}>{children}</div>;
+  }
 
   return (
     <motion.div
@@ -90,8 +124,8 @@ interface StaggerItemProps {
 export function StaggerItem({
   children,
   className = '',
-  y = 30,
-  duration = 0.5,
+  y = 15,
+  duration = 0.35,
 }: StaggerItemProps) {
   return (
     <motion.div
