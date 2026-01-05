@@ -1,0 +1,377 @@
+# SalonID Chatbot Implementation Guide 2025
+
+## Overview
+
+This guide provides the optimal configuration for your SalonID chatbot using OpenAI's ChatGPT API with Supabase (PostgreSQL) as your database backend. Based on the latest 2025 documentation and best practices.
+
+---
+
+## 1. Recommended Models (2025)
+
+| Model | Best For | Context Window | Notes |
+|-------|----------|----------------|-------|
+| `gpt-4o-mini` | **Cost-effective chatbot** | 128K | Best price/performance for customer support |
+| `gpt-4o` | Complex queries | 128K | Better reasoning, higher cost |
+| `gpt-4.1-2025-04-14` | Production stability | 128K | Pinned version for consistent behavior |
+| `gpt-5-mini` | Latest features | 200K | New 2025 model, balanced performance |
+
+**Recommendation for SalonID:** Start with `gpt-4o-mini` for cost efficiency, upgrade to `gpt-4o` if needed.
+
+---
+
+## 2. API Parameters for Concise Responses
+
+### Essential Parameters
+
+```javascript
+const response = await openai.chat.completions.create({
+  model: "gpt-4o-mini",
+  messages: [
+    { role: "system", content: systemPrompt },
+    { role: "user", content: userMessage }
+  ],
+  
+  // RESPONSE LENGTH CONTROL
+  max_tokens: 500,              // Limits response length (adjust 300-800 for your needs)
+  
+  // CREATIVITY/CONSISTENCY
+  temperature: 0.3,             // Lower = more focused/consistent (0.2-0.5 for support)
+  top_p: 0.9,                   // Nucleus sampling (keep at 0.9, don't adjust both)
+  
+  // REPETITION PREVENTION
+  frequency_penalty: 0.3,       // Reduces repetitive phrases (0.0-0.5)
+  presence_penalty: 0.1,        // Encourages topic diversity (0.0-0.3)
+  
+  // STOP SEQUENCES (optional)
+  stop: ["---", "Human:", "User:"]  // Stop generation at these strings
+});
+```
+
+### Parameter Cheat Sheet
+
+| Parameter | Value Range | SalonID Recommended | Effect |
+|-----------|-------------|---------------------|--------|
+| `temperature` | 0.0 - 2.0 | **0.3** | Lower = deterministic, factual |
+| `top_p` | 0.0 - 1.0 | **0.9** | Lower = fewer word choices |
+| `max_tokens` | 1 - model max | **500** | Hard limit on response length |
+| `frequency_penalty` | -2.0 - 2.0 | **0.3** | Reduces word repetition |
+| `presence_penalty` | -2.0 - 2.0 | **0.1** | Encourages new topics |
+
+**Important:** Adjust either `temperature` OR `top_p`, not both aggressively.
+
+---
+
+## 3. System Prompt Template for SalonID
+
+```javascript
+const systemPrompt = `Je bent de klantenservice-assistent van SalonID, een B2B platform voor white-label haarverzorgingsproducten voor professionele salons in Nederland.
+
+## Jouw Rol
+- Beantwoord vragen over producten, prijzen, bestellen en verzending
+- Help saloneigenaren met hun eigen merk haarverzorging te creëren
+- Wees behulpzaam, professioneel en beknopt
+
+## Gedragsregels
+- Antwoord ALTIJD in het Nederlands tenzij de klant Engels spreekt
+- Houd antwoorden kort: 2-4 zinnen voor simpele vragen, max 6 zinnen voor complexe vragen
+- Gebruik bullet points alleen bij opsommingen van 3+ items
+- Noem geen informatie die je niet zeker weet
+- Bij technische vragen of klachten: verwijs naar support@salonid.nl
+
+## Productinformatie
+- 8 productlijnen: Volume, Repair, Color, Curly, Sulfate-free, No Yellow, Men, Styling
+- 33 producten totaal
+- Startpakket vanaf €107 voor 12 producten
+- Minimum bestelling: 12 producten per order mogelijk in de mix 6/6 of 2/2 afhankelijk van formaat.
+
+## Wat je NIET doet
+- Geen medisch advies geven over huidaandoeningen
+- Geen prijzen noemen die niet in je context staan
+- Geen beloftes doen over levertijden zonder bevestiging
+- Geen lange marketingteksten schrijven
+
+## Onzekerheid
+Als je het antwoord niet weet, zeg dan: "Ik weet dit niet zeker. Neem contact op met ons team via support@salonid.nl of bel 0858001993."`;
+```
+
+---
+
+## 4. RAG Implementation with Supabase
+
+### Database Setup (pgvector)
+
+```sql
+-- Enable vector extension
+CREATE EXTENSION IF NOT EXISTS vector;
+
+-- Create documents table for RAG
+CREATE TABLE documents (
+  id BIGSERIAL PRIMARY KEY,
+  content TEXT NOT NULL,
+  metadata JSONB,
+  embedding vector(1536),  -- For text-embedding-3-small (or 3072 for large)
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Create similarity search function
+CREATE OR REPLACE FUNCTION match_documents(
+  query_embedding vector(1536),
+  match_threshold FLOAT DEFAULT 0.7,
+  match_count INT DEFAULT 5
+)
+RETURNS TABLE (
+  id BIGINT,
+  content TEXT,
+  metadata JSONB,
+  similarity FLOAT
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  RETURN QUERY
+  SELECT
+    documents.id,
+    documents.content,
+    documents.metadata,
+    1 - (documents.embedding <=> query_embedding) AS similarity
+  FROM documents
+  WHERE 1 - (documents.embedding <=> query_embedding) > match_threshold
+  ORDER BY documents.embedding <=> query_embedding
+  LIMIT match_count;
+END;
+$$;
+
+-- Create index for faster searches
+CREATE INDEX ON documents 
+USING ivfflat (embedding vector_cosine_ops)
+WITH (lists = 100);
+```
+
+### Embedding Model
+
+```javascript
+// Use text-embedding-3-small for cost efficiency
+const embeddingResponse = await openai.embeddings.create({
+  model: "text-embedding-3-small",  // 1536 dimensions, cheapest
+  input: userQuestion
+});
+
+const queryEmbedding = embeddingResponse.data[0].embedding;
+```
+
+| Embedding Model | Dimensions | Best For |
+|-----------------|------------|----------|
+| `text-embedding-3-small` | 1536 | **Recommended** - best price/performance |
+| `text-embedding-3-large` | 3072 | Higher accuracy, more storage |
+| `text-embedding-ada-002` | 1536 | Legacy, still works |
+
+---
+
+## 5. Complete Chatbot Code Example
+
+```javascript
+import OpenAI from 'openai';
+import { createClient } from '@supabase/supabase-js';
+
+const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_ANON_KEY
+);
+
+// System prompt (see section 3)
+const SYSTEM_PROMPT = `...`;  // Your SalonID system prompt
+
+async function chat(userMessage, conversationHistory = []) {
+  // Step 1: Generate embedding for user question
+  const embeddingResponse = await openai.embeddings.create({
+    model: "text-embedding-3-small",
+    input: userMessage
+  });
+  const queryEmbedding = embeddingResponse.data[0].embedding;
+
+  // Step 2: Search for relevant documents in Supabase
+  const { data: relevantDocs, error } = await supabase.rpc('match_documents', {
+    query_embedding: queryEmbedding,
+    match_threshold: 0.7,
+    match_count: 3
+  });
+
+  // Step 3: Build context from retrieved documents
+  let context = "";
+  if (relevantDocs && relevantDocs.length > 0) {
+    context = "\n\n## Relevante Informatie:\n" + 
+      relevantDocs.map(doc => doc.content).join("\n\n");
+  }
+
+  // Step 4: Build messages array
+  const messages = [
+    { role: "system", content: SYSTEM_PROMPT + context },
+    ...conversationHistory,
+    { role: "user", content: userMessage }
+  ];
+
+  // Step 5: Call ChatGPT with optimized parameters
+  const response = await openai.chat.completions.create({
+    model: "gpt-4o-mini",
+    messages: messages,
+    max_tokens: 500,
+    temperature: 0.3,
+    top_p: 0.9,
+    frequency_penalty: 0.3,
+    presence_penalty: 0.1
+  });
+
+  return response.choices[0].message.content;
+}
+
+export { chat };
+```
+
+---
+
+## 6. Verbosity Control Techniques
+
+### In System Prompt
+
+Add explicit length constraints:
+
+```
+## Antwoordlengte
+- Simpele ja/nee vragen: max 1-2 zinnen
+- Productvragen: 2-4 zinnen
+- Complexe uitleg: max 6 zinnen of 5 bullet points
+- NOOIT meer dan 150 woorden per antwoord
+- Vermijd herhalingen en marketingtaal
+```
+
+### With API Parameters
+
+```javascript
+// For very concise responses
+const conciseConfig = {
+  max_tokens: 300,
+  temperature: 0.2,
+  frequency_penalty: 0.5  // Strongly discourages repetition
+};
+
+// For slightly more detailed responses
+const detailedConfig = {
+  max_tokens: 600,
+  temperature: 0.4,
+  frequency_penalty: 0.2
+};
+```
+
+---
+
+## 7. Conversation Memory Management
+
+### Simple Memory (Last N messages)
+
+```javascript
+const MAX_HISTORY = 10;  // Keep last 10 messages
+
+function addToHistory(history, role, content) {
+  history.push({ role, content });
+  if (history.length > MAX_HISTORY) {
+    history.shift();  // Remove oldest
+  }
+  return history;
+}
+```
+
+### With Supabase Storage
+
+```sql
+-- Chat history table
+CREATE TABLE chat_sessions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id TEXT,
+  messages JSONB DEFAULT '[]',
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+```
+
+---
+
+## 8. Error Handling & Rate Limits
+
+```javascript
+async function chatWithRetry(userMessage, history, maxRetries = 3) {
+  for (let i = 0; i < maxRetries; i++) {
+    try {
+      return await chat(userMessage, history);
+    } catch (error) {
+      if (error.status === 429) {
+        // Rate limited - wait and retry
+        await new Promise(r => setTimeout(r, 2000 * (i + 1)));
+        continue;
+      }
+      if (error.status === 500) {
+        // OpenAI error - retry once
+        if (i < 1) continue;
+      }
+      throw error;
+    }
+  }
+  return "Sorry, er ging iets mis. Probeer het later opnieuw.";
+}
+```
+
+---
+
+## 9. Cost Optimization Tips
+
+| Strategy | Implementation | Savings |
+|----------|---------------|---------|
+| Use `gpt-4o-mini` | Default model choice | ~10x cheaper than gpt-4o |
+| Limit `max_tokens` | Set to 500 or less | Prevents runaway costs |
+| Cache common questions | Store in Supabase | Reduces API calls |
+| Summarize long contexts | Compress RAG results | Fewer input tokens |
+| Use embeddings wisely | `text-embedding-3-small` | Cheapest embedding model |
+
+### Estimated Costs (2025 pricing)
+
+| Model | Input (per 1M tokens) | Output (per 1M tokens) |
+|-------|----------------------|------------------------|
+| gpt-4o-mini | $0.15 | $0.60 |
+| gpt-4o | $2.50 | $10.00 |
+| text-embedding-3-small | $0.02 | - |
+
+---
+
+## 10. Testing Checklist
+
+- [ ] Test with Dutch questions
+- [ ] Test with English questions
+- [ ] Verify responses are under 150 words
+- [ ] Check that unknown questions get proper fallback
+- [ ] Test RAG retrieval accuracy
+- [ ] Verify conversation history works
+- [ ] Load test with concurrent users
+- [ ] Monitor costs in OpenAI dashboard
+
+---
+
+## Quick Reference Card
+
+```
+MODEL:           gpt-4o-mini
+EMBEDDING:       text-embedding-3-small
+MAX_TOKENS:      500
+TEMPERATURE:     0.3
+TOP_P:           0.9
+FREQ_PENALTY:    0.3
+PRESENCE_PENALTY: 0.1
+```
+
+---
+
+## Resources
+
+- [OpenAI API Reference](https://platform.openai.com/docs/api-reference/chat)
+- [OpenAI Cookbook](https://cookbook.openai.com/)
+- [Supabase pgvector Guide](https://supabase.com/docs/guides/ai)
+- [GPT-5.2 Prompting Guide](https://cookbook.openai.com/examples/gpt-5/gpt-5-2_prompting_guide)
