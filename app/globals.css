@@ -1004,3 +1004,41 @@ textarea {
     border: 2px solid currentColor;
   }
 }
+
+/* ========================================
+   FAQ SECTION STYLES
+   ======================================== */
+
+.faq-accordion-item {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid #f3f4f6;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.faq-accordion-item:hover {
+  border-color: #fcd34d;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 
+              0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+.faq-accordion-item [data-state="open"] {
+  color: #b45309;
+}
+
+.faq-bg-gradient-purple {
+  background: radial-gradient(circle, #e7dbff 0%, transparent 60%);
+}
+
+.faq-bg-gradient-blue {
+  background: radial-gradient(circle, #d5e7ff 0%, transparent 60%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-accordion-item,
+  .faq-accordion-item [data-state] {
+    transition: none !important;
+  }
+}

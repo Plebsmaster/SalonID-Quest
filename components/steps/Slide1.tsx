@@ -1064,64 +1064,134 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       </section>
 
 
-      {/* FAQ: full-width bg + contained content - Enhanced with gradients */}
-      <section className="relative py-12 sm:py-16 md:py-20 bg-slate-50">
-        <div className="max-w-3xl mx-auto px-4">
-          <h2 className={cn(getTypographyClasses("displayTitle", { alignment: "center" }), "mb-16 text-gray-900 text-center")}>
-            Veelgestelde vragen
-          </h2>
-
-          <Accordion type="single" collapsible className="space-y-4">
-            <AccordionItem value="duration" className="bg-white rounded-xl border-2 border-transparent hover:border-gradient-to-r hover:from-[#AB8FE9] hover:to-[#8EBBDD] shadow-sm hover:shadow-xl transition-all duration-300 relative group overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
-              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline relative z-10")}>
-                Hoe lang duurt de vragenlijst?
-              </AccordionTrigger>
-              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4 relative z-10")}>
-                Ongeveer 10–15 minuten. Je gegevens zijn al ingevuld, dus je hoeft alleen je voorkeuren aan te geven.
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="design" className="bg-white rounded-xl border-2 border-transparent hover:border-gradient-to-r hover:from-[#AB8FE9] hover:to-[#8EBBDD] shadow-sm hover:shadow-xl transition-all duration-300 relative group overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
-              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline relative z-10")}>
-                Moet ik zelf ontwerpen?
-              </AccordionTrigger>
-              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4 relative z-10")}>
-                Nee. Ons designteam maakt het ontwerp voor jou, op basis van je antwoorden. Je krijgt een professioneel design zonder zelf te hoeven ontwerpen.
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="timeline" className="bg-white rounded-xl border-2 border-transparent hover:border-gradient-to-r hover:from-[#AB8FE9] hover:to-[#8EBBDD] shadow-sm hover:shadow-xl transition-all duration-300 relative group overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
-              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline relative z-10")}>
-                Wanneer zie ik mijn design?
-              </AccordionTrigger>
-              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4 relative z-10")}>
-                Na het invullen van de vragenlijst en het plaatsen van je eerste order gaan wij direct aan de slag. Binnen 48 uur ontvang je de eerste concepten.
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="save" className="bg-white rounded-xl border-2 border-transparent hover:border-gradient-to-r hover:from-[#AB8FE9] hover:to-[#8EBBDD] shadow-sm hover:shadow-xl transition-all duration-300 relative group overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
-              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline relative z-10")}>
-                Kan ik later doorgaan?
-              </AccordionTrigger>
-              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4 relative z-10")}>
-                Nee, als je begint met de vragenlijst moet je hem helemaal afmaken. Dit zorgt voor de beste resultaten en voorkomt dat informatie verloren gaat.
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="cost" className="bg-white rounded-xl border-2 border-transparent hover:border-gradient-to-r hover:from-[#AB8FE9] hover:to-[#8EBBDD] shadow-sm hover:shadow-xl transition-all duration-300 relative group overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9]/5 to-[#8EBBDD]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
-              <AccordionTrigger className={cn(getTypographyClasses("cardTitle", { removeSpacing: true }), "px-6 py-4 hover:no-underline relative z-10")}>
-                Wat kost het?
-              </AccordionTrigger>
-              <AccordionContent className={cn(getTypographyClasses("paragraph", { removeSpacing: true }), "px-6 pb-4 relative z-10")}>
-                Je start voor €107 inclusief design en 12 premium producten. Er zijn geen verborgen kosten en je bent nergens aan gebonden.
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
+      {/* FAQ Section - Enhanced with luxury gradients */}
+      <section className="py-16 md:py-28 relative overflow-hidden" id="faq">
+        {/* Luxury gradient background */}
+        <div className="absolute inset-0 bg-[#faf9f7]" />
+        <div 
+          className="absolute top-0 right-0 w-[60vw] h-[60vw] rounded-full opacity-40 blur-[120px] faq-bg-gradient-purple" 
+        />
+        <div 
+          className="absolute bottom-0 left-0 w-[50vw] h-[50vw] rounded-full opacity-30 blur-[100px] faq-bg-gradient-blue" 
+        />
+        
+        <div className="container mx-auto px-4 max-w-6xl relative z-10">
+          {/* Section Header */}
+          <motion.div 
+            className="text-center mb-12 md:mb-20"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+          >
+            <p className="text-xs md:text-sm font-bold uppercase tracking-wider text-amber-700 mb-2 md:mb-3">
+              Vragen
+            </p>
+            <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-3 md:mb-4">
+              Veelgestelde <span className="text-amber-700">vragen</span>
+            </h2>
+            <p className="text-base md:text-xl text-gray-600 max-w-2xl mx-auto">
+              Alles wat je wilt weten over de designvragenlijst
+            </p>
+          </motion.div>
+          
+          {/* Two-column FAQ grid on desktop */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
+            {/* Left Column */}
+            <Accordion type="single" collapsible className="space-y-4">
+              {[
+                { 
+                  value: 'duration', 
+                  q: 'Hoe lang duurt de vragenlijst?',
+                  a: 'Ongeveer 10–15 minuten. Je gegevens zijn al ingevuld, dus je hoeft alleen je voorkeuren aan te geven.'
+                },
+                { 
+                  value: 'design', 
+                  q: 'Moet ik zelf ontwerpen?',
+                  a: 'Nee. Ons designteam maakt het ontwerp voor jou, op basis van je antwoorden. Je krijgt een professioneel design zonder zelf te hoeven ontwerpen.'
+                },
+                {
+                  value: 'timeline',
+                  q: 'Wanneer zie ik mijn design?',
+                  a: 'Na het invullen van de vragenlijst en het plaatsen van je eerste order gaan wij direct aan de slag. Binnen 48 uur ontvang je de eerste concepten.'
+                }
+              ].map((faq, index) => (
+                <motion.div
+                  key={faq.value}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                >
+                  <AccordionItem 
+                    value={faq.value} 
+                    className="faq-accordion-item group rounded-xl"
+                  >
+                    <AccordionTrigger className="text-left font-semibold text-gray-900 text-base md:text-lg px-6 py-5 hover:no-underline group-hover:text-amber-700 transition-colors [&[data-state=open]]:text-amber-700">
+                      {faq.q}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-gray-600 text-sm md:text-base leading-relaxed px-6 pb-5">
+                      {faq.a}
+                    </AccordionContent>
+                  </AccordionItem>
+                </motion.div>
+              ))}
+            </Accordion>
+            
+            {/* Right Column */}
+            <Accordion type="single" collapsible className="space-y-4">
+              {[
+                {
+                  value: 'save',
+                  q: 'Kan ik later doorgaan?',
+                  a: 'Nee, als je begint met de vragenlijst moet je hem helemaal afmaken. Dit zorgt voor de beste resultaten en voorkomt dat informatie verloren gaat.'
+                },
+                {
+                  value: 'cost',
+                  q: 'Wat kost het?',
+                  a: 'Je start voor €107 inclusief design en 12 premium producten. Er zijn geen verborgen kosten en je bent nergens aan gebonden.'
+                }
+              ].map((faq, index) => (
+                <motion.div
+                  key={faq.value}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: (index + 3) * 0.1 }}
+                >
+                  <AccordionItem 
+                    value={faq.value} 
+                    className="faq-accordion-item group rounded-xl"
+                  >
+                    <AccordionTrigger className="text-left font-semibold text-gray-900 text-base md:text-lg px-6 py-5 hover:no-underline group-hover:text-amber-700 transition-colors [&[data-state=open]]:text-amber-700">
+                      {faq.q}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-gray-600 text-sm md:text-base leading-relaxed px-6 pb-5">
+                      {faq.a}
+                    </AccordionContent>
+                  </AccordionItem>
+                </motion.div>
+              ))}
+            </Accordion>
+          </div>
+          
+          {/* Contact CTA for unanswered questions */}
+          <motion.div 
+            className="mt-12 md:mt-16 text-center"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+          >
+            <p className="text-gray-600 mb-4">Staat je vraag er niet bij?</p>
+            <a 
+              href="mailto:info@salonid.nl" 
+              className="inline-flex items-center gap-2 text-amber-700 font-semibold hover:text-amber-800 transition-colors group"
+            >
+              <span>Neem contact met ons op</span>
+              <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </a>
+          </motion.div>
         </div>
       </section>
 
