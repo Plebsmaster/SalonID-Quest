@@ -1,0 +1,291 @@
+import { useState } from 'react';
+import { ChevronRight, Check, Star, Truck, Award, ExternalLink } from 'lucide-react';
+import { TypewriterEffect } from '../components/TypewriterEffect';
+import { InstagramReelsColumns, mediaPosts } from '../components/InstagramReelsColumns';
+import { MobileReelsCarousel } from '../components/MobileReelsCarousel';
+
+// Import your salon owner images
+import salonOwner1 from '../assets/salon-owner-1.png';
+import salonOwner2 from '../assets/salon-owner-2.png';
+import salonOwner3 from '../assets/salon-owner-3.png';
+
+// Smooth scroll with fade transition utility
+const smoothScrollToElement = (elementId: string, block: ScrollLogicalPosition = 'center') => {
+  const element = document.getElementById(elementId);
+  if (!element) return;
+  
+  const overlay = document.createElement('div');
+  overlay.style.cssText = `
+    position: fixed;
+    inset: 0;
+    background: #faf9f7;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+    pointer-events: none;
+  `;
+  document.body.appendChild(overlay);
+  
+  requestAnimationFrame(() => {
+    overlay.style.opacity = '1';
+    setTimeout(() => {
+      element.scrollIntoView({ behavior: 'instant', block });
+      requestAnimationFrame(() => {
+        overlay.style.opacity = '0';
+        setTimeout(() => overlay.remove(), 300);
+      });
+    }, 300);
+  });
+};
+
+export function HeroSection() {
+  const [liveViewers] = useState(258);
+
+  return (
+    <section className="relative overflow-x-clip bg-gradient-to-br from-[#f8f6fc] via-[#f5f9ff] to-[#faf8f5] min-h-[100svh] md:min-h-[80vh] flex items-center py-6 md:pt-16">
+      {/* Background Gradient Orbs */}
+      <div className="sl-bg-effects">
+        <div className="sl-gradient-orb sl-gradient-orb--1 blur-[40px] md:blur-[80px]"></div>
+        <div className="sl-gradient-orb sl-gradient-orb--2 blur-[40px] md:blur-[80px]"></div>
+        <div className="sl-gradient-orb sl-gradient-orb--3 blur-[30px] md:blur-[60px]"></div>
+      </div>
+
+      <div className="container mx-auto px-4 md:px-6 max-w-7xl relative z-10">
+        
+        {/* ========== MOBILE LAYOUT ========== */}
+        <div className="md:hidden flex flex-col">
+          {/* Social Proof Badge */}
+          <div className="flex items-center gap-2 mb-4 bg-gradient-to-r from-amber-50/80 to-amber-100/80 backdrop-blur-sm px-3 py-2 rounded-full shadow-sm w-fit">
+            <div className="flex -space-x-1.5">
+              {[salonOwner1, salonOwner2, salonOwner3].map((img, i) => (
+                <div key={i} className="w-6 h-6 rounded-full border-2 border-white shadow-sm overflow-hidden">
+                  <img src={img} alt="" className="w-full h-full object-cover" loading="lazy" />
+                </div>
+              ))}
+              <div className="w-6 h-6 rounded-full border-2 border-white shadow-sm bg-amber-100 flex items-center justify-center">
+                <span className="text-[8px] font-bold text-amber-700">+24</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+              </span>
+              <span className="text-xs font-medium text-gray-700">
+                <span className="font-bold text-amber-700">{liveViewers}</span> salons gestart
+              </span>
+            </div>
+          </div>
+
+          {/* Headline */}
+          <h1 className="text-[1.75rem] leading-tight font-bold text-gray-900 mb-3">
+            <span className="block uppercase">START JOUW EIGEN MERK <span className="text-amber-700">—</span></span>
+          </h1>
+          
+          {/* Rotating Text */}
+          <div className="mb-4">
+            <span 
+              className="text-xl tracking-wide text-gray-800"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 400, fontStyle: 'italic' }}
+            >
+              <TypewriterEffect 
+                phrases={['Vanaf 4 stuks', 'Vanaf 107 Euro', 'Inclusief design', 'Geen contract']}
+                holdDuration={4000}
+                showCursor={false}
+              />
+            </span>
+          </div>
+
+          {/* Subhead */}
+          <p className="text-base text-gray-600 mb-5 leading-relaxed">
+            Professionele formules met jouw logo. Full-colour print. Gratis verzending.
+          </p>
+
+          {/* Mobile Reels Carousel */}
+          <MobileReelsCarousel posts={mediaPosts} />
+
+          {/* CTA Buttons */}
+          <div className="flex flex-col gap-3 mb-5">
+            <button
+              style={{ backgroundColor: '#7d55e1' }}
+              className="w-full min-h-[52px] hover:opacity-90 text-white font-bold text-base px-6 py-4 shadow-lg transition-all rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide active:scale-[0.98]"
+              onClick={() => smoothScrollToElement('registration', 'start')}
+            >
+              START JE EIGEN MERK
+              <ChevronRight className="w-5 h-5" />
+            </button>
+            <button
+              className="w-full min-h-[52px] bg-white border-2 border-gray-200 hover:border-gray-300 text-gray-900 font-semibold text-base px-6 py-4 shadow-sm transition-all rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide active:scale-[0.98]"
+              onClick={() => smoothScrollToElement('sample-kits', 'start')}
+            >
+              BESTEL SAMPLE
+            </button>
+          </div>
+
+          {/* Trust Indicators */}
+          <div className="flex items-center justify-center gap-4 py-3 border-t border-gray-200/50">
+            <span className="flex items-center gap-1 text-xs text-gray-600">
+              <Star className="w-3.5 h-3.5 text-amber-500" /><span className="font-semibold">4.9/5</span>
+            </span>
+            <span className="flex items-center gap-1 text-xs text-gray-600">
+              <Truck className="w-3.5 h-3.5 text-amber-500" /><span className="font-semibold">24u</span>
+            </span>
+            <span className="flex items-center gap-1 text-xs text-gray-600">
+              <Award className="w-3.5 h-3.5 text-amber-500" /><span className="font-semibold">40+ jaar</span>
+            </span>
+          </div>
+        </div>
+
+        {/* ========== DESKTOP LAYOUT ========== */}
+        <div className="hidden md:grid grid-cols-2 gap-16 lg:gap-20 xl:gap-28 items-center relative">
+          {/* Left Content */}
+          <div className="relative z-[2]">
+            {/* Glowing Orb with Logo */}
+            <div 
+              className="absolute z-[-1] pointer-events-none hidden md:block"
+              style={{ width: '140px', height: '140px', right: '2rem', top: '10px' }}
+            >
+              <div className="absolute rounded-full" style={{ 
+                inset: '-20%',
+                background: 'radial-gradient(circle, rgba(185, 167, 255, 0.5) 0%, rgba(185, 167, 255, 0) 70%)',
+                animation: 'glowRadiate 5s ease-in-out infinite'
+              }} />
+              <div className="absolute rounded-full" style={{ 
+                inset: '-10%',
+                background: 'radial-gradient(circle, rgba(185, 167, 255, 0.4) 0%, rgba(185, 167, 255, 0) 65%)',
+                animation: 'glowRadiate 4s ease-in-out infinite 1.5s'
+              }} />
+              <div className="absolute inset-0 rounded-full" style={{ 
+                background: 'radial-gradient(circle, rgba(185, 167, 255, 0.45) 0%, rgba(185, 167, 255, 0.2) 50%, transparent 75%)',
+                animation: 'glowRadiate 3.5s ease-in-out infinite 0.8s'
+              }} />
+              <div className="absolute rounded-full" style={{ 
+                inset: '20%',
+                background: 'radial-gradient(circle, rgba(185, 167, 255, 0.6) 0%, rgba(185, 167, 255, 0) 60%)',
+                animation: 'glowPulseCore 2.5s ease-in-out infinite'
+              }} />
+              {/* Replace with your logo */}
+              <img 
+                src="https://cdn.shopify.com/s/files/1/0754/0388/6933/files/Favicon_-_SalonID_2.svg?v=1715093371"
+                alt=""
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+                style={{ width: '160px', height: '160px', filter: 'drop-shadow(0 0 20px rgba(185, 167, 255, 0.7))' }}
+              />
+            </div>
+
+            {/* Social Proof Badge */}
+            <div className="inline-flex items-center gap-3 mb-4 bg-gradient-to-r from-amber-50 to-amber-100 px-4 py-2 rounded-full shadow-sm">
+              <div className="flex -space-x-2">
+                {[salonOwner1, salonOwner2, salonOwner3].map((img, i) => (
+                  <div key={i} className="w-7 h-7 rounded-full border-2 border-white shadow-sm overflow-hidden">
+                    <img src={img} alt="" className="w-full h-full object-cover" />
+                  </div>
+                ))}
+                <div className="w-7 h-7 rounded-full border-2 border-white shadow-sm bg-gradient-to-br from-amber-100 to-amber-200 flex items-center justify-center">
+                  <span className="text-[10px] font-bold text-amber-700">+24</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+                </span>
+                <span className="text-sm font-medium text-gray-700">
+                  Deze maand al <span className="font-bold text-amber-700">{liveViewers}</span> salons gestart
+                </span>
+              </div>
+            </div>
+
+            {/* Headline */}
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-8 leading-tight">
+              <span className="block uppercase mb-4">START JOUW EIGEN MERK <span className="text-amber-700">—</span></span>
+            </h1>
+            
+            {/* Rotating Text */}
+            <div className="mb-8">
+              <span 
+                className="text-3xl md:text-4xl lg:text-5xl whitespace-nowrap tracking-wide text-gray-800"
+                style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 400, fontStyle: 'italic' }}
+              >
+                <TypewriterEffect 
+                  phrases={['Vanaf 4 stuks', 'Vanaf 107 Euro', 'Inclusief design', 'Geen contract', 'Al vanaf 1 product']}
+                  holdDuration={8000}
+                  showCursor={false}
+                />
+              </span>
+            </div>
+
+            {/* Subhead */}
+            <p className="text-lg md:text-xl text-gray-700 mb-8 leading-relaxed">
+              Professionele formules met jouw logo. Full-colour print. Gratis verzending. CPNP & PIF inbegrepen.
+            </p>
+
+            {/* Trust Pills */}
+            <div className="flex flex-wrap gap-3 mb-8">
+              {['Vanaf 4 stuks', 'Gratis verzending', 'Full-colour print', 'CPNP & PIF inbegrepen'].map((text) => (
+                <div key={text} className="sl-pill sl-trust-pill">
+                  <Check className="w-4 h-4 sl-pill-icon" />
+                  <span>{text}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* CTA Buttons */}
+            <div className="sl-fade-in-up flex flex-row gap-3 mb-6">
+              <button
+                style={{ backgroundColor: '#7d55e1' }}
+                className="hover:opacity-90 text-white font-bold text-lg px-8 py-4 shadow-lg hover:shadow-xl transition-all rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide"
+                onClick={() => smoothScrollToElement('registration', 'start')}
+              >
+                START JE EIGEN MERK
+                <ChevronRight className="w-5 h-5" />
+              </button>
+              <button
+                className="bg-white border-2 border-gray-300 hover:border-gray-400 text-gray-900 font-semibold text-lg px-8 py-4 shadow-md hover:shadow-lg transition-all rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide"
+                onClick={() => smoothScrollToElement('sample-kits', 'start')}
+              >
+                BESTEL SAMPLE
+              </button>
+            </div>
+
+            {/* What's Included */}
+            <div className="sl-fade-in-up text-sm text-gray-600" style={{ animationDelay: '0.4s' }}>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="font-semibold text-gray-900">Wat is inbegrepen?</span>
+                {['Design inbegrepen', 'CPNP & PIF inbegrepen', 'EU-conform'].map((item) => (
+                  <span key={item} className="flex items-center gap-1">
+                    <Check className="w-3 h-3 text-green-600" />{item}
+                  </span>
+                ))}
+                <button onClick={() => smoothScrollToElement('faq', 'start')} className="text-amber-700 hover:underline inline-flex items-center gap-1 font-medium cursor-pointer">
+                  Meer info <ExternalLink className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+            
+            {/* Trust Indicators */}
+            <div className="flex items-center gap-6 mt-12 text-sm">
+              <span className="flex items-center gap-1.5 text-gray-600">
+                <Star className="w-4 h-4 text-amber-500" />
+                <span className="font-semibold text-amber-600">4.9/5</span> klantwaardering
+              </span>
+              <span className="flex items-center gap-1.5 text-gray-600">
+                <Truck className="w-4 h-4 text-amber-500" />
+                <span className="font-semibold text-amber-600">24 uur</span> levertijd
+              </span>
+              <span className="flex items-center gap-1.5 text-gray-600">
+                <Award className="w-4 h-4 text-amber-500" />
+                <span className="font-semibold text-amber-600">40+ jaar</span> ervaring
+              </span>
+            </div>
+          </div>
+
+          {/* Right Visual - Instagram Phone Columns */}
+          <div className="relative z-[3]">
+            <InstagramReelsColumns />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

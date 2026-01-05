@@ -1,0 +1,126 @@
+import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal } from 'lucide-react';
+
+// Replace with your actual image imports
+import salonOwner1 from '../assets/salon-owner-1.png';
+import salonOwner2 from '../assets/salon-owner-2.png';
+import salonOwner3 from '../assets/salon-owner-3.png';
+import salonOwner4 from '../assets/salon-owner-4.png';
+import instagramOverlay from '../assets/instagram-overlay.png';
+
+export interface MediaPost {
+  id: number;
+  image: string;
+  type: 'reel' | 'post';
+  username?: string;
+  likes?: string;
+}
+
+export const mediaPosts: MediaPost[] = [
+  { id: 1, image: salonOwner1, type: 'reel' },
+  { id: 2, image: salonOwner2, type: 'post', username: 'beautybylisa', likes: '2,847' },
+  { id: 3, image: salonOwner3, type: 'reel' },
+  { id: 4, image: salonOwner4, type: 'post', username: 'salonchique', likes: '1,523' },
+];
+
+export function ReelCard({ post }: { post: MediaPost }) {
+  return (
+    <div className="relative w-full aspect-[9/16] rounded-[2rem] overflow-hidden shadow-2xl bg-gray-100">
+      <img 
+        src={post.image} 
+        alt=""
+        className="absolute inset-0 w-full h-full object-cover rounded-[2rem]"
+      />
+      <img 
+        src={instagramOverlay}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-1 w-[calc(100%-8px)] h-[calc(100%-8px)] object-cover pointer-events-none z-10 rounded-[1.5rem]"
+      />
+    </div>
+  );
+}
+
+function PostCard({ post }: { post: MediaPost }) {
+  return (
+    <div className="relative w-full aspect-[9/16] rounded-[2rem] overflow-hidden shadow-2xl bg-white">
+      <div className="absolute inset-0 bg-white rounded-[2rem] p-1">
+        <div className="relative w-full h-full rounded-[1.75rem] overflow-hidden bg-white flex flex-col">
+          {/* Header */}
+          <div className="flex items-center justify-between px-3 py-2.5 bg-white">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-full overflow-hidden ring-2 ring-pink-500 ring-offset-1">
+                <img src={post.image} alt="" className="w-full h-full object-cover" />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-[10px] font-semibold text-gray-900">{post.username || 'salonowner'}</span>
+                <span className="text-[8px] text-gray-500">Sponsored</span>
+              </div>
+            </div>
+            <MoreHorizontal className="w-4 h-4 text-gray-900" />
+          </div>
+          
+          {/* Image */}
+          <div className="flex-1 relative overflow-hidden">
+            <img src={post.image} alt="" className="absolute inset-0 w-full h-full object-cover" />
+          </div>
+          
+          {/* Actions */}
+          <div className="bg-white px-3 py-2">
+            <div className="flex items-center justify-between mb-1.5">
+              <div className="flex items-center gap-3">
+                <Heart className="w-5 h-5 text-gray-900" />
+                <MessageCircle className="w-5 h-5 text-gray-900" />
+                <Send className="w-5 h-5 text-gray-900" />
+              </div>
+              <Bookmark className="w-5 h-5 text-gray-900" />
+            </div>
+            <p className="text-[10px] font-semibold text-gray-900 mb-0.5">{post.likes || '1,234'} likes</p>
+            <p className="text-[10px] text-gray-900 line-clamp-2">
+              <span className="font-semibold">{post.username || 'salonowner'}</span>
+              {' '}Mijn eigen productlijn! Dankzij @salonid_nl
+            </p>
+            <p className="text-[9px] text-gray-400 mt-1">View all 47 comments</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function MediaCard({ post }: { post: MediaPost }) {
+  return post.type === 'reel' ? <ReelCard post={post} /> : <PostCard post={post} />;
+}
+
+export function InstagramReelsColumns() {
+  const leftPosts = [mediaPosts[0], mediaPosts[1], mediaPosts[2], mediaPosts[3]];
+  const rightPosts = [mediaPosts[1], mediaPosts[2], mediaPosts[3], mediaPosts[0]];
+
+  return (
+    <div 
+      className="hidden md:flex gap-6 h-[820px] overflow-hidden -mb-16"
+      style={{ marginTop: '-120px' }}
+    >
+      {/* Left column - enters from top */}
+      <div className="w-[240px] overflow-hidden reels-column-fade">
+        <div className="reels-enter-from-top">
+          {[...leftPosts, ...leftPosts].map((post, index) => (
+            <div key={`left-${index}`} className="mb-4">
+              <MediaCard post={{ ...post, id: post.id + index * 10 }} />
+            </div>
+          ))}
+        </div>
+      </div>
+      
+      {/* Right column - enters from bottom */}
+      <div className="w-[240px] overflow-hidden reels-column-fade">
+        <div className="reels-enter-from-bottom">
+          {[...rightPosts, ...rightPosts].map((post, index) => (
+            <div key={`right-${index}`} className="mb-4">
+              <MediaCard post={{ ...post, id: post.id + index * 10 + 100 }} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
