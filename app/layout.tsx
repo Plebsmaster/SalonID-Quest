@@ -5,7 +5,16 @@ import { Analytics } from "@vercel/analytics/next"
 import { ErrorBoundary } from "@/components/ui/error-boundary"
 import { ConnectionStatus } from "@/components/ui/connection-status"
 import { Suspense } from "react"
+import { Playfair_Display } from "next/font/google"
 import "./globals.css"
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-playfair",
+  display: "swap",
+})
 
 const ChatWidget = dynamic(
   () => import("@/chat-widget/components/ChatWidget").then(mod => mod.ChatWidget),
@@ -38,12 +47,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
-      </head>
+    <html lang="en" className={playfair.variable}>
       <body className="font-sans">
         <ErrorBoundary>
           <Suspense fallback={<div>Loading...</div>}>

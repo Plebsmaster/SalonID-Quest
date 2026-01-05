@@ -455,7 +455,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
             <div className="mb-4">
               <span 
                 className="text-xl tracking-wide text-gray-800"
-                style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 400, fontStyle: 'italic' }}
+                style={{ fontFamily: "var(--font-serif)", fontWeight: 400, fontStyle: 'italic' }}
               >
                 <TypewriterEffect 
                   phrases={['Vanaf 4 stuks', 'Vanaf 107 Euro', 'Inclusief design', 'Geen contract']}
@@ -553,7 +553,7 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
               <div className="mb-8">
                 <span 
                   className="text-3xl md:text-4xl lg:text-5xl whitespace-nowrap tracking-wide text-gray-800"
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 400, fontStyle: 'italic' }}
+                  style={{ fontFamily: "var(--font-serif)", fontWeight: 400, fontStyle: 'italic' }}
                 >
                   <TypewriterEffect 
                     phrases={['Vanaf 4 stuks', 'Vanaf 107 Euro', 'Inclusief design', 'Geen contract', 'Al vanaf 1 product']}
