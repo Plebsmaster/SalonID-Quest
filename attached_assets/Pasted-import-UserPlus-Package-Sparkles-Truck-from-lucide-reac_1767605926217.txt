@@ -1,0 +1,92 @@
+import { UserPlus, Package, Sparkles, Truck } from 'lucide-react';
+
+function MobileHowItWorks() {
+  const headerRef = useRef<HTMLDivElement>(null);
+  const headerInView = useInView(headerRef, { once: true, amount: 0.5 });
+  const [highestVisibleStep, setHighestVisibleStep] = useState(0);
+  
+  const handleStepVisible = useCallback((index: number) => {
+    setHighestVisibleStep(prev => Math.max(prev, index + 1));
+  }, []);
+  
+  const steps = [
+    { num: 1, title: 'Registreer', desc: 'Maak gratis een account aan en ontdek alle mogelijkheden', icon: UserPlus },
+    { num: 2, title: 'Bestel Samples', desc: 'Test onze premium formules vanaf slechts 4 stuks', icon: Package },
+    { num: 3, title: 'Design Jouw Label', desc: 'Creëer jouw unieke merkidentiteit met ons ontwerpteam', icon: Sparkles },
+    { num: 4, title: 'Wij Leveren', desc: 'Full-colour print productie en snelle levering', icon: Truck }
+  ];
+  
+  const stepImages = [
+    { src: '/path/to/sample-box.png', alt: 'SalonID sample box met premium producten' },
+    { src: '/path/to/product-collection.png', alt: 'Collectie premium haarproducten' },
+    { src: '/path/to/salon-owner.png', alt: 'Salon eigenaar met eigen merkproducten' }
+  ];
+  
+  const progressPercent = (highestVisibleStep / steps.length) * 100;
+  
+  return (
+    <section className="md:hidden relative py-12 bg-[#faf9f7] overflow-hidden">
+      {/* Background decorative blurs */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-0 right-0 w-64 h-64 rounded-full opacity-20 blur-[40px]" 
+             style={{ background: 'radial-gradient(circle, #e7dbff 0%, transparent 70%)' }} />
+        <div className="absolute bottom-0 left-0 w-56 h-56 rounded-full opacity-15 blur-[30px]" 
+             style={{ background: 'radial-gradient(circle, #d5e7ff 0%, transparent 70%)' }} />
+      </div>
+      
+      <div className="relative z-10 container mx-auto px-5">
+        {/* Header with fade-in */}
+        <motion.div 
+          ref={headerRef}
+          initial={{ opacity: 0, y: 16 }}
+          animate={headerInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+          transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+          className="text-center mb-10"
+        >
+          <p className="text-xs font-bold uppercase tracking-widest text-amber-700 mb-2">
+            4 Simpele Stappen
+          </p>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            Hoe het <span className="text-amber-700">werkt</span>
+          </h2>
+          <p className="text-sm text-gray-600">Van idee tot eigen merklijn in no-time</p>
+        </motion.div>
+        
+        <div className="relative">
+          {/* Animated vertical progress line */}
+          <div className="absolute left-7 top-10 bottom-16 w-0.5 bg-gray-200 rounded-full overflow-hidden">
+            <div 
+              className="w-full rounded-full transition-[height] duration-500 ease-out"
+              style={{ 
+                height: `${progressPercent}%`,
+                background: 'linear-gradient(180deg, #7d55e1 0%, #d4a574 100%)'
+              }}
+            />
+          </div>
+          
+          {/* Steps with interspersed images */}
+          <div className="space-y-2">
+            {steps.map((step, index) => (
+              <div key={step.num}>
+                <MobileProcessStep 
+                  step={step} 
+                  index={index}
+                  isLast={index === steps.length - 1}
+                  onVisible={handleStepVisible}
+                />
+                {/* Show image after certain steps */}
+                {index < stepImages.length && (
+                  <MobileStepImage 
+                    src={stepImages[index].src}
+                    alt={stepImages[index].alt}
+                    index={index}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
