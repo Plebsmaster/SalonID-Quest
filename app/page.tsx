@@ -70,6 +70,7 @@ function getSlideAlignment(currentStepId: string): 'top' | 'center' {
 // Custom hook for mobile scroll fade behavior
 function useMobileScrollFade() {
   const [isScrolling, setIsScrolling] = useState(false)
+  const [hasScrolledPastThreshold, setHasScrolledPastThreshold] = useState(false)
   const scrollTimeoutRef = useRef<NodeJS.Timeout>()
   const lastScrollY = useRef(0)
   const [isMobile, setIsMobile] = useState(false)
@@ -85,6 +86,9 @@ function useMobileScrollFade() {
     // Handle scroll events
     const handleScroll = () => {
       const currentScrollY = window.scrollY
+      
+      // Track if user has scrolled past threshold (show sticky footer after scrolling down)
+      setHasScrolledPastThreshold(currentScrollY > 400)
       
       // Only apply fade behavior on mobile and when actually scrolling
       if (!isMobile) return
@@ -107,9 +111,8 @@ function useMobileScrollFade() {
       lastScrollY.current = currentScrollY
     }
 
-    if (isMobile) {
-      window.addEventListener('scroll', handleScroll, { passive: true })
-    }
+    // Always listen to scroll for threshold detection
+    window.addEventListener('scroll', handleScroll, { passive: true })
 
     return () => {
       window.removeEventListener('resize', checkMobile)
@@ -120,7 +123,7 @@ function useMobileScrollFade() {
     }
   }, [isMobile])
 
-  return { isScrolling: isScrolling && isMobile, isMobile }
+  return { isScrolling: isScrolling && isMobile, isMobile, hasScrolledPastThreshold }
 }
 
 // Thin wrapper component that provides navigation UI
@@ -130,7 +133,7 @@ function WizardNavigation() {
   const showProgressBar = shouldShowProgressBar(currentStepId)
   const useFullWidth = shouldUseFullWidth(currentStepId)
   const slideAlignment = getSlideAlignment(currentStepId)
-  const { isScrolling, isMobile } = useMobileScrollFade()
+  const { isScrolling, isMobile, hasScrolledPastThreshold } = useMobileScrollFade()
   
   // Welcome slide CTA handler
   const handleWelcomeCTA = () => {
@@ -232,8 +235,8 @@ function WizardNavigation() {
       )}
       
       {/* Sticky Footer with Navigation - Only show for slide steps */}
-      {showStickyNav && (
-        <div className={`fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-lg border-t transition-opacity duration-300 ${
+      {showStickyNav && (currentStepId !== 'welcome' || hasScrolledPastThreshold || !isMobile) && (
+        <div className={`fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-lg border-t transition-all duration-300 ${
           isScrolling ? 'opacity-20' : 'opacity-100'
         } ${currentStepId === 'welcome' ? 'border-gray-200 shadow-2xl' : 'border-gray-200'}`}>
           {currentStepId === 'welcome' ? (
@@ -246,7 +249,7 @@ function WizardNavigation() {
                 >
                   Start mijn designvragenlijst
                 </button>
-                <p className="mt-2 text-slate-500 text-xs text-center">
+                <p className="mt-2 text-slate-500 text-xs text-center hidden md:block">
                   Je bent nog maar één stap verwijderd
                 </p>
               </div>
