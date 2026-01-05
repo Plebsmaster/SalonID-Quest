@@ -213,8 +213,10 @@ function DesktopHowItWorks() {
   const [activeStep, setActiveStep] = useState(0);
   const sectionRef = useRef<HTMLDivElement>(null);
   const [progressPercent, setProgressPercent] = useState(0);
+  const [isFixed, setIsFixed] = useState(false);
+  const [fixedOffset, setFixedOffset] = useState(0);
   
-  // Handle page scroll to activate steps
+  // Handle page scroll to activate steps and fix/unfix content
   useEffect(() => {
     const handleScroll = () => {
       if (!sectionRef.current) return;
@@ -224,9 +226,23 @@ function DesktopHowItWorks() {
       const sectionHeight = section.offsetHeight;
       const viewportHeight = window.innerHeight;
       
-      // Calculate how far we've scrolled through this section
-      // Start counting when section top reaches viewport top
-      const scrolledIntoSection = -rect.top;
+      // Section starts when top hits viewport top, ends when bottom hits viewport bottom
+      const sectionTop = rect.top;
+      const sectionBottom = rect.bottom;
+      
+      // Determine if content should be fixed
+      const shouldFix = sectionTop <= 0 && sectionBottom > viewportHeight;
+      setIsFixed(shouldFix);
+      
+      // When section has scrolled past (bottom <= viewportHeight), position content at bottom
+      if (sectionBottom <= viewportHeight) {
+        setFixedOffset(sectionHeight - viewportHeight);
+      } else {
+        setFixedOffset(0);
+      }
+      
+      // Calculate scroll progress through the section
+      const scrolledIntoSection = -sectionTop;
       const scrollableDistance = sectionHeight - viewportHeight;
       
       if (scrollableDistance <= 0) return;
@@ -257,8 +273,18 @@ function DesktopHowItWorks() {
         height: '300vh', // Tall section to scroll through
       }}
     >
-      {/* Sticky content that stays in view while scrolling */}
-      <div className="sticky top-0 h-screen overflow-hidden">
+      {/* Content that stays fixed in viewport while scrolling through section */}
+      <div 
+        className="h-screen overflow-hidden"
+        style={{ 
+          position: isFixed ? 'fixed' : 'absolute',
+          top: isFixed ? 0 : fixedOffset,
+          left: 0,
+          right: 0,
+          zIndex: isFixed ? 40 : 1,
+          background: 'linear-gradient(180deg, #faf9f7 0%, #f5f1ec 100%)',
+        }}
+      >
         <div className="relative z-10 h-full flex items-center">
           <div className="container mx-auto px-4 md:px-8 max-w-[1400px]">
             
