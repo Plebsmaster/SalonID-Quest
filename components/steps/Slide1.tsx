@@ -70,9 +70,6 @@ const AnimatedNumber = ({ value, duration = 800 }: { value: number; duration?: n
 }
 
 export default function Slide1({ formData, updateFormData, onNext }: StepProps) {
-  // Fade animation state - start visible to ensure content is shown immediately
-  const [fadeState, setFadeState] = React.useState<'visible' | 'fading-out' | 'fading-in'>('visible')
-  
   // Preload all style images at the earliest possible moment (welcome page)
   usePreloadNextSteps(['style-selection', 'elegant-styles', 'modern-styles'])
   
@@ -83,14 +80,6 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
   const [animatedStats, setAnimatedStats] = useState({ salons: 27, years: 2017, products: 0 })
   const [markup, setMarkup] = useState([2.5])
   const [animatingNumbers, setAnimatingNumbers] = useState(false)
-  
-  // Play initial entrance animation once
-  React.useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      requestAnimationFrame(() => setFadeState('visible'))
-    })
-    return () => cancelAnimationFrame(id)
-  }, [])
 
   const testimonialRef = useRef<HTMLDivElement>(null)
   const statsRef = useRef<HTMLDivElement>(null)
@@ -345,31 +334,12 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
     if (typeof window !== "undefined" && (window as any).dataLayer) {
       (window as any).dataLayer.push({ event: "start_questionnaire_clicked" })
     }
-
-    // Trigger fade-out animation before navigating
-    setFadeState('fading-out')
-    setTimeout(() => {
-      onNext()
-    }, 400)
+    // Let StepRenderer handle the transition animation
+    onNext()
   }
 
-
-  // Determine animation classes based on fade state
-  const animationClasses = React.useMemo(() => {
-    switch (fadeState) {
-      case 'fading-out':
-        return 'opacity-0 scale-98 blur-sm'
-      case 'fading-in':
-        return 'opacity-0 scale-102 blur-sm'
-      case 'visible':
-      default:
-        return 'opacity-100 scale-100 blur-0'
-    }
-  }, [fadeState])
-
   return (
-    <div className={`transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] ${animationClasses}`}>
-      <SlideContainer width="full" className="bg-background">
+    <SlideContainer width="full" className="bg-background">
         {/* Top banner - Premium glassmorphism ribbon */}
         <div className="relative bg-gray-950 py-2.5 md:py-3 overflow-hidden">
           {/* Animated gradient shimmer overlay */}
@@ -1184,6 +1154,5 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
       {/* Bottom spacer to prevent sticky footer overlay */}
       <div className="h-40 bg-slate-50" />
     </SlideContainer>
-    </div>
   )
 }
