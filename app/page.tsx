@@ -151,6 +151,11 @@ function WizardNavigation() {
     document.documentElement.style.setProperty('--dev-toolbar', '0px')
   }, [])
   
+  // Scroll to top when step changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [currentStepId])
+  
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
       
