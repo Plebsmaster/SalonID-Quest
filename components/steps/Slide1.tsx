@@ -423,36 +423,23 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
             {/* Mobile Moving Gallery */}
             <MobileMovingGallery images={galleryImages} className="mb-6" />
 
-            {/* CTA Buttons */}
-            <div className="flex flex-col gap-3 mb-5">
+            {/* CTA Buttons - Side by side, less prominent */}
+            <div className="flex flex-row gap-2 mb-5">
               <button
                 style={{ backgroundColor: '#7d55e1' }}
-                className="w-full min-h-[52px] hover:opacity-90 text-white font-bold text-base px-6 py-4 shadow-lg transition-all rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide active:scale-[0.98]"
+                className="flex-1 hover:opacity-90 text-white font-semibold text-sm px-4 py-3 shadow-md transition-all rounded-lg inline-flex items-center justify-center gap-1.5 uppercase tracking-wide active:scale-[0.98]"
                 onClick={handleCTAClick}
               >
                 START VRAGENLIJST
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="w-4 h-4" />
               </button>
               <button
-                className="w-full min-h-[52px] bg-white border-2 border-gray-200 hover:border-gray-300 text-gray-900 font-semibold text-base px-6 py-4 shadow-sm transition-all rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide active:scale-[0.98]"
+                className="flex-1 bg-white border border-gray-200 hover:border-gray-300 text-gray-700 font-medium text-sm px-4 py-3 shadow-sm transition-all rounded-lg inline-flex items-center justify-center gap-1.5 uppercase tracking-wide active:scale-[0.98]"
                 onClick={handleFAQClick}
               >
-                <HelpCircle className="w-5 h-5" />
-                VEELGESTELDE VRAGEN
+                <HelpCircle className="w-4 h-4" />
+                FAQ
               </button>
-            </div>
-
-            {/* Trust Indicators */}
-            <div className="flex items-center justify-center gap-4 py-3 border-t border-gray-200/50">
-              <span className="flex items-center gap-1 text-xs text-gray-600">
-                <Star className="w-3.5 h-3.5 text-amber-500" /><span className="font-semibold">4.9/5</span>
-              </span>
-              <span className="flex items-center gap-1 text-xs text-gray-600">
-                <Package className="w-3.5 h-3.5 text-amber-500" /><span className="font-semibold">24u</span>
-              </span>
-              <span className="flex items-center gap-1 text-xs text-gray-600">
-                <Award className="w-3.5 h-3.5 text-amber-500" /><span className="font-semibold">40+ jaar</span>
-              </span>
             </div>
           </div>
 
@@ -549,36 +536,23 @@ export default function Slide1({ formData, updateFormData, onNext }: StepProps) 
                 ))}
               </div>
 
-              {/* CTA Buttons */}
-              <div className="sl-fade-in-up flex flex-row gap-3 mb-6">
+              {/* CTA Buttons - Side by side, less prominent */}
+              <div className="sl-fade-in-up flex flex-row gap-3">
                 <button
                   style={{ backgroundColor: '#7d55e1' }}
-                  className="hover:opacity-90 text-white font-bold text-lg px-8 py-4 shadow-lg hover:shadow-xl transition-all rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide"
+                  className="hover:opacity-90 text-white font-semibold text-base px-6 py-3 shadow-md hover:shadow-lg transition-all rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide"
                   onClick={handleCTAClick}
                 >
                   START VRAGENLIJST
-                  <ChevronRight className="w-5 h-5" />
+                  <ChevronRight className="w-4 h-4" />
                 </button>
                 <button
-                  className="bg-white border-2 border-gray-300 hover:border-gray-400 text-gray-900 font-semibold text-lg px-8 py-4 shadow-md hover:shadow-lg transition-all rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide"
+                  className="bg-white border border-gray-300 hover:border-gray-400 text-gray-700 font-medium text-base px-6 py-3 shadow-sm hover:shadow-md transition-all rounded-lg inline-flex items-center justify-center gap-2 uppercase tracking-wide"
                   onClick={handleFAQClick}
                 >
-                  <HelpCircle className="w-5 h-5" />
-                  VEELGESTELDE VRAGEN
+                  <HelpCircle className="w-4 h-4" />
+                  FAQ
                 </button>
-              </div>
-
-              {/* Trust indicators */}
-              <div className="flex items-center gap-6">
-                <span className="flex items-center gap-1.5 text-sm text-gray-600">
-                  <Star className="w-4 h-4 text-amber-500" /><span className="font-semibold">4.9/5 beoordeling</span>
-                </span>
-                <span className="flex items-center gap-1.5 text-sm text-gray-600">
-                  <Package className="w-4 h-4 text-amber-500" /><span className="font-semibold">24u verzending</span>
-                </span>
-                <span className="flex items-center gap-1.5 text-sm text-gray-600">
-                  <Award className="w-4 h-4 text-amber-500" /><span className="font-semibold">40+ jaar ervaring</span>
-                </span>
               </div>
             </div>
             
