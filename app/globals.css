@@ -1042,3 +1042,38 @@ textarea {
     transition: none !important;
   }
 }
+
+/* ========================================
+   HOW IT WORKS SECTION STYLES
+   ======================================== */
+
+.hiw-card {
+  position: relative;
+}
+
+.hiw-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.3), rgba(217, 119, 6, 0.1), transparent);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.hiw-card:hover::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hiw-card,
+  .hiw-card::before {
+    transition: none !important;
+    transform: none !important;
+  }
+}
