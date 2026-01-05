@@ -3,7 +3,7 @@
 import React, { useRef, useState, useCallback, useEffect } from "react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { SlideContainer } from "@/components/ui/slide-container"
-import { motion, useInView } from "framer-motion"
+import { motion, useInView, useScroll, useTransform, AnimatePresence } from "framer-motion"
 import {
   ChevronRight,
   Check,
@@ -13,6 +13,8 @@ import {
   HelpCircle,
   Award,
   UserPlus,
+  ClipboardList,
+  Palette,
 } from "lucide-react"
 import type { StepProps } from "@/lib/form/steps"
 import { usePreloadNextSteps } from "@/lib/hooks/useImagePreload"
@@ -44,14 +46,21 @@ const faqs = [
   { value: 'reorder', q: 'Hoe werkt nabestellen?', a: 'Nabestellen is eenvoudig via je persoonlijke dashboard. Je design wordt opgeslagen zodat je met één klik kunt nabestellen wanneer je voorraad aanvult.' }
 ]
 
-const mobileSteps = [
-  { num: 1, title: 'Registreer', desc: 'Maak gratis een account aan en ontdek alle mogelijkheden', icon: UserPlus },
-  { num: 2, title: 'Bestel Samples', desc: 'Test onze premium formules vanaf slechts 4 stuks', icon: Package },
-  { num: 3, title: 'Design Jouw Label', desc: 'Creëer jouw unieke merkidentiteit met ons ontwerpteam', icon: Sparkles },
-  { num: 4, title: 'Wij Leveren', desc: 'Full-colour print productie en snelle levering', icon: Truck }
+const howItWorksSteps = [
+  { num: 1, title: 'Start Vragenlijst', desc: 'Beantwoord vragen over je stijl, kleuren en merkvoorkeuren', icon: ClipboardList },
+  { num: 2, title: 'Kies Je Design', desc: 'Selecteer kleuren, patronen en jouw unieke merkidentiteit', icon: Palette },
+  { num: 3, title: 'Ontvang Preview', desc: 'Bekijk je gepersonaliseerde ontwerp en geef feedback', icon: Sparkles },
+  { num: 4, title: 'Wij Leveren', desc: 'Full-colour print productie en snelle levering naar jouw salon', icon: Truck }
 ]
 
-const stepImages = [
+const howItWorksImages = [
+  '/img/slide1/logos/salon-logo-modern.jpg',
+  '/img/slide1/logos/luxury-salon-branding.jpg', 
+  '/img/slide1/logos/modern-hair-studio-logo.jpg',
+  '/img/slide1/success-stories/salon-owner-with-custom-products.jpg'
+]
+
+const mobileStepImages = [
   { src: '/img/slide1/logos/salon-logo-modern.jpg', alt: 'Modern salon branding voorbeeld' },
   { src: '/img/slide1/logos/luxury-salon-branding.jpg', alt: 'Premium salon product collectie' },
   { src: '/img/slide1/success-stories/salon-owner-with-custom-products.jpg', alt: 'Salon eigenaar met eigen merkproducten' }
@@ -137,7 +146,7 @@ function MobileHowItWorks() {
     setHighestVisibleStep(prev => Math.max(prev, index + 1));
   }, []);
   
-  const progressPercent = (highestVisibleStep / mobileSteps.length) * 100;
+  const progressPercent = (highestVisibleStep / howItWorksSteps.length) * 100;
   
   return (
     <section className="md:hidden relative py-12 bg-[#faf9f7] overflow-hidden">
@@ -177,18 +186,18 @@ function MobileHowItWorks() {
           </div>
           
           <div className="space-y-2">
-            {mobileSteps.map((step, index) => (
+            {howItWorksSteps.map((step, index) => (
               <div key={step.num}>
                 <MobileProcessStep 
                   step={step} 
                   index={index}
-                  isLast={index === mobileSteps.length - 1}
+                  isLast={index === howItWorksSteps.length - 1}
                   onVisible={handleStepVisible}
                 />
-                {index < stepImages.length && (
+                {index < mobileStepImages.length && (
                   <MobileStepImage 
-                    src={stepImages[index].src}
-                    alt={stepImages[index].alt}
+                    src={mobileStepImages[index].src}
+                    alt={mobileStepImages[index].alt}
                   />
                 )}
               </div>
@@ -197,6 +206,241 @@ function MobileHowItWorks() {
         </div>
       </div>
     </section>
+  );
+}
+
+function DesktopHowItWorks() {
+  const [activeStep, setActiveStep] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const stepsContainerRef = useRef<HTMLDivElement>(null);
+  const firstIconRef = useRef<HTMLDivElement>(null);
+  const lastIconRef = useRef<HTMLDivElement>(null);
+  const [progressBarDimensions, setProgressBarDimensions] = useState({ top: 0, height: 0 });
+  
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"]
+  });
+  const imageScale = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0.95, 1, 1, 0.95]);
+  
+  useEffect(() => {
+    const updateProgressBar = () => {
+      if (firstIconRef.current && lastIconRef.current && stepsContainerRef.current) {
+        const containerRect = stepsContainerRef.current.getBoundingClientRect();
+        const firstRect = firstIconRef.current.getBoundingClientRect();
+        const lastRect = lastIconRef.current.getBoundingClientRect();
+        
+        const top = firstRect.top - containerRect.top + firstRect.height / 2;
+        const bottom = lastRect.top - containerRect.top + lastRect.height / 2;
+        
+        setProgressBarDimensions({ top, height: bottom - top });
+      }
+    };
+    
+    updateProgressBar();
+    window.addEventListener('resize', updateProgressBar);
+    return () => window.removeEventListener('resize', updateProgressBar);
+  }, []);
+  
+  const progressHeight = `${((activeStep + 1) / 4) * 100}%`;
+
+  return (
+    <motion.section 
+      ref={sectionRef}
+      className="hidden md:block relative py-24 overflow-hidden"
+      style={{ background: 'linear-gradient(180deg, #faf9f7 0%, #f5f1ec 100%)' }}
+    >
+      <div className="relative z-10 h-full flex items-center">
+        <div className="container mx-auto px-4 md:px-8 max-w-[1400px]">
+          
+          <div className="flex items-center gap-12 lg:gap-20 min-h-[85vh]">
+            
+            {/* Left: Large Image Container (65%) */}
+            <div className="flex-[1.3] relative" style={{ willChange: 'transform' }}>
+              <motion.div 
+                className="relative"
+                style={{ scale: imageScale, transform: 'translateZ(0)' }}
+              >
+                <div 
+                  className="relative rounded-[32px] overflow-hidden"
+                  style={{ 
+                    height: '80vh',
+                    maxHeight: '800px',
+                    boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+                    transform: 'translateZ(0)',
+                  }}
+                >
+                  <AnimatePresence mode="wait">
+                    {howItWorksImages.map((img, index) => (
+                      activeStep === index && (
+                        <motion.img
+                          key={index}
+                          src={img}
+                          alt={`Stap ${index + 1}`}
+                          className="absolute inset-0 w-full h-full object-cover rounded-[32px]"
+                          style={{ willChange: 'opacity' }}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.4, ease: 'easeOut' }}
+                        />
+                      )
+                    ))}
+                  </AnimatePresence>
+                  
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none rounded-[32px]" />
+                  
+                  <div className="absolute bottom-8 left-8 right-8">
+                    <div className="flex items-center gap-2">
+                      {[0, 1, 2, 3].map((i) => (
+                        <div 
+                          key={i}
+                          className="h-1 flex-1 rounded-full overflow-hidden"
+                          style={{ background: 'rgba(255,255,255,0.3)' }}
+                        >
+                          <div 
+                            className="h-full rounded-full transition-all duration-300"
+                            style={{ 
+                              background: 'linear-gradient(90deg, #fff, rgba(255,255,255,0.8))',
+                              width: activeStep >= i ? '100%' : '0%'
+                            }}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                
+                <div 
+                  className="absolute -inset-12 rounded-[50px] -z-10 blur-3xl opacity-60 transition-all duration-500 hidden lg:block"
+                  style={{
+                    background: [
+                      'radial-gradient(circle at 30% 50%, #e7dbff 0%, transparent 50%)',
+                      'radial-gradient(circle at 70% 50%, #d5e7ff 0%, transparent 50%)',
+                      'radial-gradient(circle at 50% 30%, #7d55e1 0%, transparent 50%)',
+                      'radial-gradient(circle at 50% 70%, #d4a574 0%, transparent 50%)',
+                    ][activeStep],
+                    transform: 'translateZ(0)',
+                  }}
+                />
+              </motion.div>
+            </div>
+            
+            {/* Right: Steps Panel (35%) */}
+            <div className="flex-1 max-w-md">
+              <div className="mb-12">
+                <motion.p 
+                  className="text-sm font-bold uppercase tracking-wider text-amber-700 mb-3"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                >
+                  4 Simpele Stappen
+                </motion.p>
+                <motion.h2 
+                  className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 leading-[1.1] mb-4"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.1 }}
+                >
+                  Hoe het <span className="text-amber-700">werkt</span>
+                </motion.h2>
+                <motion.p 
+                  className="text-lg md:text-xl text-gray-600"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.15 }}
+                >
+                  Van idee tot eigen merklijn in no-time
+                </motion.p>
+              </div>
+              
+              <div className="relative" ref={stepsContainerRef}>
+                <div 
+                  className="absolute left-[23px] w-[2px] bg-gray-200 rounded-full overflow-hidden"
+                  style={{ top: progressBarDimensions.top, height: progressBarDimensions.height }}
+                >
+                  <motion.div 
+                    className="w-full rounded-full"
+                    style={{ 
+                      height: progressHeight,
+                      background: 'linear-gradient(180deg, #7d55e1 0%, #d4a574 100%)',
+                    }}
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  {howItWorksSteps.map((step, index) => {
+                    const Icon = step.icon;
+                    const isActive = activeStep === index;
+                    const isPast = activeStep > index;
+                    const isFirst = index === 0;
+                    const isLast = index === 3;
+                    
+                    return (
+                      <button
+                        key={step.num}
+                        onClick={() => setActiveStep(index)}
+                        className="relative w-full text-left group hover:translate-x-1 transition-transform duration-200"
+                      >
+                        <div className="flex items-start gap-5">
+                          <div className="relative z-10 flex-shrink-0">
+                            <div 
+                              ref={isFirst ? firstIconRef : isLast ? lastIconRef : undefined}
+                              className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-300 ${
+                                isActive ? 'shadow-lg shadow-purple-500/30 scale-110' : 'scale-100'
+                              }`}
+                              style={{ 
+                                background: isActive || isPast
+                                  ? 'linear-gradient(135deg, #7d55e1 0%, #9b87f5 100%)' 
+                                  : '#f3f4f6'
+                              }}
+                            >
+                              <Icon className={`w-5 h-5 transition-colors ${
+                                isActive || isPast ? 'text-white' : 'text-gray-400'
+                              }`} />
+                            </div>
+                          </div>
+                          
+                          <div 
+                            className={`flex-1 py-3 px-5 rounded-2xl transition-all duration-300 ${
+                              isActive ? 'bg-white shadow-xl border border-gray-100' : 'hover:bg-white/50'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 mb-1">
+                              <span 
+                                className="text-xs font-bold uppercase tracking-wider transition-colors duration-300"
+                                style={{ color: isActive ? '#7d55e1' : '#9ca3af' }}
+                              >
+                                Stap {step.num}
+                              </span>
+                            </div>
+                            <h3 className={`text-lg font-bold mb-1 transition-colors duration-300 ${
+                              isActive ? 'text-gray-900' : 'text-gray-600'
+                            }`}>
+                              {step.title}
+                            </h3>
+                            <p 
+                              className={`text-sm text-gray-500 leading-relaxed transition-all duration-300 overflow-hidden ${
+                                isActive ? 'max-h-20 opacity-100' : 'max-h-0 opacity-0'
+                              }`}
+                            >
+                              {step.desc}
+                            </p>
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </motion.section>
   );
 }
 
@@ -417,73 +661,8 @@ export default function Slide1({ onNext }: StepProps) {
           </div>
         </section>
 
-        {/* How It Works Section - Desktop */}
-        <section className="hidden md:block py-16 md:py-24 bg-[#faf9f7] relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-[40vw] h-[40vw] rounded-full opacity-20 blur-[100px]" 
-               style={{ background: 'radial-gradient(circle, #e7dbff 0%, transparent 60%)' }} />
-          
-          <div className="container mx-auto px-4 max-w-6xl relative z-10">
-            <div className="text-center mb-12 md:mb-16">
-              <p className="text-xs md:text-sm font-bold uppercase tracking-widest text-amber-700 mb-2 md:mb-3">4 Simpele Stappen</p>
-              <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold text-[#2d2d2d] mb-3 md:mb-4">
-                Hoe het <span className="text-amber-700">werkt</span>
-              </h2>
-              <p className="text-base md:text-xl text-[#6b7280] max-w-2xl mx-auto">Van idee tot eigen merklijn in no-time</p>
-            </div>
-
-            {/* Desktop Steps */}
-            <div className="grid md:grid-cols-4 gap-6 lg:gap-8">
-              {[
-                { num: 1, title: 'Registreer', desc: 'Maak gratis een account aan en ontdek alle mogelijkheden', icon: UserPlus, img: '/img/slide1/logos/salon-logo-modern.jpg' },
-                { num: 2, title: 'Bestel Samples', desc: 'Test onze premium formules vanaf slechts 4 stuks', icon: Package, img: '/img/slide1/logos/luxury-salon-branding.jpg' },
-                { num: 3, title: 'Design Jouw Label', desc: 'Creëer jouw unieke merkidentiteit met ons ontwerpteam', icon: Sparkles, img: '/img/slide1/logos/modern-hair-studio-logo.jpg' },
-                { num: 4, title: 'Wij Leveren', desc: 'Full-colour print productie en snelle levering', icon: Truck, img: '/img/slide1/success-stories/salon-owner-with-custom-products.jpg' }
-              ].map((step, index) => (
-                <motion.div 
-                  key={step.num}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className="relative"
-                >
-                  <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all border border-gray-100 h-full flex flex-col">
-                    {/* Image */}
-                    <div className="relative w-full h-32 rounded-xl overflow-hidden mb-4">
-                      <img 
-                        src={step.img} 
-                        alt={step.title}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-                      <div 
-                        className="absolute bottom-3 left-3 w-10 h-10 rounded-lg flex items-center justify-center shadow-md"
-                        style={{ background: 'linear-gradient(135deg, #7d55e1 0%, #6b45d1 100%)' }}
-                      >
-                        <step.icon className="w-5 h-5 text-white" />
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between mb-2">
-                      <h3 className="font-bold text-[#2d2d2d] text-lg">{step.title}</h3>
-                      <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-purple-100 text-purple-600">
-                        {step.num}/4
-                      </span>
-                    </div>
-                    <p className="text-sm text-[#6b7280] leading-relaxed">{step.desc}</p>
-                  </div>
-                  {index < 3 && (
-                    <div className="hidden lg:block absolute top-1/2 -right-4 transform -translate-y-1/2 z-10">
-                      <ChevronRight className="w-6 h-6 text-gray-300" />
-                    </div>
-                  )}
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* How It Works Section - Mobile with Animated Progress Line */}
+        {/* How It Works Section */}
+        <DesktopHowItWorks />
         <MobileHowItWorks />
 
         {/* Testimonials Section - 3 Column Sliding */}
