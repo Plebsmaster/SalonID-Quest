@@ -211,23 +211,28 @@ function MobileHowItWorks() {
 
 function DesktopHowItWorks() {
   const [activeStep, setActiveStep] = useState(0);
-  const sectionRef = useRef<HTMLElement>(null);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
   const [progressPercent, setProgressPercent] = useState(0);
   
-  // Handle scroll-based step activation
+  // Handle page scroll to activate steps
   useEffect(() => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
-    
     const handleScroll = () => {
-      const { scrollTop, scrollHeight, clientHeight } = container;
-      const maxScroll = scrollHeight - clientHeight;
+      if (!sectionRef.current) return;
       
-      if (maxScroll <= 0) return;
+      const section = sectionRef.current;
+      const rect = section.getBoundingClientRect();
+      const sectionHeight = section.offsetHeight;
+      const viewportHeight = window.innerHeight;
       
-      // Calculate scroll progress (0 to 1), clamped
-      const scrollRatio = Math.min(Math.max(scrollTop / maxScroll, 0), 1);
+      // Calculate how far we've scrolled through this section
+      // Start counting when section top reaches viewport top
+      const scrolledIntoSection = -rect.top;
+      const scrollableDistance = sectionHeight - viewportHeight;
+      
+      if (scrollableDistance <= 0) return;
+      
+      // Calculate progress (0 to 1), clamped
+      const scrollRatio = Math.min(Math.max(scrolledIntoSection / scrollableDistance, 0), 1);
       
       // Map scroll position to step (0-3)
       const stepIndex = Math.min(Math.floor(scrollRatio * 4), 3);
@@ -237,34 +242,35 @@ function DesktopHowItWorks() {
       setProgressPercent(Math.min(scrollRatio * 100, 100));
     };
     
-    container.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll(); // Initial call
     
-    return () => container.removeEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   return (
-    <motion.section 
+    <div 
       ref={sectionRef}
-      className="hidden md:block relative overflow-hidden"
+      className="hidden md:block relative"
       style={{ 
         background: 'linear-gradient(180deg, #faf9f7 0%, #f5f1ec 100%)',
-        height: '100vh',
+        height: '300vh', // Tall section to scroll through
       }}
     >
-      <div className="relative z-10 h-full">
-        <div className="container mx-auto px-4 md:px-8 max-w-[1400px] h-full">
-          
-          <div className="flex gap-12 lg:gap-20 h-full">
+      {/* Sticky content that stays in view while scrolling */}
+      <div className="sticky top-0 h-screen overflow-hidden">
+        <div className="relative z-10 h-full flex items-center">
+          <div className="container mx-auto px-4 md:px-8 max-w-[1400px]">
             
-            {/* Left: Sticky Image Container (60%) */}
-            <div className="flex-[1.2] relative flex items-center py-12">
-              <div className="sticky top-[10vh] w-full">
+            <div className="flex gap-12 lg:gap-20 items-center">
+              
+              {/* Left: Image Container (60%) */}
+              <div className="flex-[1.2] relative">
                 <div 
                   className="relative rounded-[32px] overflow-hidden"
                   style={{ 
-                    height: '75vh',
-                    maxHeight: '700px',
+                    height: '70vh',
+                    maxHeight: '650px',
                     boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
                   }}
                 >
@@ -320,75 +326,44 @@ function DesktopHowItWorks() {
                   }}
                 />
               </div>
-            </div>
-            
-            {/* Right: Scrollable Steps Panel (40%) with scroll-snap */}
-            <div className="flex-1 max-w-md flex flex-col h-full py-12">
-              {/* Header - stays at top */}
-              <div className="mb-8 flex-shrink-0">
-                <motion.p 
-                  className="text-sm font-bold uppercase tracking-wider text-amber-700 mb-3"
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                >
-                  4 Simpele Stappen
-                </motion.p>
-                <motion.h2 
-                  className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 leading-[1.1] mb-4"
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.1 }}
-                >
-                  Hoe het <span className="text-amber-700">werkt</span>
-                </motion.h2>
-                <motion.p 
-                  className="text-lg md:text-xl text-gray-600"
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.15 }}
-                >
-                  Van idee tot eigen merklijn in no-time
-                </motion.p>
-              </div>
               
-              {/* Scrollable steps with snap */}
-              <div className="relative flex-1 min-h-0">
-                {/* Progress bar background */}
-                <div className="absolute left-[23px] top-6 bottom-6 w-[2px] bg-gray-200 rounded-full overflow-hidden z-10">
-                  <div 
-                    className="w-full rounded-full transition-all duration-300"
-                    style={{ 
-                      height: `${progressPercent}%`,
-                      background: 'linear-gradient(180deg, #7d55e1 0%, #d4a574 100%)',
-                    }}
-                  />
+              {/* Right: Steps Panel (40%) */}
+              <div className="flex-1 max-w-md">
+                {/* Header */}
+                <div className="mb-10">
+                  <p className="text-sm font-bold uppercase tracking-wider text-amber-700 mb-3">
+                    4 Simpele Stappen
+                  </p>
+                  <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 leading-[1.1] mb-4">
+                    Hoe het <span className="text-amber-700">werkt</span>
+                  </h2>
+                  <p className="text-lg md:text-xl text-gray-600">
+                    Van idee tot eigen merklijn in no-time
+                  </p>
                 </div>
                 
-                {/* Scrollable container with snap */}
-                <div 
-                  ref={scrollContainerRef}
-                  className="h-full overflow-y-auto scrollbar-hide pr-4"
-                  style={{ 
-                    scrollSnapType: 'y mandatory',
-                    scrollBehavior: 'smooth',
-                  }}
-                >
-                  {howItWorksSteps.map((step, index) => {
-                    const Icon = step.icon;
-                    const isActive = activeStep === index;
-                    const isPast = activeStep > index;
-                    
-                    return (
-                      <div
-                        key={step.num}
-                        className="min-h-[25%] flex items-center py-4"
-                        style={{ scrollSnapAlign: 'start' }}
-                      >
-                        <div className="flex items-start gap-5 w-full">
-                          <div className="relative z-20 flex-shrink-0">
+                {/* Steps with progress bar */}
+                <div className="relative">
+                  {/* Progress bar - positioned between first and last icon centers */}
+                  <div className="absolute left-[23px] top-[24px] w-[2px] bg-gray-200 rounded-full overflow-hidden" style={{ height: 'calc(100% - 48px)' }}>
+                    <div 
+                      className="w-full rounded-full transition-all duration-300"
+                      style={{ 
+                        height: `${progressPercent}%`,
+                        background: 'linear-gradient(180deg, #7d55e1 0%, #d4a574 100%)',
+                      }}
+                    />
+                  </div>
+                  
+                  <div className="space-y-4">
+                    {howItWorksSteps.map((step, index) => {
+                      const Icon = step.icon;
+                      const isActive = activeStep === index;
+                      const isPast = activeStep > index;
+                      
+                      return (
+                        <div key={step.num} className="flex items-start gap-5">
+                          <div className="relative z-10 flex-shrink-0">
                             <div 
                               className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-300 ${
                                 isActive ? 'shadow-lg shadow-purple-500/30 scale-110' : 'scale-100'
@@ -406,7 +381,7 @@ function DesktopHowItWorks() {
                           </div>
                           
                           <div 
-                            className={`flex-1 py-4 px-5 rounded-2xl transition-all duration-300 ${
+                            className={`flex-1 py-3 px-5 rounded-2xl transition-all duration-300 ${
                               isActive ? 'bg-white shadow-xl border border-gray-100' : ''
                             }`}
                           >
@@ -418,30 +393,28 @@ function DesktopHowItWorks() {
                                 Stap {step.num}
                               </span>
                             </div>
-                            <h3 className={`text-lg font-bold mb-2 transition-colors duration-300 ${
+                            <h3 className={`text-lg font-bold mb-1 transition-colors duration-300 ${
                               isActive ? 'text-gray-900' : 'text-gray-600'
                             }`}>
                               {step.title}
                             </h3>
-                            <p className={`text-sm text-gray-500 leading-relaxed transition-opacity duration-300 ${
-                              isActive ? 'opacity-100' : 'opacity-60'
+                            <p className={`text-sm text-gray-500 leading-relaxed transition-all duration-300 overflow-hidden ${
+                              isActive ? 'max-h-20 opacity-100' : 'max-h-0 opacity-0'
                             }`}>
                               {step.desc}
                             </p>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                  {/* Spacer to allow scrolling to last item */}
-                  <div className="h-[75%]" />
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </motion.section>
+    </div>
   );
 }
 
