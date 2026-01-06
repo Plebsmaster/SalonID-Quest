@@ -114,6 +114,32 @@ CREATE POLICY "Anyone can view messages from their session"
 ON chat_messages FOR SELECT
 USING (true);
 
+-- 13. Create table for storing conversations handed off to WhatsApp
+CREATE TABLE IF NOT EXISTS chat_conversations (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  messages JSONB NOT NULL DEFAULT '[]',
+  handoff_type VARCHAR(50) DEFAULT 'whatsapp',
+  status VARCHAR(50) DEFAULT 'pending',
+  notes TEXT,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- 14. Create index for chat_conversations
+CREATE INDEX IF NOT EXISTS chat_conversations_created_idx ON chat_conversations(created_at);
+CREATE INDEX IF NOT EXISTS chat_conversations_status_idx ON chat_conversations(status);
+
+-- 15. Create policy for chat_conversations
+ALTER TABLE chat_conversations ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Anyone can insert conversations"
+ON chat_conversations FOR INSERT
+WITH CHECK (true);
+
+CREATE POLICY "Service role can view all conversations"
+ON chat_conversations FOR SELECT
+USING (true);
+
 -- ============================================
 -- DONE! Your vector database is ready.
 -- ============================================
