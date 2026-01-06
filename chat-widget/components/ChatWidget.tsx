@@ -125,7 +125,7 @@ export function ChatWidget() {
 
   const handleMinimize = () => {
     setIsOpen(false)
-    setIsMinimized(true)
+    setIsMinimized(false)
   }
 
   if (!isOpen) {
