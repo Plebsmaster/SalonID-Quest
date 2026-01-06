@@ -129,7 +129,7 @@ export function ChatWidget() {
 
   if (!isOpen) {
     return (
-      <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-50">
+      <div className="fixed bottom-20 right-4 sm:bottom-24 sm:right-6 z-50">
         {isMinimized ? (
           <motion.button
             initial={{ scale: 0.8, opacity: 0 }}
@@ -222,8 +222,8 @@ export function ChatWidget() {
       transition={{ type: "spring", stiffness: 400, damping: 25 }}
       className={cn(
         "fixed z-50",
-        "bottom-0 right-0 sm:bottom-6 sm:right-6",
-        "w-full sm:w-[400px] h-[90vh] sm:h-[600px] sm:max-h-[80vh]"
+        "bottom-0 right-0 sm:bottom-24 sm:right-6",
+        "w-full sm:w-[400px] h-[90vh] sm:h-[600px] sm:max-h-[70vh]"
       )}
     >
       <ChatWindow
