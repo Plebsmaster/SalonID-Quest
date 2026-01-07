@@ -166,9 +166,15 @@ export default function UnifiedColorChoiceStep(props: StepProps & { stepId?: str
               <p className={getTypographyClasses("paragraph", { alignment: "left" })}>
                 Vanaf dit punt gebruiken we een representatieve afbeelding die kan afwijken van je uiteindelijke ontwerp. Om
                 alle ontwerpen te bekijken bezoek je deze pagina{" "}
-                <a href="#" className="text-black underline">
-                  [Ontwerpen Bekijken]
+                <a
+                  href="https://salonid.com/pages/alle-ontwerpen"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-black underline"
+                >
+                  Ontwerpen bekijken
                 </a>
+
                 .
               </p>
 

@@ -69,24 +69,24 @@ const claimsData: Record<string, Record<string, string>> = {
     "Mask": "Intensief herstellend masker voor beschadigd en verzwakt haar"
   },
   "Color lijn": {
-    "Shampoo": "Milde reiniging, verlengt de levensduur van haarkleuring en behoudt levendigheid",
-    "Conditioner": "Helpt bij het behouden van een levendige en langdurige haarkleur",
-    "Mask": "Intensief verzorgend masker dat de haarkleur beschermt en verlengt"
+    "Shampoo": "Zachte reiniging die de haarkleur beschermt en behoudt",
+    "Conditioner": "Helpt bij het behouden van een langdurig levendige haarkleur",
+    "Mask": "Intensief verzorgend masker dat de haarkleur beschermt en ondersteunt"
   },
   "Curly Girl lijn": {
     "Shampoo": "Milde reiniging speciaal ontwikkeld voor krullend en golvend haar",
     "Conditioner": "Intensief voedende conditioner die krullen ontwart en hydrateert",
-    "Mask": "Intensief herstellend masker dat krullen diep van binnenuit voedt"
+    "Mask": "Intensief herstellend masker dat krullen diep voedt"
   },
   "Mannen lijn": {
     "Mannen Shampoo": "Verfrissende shampoo speciaal ontwikkeld voor mannenhaar",
   },
   "Treatment": {
     "Haarserum": "Geeft directe glans en zachtheid",
-    "Leave-in Conditioner": "Versterkt de haarvezel en vermindert haarbreuk",
+    "Leave-in Conditioner": "Helpt de haarvezel te versterken en vermindert haarbreuk",
   },
   "Styling": {
-    "Haarlak": "Sterk fixerende haarspray voor een natuurlijke uitstraling en langdurige hold",
+    "Haarlak": "Sterk fixerende haarspray voor een natuurlijke uitstraling en betrouwbare hold",
     "Mousse": "Geeft fijn futloos haar meer volume en body",
     "Droogshampoo": "Zorgt direct voor een fris gevoel en geeft het haar extra volume en textuur",
     "Gel": "",
@@ -130,16 +130,16 @@ export default function Slide38({
       updates.standaardClaimRepairShampoo = "1. Diepe reiniging die het haar tegelijkertijd herstelt en voedt"
       updates.standaardClaimRepairConditioner = "1. Intensieve hydratatie en diepgaand herstel van beschadigd haar"
       updates.standaardClaimRepairMask = "1. Intensief herstellend masker voor beschadigd en verzwakt haar"
-      updates.standaardClaimColorShampoo = "1. Milde reiniging, verlengt de levensduur van haarkleuring en behoudt levendigheid"
-      updates.standaardClaimColorConditioner = "1. Helpt bij het behouden van een levendige en langdurige haarkleur"
-      updates.standaardClaimColorMask = "1. Intensief verzorgend masker dat de haarkleur beschermt en verlengt"
+      updates.standaardClaimColorShampoo = "1. Zachte reiniging die de haarkleur beschermt en behoudt"
+      updates.standaardClaimColorConditioner = "1. Helpt bij het behouden van een langdurig levendige haarkleur"
+      updates.standaardClaimColorMask = "1. Intensief herstellend masker dat krullen diep voedt"
       updates.standaardClaimCurlyGirlShampoo = "1. Milde reiniging speciaal ontwikkeld voor krullend en golvend haar"
       updates.standaardClaimCurlyGirlConditioner = "1. Intensief voedende conditioner die krullen ontwart en hydrateert"
       updates.standaardClaimCurlyGirlMask = "1. Intensief herstellend masker dat krullen diep van binnenuit voedt"
       updates.standaardClaimMannenShampoo = "1. Verfrissende shampoo speciaal ontwikkeld voor mannenhaar"
       updates.standaardClaimHaarserum = "1. Geeft directe glans en zachtheid"
-      updates.standaardClaimLeaveinConditioner = "1. Versterkt de haarvezel en vermindert haarbreuk"
-      updates.standaardClaimHaarlak = "1. Sterk fixerende haarspray voor een natuurlijke uitstraling en langdurige hold"
+      updates.standaardClaimLeaveinConditioner = "1. Helpt de haarvezel te versterken en vermindert haarbreuk"
+      updates.standaardClaimHaarlak = "1. Sterk fixerende haarspray voor een natuurlijke uitstraling en betrouwbare hold"
       updates.standaardClaimMousse = "1. Geeft fijn futloos haar meer volume en body"
       updates.standaardClaimDroogShampoo = "1. Zorgt direct voor een fris gevoel en geeft het haar extra volume en textuur"
     } else if (option === "self") {

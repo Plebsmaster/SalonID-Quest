@@ -40,11 +40,11 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
           'Toningshampoo voor grijs, blond en geblondeerd haar',
           'Milde reiniging en verheldering van blonde en grijze tinten',
           'Reinigt en hydrateert het haar, terwijl het warme tinten in blond en grijs haar elimineert',
-          'Reinigt het haar en verwijdert onmiddellijk gele tinten uit blond en grijs haar',
+          'Reinigt het haar en helpt gele tinten in blond en grijs haar te verminderen',
           'Vermindert de warme, gele tinten in blond haar en biedt milde reiniging',
-          'Reinigt, verbetert de elasticiteit en behoudt de koele tint en glans van blond en grijs haar',
+          'Reinigt, verbetert de elasticiteiten ondersteunt het behoud van een koele tint en glans',
           'Reinigt het haar, beschermt tegen externe schade en behoudt de koele tint',
-          'Biedt een langdurige, stralende kleur zonder gele ondertonen'
+          'Ondersteunt een stralende, koele kleur en helpt gele ondertonen te verminderen'
         ]
       },
       {
@@ -58,10 +58,10 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
           'Verzacht het haar en verheldert blonde en grijze tinten',
           'Hydrateert het haar en elimineert gele tinten in blond en grijs haar',
           'Biedt zachte verzorging en vermindert warme gele tonen in blond haar',
-          'Zorgt voor een langdurige, stralende kleur zonder gele ondertonen',
+          'Helpt de kleur fris en helder te houden en vermindert gele ondertonen',
           'Conditioneert en verbetert de elasticiteit, terwijl het de koele tint en glans behoudt',
           'Verzorgt het haar, beschermt tegen externe schade en behoudt de koele tint',
-          'Behoudt de kleurdiepte en voorkomt verkleuring voor langdurig mooie resultaten'
+          'Ondersteunt de kleurdiepte en helpt verkleuring tegen te gaan'
         ]
       }
     ]
@@ -81,12 +81,12 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
         fieldName: 'standaardClaimRepairShampoo',
         claims: [
           'Diepe reiniging die het haar tegelijkertijd herstelt en voedt',
-          'Versterkt zwak haar en voorkomt haarbreuk',
-          'Reinigt en herstelt beschadigd haar van wortel tot punt',
+          'Versterkt zwak haar en helpt haarbreuk te verminderen',
+          'Reinigt en herstelt beschadigd haar over de volledige lengte',
           'Verbetert de algehele gezondheid en uitstraling van het haar',
           'Herstelt de natuurlijke glans en zachtheid van het haar',
-          'Bevordert een gezonde hoofdhuid voor sterkere haargroei',
-          'Beschermt tegen toekomstige schade en gespleten haarpunten',
+          'Ondersteunt een gezonde hoofdhuid en sterker aanvoelend haar',
+          'Beschermt het haar tegen dagelijkse schade en gespleten haarpunten',
           'Hydrateert en herstelt droog en broos haar',
           'Verbetert de handelbaarheid en elasticiteit van het haar',
           'Zorgt voor gezond en vitaal haar, ideaal voor dagelijks gebruik'
@@ -102,8 +102,8 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
           'Herstelt schade veroorzaakt door hitte en chemische behandelingen',
           'Verbetert de algehele gezondheid en uitstraling van het haar',
           'Herstelt de natuurlijke glans en zachtheid van het haar',
-          'Bevordert langdurige reparatie en bescherming voor sterker haar',
-          'Beschermt tegen toekomstige schade en gespleten haarpunten',
+          'Ondersteunt herstel en bescherming voor sterker aanvoelend haar',
+          'Beschermt het haar tegen dagelijkse schade en gespleten haarpunten',
           'Hydrateert en herstelt droog en broos haar',
           'Verbetert de handelbaarheid en elasticiteit van het haar',
           'Zorgt voor gezond en vitaal haar, ideaal voor dagelijks gebruik'
@@ -115,15 +115,15 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
         fieldName: 'standaardClaimRepairMask',
         claims: [
           'Intensief herstellend masker voor beschadigd en verzwakt haar',
-          'Krachtige formule die de haarvezel van binnenuit versterkt',
-          'Diepgaand herstel voor door hitte en chemisch behandeld haar',
+          'Krachtige formule die de haarvezel diepgaand versterkt',
+          'Intensieve verzorging voor door hitte en chemisch behandeld haar',
           'Verbetert de haarstructuur en vitaliteit met intensieve voeding',
           'Herstelt de natuurlijke veerkracht en glans van het haar',
-          'Versterkt de haarvezels en voorkomt toekomstige beschadiging',
+          'Versterkt de haarvezels en helpt beschadiging te verminderen',
           'Intensieve verzorging tegen gespleten haarpunten en broosheid',
           'Voedt en revitaliseert extreem beschadigd haar',
           'Verbetert de elasticiteit en stevigheid van het haar',
-          'Biedt intensieve verzorging voor direct zichtbaar gezonder en sterker haar'
+          'Biedt intensieve verzorging voor zichtbaar gezonder en sterker haar'
         ]
       }
     ]
@@ -143,15 +143,15 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
         fieldName: 'standaardClaimColorShampoo',
         claims: [
           'Zachte reiniging die de haarkleur beschermt en behoudt',
-          'Behoudt de intensiteit van de haarkleur tot 12 weken',
+          'Ondersteunt langdurig behoud van kleurintensiteit',
           'Reinigt het haar mild zonder de kleur uit te spoelen',
-          'Verlengt de houdbaarheid van gekleurd haar met UV-bescherming',
+          'Helpt gekleurd haar te beschermen tegen UV-invloeden',
           'Hydrateert en voedt gekleurd haar voor optimale glans',
           'Beschermt tegen vervaging en verkleuring door externe factoren',
-          'Behoudt de kleurdiepte en voorkomt verkleuring',
+          'Ondersteunt de kleurdiepte en helpt verkleuring te verminderen',
           'Speciaal ontwikkeld voor het behoud van levendige haarkleuren',
           'Versterkt het haar terwijl het de kleur beschermt',
-          'Zorgt voor langdurig kleurrijke en glanzende resultaten'
+          'Zorgt voor kleurrijke en glanzende resultaten'
         ]
       },
       {
@@ -159,16 +159,16 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
         title: 'Color Conditioner',
         fieldName: 'standaardClaimColorConditioner',
         claims: [
-          'Intensieve verzorging die de haarkleur fixeert en laat stralen',
-          'Sluit de haarschubben voor optimale kleurbehoud',
+          'Helpt bij het behouden van een langdurig levendige haarkleur',
+          'Intensieve verzorging die helpt de haarkleur te behouden en te laten stralen',
           'Voedt gekleurd haar zonder de kleur te vervagen',
-          'Verlengt de kleurintensiteit met elke behandeling',
+          'Ondersteunt het behoud van kleurintensiteit bij regelmatig gebruik',
           'Hydrateert diepgaand terwijl het de kleur beschermt',
           'Herstelt de natuurlijke glans van gekleurd haar',
           'Beschermt tegen kleurvervaging door UV-straling',
           'Verzacht en ontwart gekleurd haar zonder te verzwaren',
           'Verbetert de kleurreflectie voor stralend haar',
-          'Behoudt de kleurdiepte en voorkomt verkleuring voor langdurig mooie resultaten'
+          'Ondersteunt de kleurdiepte en helpt verkleuring tegen te gaan'
         ]
       },
       {
@@ -176,12 +176,12 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
         title: 'Color Mask',
         fieldName: 'standaardClaimColorMask',
         claims: [
-          'Diepgaande behandeling voor intensief kleurbehoud',
-          'Herstelt en verzegelt de haarkleur voor langdurige resultaten',
+          'Intensief verzorgend masker dat de haarkleur beschermt en ondersteunt',
+          'Helpt de haarkleur te beschermen en ondersteunt langdurige glans',
           'Voedt gekleurd haar intensief zonder kleurverlies',
-          'Beschermt de haarvezel en fixeert de kleurpigmenten',
+          'Beschermt de haarvezel en helpt de kleur te behouden',
           'Revitaliseert dof gekleurd haar tot stralende glans',
-          'Biedt UV-bescherming tegen kleurvervaging',
+          'Helpt beschermen tegen kleurvervaging door UV-invloeden',
           'Intensieve voeding speciaal voor gekleurd en behandeld haar',
           'Herstelt de elasticiteit terwijl het de kleur behoudt',
           'Zorgt voor zijdezachte resultaten met behoud van kleurintensiteit',
@@ -204,16 +204,16 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
         title: 'Curly Girl Shampoo',
         fieldName: 'standaardClaimCurlyGirlShampoo',
         claims: [
+          'Milde reiniging speciaal ontwikkeld voor krullend en golvend haar',
           'Sulfaatvrije formule die krullen zacht reinigt zonder uit te drogen',
-          'Definieert en hydrateert natuurlijke krullen vanaf de eerste wasbeurt',
           'Vermindert pluis en behoudt de natuurlijke krulstructuur',
           'Milde reiniging die essentiële oliën behoudt voor gezonde krullen',
-          'Versterkt de krulpatronen en verbetert de veerkracht',
+          'Ondersteunt de krulpatronen en verbetert de veerkracht',
           'Bereidt het haar voor op optimale krulvorming',
           'Hydrateert intensief zonder te verzwaren',
-          'Beschermt tegen vocht voor pluisvrije krullen',
+          'Helpt beschermen tegen vocht en vermindert pluis',
           'Behoudt de natuurlijke balans van krullend haar',
-          'Creëert de perfecte basis voor gedefinieerde, bouncy krullen'
+          'Creëert een ideale basis voor gedefinieerde, bouncy krullen'
         ]
       },
       {
@@ -221,12 +221,12 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
         title: 'Curly Girl Conditioner',
         fieldName: 'standaardClaimCurlyGirlConditioner',
         claims: [
+          'Intensief voedende conditioner die krullen ontwart en hydrateert',
           'Rijke verzorging die krullen definieert en hydrateert',
           'Ontwart moeiteloos zonder de krulstructuur te verstoren',
           'Voedt elke krul voor optimale definitie en veerkracht',
-          'Verzacht en controleert pluis voor hele dag perfecte krullen',
-          'Herstelt de natuurlijke elasticiteit van krullend haar',
-          'Sluit vocht in voor langdurig gehydrateerde krullen',
+          'Verzacht en helpt pluis te controleren voor gedefinieerde krullen',
+          'Helpt de natuurlijke elasticiteit van krullend haar te herstellen',
           'Verbetert de krulpatronen zonder te verzwaren',
           'Beschermt tegen vochtigheid en externe invloeden',
           'Maakt krullen zacht, glanzend en handelbaar',
@@ -238,12 +238,12 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
         title: 'Curly Girl Mask',
         fieldName: 'standaardClaimCurlyGirlMask',
         claims: [
-          'Intensieve vochtbehandeling voor droge, krullende haren',
-          'Herstelt en definieert krulpatronen van binnenuit',
-          'Diepe hydratatie die krullen transformeert tot perfecte spiralen',
-          'Vermindert pluis langdurig en verbetert de krulstructuur',
+          'Intensief herstellend masker dat krullen diep voedt',
+          'Helpt krulpatronen te herstellen en te definiëren',
+          'Diepe hydratatie voor beter gedefinieerde krullen',
+          'Vermindert pluis en verbetert de krulstructuur',
           'Voedt intensief zonder de natuurlijke beweging te verliezen',
-          'Herstelt beschadigde krullen tot hun natuurlijke glorie',
+          'Helpt beschadigde krullen te herstellen en te verzorgen',
           'Wekelijkse behandeling voor optimale kruldefinitie',
           'Beschermt tegen breuk en behoudt de elasticiteit',
           'Creëert zachte, gedefinieerde krullen vol leven',
@@ -270,8 +270,8 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
           'Geeft een energieke boost en fris gevoel',
           'Speciaal geformuleerd voor dagelijks gebruik',
           'Laat het haar gezond, sterk en veerkrachtig aanvoelen',
-          'Bevat voedende ingrediënten voor sterker haar vanaf de wortel',
-          'Stimuleert een gezonde haargroei door een schone hoofdhuid',
+          'Bevat voedende ingrediënten voor sterker aanvoelend haar',
+          'Ondersteunt een schone en verzorgde hoofdhuid',
           'Biedt de perfecte balans tussen reiniging en verzorging',
           'Geeft een verkoelend effect voor direct fris resultaat',
           'Makkelijk uit te spoelen formule, snel en praktisch',
@@ -294,14 +294,14 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
         title: 'Haarserum',
         fieldName: 'standaardClaimHaarserum',
         claims: [
-          'Lichtgewicht serum dat het haar intensief voedt zonder te verzwaren',
-          'Herstelt beschadigd haar en voorkomt gespleten haarpunten',
+          'Geeft directe glans en zachtheid',
+          'Herstelt beschadigd haar en helpt gespleten haarpunten te verminderen',
           'Geeft direct zijdezachte glans en een luxueuze uitstraling',
-          'Beschermt tegen hitte tot 230°C bij styling',
+          'Helpt het haar te beschermen tegen hitte bij styling',
           'Verzacht pluis en maakt het haar handelbaar',
           'Voedt het haar diepgaand met essentiële oliën',
-          'Creëert een beschermende laag tegen vocht en vervuiling',
-          'Versterkt de haarvezel voor gezonder en sterker haar',
+          'Helpt het haar te beschermen tegen vocht en vervuiling',
+          'Helpt de haarvezel te versterken voor gezonder en sterker aanvoelend haar',
           'Absorbeert snel zonder vettige residu achter te laten',
           'De ultieme finishing touch voor elk haartype'
         ]
@@ -311,14 +311,14 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
       title: 'Leave-in Conditioner',
       fieldName: 'standaardClaimLeaveinConditioner',
       claims: [
-        'Versterkt de haarvezel en vermindert haarbreuk',
+        'Helpt de haarvezel te versterken en vermindert haarbreuk',
         'Hydrateert het haar intensief zonder uit te spoelen',
-        'Maakt het haar direct glad en pluisvrij',
+        'Maakt het haar direct glad en vermindert pluis',
         'Beschermt tegen hitte van föhn en stylingtools',
         'Geeft een zachte, zijdeachtige finish',
         'Helpt klitten te verminderen en maakt doorkammen makkelijker',
-        'Biedt langdurige voeding en verzorging gedurende de dag',
-        'Creëert een beschermende laag tegen vocht en luchtvochtigheid',
+        'Biedt intensieve voeding en verzorging',
+        'Helpt het haar te beschermen tegen vocht en luchtvochtigheid',
         'Absorbeert snel zonder het haar te verzwaren',
         'Ideaal voor dagelijks gebruik op alle haartypes'
 
@@ -339,11 +339,11 @@ export const claimsConfig: Record<string, ClaimSlideConfig> = {
         title: 'Haarlak (Hair Spray)',
         fieldName: 'standaardClaimHaarlak',
         claims: [
-          'Sterk fixerende haarspray voor een natuurlijke uitstraling en langdurige hold',
-          'Biedt langdurige, flexibele fixatie zonder het haar hard te maken',
+          'Sterk fixerende haarspray voor een natuurlijke uitstraling en betrouwbare hold',
+          'Biedt flexibele fixatie zonder het haar hard te maken',
           'Laat geen witte resten achter en is gemakkelijk uit te borstelen',
           'Droogt snel voor een onmiddellijke sterke fixatie',
-          'Houdt het haar de hele dag perfect in model'
+          'Helpt het haar langdurig in model te houden'
         ]
       },
       {
