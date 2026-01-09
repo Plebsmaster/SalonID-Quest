@@ -87,7 +87,7 @@ const productsData: Record<string, Record<string, string>> = {
     "Mannen Shampoo": "Strong Men Shampoo",
   },
   Treatment: {
-    Haarserum: "Keratin Haarserum",
+    Haarserum: "Pure Glow Haarserum",
     "Leave-in Conditioner": "Hydra Leave-In Conditioner",
   },
   
@@ -154,7 +154,7 @@ export default function Slide21({
       updates.naamFiberPaste = "1. Shaping Fiber"
       updates.naamCreamPaste = "1. Styling Cream"
       updates.naamMannenShampoo = "1. Strong Men Shampoo"
-      updates.naamHaarserum = "1. Keratin Haarserum"
+      updates.naamHaarserum = "1. Pure Glow Haarserum"
       updates.naamLeavein = "1. Hydra Leave-In Conditioner"
     }
 

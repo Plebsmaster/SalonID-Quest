@@ -247,7 +247,7 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
         key: 'serum',
         title: 'Haarserum',
         options: generateOptions('Haarserum', [
-          'Keratin Haarserum',
+          'Pure Glow Haarserum',
           'Argan Haarserum',
           'Elixir Haarserum',
           'Silk & Shine Haarserum',
