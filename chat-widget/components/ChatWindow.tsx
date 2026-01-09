@@ -75,7 +75,9 @@ export function ChatWindow({
     
     const message = formatConversationForWhatsApp(messages)
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
-    window.open(whatsappUrl, '_blank')
+    
+    // Use location.href for better mobile support (window.open often blocked on mobile)
+    window.location.href = whatsappUrl
   }
 
   return (
