@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
+import { useState, useEffect, Suspense } from "react"
 
-export default function AdminLoginPage() {
+function AdminLoginContent() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
@@ -18,6 +18,23 @@ export default function AdminLoginPage() {
   const [isResetting, setIsResetting] = useState(false)
   const [resetMessage, setResetMessage] = useState<string | null>(null)
   const router = useRouter()
+  const searchParams = useSearchParams()
+
+  useEffect(() => {
+    const code = searchParams.get('code')
+    if (code) {
+      router.replace(`/admin/reset-password?code=${code}`)
+    }
+  }, [searchParams, router])
+
+  const code = searchParams.get('code')
+  if (code) {
+    return (
+      <div className="min-h-screen bg-stone-100 flex items-center justify-center p-6">
+        <p className="text-gray-600">Doorsturen naar wachtwoord reset...</p>
+      </div>
+    )
+  }
 
   const handlePasswordReset = async () => {
     if (!email) {
@@ -137,5 +154,17 @@ export default function AdminLoginPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-stone-100 flex items-center justify-center p-6">
+        <p className="text-gray-600">Laden...</p>
+      </div>
+    }>
+      <AdminLoginContent />
+    </Suspense>
   )
 }
