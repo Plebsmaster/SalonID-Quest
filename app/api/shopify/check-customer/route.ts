@@ -1,14 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+interface ShopifyAddress {
+  id: number
+  customer_id: number
+  first_name: string
+  last_name: string
+  company: string | null
+  address1: string | null
+  address2: string | null
+  city: string | null
+  province: string | null
+  country: string | null
+  zip: string | null
+  phone: string | null
+  country_code: string | null
+  province_code: string | null
+  default: boolean
+}
+
 interface ShopifyCustomer {
   id: number
   email: string
   first_name: string
   last_name: string
+  phone: string | null
   verified_email: boolean
   created_at: string
   updated_at: string
   tags: string
+  default_address?: ShopifyAddress
+  addresses?: ShopifyAddress[]
 }
 
 interface ShopifyResponse {
@@ -95,11 +116,15 @@ export async function POST(request: NextRequest) {
     
     if (customerExists) {
       const customer = data.customers[0]
+      const address = customer.default_address
+      
       console.log('[Shopify Check] Customer found:', {
         id: customer.id,
         email: customer.email,
         name: `${customer.first_name} ${customer.last_name}`,
-        verified: customer.verified_email
+        verified: customer.verified_email,
+        company: address?.company || 'none',
+        hasAddress: !!address
       })
 
       return NextResponse.json({
@@ -109,8 +134,15 @@ export async function POST(request: NextRequest) {
           email: customer.email,
           firstName: customer.first_name || '',
           lastName: customer.last_name || '',
+          phone: customer.phone || '',
           verifiedEmail: customer.verified_email,
-          tags: customer.tags ? customer.tags.split(', ') : []
+          tags: customer.tags ? customer.tags.split(', ') : [],
+          company: address?.company || '',
+          address1: address?.address1 || '',
+          city: address?.city || '',
+          zip: address?.zip || '',
+          country: address?.country_code || address?.country || '',
+          province: address?.province || ''
         }
       })
     } else {
