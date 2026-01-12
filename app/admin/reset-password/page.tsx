@@ -21,14 +21,50 @@ function ResetPasswordForm() {
   const searchParams = useSearchParams()
 
   useEffect(() => {
-    const exchangeCode = async () => {
+    const setupAuth = async () => {
       const supabase = createClient()
       const code = searchParams.get("code")
       
+      // First check if there's a hash fragment with tokens (Supabase uses this for email links)
+      if (typeof window !== 'undefined' && window.location.hash) {
+        const hashParams = new URLSearchParams(window.location.hash.substring(1))
+        const accessToken = hashParams.get('access_token')
+        const refreshToken = hashParams.get('refresh_token')
+        const type = hashParams.get('type')
+        
+        if (accessToken && refreshToken && type === 'recovery') {
+          try {
+            const { error } = await supabase.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken
+            })
+            if (error) throw error
+            setIsSessionReady(true)
+            setIsExchanging(false)
+            // Clear the hash from URL
+            window.history.replaceState(null, '', window.location.pathname)
+            return
+          } catch {
+            setError("De reset link is verlopen of ongeldig. Vraag een nieuwe aan.")
+            setIsExchanging(false)
+            return
+          }
+        }
+      }
+      
+      // Try PKCE code exchange if code is present
       if (code) {
         try {
           const { error } = await supabase.auth.exchangeCodeForSession(code)
           if (error) {
+            console.log("[Reset] Code exchange error:", error.message)
+            // Check if user is already in recovery session
+            const { data: { session } } = await supabase.auth.getSession()
+            if (session) {
+              setIsSessionReady(true)
+              setIsExchanging(false)
+              return
+            }
             setError("De reset link is verlopen of ongeldig. Vraag een nieuwe aan.")
             setIsExchanging(false)
             return
@@ -38,6 +74,7 @@ function ResetPasswordForm() {
           setError("Er is iets misgegaan bij het verwerken van de link.")
         }
       } else {
+        // No code, check for existing session
         const { data: { session } } = await supabase.auth.getSession()
         if (session) {
           setIsSessionReady(true)
@@ -48,7 +85,21 @@ function ResetPasswordForm() {
       setIsExchanging(false)
     }
 
-    exchangeCode()
+    // Listen for auth state changes (for recovery events)
+    const supabase = createClient()
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      console.log("[Reset] Auth state change:", event)
+      if (event === 'PASSWORD_RECOVERY' && session) {
+        setIsSessionReady(true)
+        setIsExchanging(false)
+      }
+    })
+
+    setupAuth()
+    
+    return () => {
+      subscription.unsubscribe()
+    }
   }, [searchParams])
 
   const handleResetPassword = async (e: React.FormEvent) => {

@@ -21,17 +21,31 @@ function AdminLoginContent() {
   const searchParams = useSearchParams()
 
   useEffect(() => {
-    const code = searchParams.get('code')
-    if (code) {
-      window.location.href = `/admin/reset-password?code=${code}`
+    const handleCodeExchange = async () => {
+      const code = searchParams.get('code')
+      if (code) {
+        const supabase = createClient()
+        try {
+          const { error } = await supabase.auth.exchangeCodeForSession(code)
+          if (error) {
+            console.log("[Login] Code exchange error:", error.message)
+          }
+          // Redirect to reset-password page (session is now established)
+          window.location.href = '/admin/reset-password'
+        } catch (err) {
+          console.error("[Login] Code exchange failed:", err)
+          window.location.href = '/admin/reset-password'
+        }
+      }
     }
+    handleCodeExchange()
   }, [searchParams])
 
   const code = searchParams.get('code')
   if (code) {
     return (
       <div className="min-h-screen bg-stone-100 flex items-center justify-center p-6">
-        <p className="text-gray-600">Doorsturen naar wachtwoord reset...</p>
+        <p className="text-gray-600">Wachtwoord reset wordt verwerkt...</p>
       </div>
     )
   }
