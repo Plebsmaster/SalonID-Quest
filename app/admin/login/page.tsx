@@ -23,9 +23,9 @@ function AdminLoginContent() {
   useEffect(() => {
     const code = searchParams.get('code')
     if (code) {
-      router.replace(`/admin/reset-password?code=${code}`)
+      window.location.href = `/admin/reset-password?code=${code}`
     }
-  }, [searchParams, router])
+  }, [searchParams])
 
   const code = searchParams.get('code')
   if (code) {
