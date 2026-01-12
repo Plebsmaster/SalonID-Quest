@@ -30,13 +30,15 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  if (request.nextUrl.pathname.startsWith("/admin") && request.nextUrl.pathname !== "/admin/login" && !user) {
+  const isLoginOrResetPage = request.nextUrl.pathname === "/admin/login" || request.nextUrl.pathname === "/admin/reset-password"
+  
+  if (request.nextUrl.pathname.startsWith("/admin") && !isLoginOrResetPage && !user) {
     const url = request.nextUrl.clone()
     url.pathname = "/admin/login"
     return NextResponse.redirect(url)
   }
 
-  if (request.nextUrl.pathname.startsWith("/admin") && request.nextUrl.pathname !== "/admin/login" && user) {
+  if (request.nextUrl.pathname.startsWith("/admin") && !isLoginOrResetPage && user) {
     console.log("[v0] Admin middleware: Verifying admin status for user:", user.email)
 
     try {
