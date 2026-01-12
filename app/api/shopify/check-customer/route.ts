@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createServiceRoleClient } from '@/lib/supabase/server'
 
 interface ShopifyAddress {
   id: number
@@ -126,6 +127,59 @@ export async function POST(request: NextRequest) {
         company: address?.company || 'none',
         hasAddress: !!address
       })
+
+      // Update clients table with Shopify data if client exists
+      try {
+        const supabase = createServiceRoleClient()
+        
+        // Check if client exists in our database
+        const { data: existingClient } = await supabase
+          .from('clients')
+          .select('id, company, shopify_customer_id')
+          .eq('email', email.toLowerCase())
+          .single()
+        
+        if (existingClient) {
+          // Prepare update data - only update fields that are empty or missing
+          const updateData: Record<string, string | number> = {}
+          
+          // Always update shopify_customer_id if not set
+          if (!existingClient.shopify_customer_id) {
+            updateData.shopify_customer_id = customer.id
+          }
+          
+          // Update company if currently empty and Shopify has it
+          if (!existingClient.company && address?.company) {
+            updateData.company = address.company
+          }
+          
+          // Update other address fields if Shopify has them
+          if (address?.address1) updateData.address = address.address1
+          if (address?.city) updateData.city = address.city
+          if (address?.zip) updateData.zip = address.zip
+          if (address?.country_code || address?.country) {
+            updateData.country = address.country_code || address.country || ''
+          }
+          if (address?.province) updateData.province = address.province
+          
+          // Only update if there's something to update
+          if (Object.keys(updateData).length > 0) {
+            const { error: updateError } = await supabase
+              .from('clients')
+              .update(updateData)
+              .eq('id', existingClient.id)
+            
+            if (updateError) {
+              console.error('[Shopify Check] Failed to update client:', updateError.message)
+            } else {
+              console.log('[Shopify Check] Updated client with Shopify data:', updateData)
+            }
+          }
+        }
+      } catch (dbError) {
+        // Don't fail the request if database update fails
+        console.error('[Shopify Check] Database error:', dbError)
+      }
 
       return NextResponse.json({
         exists: true,
