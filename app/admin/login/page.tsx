@@ -15,13 +15,42 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const [isResetting, setIsResetting] = useState(false)
+  const [resetMessage, setResetMessage] = useState<string | null>(null)
   const router = useRouter()
+
+  const handlePasswordReset = async () => {
+    if (!email) {
+      setError("Vul eerst je e-mailadres in")
+      return
+    }
+    
+    const supabase = createClient()
+    setIsResetting(true)
+    setError(null)
+    setResetMessage(null)
+    
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/admin/reset-password`,
+      })
+      
+      if (error) throw error
+      
+      setResetMessage("Check je e-mail voor de wachtwoord reset link")
+    } catch (error: unknown) {
+      setError(error instanceof Error ? error.message : "Er is iets misgegaan")
+    } finally {
+      setIsResetting(false)
+    }
+  }
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     const supabase = createClient()
     setIsLoading(true)
     setError(null)
+    setResetMessage(null)
 
     console.log("[v0] Admin login attempt for email:", email)
 
@@ -76,7 +105,17 @@ export default function AdminLoginPage() {
                     />
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="password">Password</Label>
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="password">Password</Label>
+                      <button
+                        type="button"
+                        onClick={handlePasswordReset}
+                        disabled={isResetting}
+                        className="text-sm text-purple-600 hover:text-purple-800 hover:underline disabled:opacity-50"
+                      >
+                        {isResetting ? "Verzenden..." : "Wachtwoord vergeten?"}
+                      </button>
+                    </div>
                     <Input
                       id="password"
                       type="password"
@@ -87,6 +126,7 @@ export default function AdminLoginPage() {
                     />
                   </div>
                   {error && <p className="text-sm text-red-500">{error}</p>}
+                  {resetMessage && <p className="text-sm text-green-600">{resetMessage}</p>}
                   <Button type="submit" className="w-full bg-black text-white hover:bg-gray-800" disabled={isLoading}>
                     {isLoading ? "Logging in..." : "Login to Admin"}
                   </Button>
