@@ -4,7 +4,7 @@ import { WizardProvider, StepRenderer, WizardProgressBar, StepNavigation, useWiz
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { QuoteDisplay } from '@/components/ui/quote-display'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { OTPStep } from '@/components/steps/OTPStep'
 import { SlideDebugPanel } from '@/components/debug/SlideDebugPanel'
@@ -287,6 +287,19 @@ export default function SalonForm() {
   const router = useRouter()
   const needsOtp = searchParams.get('needsOtp') === 'true'
   const email = searchParams.get('email') || ''
+  
+  // Handle password reset redirect - if ?code= is present, redirect to admin reset page
+  const code = searchParams.get('code')
+  useEffect(() => {
+    if (code && !needsOtp) {
+      router.replace(`/admin/reset-password?code=${code}`)
+    }
+  }, [code, needsOtp, router])
+  
+  // Show nothing while redirecting to password reset
+  if (code && !needsOtp) {
+    return null
+  }
 
   // If returning user needs OTP, show OTP verification instead of wizard
   if (needsOtp && email) {
