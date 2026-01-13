@@ -284,7 +284,7 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
           'Strong Hairspray',
           'Strong Fix Hairspray',
           'Extreme Hold Hairspray',
-          'Fix It Spray',
+          'Fix It Hairspray',
           'Flexible Hold Hairspray'
         ]),
         formField: 'naamHaarlak',
@@ -342,10 +342,10 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
         title: 'Texture Paste',
         options: generateOptions('Texture Paste', [
           'Matte Texture Paste',
-          'Texture Boost Paste',
-          'Urban Control Paste',
-          'Flex Control Paste',
-          'Ultra Flex Paste'
+          'Boost Texture Paste',
+          'Urban Control Texture Paste',
+          'Flex Control Texture Paste',
+          'Ultra Flex Texture Paste'
         ]),
         formField: 'naamTexturePaste',
         storageKey: 'TexturePaste'
