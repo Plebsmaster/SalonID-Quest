@@ -1,0 +1,536 @@
+[
+  {
+    "id": 17816713855317,
+    "sku": "COC100",
+    "name": "Control Cream - 100 ml",
+    "grams": 0,
+    "price": "9.43",
+    "title": "Control Cream - 100 ml",
+    "duties": [],
+    "vendor": "SalonID",
+    "taxable": true,
+    "quantity": 2,
+    "gift_card": false,
+    "price_set": {
+      "shop_money": {
+        "amount": "9.43",
+        "currency_code": "EUR"
+      },
+      "presentment_money": {
+        "amount": "9.43",
+        "currency_code": "EUR"
+      }
+    },
+    "tax_lines": [
+      {
+        "rate": 0.21,
+        "price": "3.96",
+        "title": "NL btw",
+        "price_set": {
+          "shop_money": {
+            "amount": "3.96",
+            "currency_code": "EUR"
+          },
+          "presentment_money": {
+            "amount": "3.96",
+            "currency_code": "EUR"
+          }
+        },
+        "channel_liable": false
+      }
+    ],
+    "product_id": 10133367357781,
+    "properties": [
+      {
+        "name": "_sb_bundle_title",
+        "value": "Sample box samenstellen - SalonID – 4 | SKU: Sample 4"
+      },
+      {
+        "name": "_sb_bundle_group",
+        "value": "ecfdc521 (1/4)"
+      },
+      {
+        "name": "_sb_bundle_variant_id_qty",
+        "value": "51582641340757:2"
+      }
+    ],
+    "variant_id": 51407542878549,
+    "variant_title": null,
+    "product_exists": true,
+    "total_discount": "0.00",
+    "current_quantity": 2,
+    "attributed_staffs": [],
+    "requires_shipping": true,
+    "fulfillment_status": null,
+    "total_discount_set": {
+      "shop_money": {
+        "amount": "0.00",
+        "currency_code": "EUR"
+      },
+      "presentment_money": {
+        "amount": "0.00",
+        "currency_code": "EUR"
+      }
+    },
+    "fulfillment_service": "manual",
+    "admin_graphql_api_id": "gid://shopify/LineItem/17816713855317",
+    "discount_allocations": [],
+    "fulfillable_quantity": 2,
+    "sales_line_item_group_id": 18344968533,
+    "variant_inventory_management": "shopify"
+  },
+  {
+    "id": 17816713888085,
+    "sku": "FP100",
+    "name": "Fiber Paste - 100 ml",
+    "grams": 0,
+    "price": "9.44",
+    "title": "Fiber Paste - 100 ml",
+    "duties": [],
+    "vendor": "SalonID",
+    "taxable": true,
+    "quantity": 2,
+    "gift_card": false,
+    "price_set": {
+      "shop_money": {
+        "amount": "9.44",
+        "currency_code": "EUR"
+      },
+      "presentment_money": {
+        "amount": "9.44",
+        "currency_code": "EUR"
+      }
+    },
+    "tax_lines": [
+      {
+        "rate": 0.21,
+        "price": "3.96",
+        "title": "NL btw",
+        "price_set": {
+          "shop_money": {
+            "amount": "3.96",
+            "currency_code": "EUR"
+          },
+          "presentment_money": {
+            "amount": "3.96",
+            "currency_code": "EUR"
+          }
+        },
+        "channel_liable": false
+      }
+    ],
+    "product_id": 9795051323733,
+    "properties": [
+      {
+        "name": "_sb_bundle_title",
+        "value": "Sample box samenstellen - SalonID – 4 | SKU: Sample 4"
+      },
+      {
+        "name": "_sb_bundle_group",
+        "value": "ecfdc521 (2/4)"
+      },
+      {
+        "name": "_sb_bundle_variant_id_qty",
+        "value": "51582641340757:2"
+      }
+    ],
+    "variant_id": 50305145995605,
+    "variant_title": null,
+    "product_exists": true,
+    "total_discount": "0.00",
+    "current_quantity": 2,
+    "attributed_staffs": [],
+    "requires_shipping": true,
+    "fulfillment_status": null,
+    "total_discount_set": {
+      "shop_money": {
+        "amount": "0.00",
+        "currency_code": "EUR"
+      },
+      "presentment_money": {
+        "amount": "0.00",
+        "currency_code": "EUR"
+      }
+    },
+    "fulfillment_service": "manual",
+    "admin_graphql_api_id": "gid://shopify/LineItem/17816713888085",
+    "discount_allocations": [],
+    "fulfillable_quantity": 2,
+    "sales_line_item_group_id": 18344968533,
+    "variant_inventory_management": "shopify"
+  },
+  {
+    "id": 17816713920853,
+    "sku": "TP100",
+    "name": "Texture paste - 100 ml",
+    "grams": 0,
+    "price": "9.44",
+    "title": "Texture paste - 100 ml",
+    "duties": [],
+    "vendor": "SalonID",
+    "taxable": true,
+    "quantity": 2,
+    "gift_card": false,
+    "price_set": {
+      "shop_money": {
+        "amount": "9.44",
+        "currency_code": "EUR"
+      },
+      "presentment_money": {
+        "amount": "9.44",
+        "currency_code": "EUR"
+      }
+    },
+    "tax_lines": [
+      {
+        "rate": 0.21,
+        "price": "3.96",
+        "title": "NL btw",
+        "price_set": {
+          "shop_money": {
+            "amount": "3.96",
+            "currency_code": "EUR"
+          },
+          "presentment_money": {
+            "amount": "3.96",
+            "currency_code": "EUR"
+          }
+        },
+        "channel_liable": false
+      }
+    ],
+    "product_id": 10133340127573,
+    "properties": [
+      {
+        "name": "_sb_bundle_title",
+        "value": "Sample box samenstellen - SalonID – 4 | SKU: Sample 4"
+      },
+      {
+        "name": "_sb_bundle_group",
+        "value": "ecfdc521 (3/4)"
+      },
+      {
+        "name": "_sb_bundle_variant_id_qty",
+        "value": "51582641340757:2"
+      }
+    ],
+    "variant_id": 51407478030677,
+    "variant_title": null,
+    "product_exists": true,
+    "total_discount": "0.00",
+    "current_quantity": 2,
+    "attributed_staffs": [],
+    "requires_shipping": true,
+    "fulfillment_status": null,
+    "total_discount_set": {
+      "shop_money": {
+        "amount": "0.00",
+        "currency_code": "EUR"
+      },
+      "presentment_money": {
+        "amount": "0.00",
+        "currency_code": "EUR"
+      }
+    },
+    "fulfillment_service": "manual",
+    "admin_graphql_api_id": "gid://shopify/LineItem/17816713920853",
+    "discount_allocations": [],
+    "fulfillable_quantity": 2,
+    "sales_line_item_group_id": 18344968533,
+    "variant_inventory_management": "shopify"
+  },
+  {
+    "id": 17816713953621,
+    "sku": "VG150",
+    "name": "Volume Gel - 150 ml",
+    "grams": 0,
+    "price": "9.44",
+    "title": "Volume Gel - 150 ml",
+    "duties": [],
+    "vendor": "SalonID",
+    "taxable": true,
+    "quantity": 2,
+    "gift_card": false,
+    "price_set": {
+      "shop_money": {
+        "amount": "9.44",
+        "currency_code": "EUR"
+      },
+      "presentment_money": {
+        "amount": "9.44",
+        "currency_code": "EUR"
+      }
+    },
+    "tax_lines": [
+      {
+        "rate": 0.21,
+        "price": "3.96",
+        "title": "NL btw",
+        "price_set": {
+          "shop_money": {
+            "amount": "3.96",
+            "currency_code": "EUR"
+          },
+          "presentment_money": {
+            "amount": "3.96",
+            "currency_code": "EUR"
+          }
+        },
+        "channel_liable": false
+      }
+    ],
+    "product_id": 9795051684181,
+    "properties": [
+      {
+        "name": "_sb_bundle_title",
+        "value": "Sample box samenstellen - SalonID – 4 | SKU: Sample 4"
+      },
+      {
+        "name": "_sb_bundle_group",
+        "value": "ecfdc521 (4/4)"
+      },
+      {
+        "name": "_sb_bundle_variant_id_qty",
+        "value": "51582641340757:2"
+      }
+    ],
+    "variant_id": 50305146454357,
+    "variant_title": null,
+    "product_exists": true,
+    "total_discount": "0.00",
+    "current_quantity": 2,
+    "attributed_staffs": [],
+    "requires_shipping": true,
+    "fulfillment_status": null,
+    "total_discount_set": {
+      "shop_money": {
+        "amount": "0.00",
+        "currency_code": "EUR"
+      },
+      "presentment_money": {
+        "amount": "0.00",
+        "currency_code": "EUR"
+      }
+    },
+    "fulfillment_service": "manual",
+    "admin_graphql_api_id": "gid://shopify/LineItem/17816713953621",
+    "discount_allocations": [],
+    "fulfillable_quantity": 2,
+    "sales_line_item_group_id": 18344968533,
+    "variant_inventory_management": "shopify"
+  },
+  {
+    "id": 17816713986389,
+    "sku": "RM250",
+    "name": "Repair Mask - 250 ml",
+    "grams": 0,
+    "price": "12.95",
+    "title": "Repair Mask - 250 ml",
+    "duties": [],
+    "vendor": "SalonID",
+    "taxable": true,
+    "quantity": 12,
+    "gift_card": false,
+    "price_set": {
+      "shop_money": {
+        "amount": "12.95",
+        "currency_code": "EUR"
+      },
+      "presentment_money": {
+        "amount": "12.95",
+        "currency_code": "EUR"
+      }
+    },
+    "tax_lines": [
+      {
+        "rate": 0.21,
+        "price": "32.63",
+        "title": "NL btw",
+        "price_set": {
+          "shop_money": {
+            "amount": "32.63",
+            "currency_code": "EUR"
+          },
+          "presentment_money": {
+            "amount": "32.63",
+            "currency_code": "EUR"
+          }
+        },
+        "channel_liable": false
+      }
+    ],
+    "product_id": 9795051192661,
+    "properties": [
+      {
+        "name": "_sb_bundle_title",
+        "value": "Combipack Masks 250 ml | SKU: CBM"
+      },
+      {
+        "name": "_sb_bundle_group",
+        "value": "1dd6a6cd (1/1)"
+      },
+      {
+        "name": "_sb_bundle_variant_id_qty",
+        "value": "51532319981909:1"
+      }
+    ],
+    "variant_id": 50305145733461,
+    "variant_title": null,
+    "product_exists": true,
+    "total_discount": "0.00",
+    "current_quantity": 12,
+    "attributed_staffs": [],
+    "requires_shipping": true,
+    "fulfillment_status": null,
+    "total_discount_set": {
+      "shop_money": {
+        "amount": "0.00",
+        "currency_code": "EUR"
+      },
+      "presentment_money": {
+        "amount": "0.00",
+        "currency_code": "EUR"
+      }
+    },
+    "fulfillment_service": "manual",
+    "admin_graphql_api_id": "gid://shopify/LineItem/17816713986389",
+    "discount_allocations": [],
+    "fulfillable_quantity": 12,
+    "sales_line_item_group_id": 18345001301,
+    "variant_inventory_management": "shopify"
+  },
+  {
+    "id": 17816714019157,
+    "sku": "RS1000",
+    "name": "Repair Shampoo - 1000 ml",
+    "grams": 0,
+    "price": "19.95",
+    "title": "Repair Shampoo",
+    "duties": [],
+    "vendor": "SalonID",
+    "taxable": true,
+    "quantity": 4,
+    "gift_card": false,
+    "price_set": {
+      "shop_money": {
+        "amount": "19.95",
+        "currency_code": "EUR"
+      },
+      "presentment_money": {
+        "amount": "19.95",
+        "currency_code": "EUR"
+      }
+    },
+    "tax_lines": [
+      {
+        "rate": 0.21,
+        "price": "16.76",
+        "title": "NL btw",
+        "price_set": {
+          "shop_money": {
+            "amount": "16.76",
+            "currency_code": "EUR"
+          },
+          "presentment_money": {
+            "amount": "16.76",
+            "currency_code": "EUR"
+          }
+        },
+        "channel_liable": false
+      }
+    ],
+    "product_id": 8590431879509,
+    "properties": [],
+    "variant_id": 49182430789973,
+    "variant_title": "1000 ml",
+    "product_exists": true,
+    "total_discount": "0.00",
+    "current_quantity": 4,
+    "attributed_staffs": [],
+    "requires_shipping": true,
+    "fulfillment_status": null,
+    "total_discount_set": {
+      "shop_money": {
+        "amount": "0.00",
+        "currency_code": "EUR"
+      },
+      "presentment_money": {
+        "amount": "0.00",
+        "currency_code": "EUR"
+      }
+    },
+    "fulfillment_service": "manual",
+    "admin_graphql_api_id": "gid://shopify/LineItem/17816714019157",
+    "discount_allocations": [],
+    "fulfillable_quantity": 4,
+    "sales_line_item_group_id": null,
+    "variant_inventory_management": "shopify"
+  },
+  {
+    "id": 17816714051925,
+    "sku": "RS300",
+    "name": "Repair Shampoo - 300 ml",
+    "grams": 0,
+    "price": "8.95",
+    "title": "Repair Shampoo",
+    "duties": [],
+    "vendor": "SalonID",
+    "taxable": true,
+    "quantity": 12,
+    "gift_card": false,
+    "price_set": {
+      "shop_money": {
+        "amount": "8.95",
+        "currency_code": "EUR"
+      },
+      "presentment_money": {
+        "amount": "8.95",
+        "currency_code": "EUR"
+      }
+    },
+    "tax_lines": [
+      {
+        "rate": 0.21,
+        "price": "22.55",
+        "title": "NL btw",
+        "price_set": {
+          "shop_money": {
+            "amount": "22.55",
+            "currency_code": "EUR"
+          },
+          "presentment_money": {
+            "amount": "22.55",
+            "currency_code": "EUR"
+          }
+        },
+        "channel_liable": false
+      }
+    ],
+    "product_id": 8590431879509,
+    "properties": [],
+    "variant_id": 49182430757205,
+    "variant_title": "300 ml",
+    "product_exists": true,
+    "total_discount": "0.00",
+    "current_quantity": 12,
+    "attributed_staffs": [],
+    "requires_shipping": true,
+    "fulfillment_status": null,
+    "total_discount_set": {
+      "shop_money": {
+        "amount": "0.00",
+        "currency_code": "EUR"
+      },
+      "presentment_money": {
+        "amount": "0.00",
+        "currency_code": "EUR"
+      }
+    },
+    "fulfillment_service": "manual",
+    "admin_graphql_api_id": "gid://shopify/LineItem/17816714051925",
+    "discount_allocations": [],
+    "fulfillable_quantity": 12,
+    "sales_line_item_group_id": null,
+    "variant_inventory_management": "shopify"
+  }
+]
