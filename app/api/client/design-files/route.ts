@@ -9,6 +9,8 @@ interface DesignFile {
   url: string
   size: number
   created_at: string
+  barcode: string
+  productName: string | null
 }
 
 interface WebDAVFile {
@@ -174,7 +176,7 @@ export async function GET(request: NextRequest) {
         })
       }
 
-      designFiles = allFiles
+      const pdfFiles = allFiles
         .filter(file => {
           const isFile = file.resourcetype !== 'collection'
           const fileName = file.href.split('/').pop() || ''
@@ -183,17 +185,46 @@ export async function GET(request: NextRequest) {
         })
         .map(file => {
           const fileName = decodeURIComponent(file.href.split('/').pop() || '')
+          const barcode = fileName.replace(/\.pdf$/i, '')
           const viewUrl = `/api/client/design-files/view?file=${encodeURIComponent(fileName)}`
           
           return {
             name: fileName,
             url: viewUrl,
             size: parseInt(file.getcontentlength) || 0,
-            created_at: file.getlastmodified || new Date().toISOString()
+            created_at: file.getlastmodified || new Date().toISOString(),
+            barcode
           }
         })
 
-      console.log(`[Design Files] Found ${designFiles.length} files in WebDAV`)
+      console.log(`[Design Files] Found ${pdfFiles.length} PDF files in WebDAV`)
+
+      const barcodes = pdfFiles.map(f => f.barcode)
+      console.log(`[Design Files] Looking up barcodes:`, barcodes)
+
+      const { data: barcodeData, error: barcodeError } = await supabase
+        .from('Barcodes')
+        .select('Barcode, Product')
+        .in('Barcode', barcodes)
+
+      if (barcodeError) {
+        console.error('[Design Files] Error fetching barcodes:', barcodeError)
+      }
+
+      const barcodeMap = new Map<string, string>()
+      if (barcodeData) {
+        for (const item of barcodeData) {
+          barcodeMap.set(item.Barcode, item.Product)
+        }
+      }
+      console.log(`[Design Files] Found ${barcodeMap.size} product names`)
+
+      designFiles = pdfFiles.map(file => ({
+        ...file,
+        productName: barcodeMap.get(file.barcode) || null
+      }))
+
+      console.log(`[Design Files] Returning ${designFiles.length} files with product names`)
 
     } catch (err) {
       console.error(`[Design Files] Error fetching from WebDAV:`, err)

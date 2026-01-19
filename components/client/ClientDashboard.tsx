@@ -149,6 +149,8 @@ interface DesignFile {
   url: string
   size: number
   created_at: string
+  barcode: string
+  productName: string | null
 }
 
 interface ClientDashboardProps {
@@ -461,11 +463,19 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                 
                 {designFiles.length > 0 ? (
                   <div className="space-y-4">
+                    <div className="text-center mb-2">
+                      <h3 className="font-semibold text-gray-900 text-base sm:text-lg">
+                        {designFiles[currentPdfIndex]?.productName || designFiles[currentPdfIndex]?.name?.replace(/\.pdf$/i, '')}
+                      </h3>
+                    </div>
+                    
                     <div className="relative bg-gray-100 rounded-xl overflow-hidden">
                       <iframe
-                        src={`${designFiles[currentPdfIndex]?.url}#toolbar=0&navpanes=0&scrollbar=0`}
-                        className="w-full h-[400px] sm:h-[500px] lg:h-[600px] border-0"
-                        title={designFiles[currentPdfIndex]?.name || "Design PDF"}
+                        src={`${designFiles[currentPdfIndex]?.url}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
+                        className="w-full aspect-[3/4] border-0"
+                        style={{ overflow: 'hidden' }}
+                        scrolling="no"
+                        title={designFiles[currentPdfIndex]?.productName || designFiles[currentPdfIndex]?.name || "Design PDF"}
                       />
                       
                       {designFiles.length > 1 && (
@@ -488,34 +498,26 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between px-2">
-                      <div className="flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-[#AB8FE9]" />
-                        <span className="font-medium text-gray-900 text-sm truncate max-w-[200px] sm:max-w-[300px]">
-                          {designFiles[currentPdfIndex]?.name}
+                    {designFiles.length > 1 && (
+                      <div className="flex items-center justify-center gap-3 px-2">
+                        <span className="text-sm text-gray-500">
+                          {currentPdfIndex + 1} / {designFiles.length}
                         </span>
-                      </div>
-                      {designFiles.length > 1 && (
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm text-gray-500">
-                            {currentPdfIndex + 1} / {designFiles.length}
-                          </span>
-                          <div className="flex gap-1">
-                            {designFiles.map((_, index) => (
-                              <button
-                                key={index}
-                                onClick={() => setCurrentPdfIndex(index)}
-                                className={`w-2 h-2 rounded-full transition-all ${
-                                  index === currentPdfIndex
-                                    ? "bg-[#AB8FE9] scale-125"
-                                    : "bg-gray-300 hover:bg-gray-400"
-                                }`}
-                              />
-                            ))}
-                          </div>
+                        <div className="flex gap-1.5">
+                          {designFiles.map((_, index) => (
+                            <button
+                              key={index}
+                              onClick={() => setCurrentPdfIndex(index)}
+                              className={`w-2.5 h-2.5 rounded-full transition-all ${
+                                index === currentPdfIndex
+                                  ? "bg-[#AB8FE9] scale-110"
+                                  : "bg-gray-300 hover:bg-gray-400"
+                              }`}
+                            />
+                          ))}
                         </div>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="text-center py-8">
