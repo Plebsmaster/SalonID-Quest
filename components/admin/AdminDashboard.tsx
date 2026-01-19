@@ -634,8 +634,7 @@ export function AdminDashboard() {
                               onClick={() => downloadClientFolder(submission)}
                               variant="outline"
                               size="sm"
-                              className={!submission.has_uploaded_files ? 'opacity-50' : ''}
-                              disabled={!isLocked || actionLoading === submission.email || !submission.has_uploaded_files}
+                              disabled={!isLocked || actionLoading === submission.email}
                             >
                               <Download className="h-3 w-3" />
                             </Button>
@@ -737,8 +736,7 @@ export function AdminDashboard() {
                               onClick={() => downloadClientFolder(submission)}
                               variant="outline"
                               size="sm"
-                              className={!submission.has_uploaded_files ? 'opacity-50' : ''}
-                              disabled={!isLocked || actionLoading === submission.email || !submission.has_uploaded_files}
+                              disabled={!isLocked || actionLoading === submission.email}
                             >
                               <Download className="h-3 w-3" />
                             </Button>
@@ -819,8 +817,7 @@ export function AdminDashboard() {
                               onClick={() => downloadClientFolder(submission)}
                               variant="outline"
                               size="sm"
-                              className={!submission.has_uploaded_files ? 'opacity-50' : ''}
-                              disabled={!isLocked || actionLoading === submission.email || !submission.has_uploaded_files}
+                              disabled={!isLocked || actionLoading === submission.email}
                             >
                               <Download className="h-3 w-3" />
                             </Button>
