@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
     }
 
     const folderName = `${email} - ${shopifyId}`
-    const uploadedPath = `/users/salonid.design/SalonID/Graphic/Design/${folderName}/Regular/Uploaded`
+    const regularPath = `/users/salonid.design/SalonID/Graphic/Design/${folderName}/Regular`
 
     const username = process.env.WEBDAV_USERNAME
     const password = process.env.WEBDAV_PASSWORD
@@ -65,7 +65,7 @@ export async function GET(request: NextRequest) {
   </D:prop>
 </D:propfind>`
 
-    const response = await fetch(`${WEBDAV_URL}${encodeURI(uploadedPath)}`, {
+    const response = await fetch(`${WEBDAV_URL}${encodeURI(regularPath)}`, {
       method: "PROPFIND",
       headers: {
         "Authorization": `Basic ${authHeader}`,
