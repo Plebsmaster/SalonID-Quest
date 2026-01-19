@@ -590,6 +590,7 @@ export function AdminDashboard() {
                     <TableHead>First Order Date</TableHead>
                     <TableHead>Last Updated</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead>Status design</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -606,6 +607,9 @@ export function AdminDashboard() {
                         <TableCell>{submission.email}</TableCell>
                         <TableCell>{new Date(submission.created_at).toLocaleDateString()}</TableCell>
                         <TableCell>{submission.updated_at ? new Date(submission.updated_at).toLocaleDateString() : new Date(submission.created_at).toLocaleDateString()}</TableCell>
+                        <TableCell>
+                          <Badge variant={isLocked ? "default" : "outline"}>{isLocked ? "Locked" : "Unlocked"}</Badge>
+                        </TableCell>
                         <TableCell>
                           <Badge variant="secondary">pending_design</Badge>
                         </TableCell>
@@ -682,6 +686,8 @@ export function AdminDashboard() {
                     <TableHead>Email</TableHead>
                     <TableHead>First Order Date</TableHead>
                     <TableHead>Last Updated</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Status design</TableHead>
                     <TableHead>Feedback</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
@@ -699,6 +705,12 @@ export function AdminDashboard() {
                         <TableCell>{submission.email}</TableCell>
                         <TableCell>{new Date(submission.created_at).toLocaleDateString()}</TableCell>
                         <TableCell>{submission.updated_at ? new Date(submission.updated_at).toLocaleDateString() : new Date(submission.created_at).toLocaleDateString()}</TableCell>
+                        <TableCell>
+                          <Badge variant={isLocked ? "default" : "outline"}>{isLocked ? "Locked" : "Unlocked"}</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="destructive">Afgekeurd</Badge>
+                        </TableCell>
                         <TableCell>
                           <span className="text-sm text-red-600 max-w-[200px] truncate block" title={submission.design_feedback || ''}>
                             {submission.design_feedback || '-'}
@@ -778,6 +790,7 @@ export function AdminDashboard() {
                     <TableHead>First Order Date</TableHead>
                     <TableHead>Last Updated</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead>Status design</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -794,6 +807,9 @@ export function AdminDashboard() {
                         <TableCell>{submission.email}</TableCell>
                         <TableCell>{new Date(submission.created_at).toLocaleDateString()}</TableCell>
                         <TableCell>{submission.updated_at ? new Date(submission.updated_at).toLocaleDateString() : new Date(submission.created_at).toLocaleDateString()}</TableCell>
+                        <TableCell>
+                          <Badge variant={isLocked ? "default" : "outline"}>{isLocked ? "Locked" : "Unlocked"}</Badge>
+                        </TableCell>
                         <TableCell>
                           <Badge className="bg-green-600">Goedgekeurd</Badge>
                         </TableCell>
