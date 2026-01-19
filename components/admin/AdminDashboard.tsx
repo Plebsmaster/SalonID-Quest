@@ -16,6 +16,7 @@ interface Submission {
   email: string
   phone: string
   created_at: string
+  updated_at?: string
   ingredients: any[]
   style: string
   text_color: string
@@ -209,6 +210,11 @@ export function AdminDashboard() {
     if (statusFilter === 'unlocked') return !isLocked
     return true
   })
+
+  // Split submissions by design status
+  const pendingSubmissions = filteredSubmissions.filter(s => s.design_status === 'afwachten' || !s.design_status)
+  const rejectedSubmissions = filteredSubmissions.filter(s => s.design_status === 'afgekeurd')
+  const approvedSubmissions = filteredSubmissions.filter(s => s.design_status === 'goedgekeurd')
 
   const emailClient = async (submission: Submission) => {
     const email = submission.email
@@ -531,164 +537,293 @@ export function AdminDashboard() {
           </Card>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Client Submissions</CardTitle>
-            <CardDescription>View and manage all client registrations and design submissions</CardDescription>
+        <div className="flex gap-2 mb-6">
+          <Button
+            onClick={() => setStatusFilter('all')}
+            variant={statusFilter === 'all' ? 'default' : 'outline'}
+            size="sm"
+          >
+            Alle ({submissions.length})
+          </Button>
+          <Button
+            onClick={() => setStatusFilter('locked')}
+            variant={statusFilter === 'locked' ? 'default' : 'outline'}
+            size="sm"
+          >
+            <Lock className="h-3 w-3 mr-1" />
+            Locked ({submissions.filter(s => {
+              const c = clients.find(cl => cl.email === s.email)
+              return s.is_locked || c?.is_locked
+            }).length})
+          </Button>
+          <Button
+            onClick={() => setStatusFilter('unlocked')}
+            variant={statusFilter === 'unlocked' ? 'default' : 'outline'}
+            size="sm"
+          >
+            <Unlock className="h-3 w-3 mr-1" />
+            Unlocked ({submissions.filter(s => {
+              const c = clients.find(cl => cl.email === s.email)
+              return !(s.is_locked || c?.is_locked)
+            }).length})
+          </Button>
+        </div>
+
+        {/* Pending Section */}
+        <Card className="mb-6">
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full bg-gray-400"></div>
+              <CardTitle className="text-lg">Pending</CardTitle>
+              <Badge variant="secondary" className="ml-2">{pendingSubmissions.length}</Badge>
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="flex gap-2 mb-4">
-              <Button
-                onClick={() => setStatusFilter('all')}
-                variant={statusFilter === 'all' ? 'default' : 'outline'}
-                size="sm"
-              >
-                Alle ({submissions.length})
-              </Button>
-              <Button
-                onClick={() => setStatusFilter('locked')}
-                variant={statusFilter === 'locked' ? 'default' : 'outline'}
-                size="sm"
-              >
-                <Lock className="h-3 w-3 mr-1" />
-                Locked ({submissions.filter(s => {
-                  const c = clients.find(cl => cl.email === s.email)
-                  return s.is_locked || c?.is_locked
-                }).length})
-              </Button>
-              <Button
-                onClick={() => setStatusFilter('unlocked')}
-                variant={statusFilter === 'unlocked' ? 'default' : 'outline'}
-                size="sm"
-              >
-                <Unlock className="h-3 w-3 mr-1" />
-                Unlocked ({submissions.filter(s => {
-                  const c = clients.find(cl => cl.email === s.email)
-                  return !(s.is_locked || c?.is_locked)
-                }).length})
-              </Button>
-            </div>
+            {pendingSubmissions.length === 0 ? (
+              <p className="text-muted-foreground text-sm py-4">Geen pending submissions</p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Company</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>First Order Date</TableHead>
+                    <TableHead>Last Updated</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {pendingSubmissions.map((submission) => {
+                    const client = clients.find((c) => c.email === submission.email)
+                    const isLocked = submission.is_locked || client?.is_locked || false
 
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Client</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Phone</TableHead>
-                  <TableHead>Submitted</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Design Status</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredSubmissions.map((submission) => {
-                  const client = clients.find((c) => c.email === submission.email)
-                  const isLocked = submission.is_locked || client?.is_locked || false
-
-                  return (
-                    <TableRow key={submission.id}>
-                      <TableCell className="font-medium">
-                        {submission.first_name} {submission.last_name}
-                      </TableCell>
-                      <TableCell>{submission.email}</TableCell>
-                      <TableCell>{submission.phone}</TableCell>
-                      <TableCell>{new Date(submission.created_at).toLocaleDateString()}</TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <Badge variant={isLocked ? "destructive" : "default"}>
-                            {isLocked ? "Locked" : "Unlocked"}
-                          </Badge>
-                          {isLocked && <Lock className="h-4 w-4 text-destructive" />}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-col gap-1">
-                          <Badge 
-                            variant={
-                              submission.design_status === 'goedgekeurd' ? 'default' :
-                              submission.design_status === 'afgekeurd' ? 'destructive' : 'secondary'
-                            }
-                            className={
-                              submission.design_status === 'goedgekeurd' ? 'bg-green-600' :
-                              submission.design_status === 'afgekeurd' ? 'bg-red-600' : ''
-                            }
-                          >
-                            {submission.design_status === 'goedgekeurd' ? 'Goedgekeurd' :
-                             submission.design_status === 'afgekeurd' ? 'Afgekeurd' : 'Afwachten'}
-                          </Badge>
-                          {submission.design_status === 'afgekeurd' && submission.design_feedback && (
-                            <span className="text-xs text-muted-foreground max-w-[150px] truncate" title={submission.design_feedback}>
-                              {submission.design_feedback}
-                            </span>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <Button
-                            onClick={() => emailClient(submission)}
-                            variant={emailSent.has(submission.email) ? "default" : "outline"}
-                            size="sm"
-                            className={`flex items-center gap-1 ${emailSent.has(submission.email) ? 'bg-green-600 hover:bg-green-700 text-white' : ''}`}
-                            disabled={!isLocked || emailLoading === submission.email}
-                          >
-                            {emailLoading === submission.email ? (
-                              <RefreshCw className="h-3 w-3 animate-spin" />
-                            ) : emailSent.has(submission.email) ? (
-                              <Check className="h-3 w-3" />
-                            ) : (
-                              <Mail className="h-3 w-3" />
-                            )}
-                            {emailSent.has(submission.email) ? 'Verzonden' : 'Email'}
-                          </Button>
-                          <Button
-                            onClick={() => downloadClientFolder(submission)}
-                            variant="outline"
-                            size="sm"
-                            className={`flex items-center gap-1 ${!submission.has_uploaded_files ? 'opacity-50 cursor-not-allowed' : ''}`}
-                            disabled={!isLocked || actionLoading === submission.email || !submission.has_uploaded_files}
-                          >
-                            {actionLoading === submission.email ? (
-                              <RefreshCw className="h-3 w-3 animate-spin" />
-                            ) : (
+                    return (
+                      <TableRow key={submission.id}>
+                        <TableCell className="font-medium">
+                          {submission.first_name} {submission.last_name}
+                        </TableCell>
+                        <TableCell>{submission.email}</TableCell>
+                        <TableCell>{new Date(submission.created_at).toLocaleDateString()}</TableCell>
+                        <TableCell>{submission.updated_at ? new Date(submission.updated_at).toLocaleDateString() : new Date(submission.created_at).toLocaleDateString()}</TableCell>
+                        <TableCell>
+                          <Badge variant="secondary">pending_design</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              onClick={() => emailClient(submission)}
+                              variant={emailSent.has(submission.email) ? "default" : "outline"}
+                              size="sm"
+                              className={`flex items-center gap-1 ${emailSent.has(submission.email) ? 'bg-green-600 hover:bg-green-700 text-white' : ''}`}
+                              disabled={!isLocked || emailLoading === submission.email}
+                            >
+                              {emailLoading === submission.email ? (
+                                <RefreshCw className="h-3 w-3 animate-spin" />
+                              ) : emailSent.has(submission.email) ? (
+                                <Check className="h-3 w-3" />
+                              ) : (
+                                <Mail className="h-3 w-3" />
+                              )}
+                            </Button>
+                            <Button
+                              onClick={() => downloadClientFolder(submission)}
+                              variant="outline"
+                              size="sm"
+                              className={!submission.has_uploaded_files ? 'opacity-50' : ''}
+                              disabled={!isLocked || actionLoading === submission.email || !submission.has_uploaded_files}
+                            >
                               <Download className="h-3 w-3" />
-                            )}
-                            Download
-                          </Button>
-                          <Button
-                            onClick={() => uploadClientFiles(submission)}
-                            variant="outline"
-                            size="sm"
-                            className="flex items-center gap-1"
-                            disabled={!isLocked || actionLoading === submission.email}
-                          >
-                            <Download className="h-3 w-3 rotate-180" />
-                            Upload
-                          </Button>
-                          <Button
-                            onClick={() => toggleLockStatus(submission.email, isLocked)}
-                            disabled={actionLoading === submission.email}
-                            variant={isLocked ? "outline" : "destructive"}
-                            size="sm"
-                            className="flex items-center gap-1"
-                          >
-                            {actionLoading === submission.email ? (
-                              <RefreshCw className="h-3 w-3 animate-spin" />
-                            ) : isLocked ? (
-                              <Unlock className="h-3 w-3" />
-                            ) : (
-                              <Lock className="h-3 w-3" />
-                            )}
-                            {isLocked ? "Unlock" : "Lock"}
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
+                            </Button>
+                            <Button
+                              onClick={() => uploadClientFiles(submission)}
+                              variant="outline"
+                              size="sm"
+                              disabled={!isLocked || actionLoading === submission.email}
+                            >
+                              <Download className="h-3 w-3 rotate-180" />
+                            </Button>
+                            <Button
+                              onClick={() => toggleLockStatus(submission.email, isLocked)}
+                              disabled={actionLoading === submission.email}
+                              variant={isLocked ? "outline" : "destructive"}
+                              size="sm"
+                            >
+                              {isLocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Rejected Section */}
+        <Card className="mb-6">
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full bg-red-500"></div>
+              <CardTitle className="text-lg">Rejected</CardTitle>
+              <Badge variant="destructive" className="ml-2">{rejectedSubmissions.length}</Badge>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {rejectedSubmissions.length === 0 ? (
+              <p className="text-muted-foreground text-sm py-4">Geen rejected submissions</p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Company</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>First Order Date</TableHead>
+                    <TableHead>Last Updated</TableHead>
+                    <TableHead>Feedback</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {rejectedSubmissions.map((submission) => {
+                    const client = clients.find((c) => c.email === submission.email)
+                    const isLocked = submission.is_locked || client?.is_locked || false
+
+                    return (
+                      <TableRow key={submission.id}>
+                        <TableCell className="font-medium">
+                          {submission.first_name} {submission.last_name}
+                        </TableCell>
+                        <TableCell>{submission.email}</TableCell>
+                        <TableCell>{new Date(submission.created_at).toLocaleDateString()}</TableCell>
+                        <TableCell>{submission.updated_at ? new Date(submission.updated_at).toLocaleDateString() : new Date(submission.created_at).toLocaleDateString()}</TableCell>
+                        <TableCell>
+                          <span className="text-sm text-red-600 max-w-[200px] truncate block" title={submission.design_feedback || ''}>
+                            {submission.design_feedback || '-'}
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              onClick={() => emailClient(submission)}
+                              variant={emailSent.has(submission.email) ? "default" : "outline"}
+                              size="sm"
+                              className={`flex items-center gap-1 ${emailSent.has(submission.email) ? 'bg-green-600 hover:bg-green-700 text-white' : ''}`}
+                              disabled={!isLocked || emailLoading === submission.email}
+                            >
+                              {emailLoading === submission.email ? (
+                                <RefreshCw className="h-3 w-3 animate-spin" />
+                              ) : emailSent.has(submission.email) ? (
+                                <Check className="h-3 w-3" />
+                              ) : (
+                                <Mail className="h-3 w-3" />
+                              )}
+                            </Button>
+                            <Button
+                              onClick={() => downloadClientFolder(submission)}
+                              variant="outline"
+                              size="sm"
+                              className={!submission.has_uploaded_files ? 'opacity-50' : ''}
+                              disabled={!isLocked || actionLoading === submission.email || !submission.has_uploaded_files}
+                            >
+                              <Download className="h-3 w-3" />
+                            </Button>
+                            <Button
+                              onClick={() => uploadClientFiles(submission)}
+                              variant="outline"
+                              size="sm"
+                              disabled={!isLocked || actionLoading === submission.email}
+                            >
+                              <Download className="h-3 w-3 rotate-180" />
+                            </Button>
+                            <Button
+                              onClick={() => toggleLockStatus(submission.email, isLocked)}
+                              disabled={actionLoading === submission.email}
+                              variant={isLocked ? "outline" : "destructive"}
+                              size="sm"
+                            >
+                              {isLocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Approved Section */}
+        <Card className="mb-6">
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full bg-green-500"></div>
+              <CardTitle className="text-lg">Approved</CardTitle>
+              <Badge className="ml-2 bg-green-600">{approvedSubmissions.length}</Badge>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {approvedSubmissions.length === 0 ? (
+              <p className="text-muted-foreground text-sm py-4">Geen approved submissions</p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Company</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>First Order Date</TableHead>
+                    <TableHead>Last Updated</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {approvedSubmissions.map((submission) => {
+                    const client = clients.find((c) => c.email === submission.email)
+                    const isLocked = submission.is_locked || client?.is_locked || false
+
+                    return (
+                      <TableRow key={submission.id}>
+                        <TableCell className="font-medium">
+                          {submission.first_name} {submission.last_name}
+                        </TableCell>
+                        <TableCell>{submission.email}</TableCell>
+                        <TableCell>{new Date(submission.created_at).toLocaleDateString()}</TableCell>
+                        <TableCell>{submission.updated_at ? new Date(submission.updated_at).toLocaleDateString() : new Date(submission.created_at).toLocaleDateString()}</TableCell>
+                        <TableCell>
+                          <Badge className="bg-green-600">Goedgekeurd</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              onClick={() => downloadClientFolder(submission)}
+                              variant="outline"
+                              size="sm"
+                              className={!submission.has_uploaded_files ? 'opacity-50' : ''}
+                              disabled={!isLocked || actionLoading === submission.email || !submission.has_uploaded_files}
+                            >
+                              <Download className="h-3 w-3" />
+                            </Button>
+                            <Button
+                              onClick={() => toggleLockStatus(submission.email, isLocked)}
+                              disabled={actionLoading === submission.email}
+                              variant={isLocked ? "outline" : "destructive"}
+                              size="sm"
+                            >
+                              {isLocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            )}
           </CardContent>
         </Card>
       </main>
