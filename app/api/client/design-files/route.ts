@@ -21,17 +21,17 @@ interface WebDAVFile {
 
 function parseWebDAVResponse(xml: string): WebDAVFile[] {
   const files: WebDAVFile[] = []
-  const responseRegex = /<d:response>([\s\S]*?)<\/d:response>/gi
+  const responseRegex = /<D:response[^>]*>([\s\S]*?)<\/D:response>/gi
   let match
 
   while ((match = responseRegex.exec(xml)) !== null) {
     const responseXml = match[1]
     
-    const hrefMatch = /<d:href>([^<]*)<\/d:href>/i.exec(responseXml)
-    const displaynameMatch = /<d:displayname>([^<]*)<\/d:displayname>/i.exec(responseXml)
-    const contentlengthMatch = /<d:getcontentlength>([^<]*)<\/d:getcontentlength>/i.exec(responseXml)
-    const lastmodifiedMatch = /<d:getlastmodified>([^<]*)<\/d:getlastmodified>/i.exec(responseXml)
-    const resourcetypeMatch = /<d:collection\s*\/>/i.test(responseXml)
+    const hrefMatch = /<D:href>([^<]*)<\/D:href>/i.exec(responseXml)
+    const displaynameMatch = /<(?:D:|g0:|lp1:)?displayname>([^<]*)<\/(?:D:|g0:|lp1:)?displayname>/i.exec(responseXml)
+    const contentlengthMatch = /<(?:D:|g0:|lp1:)?getcontentlength>([^<]*)<\/(?:D:|g0:|lp1:)?getcontentlength>/i.exec(responseXml)
+    const lastmodifiedMatch = /<(?:D:|g0:|lp1:)?getlastmodified>([^<]*)<\/(?:D:|g0:|lp1:)?getlastmodified>/i.exec(responseXml)
+    const isCollection = /<D:collection\s*\/>/i.test(responseXml)
 
     if (hrefMatch) {
       files.push({
@@ -39,7 +39,7 @@ function parseWebDAVResponse(xml: string): WebDAVFile[] {
         displayname: displaynameMatch ? displaynameMatch[1] : '',
         getcontentlength: contentlengthMatch ? contentlengthMatch[1] : '0',
         getlastmodified: lastmodifiedMatch ? lastmodifiedMatch[1] : '',
-        resourcetype: resourcetypeMatch ? 'collection' : 'file'
+        resourcetype: isCollection ? 'collection' : 'file'
       })
     }
   }
