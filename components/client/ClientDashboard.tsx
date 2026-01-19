@@ -226,39 +226,64 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
   }
 
   const handleApproveDesign = async () => {
+    console.log('[ClientDashboard] handleApproveDesign called')
     setIsSubmittingStatus(true)
     try {
+      console.log('[ClientDashboard] Sending approve request...')
       const response = await fetch('/api/client/design-status', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'goedgekeurd' })
       })
-      if (response.ok) {
+      console.log('[ClientDashboard] Approve response status:', response.status)
+      const data = await response.json()
+      console.log('[ClientDashboard] Approve response data:', data)
+      
+      if (response.ok && data.success) {
         setDesignStatus('goedgekeurd')
+        console.log('[ClientDashboard] Design approved successfully')
+      } else {
+        console.error('[ClientDashboard] Approve failed:', data.message)
+        alert(`Fout bij goedkeuren: ${data.message || 'Onbekende fout'}`)
       }
     } catch (error) {
-      console.error('Failed to approve design:', error)
+      console.error('[ClientDashboard] Failed to approve design:', error)
+      alert('Er is een fout opgetreden bij het goedkeuren. Probeer het opnieuw.')
     } finally {
       setIsSubmittingStatus(false)
     }
   }
 
   const handleRejectDesign = async () => {
-    if (!rejectFeedback.trim()) return
+    console.log('[ClientDashboard] handleRejectDesign called, feedback:', rejectFeedback)
+    if (!rejectFeedback.trim()) {
+      console.log('[ClientDashboard] Reject blocked - no feedback provided')
+      return
+    }
     setIsSubmittingStatus(true)
     try {
+      console.log('[ClientDashboard] Sending reject request...')
       const response = await fetch('/api/client/design-status', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'afgekeurd', feedback: rejectFeedback })
       })
-      if (response.ok) {
+      console.log('[ClientDashboard] Reject response status:', response.status)
+      const data = await response.json()
+      console.log('[ClientDashboard] Reject response data:', data)
+      
+      if (response.ok && data.success) {
         setDesignStatus('afgekeurd')
         setShowRejectModal(false)
         setRejectFeedback('')
+        console.log('[ClientDashboard] Design rejected successfully')
+      } else {
+        console.error('[ClientDashboard] Reject failed:', data.message)
+        alert(`Fout bij afkeuren: ${data.message || 'Onbekende fout'}`)
       }
     } catch (error) {
-      console.error('Failed to reject design:', error)
+      console.error('[ClientDashboard] Failed to reject design:', error)
+      alert('Er is een fout opgetreden bij het afkeuren. Probeer het opnieuw.')
     } finally {
       setIsSubmittingStatus(false)
     }
