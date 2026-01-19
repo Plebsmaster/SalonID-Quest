@@ -154,14 +154,7 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({
           success: true,
           files: [],
-          design_email_sent: true,
-          debug: {
-            webdavStatus,
-            path: folderPath,
-            encodedPath: encodedFolderPath,
-            clientEmail: client.email,
-            shopifyId: client.shopify_customer_id
-          }
+          design_email_sent: true
         })
       }
 
@@ -173,18 +166,11 @@ export async function GET(request: NextRequest) {
       console.log("[Design Files] Parsed files count:", allFiles.length)
       
       if (allFiles.length === 0 && xmlText.length > 0) {
+        console.log("[Design Files] No files parsed from XML, likely empty folder")
         return NextResponse.json({
           success: true,
           files: [],
-          design_email_sent: true,
-          debug: {
-            path: folderPath,
-            encodedPath: encodedFolderPath,
-            clientEmail: client.email,
-            shopifyId: client.shopify_customer_id,
-            xmlPreview: xmlText.substring(0, 1000),
-            xmlLength: xmlText.length
-          }
+          design_email_sent: true
         })
       }
 
@@ -192,15 +178,16 @@ export async function GET(request: NextRequest) {
         .filter(file => {
           const isFile = file.resourcetype !== 'collection'
           const fileName = file.href.split('/').pop() || ''
-          return isFile && fileName && !fileName.startsWith('.')
+          const isPdf = fileName.toLowerCase().endsWith('.pdf')
+          return isFile && fileName && !fileName.startsWith('.') && isPdf
         })
         .map(file => {
           const fileName = decodeURIComponent(file.href.split('/').pop() || '')
-          const downloadUrl = `/api/client/design-files/download?file=${encodeURIComponent(fileName)}`
+          const viewUrl = `/api/client/design-files/view?file=${encodeURIComponent(fileName)}`
           
           return {
             name: fileName,
-            url: downloadUrl,
+            url: viewUrl,
             size: parseInt(file.getcontentlength) || 0,
             created_at: file.getlastmodified || new Date().toISOString()
           }
@@ -213,14 +200,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({
         success: true,
         files: [],
-        design_email_sent: true,
-        debug: {
-          error: err instanceof Error ? err.message : 'Unknown error',
-          path: folderPath,
-          encodedPath: encodedFolderPath,
-          clientEmail: client.email,
-          shopifyId: client.shopify_customer_id
-        }
+        design_email_sent: true
       })
     }
 
@@ -229,14 +209,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       files: designFiles,
-      design_email_sent: true,
-      debug: {
-        path: folderPath,
-        encodedPath: encodedFolderPath,
-        filesFound: designFiles.length,
-        clientEmail: client.email,
-        shopifyId: client.shopify_customer_id
-      }
+      design_email_sent: true
     })
 
   } catch (error) {

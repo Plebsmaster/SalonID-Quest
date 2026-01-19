@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState, useCallback, useRef, useMemo } from "react"
-import { Package, ChevronLeft, ChevronRight, AlertCircle, ShoppingCart, Check, Milk, Download, ImageIcon } from "lucide-react"
+import { Package, ChevronLeft, ChevronRight, AlertCircle, ShoppingCart, Check, Milk, FileText, ImageIcon } from "lucide-react"
 import ReactCanvasConfetti from "react-canvas-confetti"
 import { resolveOrderScenario, type OrderStatus } from "@/lib/orders/order-scenarios"
 
@@ -168,6 +168,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
   const [designFiles, setDesignFiles] = useState<DesignFile[]>([])
   const [designEmailSent, setDesignEmailSent] = useState(false)
   const [loadingDesignFiles, setLoadingDesignFiles] = useState(true)
+  const [currentPdfIndex, setCurrentPdfIndex] = useState(0)
 
   useEffect(() => {
     const fetchDesignFiles = async () => {
@@ -454,67 +455,75 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                   </div>
                   <div>
                     <h2 className="text-lg sm:text-xl font-bold text-gray-900">Jouw Designs</h2>
-                    <p className="text-sm text-gray-600">Download je gepersonaliseerde ontwerpen</p>
+                    <p className="text-sm text-gray-600">Bekijk je gepersonaliseerde ontwerpen</p>
                   </div>
                 </div>
                 
                 {designFiles.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {designFiles.map((file, index) => {
-                      const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(file.name)
-                      return (
-                        <a
-                          key={index}
-                          href={file.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="group bg-white rounded-xl border border-gray-200 overflow-hidden hover:border-[#AB8FE9] hover:shadow-lg transition-all duration-300"
-                        >
-                          {isImage ? (
-                            <div className="aspect-video bg-gray-100 relative overflow-hidden">
-                              <img 
-                                src={file.url} 
-                                alt={file.name}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  <div className="space-y-4">
+                    <div className="relative bg-gray-100 rounded-xl overflow-hidden">
+                      <iframe
+                        src={`${designFiles[currentPdfIndex]?.url}#toolbar=0&navpanes=0&scrollbar=0`}
+                        className="w-full h-[400px] sm:h-[500px] lg:h-[600px] border-0"
+                        title={designFiles[currentPdfIndex]?.name || "Design PDF"}
+                      />
+                      
+                      {designFiles.length > 1 && (
+                        <>
+                          <button
+                            onClick={() => setCurrentPdfIndex(prev => Math.max(0, prev - 1))}
+                            disabled={currentPdfIndex === 0}
+                            className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                          >
+                            <ChevronLeft className="w-5 h-5 text-gray-700" />
+                          </button>
+                          <button
+                            onClick={() => setCurrentPdfIndex(prev => Math.min(designFiles.length - 1, prev + 1))}
+                            disabled={currentPdfIndex === designFiles.length - 1}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                          >
+                            <ChevronRight className="w-5 h-5 text-gray-700" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between px-2">
+                      <div className="flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-[#AB8FE9]" />
+                        <span className="font-medium text-gray-900 text-sm truncate max-w-[200px] sm:max-w-[300px]">
+                          {designFiles[currentPdfIndex]?.name}
+                        </span>
+                      </div>
+                      {designFiles.length > 1 && (
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm text-gray-500">
+                            {currentPdfIndex + 1} / {designFiles.length}
+                          </span>
+                          <div className="flex gap-1">
+                            {designFiles.map((_, index) => (
+                              <button
+                                key={index}
+                                onClick={() => setCurrentPdfIndex(index)}
+                                className={`w-2 h-2 rounded-full transition-all ${
+                                  index === currentPdfIndex
+                                    ? "bg-[#AB8FE9] scale-125"
+                                    : "bg-gray-300 hover:bg-gray-400"
+                                }`}
                               />
-                            </div>
-                          ) : (
-                            <div className="aspect-video bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
-                              <div className="text-center">
-                                <div className="w-12 h-12 mx-auto mb-2 bg-[#AB8FE9]/10 rounded-lg flex items-center justify-center">
-                                  <Download className="w-6 h-6 text-[#AB8FE9]" />
-                                </div>
-                                <span className="text-xs text-gray-500 uppercase font-medium">
-                                  {file.name.split('.').pop()}
-                                </span>
-                              </div>
-                            </div>
-                          )}
-                          <div className="p-3 sm:p-4">
-                            <p className="font-medium text-gray-900 text-sm truncate group-hover:text-[#8B5CF6] transition-colors">
-                              {file.name}
-                            </p>
-                            <div className="flex items-center justify-between mt-2">
-                              <span className="text-xs text-gray-500">
-                                {(file.size / 1024).toFixed(0)} KB
-                              </span>
-                              <span className="text-xs font-medium text-[#AB8FE9] flex items-center gap-1 group-hover:underline">
-                                <Download className="w-3 h-3" />
-                                Download
-                              </span>
-                            </div>
+                            ))}
                           </div>
-                        </a>
-                      )
-                    })}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 ) : (
                   <div className="text-center py-8">
                     <div className="w-16 h-16 mx-auto mb-4 bg-[#AB8FE9]/10 rounded-full flex items-center justify-center">
-                      <ImageIcon className="w-8 h-8 text-[#AB8FE9]" />
+                      <FileText className="w-8 h-8 text-[#AB8FE9]" />
                     </div>
                     <p className="text-gray-600 font-medium">Je design bestanden worden nog voorbereid</p>
-                    <p className="text-gray-500 text-sm mt-1">Zodra ze klaar zijn, kun je ze hier downloaden</p>
+                    <p className="text-gray-500 text-sm mt-1">Zodra ze klaar zijn, kun je ze hier bekijken</p>
                   </div>
                 )}
               </div>
