@@ -134,7 +134,10 @@ export async function GET(request: NextRequest) {
   </d:prop>
 </d:propfind>`
 
-      const response = await fetch(`${WEBDAV_URL}${encodedFolderPath}`, {
+      const webdavFullUrl = `${WEBDAV_URL}${encodedFolderPath}`
+      console.log("[Design Files] Full WebDAV URL:", webdavFullUrl)
+
+      const response = await fetch(webdavFullUrl, {
         method: 'PROPFIND',
         headers: {
           'Authorization': `Basic ${auth}`,
@@ -144,17 +147,29 @@ export async function GET(request: NextRequest) {
         body: propfindBody
       })
 
+      const webdavStatus = response.status
+
       if (!response.ok) {
         console.log(`[Design Files] WebDAV PROPFIND failed:`, response.status)
         return NextResponse.json({
           success: true,
           files: [],
-          design_email_sent: true
+          design_email_sent: true,
+          debug: {
+            webdavStatus,
+            path: folderPath,
+            encodedPath: encodedFolderPath,
+            clientEmail: client.email,
+            shopifyId: client.shopify_customer_id
+          }
         })
       }
 
       const xmlText = await response.text()
+      console.log("[Design Files] WebDAV response length:", xmlText.length)
+      
       const allFiles = parseWebDAVResponse(xmlText)
+      console.log("[Design Files] Parsed files count:", allFiles.length)
 
       designFiles = allFiles
         .filter(file => {
@@ -178,6 +193,18 @@ export async function GET(request: NextRequest) {
 
     } catch (err) {
       console.error(`[Design Files] Error fetching from WebDAV:`, err)
+      return NextResponse.json({
+        success: true,
+        files: [],
+        design_email_sent: true,
+        debug: {
+          error: err instanceof Error ? err.message : 'Unknown error',
+          path: folderPath,
+          encodedPath: encodedFolderPath,
+          clientEmail: client.email,
+          shopifyId: client.shopify_customer_id
+        }
+      })
     }
 
     console.log("[Design Files] Returning files:", designFiles.length)
@@ -185,7 +212,14 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       files: designFiles,
-      design_email_sent: true
+      design_email_sent: true,
+      debug: {
+        path: folderPath,
+        encodedPath: encodedFolderPath,
+        filesFound: designFiles.length,
+        clientEmail: client.email,
+        shopifyId: client.shopify_customer_id
+      }
     })
 
   } catch (error) {
