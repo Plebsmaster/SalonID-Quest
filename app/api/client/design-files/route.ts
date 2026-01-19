@@ -2,13 +2,49 @@ import { type NextRequest, NextResponse } from "next/server"
 import { createServiceRoleClient } from "@/lib/supabase/server"
 import { cookies } from "next/headers"
 
-const STORAGE_BUCKET = 'salonid'
+const WEBDAV_URL = "https://webdav.hidrive.strato.com"
 
 interface DesignFile {
   name: string
   url: string
   size: number
   created_at: string
+}
+
+interface WebDAVFile {
+  href: string
+  displayname: string
+  getcontentlength: string
+  getlastmodified: string
+  resourcetype: string
+}
+
+function parseWebDAVResponse(xml: string): WebDAVFile[] {
+  const files: WebDAVFile[] = []
+  const responseRegex = /<d:response>([\s\S]*?)<\/d:response>/gi
+  let match
+
+  while ((match = responseRegex.exec(xml)) !== null) {
+    const responseXml = match[1]
+    
+    const hrefMatch = /<d:href>([^<]*)<\/d:href>/i.exec(responseXml)
+    const displaynameMatch = /<d:displayname>([^<]*)<\/d:displayname>/i.exec(responseXml)
+    const contentlengthMatch = /<d:getcontentlength>([^<]*)<\/d:getcontentlength>/i.exec(responseXml)
+    const lastmodifiedMatch = /<d:getlastmodified>([^<]*)<\/d:getlastmodified>/i.exec(responseXml)
+    const resourcetypeMatch = /<d:collection\s*\/>/i.test(responseXml)
+
+    if (hrefMatch) {
+      files.push({
+        href: decodeURIComponent(hrefMatch[1]),
+        displayname: displaynameMatch ? displaynameMatch[1] : '',
+        getcontentlength: contentlengthMatch ? contentlengthMatch[1] : '0',
+        getlastmodified: lastmodifiedMatch ? lastmodifiedMatch[1] : '',
+        resourcetype: resourcetypeMatch ? 'collection' : 'file'
+      })
+    }
+  }
+
+  return files
 }
 
 export async function GET(request: NextRequest) {
@@ -61,43 +97,86 @@ export async function GET(request: NextRequest) {
     }
 
     const folderPath = client.shopify_customer_id 
-      ? `${client.email}-${client.shopify_customer_id}/Regular/Uploaded`
-      : `${client.email}/Regular/Uploaded`
+      ? `/SalonID/Graphic/Design/${client.email} - ${client.shopify_customer_id}/Regular/Uploaded/`
+      : `/SalonID/Graphic/Design/${client.email}/Regular/Uploaded/`
 
-    console.log("[Design Files] Using deterministic path:", folderPath)
+    console.log("[Design Files] Using WebDAV path:", folderPath)
 
     let designFiles: DesignFile[] = []
 
     try {
-      const { data: files, error: listError } = await supabase.storage
-        .from(STORAGE_BUCKET)
-        .list(folderPath)
+      const webdavUsername = process.env.WEBDAV_USERNAME
+      const webdavPassword = process.env.WEBDAV_PASSWORD
 
-      if (listError) {
-        console.log(`[Design Files] No files in ${folderPath}:`, listError.message)
-      } else if (files && files.length > 0) {
-        console.log(`[Design Files] Found ${files.length} files in ${folderPath}`)
-        
-        designFiles = files
-          .filter(file => !file.name.startsWith('.') && file.name !== '.emptyFolderPlaceholder')
-          .map(file => {
-            const { data: urlData } = supabase.storage
-              .from(STORAGE_BUCKET)
-              .getPublicUrl(`${folderPath}/${file.name}`)
-
-            return {
-              name: file.name,
-              url: urlData.publicUrl,
-              size: file.metadata?.size || 0,
-              created_at: file.created_at || new Date().toISOString()
-            }
-          })
+      if (!webdavUsername || !webdavPassword) {
+        console.error("[Design Files] WebDAV credentials not configured")
+        return NextResponse.json({
+          success: true,
+          files: [],
+          design_email_sent: true,
+          error: "Storage configuration missing"
+        })
       }
+
+      const auth = Buffer.from(`${webdavUsername}:${webdavPassword}`).toString('base64')
+
+      const propfindBody = `<?xml version="1.0" encoding="utf-8"?>
+<d:propfind xmlns:d="DAV:">
+  <d:prop>
+    <d:displayname/>
+    <d:getcontentlength/>
+    <d:getlastmodified/>
+    <d:resourcetype/>
+  </d:prop>
+</d:propfind>`
+
+      const response = await fetch(`${WEBDAV_URL}${folderPath}`, {
+        method: 'PROPFIND',
+        headers: {
+          'Authorization': `Basic ${auth}`,
+          'Content-Type': 'application/xml',
+          'Depth': '1'
+        },
+        body: propfindBody
+      })
+
+      if (!response.ok) {
+        console.log(`[Design Files] WebDAV PROPFIND failed:`, response.status)
+        return NextResponse.json({
+          success: true,
+          files: [],
+          design_email_sent: true
+        })
+      }
+
+      const xmlText = await response.text()
+      const allFiles = parseWebDAVResponse(xmlText)
+
+      designFiles = allFiles
+        .filter(file => {
+          const isFile = file.resourcetype !== 'collection'
+          const fileName = file.href.split('/').pop() || ''
+          return isFile && fileName && !fileName.startsWith('.')
+        })
+        .map(file => {
+          const fileName = decodeURIComponent(file.href.split('/').pop() || '')
+          const downloadUrl = `/api/client/design-files/download?file=${encodeURIComponent(fileName)}`
+          
+          return {
+            name: fileName,
+            url: downloadUrl,
+            size: parseInt(file.getcontentlength) || 0,
+            created_at: file.getlastmodified || new Date().toISOString()
+          }
+        })
+
+      console.log(`[Design Files] Found ${designFiles.length} files in WebDAV`)
+
     } catch (err) {
-      console.log(`[Design Files] Error checking ${folderPath}:`, err)
+      console.error(`[Design Files] Error fetching from WebDAV:`, err)
     }
 
-    console.log("[Design Files] Found files:", designFiles.length)
+    console.log("[Design Files] Returning files:", designFiles.length)
 
     return NextResponse.json({
       success: true,
