@@ -60,54 +60,80 @@ export async function GET(request: NextRequest) {
       })
     }
 
-    if (!client.shopify_customer_id) {
-      console.log("[Design Files] No Shopify customer ID, no files to show")
-      return NextResponse.json({ 
-        success: true, 
-        files: [],
-        design_email_sent: true 
-      })
+    const baseFolders: string[] = []
+    
+    if (client.shopify_customer_id) {
+      baseFolders.push(`${client.email}-${client.shopify_customer_id}`)
+      baseFolders.push(`${client.email} - ${client.shopify_customer_id}`)
     }
+    
+    const { data: orders } = await supabase
+      .from('shopify_orders')
+      .select('shopify_order_id')
+      .eq('client_id', client.id)
+      .order('created_at', { ascending: false })
+      .limit(5)
 
-    const folderPath = `${client.email}-${client.shopify_customer_id}`
-    console.log("[Design Files] Looking for files in folder:", folderPath)
-
-    const { data: files, error: listError } = await supabase.storage
-      .from(STORAGE_BUCKET)
-      .list(folderPath)
-
-    if (listError) {
-      console.error("[Design Files] Error listing files:", listError)
-      return NextResponse.json({ 
-        success: true, 
-        files: [],
-        design_email_sent: true 
-      })
-    }
-
-    if (!files || files.length === 0) {
-      console.log("[Design Files] No files found in folder")
-      return NextResponse.json({ 
-        success: true, 
-        files: [],
-        design_email_sent: true 
-      })
-    }
-
-    const designFiles: DesignFile[] = files
-      .filter(file => !file.name.startsWith('.'))
-      .map(file => {
-        const { data: urlData } = supabase.storage
-          .from(STORAGE_BUCKET)
-          .getPublicUrl(`${folderPath}/${file.name}`)
-
-        return {
-          name: file.name,
-          url: urlData.publicUrl,
-          size: file.metadata?.size || 0,
-          created_at: file.created_at || new Date().toISOString()
+    if (orders && orders.length > 0) {
+      for (const order of orders) {
+        if (order.shopify_order_id) {
+          baseFolders.push(`${client.email}-${order.shopify_order_id}`)
+          baseFolders.push(`${client.email} - ${order.shopify_order_id}`)
         }
-      })
+      }
+    }
+    
+    baseFolders.push(client.email)
+
+    const possibleFolders: string[] = []
+    for (const base of baseFolders) {
+      possibleFolders.push(base)
+      possibleFolders.push(`${base}/Regular/Uploaded`)
+      possibleFolders.push(`${base}/Regular`)
+      possibleFolders.push(`${base}/Uploaded`)
+    }
+
+    console.log("[Design Files] Checking folders:", possibleFolders)
+
+    let allDesignFiles: DesignFile[] = []
+
+    for (const folderPath of possibleFolders) {
+      try {
+        const { data: files, error: listError } = await supabase.storage
+          .from(STORAGE_BUCKET)
+          .list(folderPath)
+
+        if (listError) {
+          console.log(`[Design Files] No files in ${folderPath}:`, listError.message)
+          continue
+        }
+
+        if (files && files.length > 0) {
+          console.log(`[Design Files] Found ${files.length} files in ${folderPath}`)
+          
+          const filesFromFolder = files
+            .filter(file => !file.name.startsWith('.') && file.name !== '.emptyFolderPlaceholder')
+            .map(file => {
+              const { data: urlData } = supabase.storage
+                .from(STORAGE_BUCKET)
+                .getPublicUrl(`${folderPath}/${file.name}`)
+
+              return {
+                name: file.name,
+                url: urlData.publicUrl,
+                size: file.metadata?.size || 0,
+                created_at: file.created_at || new Date().toISOString()
+              }
+            })
+          
+          allDesignFiles = [...allDesignFiles, ...filesFromFolder]
+        }
+      } catch (err) {
+        console.log(`[Design Files] Error checking ${folderPath}:`, err)
+      }
+    }
+
+    const designFiles = allDesignFiles
 
     console.log("[Design Files] Found files:", designFiles.length)
 
