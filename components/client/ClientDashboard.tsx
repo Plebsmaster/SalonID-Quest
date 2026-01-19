@@ -171,6 +171,10 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
   const [designEmailSent, setDesignEmailSent] = useState(false)
   const [loadingDesignFiles, setLoadingDesignFiles] = useState(true)
   const [currentPdfIndex, setCurrentPdfIndex] = useState(0)
+  const [designStatus, setDesignStatus] = useState<'afwachten' | 'goedgekeurd' | 'afgekeurd'>('afwachten')
+  const [showRejectModal, setShowRejectModal] = useState(false)
+  const [rejectFeedback, setRejectFeedback] = useState('')
+  const [isSubmittingStatus, setIsSubmittingStatus] = useState(false)
 
   useEffect(() => {
     const fetchDesignFiles = async () => {
@@ -188,7 +192,20 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
       }
     }
 
+    const fetchDesignStatus = async () => {
+      try {
+        const response = await fetch('/api/client/design-status')
+        if (response.ok) {
+          const data = await response.json()
+          setDesignStatus(data.design_status || 'afwachten')
+        }
+      } catch (error) {
+        console.error('Failed to fetch design status:', error)
+      }
+    }
+
     fetchDesignFiles()
+    fetchDesignStatus()
   }, [])
 
   const isLoadingOrder = orderStatus === null || orderStatus === undefined
@@ -206,6 +223,45 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(amount)
+  }
+
+  const handleApproveDesign = async () => {
+    setIsSubmittingStatus(true)
+    try {
+      const response = await fetch('/api/client/design-status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'goedgekeurd' })
+      })
+      if (response.ok) {
+        setDesignStatus('goedgekeurd')
+      }
+    } catch (error) {
+      console.error('Failed to approve design:', error)
+    } finally {
+      setIsSubmittingStatus(false)
+    }
+  }
+
+  const handleRejectDesign = async () => {
+    if (!rejectFeedback.trim()) return
+    setIsSubmittingStatus(true)
+    try {
+      const response = await fetch('/api/client/design-status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'afgekeurd', feedback: rejectFeedback })
+      })
+      if (response.ok) {
+        setDesignStatus('afgekeurd')
+        setShowRejectModal(false)
+        setRejectFeedback('')
+      }
+    } catch (error) {
+      console.error('Failed to reject design:', error)
+    } finally {
+      setIsSubmittingStatus(false)
+    }
   }
 
   const getInstance = useCallback((instance: any) => {
@@ -516,6 +572,52 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                             />
                           ))}
                         </div>
+                      </div>
+                    )}
+
+                    {designStatus === 'afwachten' && designEmailSent && designFiles.length > 0 && (
+                      <div className="mt-6 space-y-4">
+                        <p className="text-center text-sm text-gray-600">
+                          Bekijk je designs en laat ons weten wat je ervan vindt
+                        </p>
+                        <div className="flex justify-center gap-3">
+                          <button
+                            onClick={handleApproveDesign}
+                            disabled={isSubmittingStatus}
+                            className="px-6 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50 flex items-center gap-2"
+                          >
+                            <Check className="w-4 h-4" />
+                            Goedkeuren
+                          </button>
+                          <button
+                            onClick={() => setShowRejectModal(true)}
+                            disabled={isSubmittingStatus}
+                            className="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50 flex items-center gap-2"
+                          >
+                            <AlertCircle className="w-4 h-4" />
+                            Afkeuren
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {designStatus === 'goedgekeurd' && (
+                      <div className="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg text-center">
+                        <div className="flex items-center justify-center gap-2 text-green-700 font-medium">
+                          <Check className="w-5 h-5" />
+                          Je hebt de designs goedgekeurd
+                        </div>
+                        <p className="text-sm text-green-600 mt-1">Bedankt voor je feedback!</p>
+                      </div>
+                    )}
+
+                    {designStatus === 'afgekeurd' && (
+                      <div className="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg text-center">
+                        <div className="flex items-center justify-center gap-2 text-red-700 font-medium">
+                          <AlertCircle className="w-5 h-5" />
+                          Je hebt feedback gegeven
+                        </div>
+                        <p className="text-sm text-red-600 mt-1">We nemen zo snel mogelijk contact met je op</p>
                       </div>
                     )}
                   </div>
@@ -1014,6 +1116,41 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
           </>
         )}
       </section>
+
+      {showRejectModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl p-6 max-w-md w-full shadow-2xl">
+            <h3 className="text-lg font-bold text-gray-900 mb-2">Design Afkeuren</h3>
+            <p className="text-sm text-gray-600 mb-4">
+              Laat ons weten wat je graag anders zou willen zien
+            </p>
+            <textarea
+              value={rejectFeedback}
+              onChange={(e) => setRejectFeedback(e.target.value)}
+              placeholder="Beschrijf je feedback..."
+              className="w-full h-32 p-3 border border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:border-transparent"
+            />
+            <div className="flex justify-end gap-3 mt-4">
+              <button
+                onClick={() => {
+                  setShowRejectModal(false)
+                  setRejectFeedback('')
+                }}
+                className="px-4 py-2 text-gray-600 hover:text-gray-800 font-medium"
+              >
+                Annuleren
+              </button>
+              <button
+                onClick={handleRejectDesign}
+                disabled={!rejectFeedback.trim() || isSubmittingStatus}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium disabled:opacity-50"
+              >
+                {isSubmittingStatus ? 'Verzenden...' : 'Verstuur Feedback'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

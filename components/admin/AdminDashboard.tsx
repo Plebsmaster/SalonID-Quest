@@ -26,6 +26,9 @@ interface Submission {
   is_locked?: boolean
   shopify_customer_id?: string
   design_email_sent?: boolean
+  design_status?: 'afwachten' | 'goedgekeurd' | 'afgekeurd'
+  design_feedback?: string
+  has_uploaded_files?: boolean
 }
 
 interface Client {
@@ -127,8 +130,25 @@ export function AdminDashboard() {
         is_locked: design.status === 'locked',
         agree_terms: design.data?.agree_terms || false,
         subscribe_newsletter: design.data?.subscribe_newsletter || false,
-        design_email_sent: design.design_email_sent || false
+        design_email_sent: design.design_email_sent || false,
+        design_status: design.design_status || 'afwachten',
+        design_feedback: design.design_feedback || null,
+        has_uploaded_files: false
       })) || []
+
+      for (const submission of submissionsData) {
+        if (submission.email && submission.shopify_customer_id) {
+          try {
+            const response = await fetch(`/api/admin/check-uploaded-files?email=${encodeURIComponent(submission.email)}&shopify_id=${encodeURIComponent(submission.shopify_customer_id)}`)
+            if (response.ok) {
+              const data = await response.json()
+              submission.has_uploaded_files = data.hasFiles || false
+            }
+          } catch (err) {
+            console.log("[Admin] Could not check files for", submission.email)
+          }
+        }
+      }
 
       const alreadySentEmails = new Set<string>()
       submissionsData.forEach(sub => {
@@ -557,6 +577,7 @@ export function AdminDashboard() {
                   <TableHead>Phone</TableHead>
                   <TableHead>Submitted</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Design Status</TableHead>
                   <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -582,6 +603,28 @@ export function AdminDashboard() {
                         </div>
                       </TableCell>
                       <TableCell>
+                        <div className="flex flex-col gap-1">
+                          <Badge 
+                            variant={
+                              submission.design_status === 'goedgekeurd' ? 'default' :
+                              submission.design_status === 'afgekeurd' ? 'destructive' : 'secondary'
+                            }
+                            className={
+                              submission.design_status === 'goedgekeurd' ? 'bg-green-600' :
+                              submission.design_status === 'afgekeurd' ? 'bg-red-600' : ''
+                            }
+                          >
+                            {submission.design_status === 'goedgekeurd' ? 'Goedgekeurd' :
+                             submission.design_status === 'afgekeurd' ? 'Afgekeurd' : 'Afwachten'}
+                          </Badge>
+                          {submission.design_status === 'afgekeurd' && submission.design_feedback && (
+                            <span className="text-xs text-muted-foreground max-w-[150px] truncate" title={submission.design_feedback}>
+                              {submission.design_feedback}
+                            </span>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
                         <div className="flex items-center gap-2">
                           <Button
                             onClick={() => emailClient(submission)}
@@ -603,8 +646,8 @@ export function AdminDashboard() {
                             onClick={() => downloadClientFolder(submission)}
                             variant="outline"
                             size="sm"
-                            className="flex items-center gap-1"
-                            disabled={!isLocked || actionLoading === submission.email}
+                            className={`flex items-center gap-1 ${!submission.has_uploaded_files ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            disabled={!isLocked || actionLoading === submission.email || !submission.has_uploaded_files}
                           >
                             {actionLoading === submission.email ? (
                               <RefreshCw className="h-3 w-3 animate-spin" />
