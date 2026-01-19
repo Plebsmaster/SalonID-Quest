@@ -469,7 +469,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                       </h3>
                     </div>
                     
-                    <div className="relative bg-gray-100 rounded-xl overflow-hidden">
+                    <div className="relative bg-gray-100 rounded-xl overflow-hidden max-w-sm mx-auto">
                       <iframe
                         src={`${designFiles[currentPdfIndex]?.url}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
                         className="w-full aspect-[3/4] border-0"
