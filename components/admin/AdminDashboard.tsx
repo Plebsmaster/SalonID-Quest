@@ -107,13 +107,7 @@ export function AdminDashboard() {
       setAllDesignsData(designsData || [])
       setTotalDesignResponses(designsData?.length || 0)
 
-      const filteredDesignsData = designsData?.filter(design => {
-        const shopifyId = design.clients?.shopify_customer_id
-        const shopifyIdString = shopifyId ? String(shopifyId) : null
-        return shopifyIdString && clientsWithOrdersSet.has(shopifyIdString)
-      })
-
-      const submissionsData = filteredDesignsData?.map((design: any) => ({
+      const submissionsData = designsData?.map((design: any) => ({
         id: design.id,
         created_at: design.created_at,
         updated_at: design.updated_at,
