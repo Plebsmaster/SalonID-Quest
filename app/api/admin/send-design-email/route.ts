@@ -201,28 +201,36 @@ Vragen? Neem contact met ons op via WhatsApp: 085-8001993
     console.log('[Send Design Email] Email sent successfully:', result.MessageID)
 
     // Update design_email_sent flag and storage_folder in database
-    const { data: client } = await serviceSupabase
+    const { data: client, error: clientError } = await serviceSupabase
       .from('clients')
       .select('id, shopify_customer_id')
       .eq('email', clientEmail)
       .single()
 
-    if (client) {
+    let dbUpdateSuccess = false
+
+    if (clientError) {
+      console.error('[Send Design Email] Client not found:', clientError)
+    } else if (client) {
       const storageFolder = client.shopify_customer_id 
         ? `${clientEmail}-${client.shopify_customer_id}`
         : clientEmail
 
-      const { error: updateError } = await serviceSupabase
+      const { data: updateData, error: updateError, count } = await serviceSupabase
         .from('design_responses')
         .update({ 
           design_email_sent: true,
           storage_folder: storageFolder
         })
         .eq('client_id', client.id)
+        .select()
 
       if (updateError) {
         console.error('[Send Design Email] Failed to update design_email_sent:', updateError)
+      } else if (!updateData || updateData.length === 0) {
+        console.error('[Send Design Email] No design_responses record found for client:', clientEmail)
       } else {
+        dbUpdateSuccess = true
         console.log('[Send Design Email] design_email_sent and storage_folder set for client:', clientEmail, storageFolder)
       }
     }
@@ -230,7 +238,8 @@ Vragen? Neem contact met ons op via WhatsApp: 085-8001993
     return NextResponse.json({
       success: true,
       messageId: result.MessageID,
-      message: 'Email sent successfully'
+      message: 'Email sent successfully',
+      dbUpdateSuccess
     })
 
   } catch (error) {

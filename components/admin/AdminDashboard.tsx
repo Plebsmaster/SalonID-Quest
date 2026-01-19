@@ -214,7 +214,14 @@ export function AdminDashboard() {
         return
       }
       
-      setEmailSent(prev => new Set(prev).add(email))
+      const result = await response.json()
+      
+      if (result.dbUpdateSuccess) {
+        setEmailSent(prev => new Set(prev).add(email))
+      } else {
+        alert('Email is verzonden, maar status kon niet worden opgeslagen. Controleer of de design_email_sent kolom bestaat in de database.')
+        setEmailSent(prev => new Set(prev).add(email))
+      }
     } catch (error) {
       console.error('Email send error:', error)
       alert('Fout bij verzenden email')
