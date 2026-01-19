@@ -220,7 +220,9 @@ Vragen? Neem contact met ons op via WhatsApp: 085-8001993
         .from('design_responses')
         .update({ 
           design_email_sent: true,
-          storage_folder: storageFolder
+          storage_folder: storageFolder,
+          design_status: 'afwachten',
+          design_feedback: null
         })
         .eq('client_id', client.id)
         .select()

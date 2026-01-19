@@ -34,12 +34,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, message: "Client not found" }, { status: 404 })
     }
 
-    const updateData: { design_status: string; design_feedback?: string } = {
+    const updateData: { design_status: string; design_feedback?: string; design_email_sent?: boolean } = {
       design_status: status
     }
 
     if (status === 'afgekeurd') {
       updateData.design_feedback = feedback.trim()
+      updateData.design_email_sent = false
     } else {
       updateData.design_feedback = null as any
     }
