@@ -27,7 +27,7 @@ interface Submission {
   is_locked?: boolean
   shopify_customer_id?: string
   design_email_sent?: boolean
-  design_status?: 'afwachten' | 'goedgekeurd' | 'afgekeurd'
+  design_status?: 'afwachten' | 'goedgekeurd' | 'afgekeurd' | 'pending_design' | 'approved' | 'rejected'
   design_feedback?: string
   has_uploaded_files?: boolean
 }
@@ -205,10 +205,20 @@ export function AdminDashboard() {
     return true
   })
 
-  // Split submissions by design status
-  const pendingSubmissions = filteredSubmissions.filter(s => s.design_status === 'afwachten' || !s.design_status)
-  const rejectedSubmissions = filteredSubmissions.filter(s => s.design_status === 'afgekeurd')
-  const approvedSubmissions = filteredSubmissions.filter(s => s.design_status === 'goedgekeurd')
+  // Split submissions by design status (support both Dutch and English status values)
+  const pendingSubmissions = filteredSubmissions.filter(s => 
+    s.design_status === 'afwachten' || 
+    s.design_status === 'pending_design' || 
+    !s.design_status
+  )
+  const rejectedSubmissions = filteredSubmissions.filter(s => 
+    s.design_status === 'afgekeurd' || 
+    s.design_status === 'rejected'
+  )
+  const approvedSubmissions = filteredSubmissions.filter(s => 
+    s.design_status === 'goedgekeurd' || 
+    s.design_status === 'approved'
+  )
 
   const emailClient = async (submission: Submission) => {
     const email = submission.email
