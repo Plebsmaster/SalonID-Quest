@@ -469,11 +469,11 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                       </h3>
                     </div>
                     
-                    <div className="relative max-w-sm mx-auto flex items-center justify-center">
+                    <div className="relative max-w-sm mx-auto flex items-center justify-center overflow-hidden">
                       <iframe
                         src={`${designFiles[currentPdfIndex]?.url}#toolbar=0&navpanes=0&scrollbar=0&view=FitV`}
                         className="w-full aspect-[2/3] border-0 rounded-lg shadow-md"
-                        style={{ background: 'transparent' }}
+                        style={{ background: 'transparent', overflow: 'hidden' }}
                         scrolling="no"
                         title={designFiles[currentPdfIndex]?.productName || designFiles[currentPdfIndex]?.name || "Design PDF"}
                       />
