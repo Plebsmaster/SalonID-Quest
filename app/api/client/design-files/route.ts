@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
 
     const { data: designResponse, error: designError } = await supabase
       .from("design_responses")
-      .select("design_email_sent")
+      .select("design_email_sent, storage_folder")
       .eq("client_id", client.id)
       .single()
 
@@ -61,6 +61,11 @@ export async function GET(request: NextRequest) {
     }
 
     const baseFolders: string[] = []
+    
+    if (designResponse.storage_folder) {
+      baseFolders.push(designResponse.storage_folder)
+      console.log("[Design Files] Using stored folder path:", designResponse.storage_folder)
+    }
     
     if (client.shopify_customer_id) {
       baseFolders.push(`${client.email}-${client.shopify_customer_id}`)

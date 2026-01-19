@@ -200,23 +200,30 @@ Vragen? Neem contact met ons op via WhatsApp: 085-8001993
     const result = await postmarkResponse.json()
     console.log('[Send Design Email] Email sent successfully:', result.MessageID)
 
-    // Update design_email_sent flag in database
+    // Update design_email_sent flag and storage_folder in database
     const { data: client } = await serviceSupabase
       .from('clients')
-      .select('id')
+      .select('id, shopify_customer_id')
       .eq('email', clientEmail)
       .single()
 
     if (client) {
+      const storageFolder = client.shopify_customer_id 
+        ? `${clientEmail}-${client.shopify_customer_id}`
+        : clientEmail
+
       const { error: updateError } = await serviceSupabase
         .from('design_responses')
-        .update({ design_email_sent: true })
+        .update({ 
+          design_email_sent: true,
+          storage_folder: storageFolder
+        })
         .eq('client_id', client.id)
 
       if (updateError) {
         console.error('[Send Design Email] Failed to update design_email_sent:', updateError)
       } else {
-        console.log('[Send Design Email] design_email_sent flag set to true for client:', clientEmail)
+        console.log('[Send Design Email] design_email_sent and storage_folder set for client:', clientEmail, storageFolder)
       }
     }
 
