@@ -167,9 +167,26 @@ export async function GET(request: NextRequest) {
 
       const xmlText = await response.text()
       console.log("[Design Files] WebDAV response length:", xmlText.length)
+      console.log("[Design Files] WebDAV response preview:", xmlText.substring(0, 500))
       
       const allFiles = parseWebDAVResponse(xmlText)
       console.log("[Design Files] Parsed files count:", allFiles.length)
+      
+      if (allFiles.length === 0 && xmlText.length > 0) {
+        return NextResponse.json({
+          success: true,
+          files: [],
+          design_email_sent: true,
+          debug: {
+            path: folderPath,
+            encodedPath: encodedFolderPath,
+            clientEmail: client.email,
+            shopifyId: client.shopify_customer_id,
+            xmlPreview: xmlText.substring(0, 1000),
+            xmlLength: xmlText.length
+          }
+        })
+      }
 
       designFiles = allFiles
         .filter(file => {
