@@ -42,11 +42,12 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Design files not yet available" }, { status: 403 })
     }
 
-    const folderPath = client.shopify_customer_id 
-      ? `/SalonID/Graphic/Design/${client.email} - ${client.shopify_customer_id}/Regular/Uploaded/`
-      : `/SalonID/Graphic/Design/${client.email}/Regular/Uploaded/`
-
-    const filePath = `${folderPath}${fileName}`
+    const folderName = client.shopify_customer_id 
+      ? `${client.email} - ${client.shopify_customer_id}`
+      : client.email
+    
+    const encodedFolderPath = `/SalonID/Graphic/Design/${encodeURIComponent(folderName)}/Regular/Uploaded/`
+    const encodedFilePath = `${encodedFolderPath}${encodeURIComponent(fileName)}`
 
     const webdavUsername = process.env.WEBDAV_USERNAME
     const webdavPassword = process.env.WEBDAV_PASSWORD
@@ -57,7 +58,7 @@ export async function GET(request: NextRequest) {
 
     const auth = Buffer.from(`${webdavUsername}:${webdavPassword}`).toString('base64')
 
-    const response = await fetch(`${WEBDAV_URL}${encodeURI(filePath)}`, {
+    const response = await fetch(`${WEBDAV_URL}${encodedFilePath}`, {
       method: 'GET',
       headers: {
         'Authorization': `Basic ${auth}`

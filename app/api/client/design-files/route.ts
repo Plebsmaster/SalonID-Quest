@@ -96,11 +96,15 @@ export async function GET(request: NextRequest) {
       })
     }
 
-    const folderPath = client.shopify_customer_id 
-      ? `/SalonID/Graphic/Design/${client.email} - ${client.shopify_customer_id}/Regular/Uploaded/`
-      : `/SalonID/Graphic/Design/${client.email}/Regular/Uploaded/`
+    const folderName = client.shopify_customer_id 
+      ? `${client.email} - ${client.shopify_customer_id}`
+      : client.email
+    const folderPath = `/SalonID/Graphic/Design/${folderName}/Regular/Uploaded/`
+    
+    const encodedFolderPath = `/SalonID/Graphic/Design/${encodeURIComponent(folderName)}/Regular/Uploaded/`
 
     console.log("[Design Files] Using WebDAV path:", folderPath)
+    console.log("[Design Files] Encoded path:", encodedFolderPath)
 
     let designFiles: DesignFile[] = []
 
@@ -130,7 +134,7 @@ export async function GET(request: NextRequest) {
   </d:prop>
 </d:propfind>`
 
-      const response = await fetch(`${WEBDAV_URL}${folderPath}`, {
+      const response = await fetch(`${WEBDAV_URL}${encodedFolderPath}`, {
         method: 'PROPFIND',
         headers: {
           'Authorization': `Basic ${auth}`,
