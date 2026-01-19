@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail } from "lucide-react"
+import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check } from "lucide-react"
 import { useRouter } from "next/navigation"
 
 interface Submission {
@@ -57,6 +57,8 @@ export function AdminDashboard() {
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const [statusFilter, setStatusFilter] = useState<'all' | 'locked' | 'unlocked'>('all')
+  const [emailLoading, setEmailLoading] = useState<string | null>(null)
+  const [emailSent, setEmailSent] = useState<Set<string>>(new Set())
   const router = useRouter()
   const supabase = createClient()
 
@@ -178,8 +180,37 @@ export function AdminDashboard() {
     return true
   })
 
-  const emailClient = (email: string) => {
-    window.location.href = `mailto:${email}`
+  const emailClient = async (submission: Submission) => {
+    const email = submission.email
+    const clientName = `${submission.first_name || ''} ${submission.last_name || ''}`.trim()
+    
+    setEmailLoading(email)
+    
+    try {
+      const response = await fetch('/api/admin/send-design-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          clientEmail: email,
+          clientName: clientName
+        })
+      })
+      
+      if (!response.ok) {
+        const error = await response.json()
+        alert(`Fout bij verzenden email: ${error.error || 'Onbekende fout'}`)
+        return
+      }
+      
+      setEmailSent(prev => new Set(prev).add(email))
+    } catch (error) {
+      console.error('Email send error:', error)
+      alert('Fout bij verzenden email')
+    } finally {
+      setEmailLoading(null)
+    }
   }
 
   const downloadClientFolder = async (submission: Submission) => {
@@ -536,14 +567,20 @@ export function AdminDashboard() {
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <Button
-                            onClick={() => emailClient(submission.email)}
-                            variant="outline"
+                            onClick={() => emailClient(submission)}
+                            variant={emailSent.has(submission.email) ? "default" : "outline"}
                             size="sm"
-                            className="flex items-center gap-1"
-                            disabled={!isLocked}
+                            className={`flex items-center gap-1 ${emailSent.has(submission.email) ? 'bg-green-600 hover:bg-green-700 text-white' : ''}`}
+                            disabled={!isLocked || emailLoading === submission.email}
                           >
-                            <Mail className="h-3 w-3" />
-                            Email
+                            {emailLoading === submission.email ? (
+                              <RefreshCw className="h-3 w-3 animate-spin" />
+                            ) : emailSent.has(submission.email) ? (
+                              <Check className="h-3 w-3" />
+                            ) : (
+                              <Mail className="h-3 w-3" />
+                            )}
+                            {emailSent.has(submission.email) ? 'Verzonden' : 'Email'}
                           </Button>
                           <Button
                             onClick={() => downloadClientFolder(submission)}
