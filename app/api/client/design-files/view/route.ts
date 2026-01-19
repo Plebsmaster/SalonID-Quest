@@ -80,13 +80,17 @@ export async function GET(request: NextRequest) {
 
     const fileData = await response.arrayBuffer()
 
+    console.log(`[Design Files View] Serving PDF: ${fileName}, size: ${fileData.byteLength} bytes`)
+
     return new NextResponse(fileData, {
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Disposition': `inline; filename="${fileName}"`,
         'Content-Length': fileData.byteLength.toString(),
         'Cache-Control': 'private, max-age=3600',
-        'X-Content-Type-Options': 'nosniff'
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'SAMEORIGIN',
+        'Content-Security-Policy': "frame-ancestors 'self'"
       }
     })
 
