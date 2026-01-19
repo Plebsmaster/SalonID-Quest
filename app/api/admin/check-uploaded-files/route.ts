@@ -1,15 +1,40 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { cookies } from "next/headers"
+import { createServerClient } from "@supabase/ssr"
+import { createServiceRoleClient } from "@/lib/supabase/server"
 
 const WEBDAV_URL = "https://webdav.hidrive.strato.com"
 
 export async function GET(request: NextRequest) {
   try {
-    const cookieStore = await cookies()
-    const adminToken = cookieStore.get("admin_token")
+    const supabase = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      {
+        cookies: {
+          getAll() {
+            return request.cookies.getAll()
+          },
+          setAll() {},
+        },
+      }
+    )
 
-    if (!adminToken?.value) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 })
+    const { data: { user }, error: authError } = await supabase.auth.getUser()
+    
+    if (authError || !user) {
+      return NextResponse.json({ hasFiles: false })
+    }
+
+    const serviceSupabase = createServiceRoleClient()
+    const { data: adminUser } = await serviceSupabase
+      .from('admin_users')
+      .select('id')
+      .eq('email', user.email)
+      .eq('is_active', true)
+      .single()
+
+    if (!adminUser) {
+      return NextResponse.json({ hasFiles: false })
     }
 
     const { searchParams } = new URL(request.url)
