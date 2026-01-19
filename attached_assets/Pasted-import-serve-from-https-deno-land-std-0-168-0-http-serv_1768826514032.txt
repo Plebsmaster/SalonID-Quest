@@ -1,0 +1,93 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+
+const WEBDAV_URL = "https://webdav.hidrive.strato.com"
+const WEBDAV_USERNAME = "adminsalonid"
+const WEBDAV_PASSWORD = "2x%r+RqfJW%85Qn"
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
+serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders })
+  }
+
+  try {
+    const formData = await req.formData()
+    const email = formData.get('email') as string
+    const shopify_customer_id = formData.get('shopify_customer_id') as string
+    const file = formData.get('file') as File
+    
+    if (!email || !shopify_customer_id || !file) {
+      return new Response(JSON.stringify({ error: "Missing data" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      })
+    }
+
+    const uploadFolderPath = `/SalonID/Graphic/Design/${email} - ${shopify_customer_id}/Regular/Uploaded/`
+    const auth = btoa(`${WEBDAV_USERNAME}:${WEBDAV_PASSWORD}`)
+    
+    console.log('Uploading to:', uploadFolderPath)
+    
+    // Maak Uploaded folder aan als deze niet bestaat
+    const mkdirResponse = await fetch(`${WEBDAV_URL}${uploadFolderPath}`, {
+      method: 'MKCOL',
+      headers: {
+        'Authorization': `Basic ${auth}`
+      }
+    })
+    
+    // 201 = created, 405 = already exists (beide ok)
+    if (!mkdirResponse.ok && mkdirResponse.status !== 405) {
+      console.log('MKCOL response:', mkdirResponse.status)
+    }
+    
+    // Upload bestand
+    const fileName = file.name
+    const filePath = `${uploadFolderPath}${fileName}`
+    const fileData = await file.arrayBuffer()
+    
+    console.log('Uploading file:', fileName, fileData.byteLength, 'bytes')
+    
+    const uploadResponse = await fetch(`${WEBDAV_URL}${filePath}`, {
+      method: 'PUT',
+      headers: {
+        'Authorization': `Basic ${auth}`,
+        'Content-Type': file.type || 'application/octet-stream'
+      },
+      body: fileData
+    })
+    
+    if (!uploadResponse.ok) {
+      return new Response(JSON.stringify({ 
+        error: "Upload failed",
+        status: uploadResponse.status
+      }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      })
+    }
+    
+    console.log('Upload successful:', fileName)
+    
+    return new Response(JSON.stringify({ 
+      success: true,
+      fileName,
+      path: filePath
+    }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" }
+    })
+
+  } catch (error) {
+    console.error("Error:", error)
+    return new Response(JSON.stringify({ 
+      error: error.message 
+    }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" }
+    })
+  }
+})
