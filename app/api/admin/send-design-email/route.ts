@@ -200,6 +200,26 @@ Vragen? Neem contact met ons op via WhatsApp: 085-8001993
     const result = await postmarkResponse.json()
     console.log('[Send Design Email] Email sent successfully:', result.MessageID)
 
+    // Update design_email_sent flag in database
+    const { data: client } = await serviceSupabase
+      .from('clients')
+      .select('id')
+      .eq('email', clientEmail)
+      .single()
+
+    if (client) {
+      const { error: updateError } = await serviceSupabase
+        .from('design_responses')
+        .update({ design_email_sent: true })
+        .eq('client_id', client.id)
+
+      if (updateError) {
+        console.error('[Send Design Email] Failed to update design_email_sent:', updateError)
+      } else {
+        console.log('[Send Design Email] design_email_sent flag set to true for client:', clientEmail)
+      }
+    }
+
     return NextResponse.json({
       success: true,
       messageId: result.MessageID,
