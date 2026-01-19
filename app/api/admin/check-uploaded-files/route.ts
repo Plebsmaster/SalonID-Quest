@@ -80,8 +80,8 @@ export async function GET(request: NextRequest) {
     }
 
     const xml = await response.text()
-    const pdfMatches = xml.match(/\.pdf/gi) || []
-    const hasFiles = pdfMatches.length > 0
+    const responseMatches = xml.match(/<D:response>/gi) || []
+    const hasFiles = responseMatches.length > 1
 
     return NextResponse.json({ hasFiles })
 
