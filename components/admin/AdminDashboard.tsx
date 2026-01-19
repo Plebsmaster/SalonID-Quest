@@ -25,6 +25,7 @@ interface Submission {
   subscribe_newsletter: boolean
   is_locked?: boolean
   shopify_customer_id?: string
+  design_email_sent?: boolean
 }
 
 interface Client {
@@ -125,8 +126,17 @@ export function AdminDashboard() {
         product_colors: design.data?.product_colors || {},
         is_locked: design.status === 'locked',
         agree_terms: design.data?.agree_terms || false,
-        subscribe_newsletter: design.data?.subscribe_newsletter || false
+        subscribe_newsletter: design.data?.subscribe_newsletter || false,
+        design_email_sent: design.design_email_sent || false
       })) || []
+
+      const alreadySentEmails = new Set<string>()
+      submissionsData.forEach(sub => {
+        if (sub.design_email_sent && sub.email) {
+          alreadySentEmails.add(sub.email)
+        }
+      })
+      setEmailSent(alreadySentEmails)
 
       console.log(
         "[v0] AdminDashboard: Data fetched successfully - clients:",
