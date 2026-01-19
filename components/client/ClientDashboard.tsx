@@ -471,7 +471,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                     
                     <div className="relative max-w-sm mx-auto flex items-center justify-center overflow-hidden">
                       <iframe
-                        src={`${designFiles[currentPdfIndex]?.url}#toolbar=0&navpanes=0&scrollbar=0&view=FitV`}
+                        src={`${designFiles[currentPdfIndex]?.url}#toolbar=0&navpanes=0&scrollbar=0&view=Fit`}
                         className="w-full aspect-[2/3] border-0 rounded-lg shadow-md"
                         style={{ background: 'transparent', overflow: 'hidden' }}
                         scrolling="no"
