@@ -1,0 +1,158 @@
+De huidige PdfViewer component gebruikt nog steeds iframes om PDFs te tonen. Dit veroorzaakt:
+- Zwarte achtergrond op desktop
+- Scrollbare/broken weergave op mobiel
+
+Vervang de HELE PdfViewer.tsx met een implementatie die react-pdf gebruikt:
+
+1. Installeer packages:
+npm install react-pdf
+
+2. Vervang PdfViewer.tsx volledig met deze code:
+
+'use client'
+import { useState, useCallback } from 'react'
+import { Document, Page, pdfjs } from 'react-pdf'
+import { Loader2, X, ZoomIn, ExternalLink, AlertCircle } from 'lucide-react'
+import 'react-pdf/dist/Page/AnnotationLayer.css'
+import 'react-pdf/dist/Page/TextLayer.css'
+
+// BELANGRIJK: Set PDF.js worker
+pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`
+
+interface PdfViewerProps {
+  url: string
+  title?: string
+  width?: number
+}
+
+export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: PdfViewerProps) {
+  const [numPages, setNumPages] = useState<number | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+
+  const onDocumentLoadSuccess = useCallback(({ numPages }: { numPages: number }) => {
+    setNumPages(numPages)
+    setLoading(false)
+    setError(false)
+  }, [])
+
+  const onDocumentLoadError = useCallback(() => {
+    setLoading(false)
+    setError(true)
+  }, [])
+
+  const height = Math.round(width * 1.4)
+
+  return (
+    <>
+      <div 
+        className="relative bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden group cursor-pointer hover:shadow-md transition-shadow"
+        style={{ width, minHeight: height }}
+        onClick={() => !error && setIsFullscreen(true)}
+      >
+        {loading && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-50 z-10">
+            <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
+            <span className="text-sm text-gray-500 mt-2">PDF laden...</span>
+          </div>
+        )}
+
+        {error && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-50 z-10 p-4">
+            <AlertCircle className="w-8 h-8 text-gray-400 mb-2" />
+            <span className="text-sm text-gray-500 text-center mb-3">Kon PDF niet laden</span>
+            
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-purple-600 hover:underline text-sm font-medium"
+            >
+              Open in nieuw tabblad
+            </a>
+          </div>
+        )}
+
+        <Document
+          file={url}
+          onLoadSuccess={onDocumentLoadSuccess}
+          onLoadError={onDocumentLoadError}
+          loading={null}
+          className="flex justify-center"
+        >
+          <Page
+            pageNumber={1}
+            width={width}
+            renderTextLayer={false}
+            renderAnnotationLayer={false}
+          />
+        </Document>
+
+        {!loading && !error && (
+          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center pointer-events-none">
+            <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 rounded-full p-2 shadow-lg">
+              <ZoomIn className="w-5 h-5 text-gray-700" />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {isFullscreen && (
+        <div 
+          className="fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsFullscreen(false)
+          }}
+        >
+          <div className="relative bg-white rounded-lg shadow-2xl max-h-[90vh] overflow-auto">
+            <div className="sticky top-0 bg-white border-b border-gray-200 p-3 flex items-center justify-between z-10">
+              <h3 className="font-medium text-gray-900 truncate pr-4">{title}</h3>
+              <div className="flex items-center gap-2">
+                
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm rounded-lg transition-colors"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  Download
+                </a>
+                <button
+                  onClick={() => setIsFullscreen(false)}
+                  className="p-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+            
+            <div className="p-4">
+              <Document file={url} loading={null}>
+                <Page
+                  pageNumber={1}
+                  width={Math.min(typeof window !== 'undefined' ? window.innerWidth - 64 : 500, 500)}
+                  renderTextLayer={false}
+                  renderAnnotationLayer={false}
+                />
+              </Document>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
+3. Als je build errors krijgt over canvas, voeg dit toe aan next.config.js:
+
+const nextConfig = {
+  webpack: (config) => {
+    config.resolve.alias.canvas = false
+    return config
+  },
+}
+
+Dit lost beide problemen op:
+- Geen zwarte achtergrond meer (PDF wordt als canvas gerenderd)
+- Geen scroll issues op mobiel (volledige controle over rendering)
