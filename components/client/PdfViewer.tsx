@@ -1,7 +1,15 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useCallback } from 'react'
+import { Document, Page, pdfjs } from 'react-pdf'
 import { Loader2, X, ZoomIn, ExternalLink, FileText, Download } from 'lucide-react'
+import 'react-pdf/dist/Page/AnnotationLayer.css'
+import 'react-pdf/dist/Page/TextLayer.css'
+
+pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+  'pdfjs-dist/build/pdf.worker.min.mjs',
+  import.meta.url,
+).toString()
 
 interface PdfViewerProps {
   url: string
@@ -10,98 +18,98 @@ interface PdfViewerProps {
 }
 
 export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: PdfViewerProps) {
-  const [isFullscreen, setIsFullscreen] = useState(false)
   const [loading, setLoading] = useState(true)
-  const [isMobile, setIsMobile] = useState(false)
+  const [error, setError] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [numPages, setNumPages] = useState<number>(0)
 
-  const height = Math.round(width * 1.4142)
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768)
-    }
-    checkMobile()
-    window.addEventListener('resize', checkMobile)
-    return () => window.removeEventListener('resize', checkMobile)
+  const onLoadSuccess = useCallback(({ numPages }: { numPages: number }) => {
+    setNumPages(numPages)
+    setLoading(false)
+    setError(false)
   }, [])
 
-  useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 3000)
-    return () => clearTimeout(timer)
-  }, [url])
+  const onLoadError = useCallback((err: Error) => {
+    console.error('PDF load error:', err)
+    setLoading(false)
+    setError(true)
+  }, [])
 
+  const height = Math.round(width * 1.414)
   const displayTitle = title.replace(/\.pdf$/i, '')
+
+  if (error) {
+    return (
+      <div 
+        className="relative bg-gradient-to-br from-purple-50 to-violet-100 rounded-xl border border-purple-200 flex flex-col items-center justify-center p-6 shadow-lg"
+        style={{ width, height }}
+      >
+        <FileText className="w-12 h-12 text-purple-400 mb-3" />
+        <p className="text-sm text-gray-600 text-center mb-3">Preview niet beschikbaar</p>
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium rounded-lg transition-colors"
+        >
+          Open PDF
+        </a>
+      </div>
+    )
+  }
 
   return (
     <>
       <div 
-        className="relative rounded-xl shadow-lg border border-gray-200 overflow-hidden group cursor-pointer hover:shadow-xl transition-all duration-300"
-        style={{ 
-          width, 
-          height,
-          backgroundColor: '#ffffff'
-        }}
+        className="relative bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden cursor-pointer group hover:shadow-xl transition-all duration-300"
+        style={{ width, minHeight: loading ? height : 'auto' }}
         onClick={() => setIsFullscreen(true)}
       >
         {loading && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-white z-20">
+          <div 
+            className="absolute inset-0 flex flex-col items-center justify-center bg-white z-10"
+            style={{ height }}
+          >
             <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
             <span className="text-sm text-gray-500 mt-2">PDF laden...</span>
           </div>
         )}
-        
-        <div className="absolute inset-0 bg-white">
-          <div 
-            className="absolute overflow-hidden"
-            style={{
-              top: '-1px',
-              left: '-1px',
-              right: '-1px',
-              bottom: '-1px',
-              borderRadius: '12px'
-            }}
-          >
-            <iframe
-              src={`${url}#view=FitH&toolbar=0&navpanes=0&scrollbar=0&zoom=page-width`}
-              className="absolute border-0"
-              style={{
-                width: 'calc(100% + 20px)',
-                height: 'calc(100% + 20px)',
-                top: '-10px',
-                left: '-10px',
-                pointerEvents: 'none',
-                backgroundColor: 'white'
-              }}
-              onLoad={() => setLoading(false)}
-              title={title}
-            />
-          </div>
-          
-          <div 
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              boxShadow: 'inset 0 0 0 3px white',
-              borderRadius: '12px',
-              zIndex: 5
-            }}
-          />
-        </div>
-        
-        <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10" />
-        
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-          <div className="opacity-0 group-hover:opacity-100 transition-all duration-300 transform group-hover:scale-100 scale-90">
-            <div className="bg-white/95 backdrop-blur-sm rounded-full p-3 shadow-xl">
-              <ZoomIn className="w-6 h-6 text-purple-600" />
-            </div>
-          </div>
-        </div>
 
-        <div className="absolute bottom-0 left-0 right-0 p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10">
-          <div className="bg-white/95 backdrop-blur-sm rounded-lg px-3 py-1.5 text-center">
-            <span className="text-xs font-medium text-gray-700">Klik om te bekijken</span>
-          </div>
-        </div>
+        <Document
+          file={url}
+          onLoadSuccess={onLoadSuccess}
+          onLoadError={onLoadError}
+          loading={null}
+          error={null}
+        >
+          <Page
+            pageNumber={1}
+            width={width}
+            renderTextLayer={false}
+            renderAnnotationLayer={false}
+            className="flex justify-center"
+          />
+        </Document>
+
+        {!loading && (
+          <>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+            
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div className="opacity-0 group-hover:opacity-100 transition-all duration-300 transform group-hover:scale-100 scale-90">
+                <div className="bg-white/95 backdrop-blur-sm rounded-full p-3 shadow-xl">
+                  <ZoomIn className="w-6 h-6 text-purple-600" />
+                </div>
+              </div>
+            </div>
+
+            <div className="absolute bottom-0 left-0 right-0 p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+              <div className="bg-white/95 backdrop-blur-sm rounded-lg px-3 py-1.5 text-center">
+                <span className="text-xs font-medium text-gray-700">Klik om te bekijken</span>
+              </div>
+            </div>
+          </>
+        )}
       </div>
 
       {isFullscreen && (
@@ -117,6 +125,9 @@ export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: 
               <h3 className="text-white font-medium truncate pr-2 text-sm md:text-base flex items-center gap-2">
                 <FileText className="w-4 h-4 md:w-5 md:h-5 text-purple-400 flex-shrink-0" />
                 <span className="truncate">{displayTitle}</span>
+                {numPages > 1 && (
+                  <span className="text-gray-400 text-xs">({numPages} pagina&apos;s)</span>
+                )}
               </h3>
               <div className="flex items-center gap-1.5 md:gap-2 flex-shrink-0">
                 <a
@@ -148,39 +159,21 @@ export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: 
               </div>
             </div>
             
-            <div 
-              className="flex-1 relative"
-              style={{ 
-                backgroundColor: isMobile ? '#525659' : '#ffffff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}
-            >
-              {isMobile ? (
-                <iframe
-                  src={`${url}#toolbar=1&navpanes=0&view=FitH`}
-                  className="w-full h-full border-0"
-                  title={title}
-                />
-              ) : (
-                <div 
-                  className="relative bg-white shadow-2xl"
-                  style={{
-                    width: 'min(90vh * 0.707, 85vw)',
-                    height: 'min(90vh, 85vw * 1.414)',
-                    maxWidth: '800px',
-                    maxHeight: 'calc(100vh - 60px)'
-                  }}
-                >
-                  <iframe
-                    src={`${url}#toolbar=0&navpanes=0&view=FitH&zoom=page-fit`}
-                    className="w-full h-full border-0"
-                    style={{ backgroundColor: 'white' }}
-                    title={title}
-                  />
-                </div>
-              )}
+            <div className="flex-1 overflow-auto bg-gray-800 flex justify-center p-4">
+              <div className="bg-white shadow-2xl">
+                <Document file={url} loading={null} error={null}>
+                  {Array.from(new Array(numPages), (_, index) => (
+                    <Page
+                      key={`page_${index + 1}`}
+                      pageNumber={index + 1}
+                      width={Math.min(600, typeof window !== 'undefined' ? window.innerWidth - 32 : 500)}
+                      renderTextLayer={false}
+                      renderAnnotationLayer={false}
+                      className="mb-4 last:mb-0"
+                    />
+                  ))}
+                </Document>
+              </div>
             </div>
           </div>
         </div>
