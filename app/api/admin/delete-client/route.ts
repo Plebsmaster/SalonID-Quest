@@ -145,7 +145,9 @@ export async function POST(request: NextRequest) {
           Status: null,
           ID: null,
           Bedrijfsnaam: null,
-          SKU: null
+          SKU: null,
+          created_at: null,
+          updated_at: null
         })
         .in('Barcode', barcodeIds)
 
