@@ -7,7 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser } from "lucide-react"
+import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser, Trash2, AlertTriangle } from "lucide-react"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { useRouter } from "next/navigation"
 
 interface Submission {
@@ -66,6 +67,8 @@ export function AdminDashboard() {
   const [emailLoading, setEmailLoading] = useState<string | null>(null)
   const [emailSent, setEmailSent] = useState<Set<string>>(new Set())
   const [resetLoading, setResetLoading] = useState<string | null>(null)
+  const [deleteLoading, setDeleteLoading] = useState<string | null>(null)
+  const [deleteConfirmClient, setDeleteConfirmClient] = useState<{email: string, name: string, shopifyCustomerId?: string} | null>(null)
   const router = useRouter()
   const supabase = createClient()
 
@@ -314,6 +317,44 @@ export function AdminDashboard() {
       alert('Fout bij resetten status')
     } finally {
       setResetLoading(null)
+    }
+  }
+
+  const deleteClient = async () => {
+    if (!deleteConfirmClient) return
+    
+    const { email, shopifyCustomerId } = deleteConfirmClient
+    setDeleteLoading(email)
+    setDeleteConfirmClient(null)
+    
+    try {
+      const response = await fetch('/api/admin/delete-client', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          clientEmail: email,
+          shopifyCustomerId: shopifyCustomerId
+        })
+      })
+      
+      if (!response.ok) {
+        const error = await response.json()
+        alert(`Fout bij verwijderen klant: ${error.error || 'Onbekende fout'}`)
+        return
+      }
+      
+      const result = await response.json()
+      console.log('[AdminDashboard] Client deleted:', result)
+      
+      await fetchData()
+      alert('Klant succesvol verwijderd')
+    } catch (error) {
+      console.error('Delete client error:', error)
+      alert('Fout bij verwijderen klant')
+    } finally {
+      setDeleteLoading(null)
     }
   }
 
@@ -728,6 +769,23 @@ export function AdminDashboard() {
                             >
                               {isLocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
                             </Button>
+                            <Button
+                              onClick={() => setDeleteConfirmClient({
+                                email: submission.email,
+                                name: `${submission.first_name} ${submission.last_name}`,
+                                shopifyCustomerId: submission.shopify_customer_id
+                              })}
+                              variant="destructive"
+                              size="sm"
+                              title="Klant volledig verwijderen"
+                              disabled={deleteLoading === submission.email}
+                            >
+                              {deleteLoading === submission.email ? (
+                                <RefreshCw className="h-3 w-3 animate-spin" />
+                              ) : (
+                                <Trash2 className="h-3 w-3" />
+                              )}
+                            </Button>
                           </div>
                         </TableCell>
                       </TableRow>
@@ -861,6 +919,23 @@ export function AdminDashboard() {
                               size="sm"
                             >
                               {isLocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+                            </Button>
+                            <Button
+                              onClick={() => setDeleteConfirmClient({
+                                email: submission.email,
+                                name: `${submission.first_name} ${submission.last_name}`,
+                                shopifyCustomerId: submission.shopify_customer_id
+                              })}
+                              variant="destructive"
+                              size="sm"
+                              title="Klant volledig verwijderen"
+                              disabled={deleteLoading === submission.email}
+                            >
+                              {deleteLoading === submission.email ? (
+                                <RefreshCw className="h-3 w-3 animate-spin" />
+                              ) : (
+                                <Trash2 className="h-3 w-3" />
+                              )}
                             </Button>
                           </div>
                         </TableCell>
@@ -1037,6 +1112,45 @@ export function AdminDashboard() {
           </div>
         </div>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!deleteConfirmClient} onOpenChange={(open) => !open && setDeleteConfirmClient(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-red-600">
+              <AlertTriangle className="h-5 w-5" />
+              Klant Volledig Verwijderen
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-base">
+              <span className="block mb-2">
+                Weet je zeker dat je <strong className="text-foreground">{deleteConfirmClient?.name}</strong> ({deleteConfirmClient?.email}) volledig wilt verwijderen?
+              </span>
+              <span className="block text-red-600 font-medium">
+                Dit verwijdert alle gegevens inclusief:
+              </span>
+              <ul className="list-disc list-inside mt-2 space-y-1 text-muted-foreground">
+                <li>Formuliergegevens en design instellingen</li>
+                <li>Klantenbestand records</li>
+                <li>Barcodes en labels</li>
+                <li>WebDAV bestanden en mappen</li>
+              </ul>
+              <span className="block mt-3 font-semibold text-red-600">
+                Deze actie kan niet ongedaan worden gemaakt!
+              </span>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuleren</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={deleteClient}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              <Trash2 className="h-4 w-4 mr-2" />
+              Definitief Verwijderen
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
