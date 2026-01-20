@@ -72,8 +72,7 @@ export async function POST(request: NextRequest) {
       klantenbestand: false,
       closed: false,
       webdav_folder: false,
-      barcodes: false,
-      clients: false
+      barcodes: false
     }
 
     const { data: client, error: clientError } = await serviceSupabase
@@ -202,18 +201,6 @@ export async function POST(request: NextRequest) {
       }
     } else {
       console.log('[Delete Client] WebDAV credentials not configured')
-    }
-
-    const { error: deleteClientError } = await serviceSupabase
-      .from('clients')
-      .delete()
-      .eq('id', client.id)
-
-    if (deleteClientError) {
-      console.error('[Delete Client] Error deleting client:', deleteClientError)
-    } else {
-      console.log('[Delete Client] Deleted client record')
-      results.clients = true
     }
 
     console.log('[Delete Client] Completed with results:', results)
