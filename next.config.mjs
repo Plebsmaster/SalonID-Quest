@@ -21,14 +21,8 @@ const nextConfig = {
       };
     }
     
-    // Handle pdf.js worker as asset
-    config.module.rules.push({
-      test: /pdf\.worker(\.min)?\.(m?js)$/,
-      type: 'asset/resource',
-      generator: {
-        filename: 'static/worker/[hash][ext][query]'
-      }
-    });
+    // Alias for canvas (pdf.js optional dependency)
+    config.resolve.alias.canvas = false;
     
     return config;
   },

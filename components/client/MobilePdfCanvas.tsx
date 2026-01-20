@@ -2,16 +2,15 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { Loader2 } from 'lucide-react'
-import * as pdfjsLib from 'pdfjs-dist/build/pdf.mjs'
-import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import * as pdfjsLib from 'pdfjs-dist'
 
 type PDFDocumentProxy = Awaited<ReturnType<typeof pdfjsLib.getDocument>['promise']>
 type PDFPageProxy = Awaited<ReturnType<PDFDocumentProxy['getPage']>>
 interface RenderTask { promise: Promise<void>; cancel: () => void }
 
 if (typeof window !== 'undefined' && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker
-  console.log('[MobilePdfCanvas] Worker configured:', pdfjsWorker)
+  pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`
+  console.log('[MobilePdfCanvas] Worker configured from CDN')
 }
 
 interface MobilePdfCanvasProps {
