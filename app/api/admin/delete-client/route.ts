@@ -70,6 +70,7 @@ export async function POST(request: NextRequest) {
       design_responses: false,
       klantenbestand_open: false,
       klantenbestand: false,
+      closed: false,
       webdav_folder: false,
       barcodes: false,
       clients: false
@@ -104,27 +105,39 @@ export async function POST(request: NextRequest) {
     }
 
     const { error: klantenOpenError } = await serviceSupabase
-      .from('klantenbestand_open')
+      .from('Klantenbestand_open')
       .delete()
       .eq('Email', clientEmail)
 
     if (klantenOpenError) {
-      console.error('[Delete Client] Error deleting from klantenbestand_open:', klantenOpenError)
+      console.error('[Delete Client] Error deleting from Klantenbestand_open:', klantenOpenError)
     } else {
-      console.log('[Delete Client] Deleted from klantenbestand_open')
+      console.log('[Delete Client] Deleted from Klantenbestand_open')
       results.klantenbestand_open = true
     }
 
     const { error: klantenError } = await serviceSupabase
-      .from('klantenbestand')
+      .from('Klantenbestand')
       .delete()
       .eq('Email', clientEmail)
 
     if (klantenError) {
-      console.error('[Delete Client] Error deleting from klantenbestand:', klantenError)
+      console.error('[Delete Client] Error deleting from Klantenbestand:', klantenError)
     } else {
-      console.log('[Delete Client] Deleted from klantenbestand')
+      console.log('[Delete Client] Deleted from Klantenbestand')
       results.klantenbestand = true
+    }
+
+    const { error: closedError } = await serviceSupabase
+      .from('Closed')
+      .delete()
+      .eq('Email', clientEmail)
+
+    if (closedError) {
+      console.error('[Delete Client] Error deleting from Closed:', closedError)
+    } else {
+      console.log('[Delete Client] Deleted from Closed')
+      results.closed = true
     }
 
     const { data: barcodeData, error: barcodeSelectError } = await serviceSupabase
