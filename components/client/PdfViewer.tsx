@@ -1,15 +1,31 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Loader2, X, ZoomIn, FileText } from 'lucide-react'
+import { Loader2, X, ZoomIn, FileText, ChevronLeft, ChevronRight } from 'lucide-react'
 
 interface PdfViewerProps {
   url: string
   title?: string
   width?: number
+  onPrevious?: () => void
+  onNext?: () => void
+  hasPrevious?: boolean
+  hasNext?: boolean
+  currentIndex?: number
+  totalCount?: number
 }
 
-export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: PdfViewerProps) {
+export default function PdfViewer({ 
+  url, 
+  title = 'PDF Document', 
+  width = 280,
+  onPrevious,
+  onNext,
+  hasPrevious = false,
+  hasNext = false,
+  currentIndex,
+  totalCount
+}: PdfViewerProps) {
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [isMobile, setIsMobile] = useState(false)
@@ -138,15 +154,53 @@ export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: 
                 justifyContent: 'center'
               }}
             >
+              {/* Navigation arrows */}
+              {onPrevious && (
+                <button
+                  onClick={(e) => { e.stopPropagation(); onPrevious(); }}
+                  disabled={!hasPrevious}
+                  className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition-all z-20"
+                  aria-label="Vorige"
+                >
+                  <ChevronLeft className="w-5 h-5 md:w-6 md:h-6 text-gray-700" />
+                </button>
+              )}
+              {onNext && (
+                <button
+                  onClick={(e) => { e.stopPropagation(); onNext(); }}
+                  disabled={!hasNext}
+                  className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition-all z-20"
+                  aria-label="Volgende"
+                >
+                  <ChevronRight className="w-5 h-5 md:w-6 md:h-6 text-gray-700" />
+                </button>
+              )}
+
+              {/* Page indicator */}
+              {totalCount && totalCount > 1 && currentIndex !== undefined && (
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/60 text-white px-3 py-1.5 rounded-full text-sm z-20">
+                  {currentIndex + 1} / {totalCount}
+                </div>
+              )}
+
               {isMobile ? (
-                <div className="w-full h-full relative">
-                  <iframe
-                    src={`${url}#toolbar=0&navpanes=0&view=FitH`}
-                    className="w-full h-full border-0"
-                    style={{ pointerEvents: 'none' }}
-                    title={title}
-                  />
-                  <div className="absolute inset-0" style={{ pointerEvents: 'auto' }} />
+                <div className="w-full h-full relative flex items-center justify-center p-4">
+                  <div 
+                    className="relative bg-white shadow-xl rounded-lg overflow-hidden"
+                    style={{
+                      width: '100%',
+                      maxWidth: '400px',
+                      aspectRatio: '1 / 1.4142'
+                    }}
+                  >
+                    <iframe
+                      src={`${url}#toolbar=0&navpanes=0&view=Fit&zoom=page-fit`}
+                      className="w-full h-full border-0"
+                      style={{ pointerEvents: 'none' }}
+                      title={title}
+                    />
+                    <div className="absolute inset-0" />
+                  </div>
                 </div>
               ) : (
                 <div 
@@ -159,7 +213,7 @@ export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: 
                   }}
                 >
                   <iframe
-                    src={`${url}#toolbar=0&navpanes=0&view=FitH&zoom=page-fit`}
+                    src={`${url}#toolbar=0&navpanes=0&view=Fit&zoom=page-fit`}
                     className="w-full h-full border-0"
                     style={{ backgroundColor: 'white', pointerEvents: 'none' }}
                     title={title}

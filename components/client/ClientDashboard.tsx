@@ -556,6 +556,12 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                         url={designFiles[currentPdfIndex]?.url}
                         title={designFiles[currentPdfIndex]?.productName || designFiles[currentPdfIndex]?.name || "Design PDF"}
                         width={280}
+                        onPrevious={designFiles.length > 1 ? () => setCurrentPdfIndex(prev => Math.max(0, prev - 1)) : undefined}
+                        onNext={designFiles.length > 1 ? () => setCurrentPdfIndex(prev => Math.min(designFiles.length - 1, prev + 1)) : undefined}
+                        hasPrevious={currentPdfIndex > 0}
+                        hasNext={currentPdfIndex < designFiles.length - 1}
+                        currentIndex={currentPdfIndex}
+                        totalCount={designFiles.length}
                       />
                       
                       {designFiles.length > 1 && (
