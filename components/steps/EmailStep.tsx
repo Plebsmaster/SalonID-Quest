@@ -45,10 +45,13 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
         const response = await fetch('/api/client/me')
         if (response.ok) {
           const data = await response.json()
-          if (data.client) {
-            // User has a valid session, redirect to dashboard
-            console.log('[EmailStep] User already has session, redirecting to dashboard')
+          if (data.client && data.hasDesignResponses) {
+            // User has a valid session AND has design responses, redirect to dashboard
+            console.log('[EmailStep] User already has session with design responses, redirecting to dashboard')
             router.push('/dashboard')
+          } else if (data.client && !data.hasDesignResponses) {
+            // User has session but no design responses - let them fill out the questionnaire
+            console.log('[EmailStep] User has session but no design responses, allowing questionnaire')
           }
         }
       } catch (error) {
