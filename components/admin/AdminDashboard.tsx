@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare } from "lucide-react"
+import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser } from "lucide-react"
 import { useRouter } from "next/navigation"
 
 interface Submission {
@@ -65,6 +65,7 @@ export function AdminDashboard() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'locked' | 'unlocked'>('all')
   const [emailLoading, setEmailLoading] = useState<string | null>(null)
   const [emailSent, setEmailSent] = useState<Set<string>>(new Set())
+  const [resetLoading, setResetLoading] = useState<string | null>(null)
   const router = useRouter()
   const supabase = createClient()
 
@@ -275,6 +276,44 @@ export function AdminDashboard() {
       alert('Fout bij verzenden email')
     } finally {
       setEmailLoading(null)
+    }
+  }
+
+  const resetDesignStatus = async (submission: Submission, resetToStatus: 'pending_design' | 'afwachten' = 'pending_design') => {
+    const email = submission.email
+    
+    setResetLoading(email)
+    
+    try {
+      const response = await fetch('/api/admin/reset-design-status', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          clientEmail: email,
+          resetToStatus: resetToStatus
+        })
+      })
+      
+      if (!response.ok) {
+        const error = await response.json()
+        alert(`Fout bij resetten status: ${error.error || 'Onbekende fout'}`)
+        return
+      }
+      
+      setEmailSent(prev => {
+        const newSet = new Set(prev)
+        newSet.delete(email)
+        return newSet
+      })
+      
+      await fetchData()
+    } catch (error) {
+      console.error('Reset status error:', error)
+      alert('Fout bij resetten status')
+    } finally {
+      setResetLoading(null)
     }
   }
 
@@ -653,6 +692,19 @@ export function AdminDashboard() {
                               )}
                             </Button>
                             <Button
+                              onClick={() => resetDesignStatus(submission, 'pending_design')}
+                              variant="outline"
+                              size="sm"
+                              title="Reset design status om email opnieuw te kunnen versturen"
+                              disabled={!isLocked || resetLoading === submission.email}
+                            >
+                              {resetLoading === submission.email ? (
+                                <RefreshCw className="h-3 w-3 animate-spin" />
+                              ) : (
+                                <Eraser className="h-3 w-3" />
+                              )}
+                            </Button>
+                            <Button
                               onClick={() => downloadClientFolder(submission)}
                               variant="outline"
                               size="sm"
@@ -771,6 +823,19 @@ export function AdminDashboard() {
                                 <Check className="h-3 w-3" />
                               ) : (
                                 <Mail className="h-3 w-3" />
+                              )}
+                            </Button>
+                            <Button
+                              onClick={() => resetDesignStatus(submission, 'pending_design')}
+                              variant="outline"
+                              size="sm"
+                              title="Reset naar pending en verwijder feedback om email opnieuw te kunnen versturen"
+                              disabled={!isLocked || resetLoading === submission.email}
+                            >
+                              {resetLoading === submission.email ? (
+                                <RefreshCw className="h-3 w-3 animate-spin" />
+                              ) : (
+                                <Eraser className="h-3 w-3" />
                               )}
                             </Button>
                             <Button
