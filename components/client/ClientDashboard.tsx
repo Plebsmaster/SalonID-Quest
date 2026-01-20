@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef, useMemo } from "react"
 import { Package, ChevronLeft, ChevronRight, AlertCircle, ShoppingCart, Check, Milk, FileText, ImageIcon } from "lucide-react"
+import PdfViewer from "./PdfViewer"
 import ReactCanvasConfetti from "react-canvas-confetti"
 import { resolveOrderScenario, type OrderStatus } from "@/lib/orders/order-scenarios"
 
@@ -550,13 +551,11 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                       </h3>
                     </div>
                     
-                    <div className="relative max-w-sm mx-auto flex items-center justify-center bg-white rounded-lg overflow-hidden">
-                      <iframe
-                        src={`${designFiles[currentPdfIndex]?.url}#toolbar=0&navpanes=0&scrollbar=0&view=Fit`}
-                        className="w-full aspect-[2/3] border-0"
-                        style={{ background: 'white' }}
-                        scrolling="no"
+                    <div className="relative max-w-sm mx-auto flex items-center justify-center">
+                      <PdfViewer
+                        url={designFiles[currentPdfIndex]?.url}
                         title={designFiles[currentPdfIndex]?.productName || designFiles[currentPdfIndex]?.name || "Design PDF"}
+                        width={280}
                       />
                       
                       {designFiles.length > 1 && (
@@ -564,14 +563,14 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                           <button
                             onClick={() => setCurrentPdfIndex(prev => Math.max(0, prev - 1))}
                             disabled={currentPdfIndex === 0}
-                            className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                            className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed transition-all z-10"
                           >
                             <ChevronLeft className="w-5 h-5 text-gray-700" />
                           </button>
                           <button
                             onClick={() => setCurrentPdfIndex(prev => Math.min(designFiles.length - 1, prev + 1))}
                             disabled={currentPdfIndex === designFiles.length - 1}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed transition-all z-10"
                           >
                             <ChevronRight className="w-5 h-5 text-gray-700" />
                           </button>
