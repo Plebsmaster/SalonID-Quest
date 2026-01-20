@@ -206,19 +206,29 @@ export function AdminDashboard() {
   })
 
   // Split submissions by design status (support both Dutch and English status values)
-  const pendingSubmissions = filteredSubmissions.filter(s => 
-    s.design_status === 'afwachten' || 
-    s.design_status === 'pending_design' || 
-    !s.design_status
-  )
-  const rejectedSubmissions = filteredSubmissions.filter(s => 
-    s.design_status === 'afgekeurd' || 
-    s.design_status === 'rejected'
-  )
-  const approvedSubmissions = filteredSubmissions.filter(s => 
-    s.design_status === 'goedgekeurd' || 
-    s.design_status === 'approved'
-  )
+  // Pending: must have design_response + shopify_customer_id + order in shopify_orders
+  const pendingSubmissions = filteredSubmissions.filter(s => {
+    const isPendingStatus = s.design_status === 'afwachten' || 
+      s.design_status === 'pending_design' || 
+      !s.design_status
+    const hasShopifyId = !!s.shopify_customer_id
+    const hasOrder = hasShopifyId && clientsWithOrders.has(String(s.shopify_customer_id))
+    return isPendingStatus && hasShopifyId && hasOrder
+  })
+  // Rejected: must have design_response + shopify_customer_id + order in shopify_orders
+  const rejectedSubmissions = filteredSubmissions.filter(s => {
+    const isRejectedStatus = s.design_status === 'afgekeurd' || s.design_status === 'rejected'
+    const hasShopifyId = !!s.shopify_customer_id
+    const hasOrder = hasShopifyId && clientsWithOrders.has(String(s.shopify_customer_id))
+    return isRejectedStatus && hasShopifyId && hasOrder
+  })
+  // Approved: must have design_response + shopify_customer_id + order in shopify_orders
+  const approvedSubmissions = filteredSubmissions.filter(s => {
+    const isApprovedStatus = s.design_status === 'goedgekeurd' || s.design_status === 'approved'
+    const hasShopifyId = !!s.shopify_customer_id
+    const hasOrder = hasShopifyId && clientsWithOrders.has(String(s.shopify_customer_id))
+    return isApprovedStatus && hasShopifyId && hasOrder
+  })
   
   // Waiting for order: clients who have a Shopify customer ID but no order in shopify_orders yet
   const waitingForOrderSubmissions = filteredSubmissions.filter(s => {
