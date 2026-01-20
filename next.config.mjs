@@ -12,10 +12,6 @@ const nextConfig = {
   },
   // Optimize webpack for deployment stability
   webpack: (config, { buildId, dev, isServer, defaultLoaders, webpack }) => {
-    // Fix react-pdf/pdfjs-dist compatibility with Next.js
-    config.resolve.alias.canvas = false
-    config.resolve.alias.encoding = false
-    
     // Reduce webpack parallel processing to avoid Jest worker conflicts
     if (!dev) {
       config.parallelism = 1;

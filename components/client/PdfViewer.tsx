@@ -1,15 +1,7 @@
 'use client'
 
-import { useState, useCallback, useEffect, useRef } from 'react'
-import { Document, Page, pdfjs } from 'react-pdf'
-import { Loader2, X, ZoomIn, ExternalLink, FileText, Download } from 'lucide-react'
-import 'react-pdf/dist/Page/AnnotationLayer.css'
-import 'react-pdf/dist/Page/TextLayer.css'
-
-pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-  'pdfjs-dist/build/pdf.worker.min.mjs',
-  import.meta.url,
-).toString()
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { Loader2, X, ZoomIn, ExternalLink, FileText, Download, ChevronLeft, ChevronRight } from 'lucide-react'
 
 interface PdfViewerProps {
   url: string
@@ -20,69 +12,108 @@ interface PdfViewerProps {
 const HEADER_HEIGHT = 56
 
 export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: PdfViewerProps) {
-  const [thumbnailLoading, setThumbnailLoading] = useState(true)
-  const [thumbnailError, setThumbnailError] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
-  const [fullscreenNumPages, setFullscreenNumPages] = useState<number>(1)
-  const [fullscreenLoading, setFullscreenLoading] = useState(true)
-  const [fullscreenError, setFullscreenError] = useState(false)
-  const [containerSize, setContainerSize] = useState({ width: 0, height: 0 })
+  const [numPages, setNumPages] = useState(0)
+  const [currentPage, setCurrentPage] = useState(1)
   
+  const thumbnailCanvasRef = useRef<HTMLCanvasElement>(null)
+  const fullscreenCanvasRef = useRef<HTMLCanvasElement>(null)
   const triggerRef = useRef<HTMLDivElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
-  const containerRef = useRef<HTMLDivElement>(null)
+  const pdfDocRef = useRef<unknown>(null)
+  const pdfjsRef = useRef<typeof import('pdfjs-dist') | null>(null)
 
-  const onThumbnailLoadSuccess = useCallback(() => {
-    setThumbnailLoading(false)
-    setThumbnailError(false)
-  }, [])
+  const height = Math.round(width * 1.414)
+  const displayTitle = title.replace(/\.pdf$/i, '')
 
-  const onThumbnailLoadError = useCallback((err: Error) => {
-    console.error('PDF thumbnail load error:', err)
-    setThumbnailLoading(false)
-    setThumbnailError(true)
-  }, [])
-
-  const onFullscreenLoadSuccess = useCallback(({ numPages }: { numPages: number }) => {
-    setFullscreenNumPages(numPages)
-    setFullscreenLoading(false)
-    setFullscreenError(false)
-  }, [])
-
-  const onFullscreenLoadError = useCallback((err: Error) => {
-    console.error('PDF fullscreen load error:', err)
-    setFullscreenLoading(false)
-    setFullscreenError(true)
+  const renderPage = useCallback(async (
+    pageNum: number, 
+    canvas: HTMLCanvasElement, 
+    targetWidth: number
+  ) => {
+    if (!pdfDocRef.current || !pdfjsRef.current) return
+    
+    try {
+      const pdfDoc = pdfDocRef.current as { getPage: (n: number) => Promise<unknown> }
+      const page = await pdfDoc.getPage(pageNum) as { 
+        getViewport: (opts: { scale: number }) => { width: number; height: number };
+        render: (opts: { canvasContext: CanvasRenderingContext2D; viewport: unknown }) => { promise: Promise<void> }
+      }
+      
+      const viewport = page.getViewport({ scale: 1 })
+      const scale = targetWidth / viewport.width
+      const scaledViewport = page.getViewport({ scale })
+      
+      canvas.width = scaledViewport.width
+      canvas.height = scaledViewport.height
+      
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      
+      ctx.fillStyle = 'white'
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      
+      await page.render({
+        canvasContext: ctx,
+        viewport: scaledViewport
+      }).promise
+    } catch (err) {
+      console.error('Error rendering page:', err)
+    }
   }, [])
 
   useEffect(() => {
-    if (!isFullscreen) return
-
-    const updateSize = () => {
-      if (containerRef.current) {
-        const rect = containerRef.current.getBoundingClientRect()
-        setContainerSize({ 
-          width: rect.width, 
-          height: window.innerHeight - HEADER_HEIGHT 
-        })
+    let cancelled = false
+    
+    const loadPdf = async () => {
+      try {
+        const pdfjs = await import('pdfjs-dist')
+        
+        pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+          'pdfjs-dist/build/pdf.worker.min.mjs',
+          import.meta.url
+        ).toString()
+        
+        pdfjsRef.current = pdfjs
+        
+        const loadingTask = pdfjs.getDocument(url)
+        const pdfDoc = await loadingTask.promise
+        
+        if (cancelled) return
+        
+        pdfDocRef.current = pdfDoc
+        setNumPages(pdfDoc.numPages)
+        
+        if (thumbnailCanvasRef.current) {
+          await renderPage(1, thumbnailCanvasRef.current, width)
+        }
+        
+        setLoading(false)
+        setError(false)
+      } catch (err) {
+        console.error('Error loading PDF:', err)
+        if (!cancelled) {
+          setLoading(false)
+          setError(true)
+        }
       }
     }
-
-    const timer = setTimeout(updateSize, 50)
-
-    const resizeObserver = new ResizeObserver(updateSize)
-    if (containerRef.current) {
-      resizeObserver.observe(containerRef.current)
-    }
-
-    window.addEventListener('resize', updateSize)
-
+    
+    loadPdf()
+    
     return () => {
-      clearTimeout(timer)
-      resizeObserver.disconnect()
-      window.removeEventListener('resize', updateSize)
+      cancelled = true
     }
-  }, [isFullscreen])
+  }, [url, width, renderPage])
+
+  useEffect(() => {
+    if (!isFullscreen || !fullscreenCanvasRef.current || !pdfDocRef.current) return
+    
+    const containerWidth = Math.min(window.innerWidth - 32, 900)
+    renderPage(currentPage, fullscreenCanvasRef.current, containerWidth)
+  }, [isFullscreen, currentPage, renderPage])
 
   useEffect(() => {
     if (isFullscreen && closeButtonRef.current) {
@@ -96,6 +127,10 @@ export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsFullscreen(false)
+      } else if (e.key === 'ArrowRight' && currentPage < numPages) {
+        setCurrentPage(p => p + 1)
+      } else if (e.key === 'ArrowLeft' && currentPage > 1) {
+        setCurrentPage(p => p - 1)
       }
     }
 
@@ -107,55 +142,22 @@ export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: 
       document.body.style.overflow = ''
       triggerRef.current?.focus()
     }
-  }, [isFullscreen])
-
-  useEffect(() => {
-    if (!isFullscreen) {
-      setFullscreenNumPages(1)
-      setFullscreenLoading(true)
-      setFullscreenError(false)
-    }
-  }, [isFullscreen])
-
-  const getPageWidth = useCallback(() => {
-    if (containerSize.width === 0 || containerSize.height === 0) {
-      return 400
-    }
-
-    const isMobile = containerSize.width < 768
-    const horizontalPadding = isMobile ? 8 : 32
-    const verticalPadding = 32
-    
-    const availableWidth = containerSize.width - horizontalPadding
-    const availableHeight = containerSize.height - verticalPadding
-    
-    const aspectRatio = 1.414
-    const widthBasedOnHeight = availableHeight / aspectRatio
-    
-    const optimalWidth = Math.min(availableWidth, widthBasedOnHeight)
-    
-    return Math.min(optimalWidth, 900)
-  }, [containerSize])
-
-  const height = Math.round(width * 1.414)
-  const displayTitle = title.replace(/\.pdf$/i, '')
+  }, [isFullscreen, currentPage, numPages])
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
+      setCurrentPage(1)
       setIsFullscreen(true)
     }
   }
 
   const openFullscreen = () => {
+    setCurrentPage(1)
     setIsFullscreen(true)
   }
 
-  const closeFullscreen = () => {
-    setIsFullscreen(false)
-  }
-
-  if (thumbnailError) {
+  if (error) {
     return (
       <div 
         className="relative bg-gradient-to-br from-purple-50 to-violet-100 rounded-xl border border-purple-200 flex flex-col items-center justify-center p-6 shadow-lg"
@@ -183,37 +185,24 @@ export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: 
         tabIndex={0}
         aria-label={`Bekijk ${displayTitle}`}
         className="relative bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden cursor-pointer group hover:shadow-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
-        style={{ width, minHeight: thumbnailLoading ? height : 'auto' }}
+        style={{ width, height }}
         onClick={openFullscreen}
         onKeyDown={handleKeyPress}
       >
-        {thumbnailLoading && (
-          <div 
-            className="absolute inset-0 flex flex-col items-center justify-center bg-white z-10"
-            style={{ height }}
-          >
+        {loading && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-white z-10">
             <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
             <span className="text-sm text-gray-500 mt-2">PDF laden...</span>
           </div>
         )}
 
-        <Document
-          file={url}
-          onLoadSuccess={onThumbnailLoadSuccess}
-          onLoadError={onThumbnailLoadError}
-          loading={null}
-          error={null}
-        >
-          <Page
-            pageNumber={1}
-            width={width}
-            renderTextLayer={false}
-            renderAnnotationLayer={false}
-            className="flex justify-center"
-          />
-        </Document>
-
-        {!thumbnailLoading && (
+        <canvas 
+          ref={thumbnailCanvasRef}
+          className="w-full h-full object-contain"
+          style={{ display: loading ? 'none' : 'block' }}
+        />
+        
+        {!loading && (
           <>
             <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
             
@@ -239,7 +228,7 @@ export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: 
           className="fixed inset-0 z-[9999]"
           style={{ backgroundColor: 'rgba(0, 0, 0, 0.95)' }}
           onClick={(e) => {
-            if (e.target === e.currentTarget) closeFullscreen()
+            if (e.target === e.currentTarget) setIsFullscreen(false)
           }}
           role="dialog"
           aria-modal="true"
@@ -253,9 +242,6 @@ export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: 
               <h3 id="pdf-dialog-title" className="text-white font-medium truncate pr-2 text-sm md:text-base flex items-center gap-2">
                 <FileText className="w-4 h-4 md:w-5 md:h-5 text-purple-400 flex-shrink-0" />
                 <span className="truncate">{displayTitle}</span>
-                {fullscreenNumPages > 1 && !fullscreenLoading && (
-                  <span className="text-gray-400 text-xs">({fullscreenNumPages} pagina&apos;s)</span>
-                )}
               </h3>
               <div className="flex items-center gap-1.5 md:gap-2 flex-shrink-0">
                 <a
@@ -279,7 +265,7 @@ export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: 
                 </a>
                 <button
                   ref={closeButtonRef}
-                  onClick={closeFullscreen}
+                  onClick={() => setIsFullscreen(false)}
                   className="p-1.5 md:p-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500"
                   aria-label="Sluiten (Escape)"
                 >
@@ -289,55 +275,47 @@ export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: 
             </div>
             
             <div 
-              ref={containerRef}
-              className={`flex-1 bg-gray-800 flex justify-center ${fullscreenNumPages > 1 ? 'items-start overflow-auto py-4' : 'items-center overflow-hidden'}`}
-              style={{ height: `calc(100vh - ${HEADER_HEIGHT}px)` }}
+              className="flex-1 flex flex-col items-center justify-center p-4"
+              style={{ 
+                backgroundColor: '#1f2937',
+                height: `calc(100vh - ${HEADER_HEIGHT}px)` 
+              }}
             >
-              {fullscreenLoading && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none" style={{ top: HEADER_HEIGHT }}>
-                  <Loader2 className="w-10 h-10 text-purple-500 animate-spin" />
-                  <span className="text-gray-300 mt-3">PDF laden...</span>
-                </div>
-              )}
+              <div className="relative bg-white shadow-2xl rounded-lg overflow-hidden">
+                <canvas 
+                  ref={fullscreenCanvasRef}
+                  style={{
+                    maxWidth: 'min(calc(100vw - 32px), 900px)',
+                    maxHeight: `calc(100vh - ${HEADER_HEIGHT + 80}px)`,
+                    width: 'auto',
+                    height: 'auto'
+                  }}
+                />
+              </div>
               
-              {fullscreenError && (
-                <div className="flex flex-col items-center justify-center">
-                  <FileText className="w-16 h-16 text-gray-500 mb-4" />
-                  <p className="text-gray-300 mb-4">Kon PDF niet laden</p>
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
+              {numPages > 1 && (
+                <div className="flex items-center gap-4 mt-4">
+                  <button
+                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    disabled={currentPage <= 1}
+                    className="p-2 bg-white/10 hover:bg-white/20 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+                    aria-label="Vorige pagina"
                   >
-                    Open in nieuw tabblad
-                  </a>
-                </div>
-              )}
-
-              {!fullscreenError && (
-                <div 
-                  className="bg-white shadow-2xl"
-                  style={{ opacity: fullscreenLoading ? 0 : 1 }}
-                >
-                  <Document 
-                    file={url} 
-                    onLoadSuccess={onFullscreenLoadSuccess}
-                    onLoadError={onFullscreenLoadError}
-                    loading={null}
-                    error={null}
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  
+                  <span className="text-white text-sm">
+                    {currentPage} / {numPages}
+                  </span>
+                  
+                  <button
+                    onClick={() => setCurrentPage(p => Math.min(numPages, p + 1))}
+                    disabled={currentPage >= numPages}
+                    className="p-2 bg-white/10 hover:bg-white/20 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+                    aria-label="Volgende pagina"
                   >
-                    {Array.from(new Array(fullscreenNumPages), (_, index) => (
-                      <Page
-                        key={`page_${index + 1}`}
-                        pageNumber={index + 1}
-                        width={getPageWidth() || 400}
-                        renderTextLayer={false}
-                        renderAnnotationLayer={false}
-                        className={fullscreenNumPages > 1 ? 'mb-4 last:mb-0' : ''}
-                      />
-                    ))}
-                  </Document>
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
                 </div>
               )}
             </div>
