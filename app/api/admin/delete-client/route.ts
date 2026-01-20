@@ -142,9 +142,10 @@ export async function POST(request: NextRequest) {
         .update({
           Email: null,
           Product: null,
-          Klant: null,
-          Besteldatum: null,
-          Status: null
+          Status: null,
+          ID: null,
+          Bedrijfsnaam: null,
+          SKU: null
         })
         .in('Barcode', barcodeIds)
 
