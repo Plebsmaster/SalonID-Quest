@@ -20,6 +20,16 @@ const nextConfig = {
         minimize: true,
       };
     }
+    
+    // Handle pdf.js worker as asset
+    config.module.rules.push({
+      test: /pdf\.worker(\.min)?\.(m?js)$/,
+      type: 'asset/resource',
+      generator: {
+        filename: 'static/worker/[hash][ext][query]'
+      }
+    });
+    
     return config;
   },
   // Allow all hosts for Replit proxy environment

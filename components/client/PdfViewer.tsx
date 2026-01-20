@@ -1,7 +1,17 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import dynamic from 'next/dynamic'
 import { Loader2, X, ZoomIn, FileText, ChevronLeft, ChevronRight } from 'lucide-react'
+
+const MobilePdfCanvas = dynamic(() => import('./MobilePdfCanvas'), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-full flex items-center justify-center bg-gray-700">
+      <Loader2 className="w-8 h-8 text-white animate-spin" />
+    </div>
+  )
+})
 
 interface PdfViewerProps {
   url: string
@@ -184,23 +194,8 @@ export default function PdfViewer({
               )}
 
               {isMobile ? (
-                <div className="w-full h-full relative flex items-center justify-center p-4">
-                  <div 
-                    className="relative bg-white shadow-xl rounded-lg overflow-hidden"
-                    style={{
-                      width: '100%',
-                      maxWidth: '400px',
-                      aspectRatio: '1 / 1.4142'
-                    }}
-                  >
-                    <iframe
-                      src={`${url}#toolbar=0&navpanes=0&view=Fit&zoom=page-fit`}
-                      className="w-full h-full border-0"
-                      style={{ pointerEvents: 'none' }}
-                      title={title}
-                    />
-                    <div className="absolute inset-0" />
-                  </div>
+                <div className="absolute inset-0">
+                  <MobilePdfCanvas url={url} title={title} />
                 </div>
               ) : (
                 <div 
