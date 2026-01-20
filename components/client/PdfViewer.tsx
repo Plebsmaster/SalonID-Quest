@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Loader2, X, ZoomIn, ExternalLink, FileText, Download } from 'lucide-react'
+import { Loader2, X, ZoomIn, FileText } from 'lucide-react'
 
 interface PdfViewerProps {
   url: string
@@ -42,6 +42,7 @@ export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: 
           backgroundColor: '#ffffff'
         }}
         onClick={() => setIsFullscreen(true)}
+        onContextMenu={(e) => e.preventDefault()}
       >
         {loading && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-white z-20">
@@ -111,6 +112,7 @@ export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: 
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsFullscreen(false)
           }}
+          onContextMenu={(e) => e.preventDefault()}
         >
           <div className="w-full h-full flex flex-col">
             <div className="flex-shrink-0 px-3 md:px-4 py-2 md:py-3 flex items-center justify-between bg-gray-900 border-b border-gray-800">
@@ -118,34 +120,13 @@ export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: 
                 <FileText className="w-4 h-4 md:w-5 md:h-5 text-purple-400 flex-shrink-0" />
                 <span className="truncate">{displayTitle}</span>
               </h3>
-              <div className="flex items-center gap-1.5 md:gap-2 flex-shrink-0">
-                <a
-                  href={url}
-                  download={title}
-                  className="flex items-center gap-1 px-2 md:px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-white text-xs md:text-sm rounded-lg transition-colors"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Download className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                  <span className="hidden sm:inline">Download</span>
-                </a>
-                <a
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1 px-2 md:px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs md:text-sm rounded-lg transition-colors"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <ExternalLink className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                  <span className="hidden sm:inline">Nieuw tabblad</span>
-                </a>
-                <button
+              <button
                   onClick={() => setIsFullscreen(false)}
                   className="p-1.5 md:p-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors"
                   aria-label="Sluiten"
                 >
                   <X className="w-5 h-5" />
                 </button>
-              </div>
             </div>
             
             <div 
@@ -158,11 +139,15 @@ export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: 
               }}
             >
               {isMobile ? (
-                <iframe
-                  src={`${url}#toolbar=1&navpanes=0&view=FitH`}
-                  className="w-full h-full border-0"
-                  title={title}
-                />
+                <div className="w-full h-full relative">
+                  <iframe
+                    src={`${url}#toolbar=0&navpanes=0&view=FitH`}
+                    className="w-full h-full border-0"
+                    style={{ pointerEvents: 'none' }}
+                    title={title}
+                  />
+                  <div className="absolute inset-0" style={{ pointerEvents: 'auto' }} />
+                </div>
               ) : (
                 <div 
                   className="relative bg-white shadow-2xl"
@@ -176,9 +161,10 @@ export default function PdfViewer({ url, title = 'PDF Document', width = 280 }: 
                   <iframe
                     src={`${url}#toolbar=0&navpanes=0&view=FitH&zoom=page-fit`}
                     className="w-full h-full border-0"
-                    style={{ backgroundColor: 'white' }}
+                    style={{ backgroundColor: 'white', pointerEvents: 'none' }}
                     title={title}
                   />
+                  <div className="absolute inset-0" />
                 </div>
               )}
             </div>
