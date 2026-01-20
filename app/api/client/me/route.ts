@@ -27,17 +27,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ success: false, message: "Client not found" }, { status: 404 })
     }
 
-    // Check if client has design_responses
-    const { data: designResponse } = await supabase
-      .from("design_responses")
-      .select("id")
-      .eq("client_id", client.id)
-      .limit(1)
-      .single()
-
-    const hasDesignResponses = !!designResponse
-
-    console.log("[v0] /api/client/me: Client found, returning data for:", client.email, "hasDesignResponses:", hasDesignResponses)
+    console.log("[v0] /api/client/me: Client found, returning data for:", client.email)
     return NextResponse.json({
       success: true,
       client: {
@@ -55,7 +45,6 @@ export async function GET(request: NextRequest) {
         kvk_nummer: client.kvk_nummer,
         btw_nummer: client.btw_nummer,
       },
-      hasDesignResponses,
     })
   } catch (error) {
     console.error("[v0] /api/client/me: Error fetching client data:", error)

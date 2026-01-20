@@ -70,9 +70,9 @@ export async function POST(request: NextRequest) {
       design_responses: false,
       klantenbestand_open: false,
       klantenbestand: false,
-      closed: false,
       webdav_folder: false,
-      barcodes: false
+      barcodes: false,
+      clients: false
     }
 
     const { data: client, error: clientError } = await serviceSupabase
@@ -104,39 +104,27 @@ export async function POST(request: NextRequest) {
     }
 
     const { error: klantenOpenError } = await serviceSupabase
-      .from('Klantenbestand_open')
+      .from('klantenbestand_open')
       .delete()
       .eq('Email', clientEmail)
 
     if (klantenOpenError) {
-      console.error('[Delete Client] Error deleting from Klantenbestand_open:', klantenOpenError)
+      console.error('[Delete Client] Error deleting from klantenbestand_open:', klantenOpenError)
     } else {
-      console.log('[Delete Client] Deleted from Klantenbestand_open')
+      console.log('[Delete Client] Deleted from klantenbestand_open')
       results.klantenbestand_open = true
     }
 
     const { error: klantenError } = await serviceSupabase
-      .from('Klantenbestand')
+      .from('klantenbestand')
       .delete()
       .eq('Email', clientEmail)
 
     if (klantenError) {
-      console.error('[Delete Client] Error deleting from Klantenbestand:', klantenError)
+      console.error('[Delete Client] Error deleting from klantenbestand:', klantenError)
     } else {
-      console.log('[Delete Client] Deleted from Klantenbestand')
+      console.log('[Delete Client] Deleted from klantenbestand')
       results.klantenbestand = true
-    }
-
-    const { error: closedError } = await serviceSupabase
-      .from('Closed')
-      .delete()
-      .eq('Email', clientEmail)
-
-    if (closedError) {
-      console.error('[Delete Client] Error deleting from Closed:', closedError)
-    } else {
-      console.log('[Delete Client] Deleted from Closed')
-      results.closed = true
     }
 
     const { data: barcodeData, error: barcodeSelectError } = await serviceSupabase
@@ -201,6 +189,18 @@ export async function POST(request: NextRequest) {
       }
     } else {
       console.log('[Delete Client] WebDAV credentials not configured')
+    }
+
+    const { error: deleteClientError } = await serviceSupabase
+      .from('clients')
+      .delete()
+      .eq('id', client.id)
+
+    if (deleteClientError) {
+      console.error('[Delete Client] Error deleting client:', deleteClientError)
+    } else {
+      console.log('[Delete Client] Deleted client record')
+      results.clients = true
     }
 
     console.log('[Delete Client] Completed with results:', results)
