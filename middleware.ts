@@ -56,15 +56,24 @@ export async function middleware(request: NextRequest) {
 
       console.log("[v0] Middleware: Client found:", client.email)
       
-      // Check if user has a design_responses entry but no session verification
-      // This indicates they logged out and are trying to return
+      // Check if user has a design_responses entry
       const { data: designResponse } = await supabase
         .from("design_responses")
         .select("id")
         .eq("client_id", clientId)
         .single()
       
-      if (designResponse && !sessionVerified) {
+      // If client has no design responses (was deleted by admin), clear cookies and redirect to home
+      if (!designResponse) {
+        console.log("[v0] Middleware: Client has no design responses, clearing cookies and redirecting to home")
+        const response = NextResponse.redirect(new URL("/", request.url))
+        response.cookies.delete("sid_client")
+        response.cookies.delete("sid_verified")
+        return response
+      }
+      
+      // If client has design but no session verification, needs OTP
+      if (!sessionVerified) {
         console.log("[v0] Middleware: Client has design but no session verification, needs OTP")
         // Clear the cookie and redirect to home with OTP flag
         const response = NextResponse.redirect(new URL(`/?email=${encodeURIComponent(client.email)}&needsOtp=true`, request.url))

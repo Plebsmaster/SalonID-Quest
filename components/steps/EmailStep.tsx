@@ -35,20 +35,24 @@ export function EmailStep({ formData, updateFormData, onNext }: StepProps) {
   useEffect(() => {
     const checkSession = async () => {
       try {
-        // Only check session if we have cookies that might indicate authentication
-        const hasCookies = document.cookie.includes('session') || document.cookie.includes('auth')
+        // Only check session if we have the sid_client cookie
+        const hasCookies = document.cookie.includes('sid_client')
         if (!hasCookies) {
-          return // No auth cookies, skip API call to avoid 401 errors
+          return // No session cookies, skip API call to avoid 401 errors
         }
         
         // Check if user already has a valid session
         const response = await fetch('/api/client/me')
         if (response.ok) {
           const data = await response.json()
-          if (data.client) {
-            // User has a valid session, redirect to dashboard
+          if (data.client && data.hasDesignResponses) {
+            // User has a valid session AND design responses, redirect to dashboard
             console.log('[EmailStep] User already has session, redirecting to dashboard')
             router.push('/dashboard')
+          } else if (data.client && !data.hasDesignResponses) {
+            // User has session but no design responses (was deleted by admin)
+            // Allow them to fill out the questionnaire again
+            console.log('[EmailStep] User has session but no design responses, allowing questionnaire')
           }
         }
       } catch (error) {
