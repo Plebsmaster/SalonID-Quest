@@ -219,6 +219,13 @@ export function AdminDashboard() {
     s.design_status === 'goedgekeurd' || 
     s.design_status === 'approved'
   )
+  
+  // Waiting for order: clients who have a Shopify customer ID but no order in shopify_orders yet
+  const waitingForOrderSubmissions = filteredSubmissions.filter(s => {
+    const shopifyId = s.shopify_customer_id
+    if (!shopifyId) return false // No Shopify ID - don't include here
+    return !clientsWithOrders.has(String(shopifyId)) // Has Shopify ID but no order yet
+  })
 
   const emailClient = async (submission: Submission) => {
     const email = submission.email
@@ -761,6 +768,57 @@ export function AdminDashboard() {
                               {isLocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
                             </Button>
                           </div>
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Waiting for Order Section */}
+        <Card className="mb-6">
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full bg-orange-500"></div>
+              <CardTitle className="text-lg">Waiting for Order</CardTitle>
+              <Badge className="ml-2 bg-orange-500">{waitingForOrderSubmissions.length}</Badge>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {waitingForOrderSubmissions.length === 0 ? (
+              <p className="text-muted-foreground text-sm py-4">Geen klanten wachten op bestelling</p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Company</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Questionnaire Date</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Design Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {waitingForOrderSubmissions.map((submission) => {
+                    const client = clients.find((c) => c.email === submission.email)
+                    const isLocked = submission.is_locked || client?.is_locked || false
+                    const designStatus = submission.design_status || 'pending_design'
+
+                    return (
+                      <TableRow key={submission.id}>
+                        <TableCell className="font-medium">
+                          {submission.first_name} {submission.last_name}
+                        </TableCell>
+                        <TableCell>{submission.email}</TableCell>
+                        <TableCell>{new Date(submission.created_at).toLocaleDateString()}</TableCell>
+                        <TableCell>
+                          <Badge variant={isLocked ? "default" : "outline"}>{isLocked ? "Locked" : "Unlocked"}</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="secondary">{designStatus}</Badge>
                         </TableCell>
                       </TableRow>
                     )
