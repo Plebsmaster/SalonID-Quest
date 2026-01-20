@@ -191,15 +191,17 @@ export async function POST(request: NextRequest) {
       console.log('[Delete Client] WebDAV credentials not configured')
     }
 
-    const { error: deleteClientError } = await serviceSupabase
+    // Reset is_locked to allow client to fill out questionnaire again
+    // Client record is preserved so they can restart the flow
+    const { error: updateClientError } = await serviceSupabase
       .from('clients')
-      .delete()
+      .update({ is_locked: false })
       .eq('id', client.id)
 
-    if (deleteClientError) {
-      console.error('[Delete Client] Error deleting client:', deleteClientError)
+    if (updateClientError) {
+      console.error('[Delete Client] Error resetting is_locked:', updateClientError)
     } else {
-      console.log('[Delete Client] Deleted client record')
+      console.log('[Delete Client] Reset is_locked to false for client')
       results.clients = true
     }
 
