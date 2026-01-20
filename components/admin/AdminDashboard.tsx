@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check } from "lucide-react"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare } from "lucide-react"
 import { useRouter } from "next/navigation"
 
 interface Submission {
@@ -732,9 +733,28 @@ export function AdminDashboard() {
                           <Badge variant="destructive">Afgekeurd</Badge>
                         </TableCell>
                         <TableCell>
-                          <span className="text-sm text-red-600 max-w-[200px] truncate block" title={submission.design_feedback || ''}>
-                            {submission.design_feedback || '-'}
-                          </span>
+                          {submission.design_feedback ? (
+                            <Dialog>
+                              <DialogTrigger asChild>
+                                <button className="text-sm text-red-600 max-w-[200px] truncate block text-left hover:underline cursor-pointer">
+                                  {submission.design_feedback}
+                                </button>
+                              </DialogTrigger>
+                              <DialogContent>
+                                <DialogHeader>
+                                  <DialogTitle className="flex items-center gap-2">
+                                    <MessageSquare className="h-5 w-5 text-red-600" />
+                                    Feedback van {submission.first_name} {submission.last_name}
+                                  </DialogTitle>
+                                </DialogHeader>
+                                <div className="mt-4 p-4 bg-red-50 rounded-lg border border-red-200">
+                                  <p className="text-red-800 whitespace-pre-wrap">{submission.design_feedback}</p>
+                                </div>
+                              </DialogContent>
+                            </Dialog>
+                          ) : (
+                            <span className="text-sm text-muted-foreground">-</span>
+                          )}
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
