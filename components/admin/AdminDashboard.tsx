@@ -70,6 +70,7 @@ export function AdminDashboard() {
   const [resetLoading, setResetLoading] = useState<string | null>(null)
   const [deleteLoading, setDeleteLoading] = useState<string | null>(null)
   const [deleteConfirmClient, setDeleteConfirmClient] = useState<{email: string, name: string, shopifyCustomerId?: string} | null>(null)
+  const [unlockConfirmClient, setUnlockConfirmClient] = useState<{email: string, name: string, shopifyCustomerId?: string} | null>(null)
   const router = useRouter()
   const supabase = createClient()
 
@@ -687,7 +688,7 @@ export function AdminDashboard() {
               <CardTitle className="text-sm font-medium">Actieve Klanten</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{submissions.length}</div>
+              <div className="text-2xl font-bold">{pendingSubmissions.length + rejectedSubmissions.length + approvedSubmissions.length}</div>
             </CardContent>
           </Card>
           <Card 
@@ -856,7 +857,10 @@ export function AdminDashboard() {
                               <Download className="h-3 w-3 rotate-180" />
                             </Button>
                             <Button
-                              onClick={() => toggleLockStatus(submission.email, isLocked, submission.shopify_customer_id)}
+                              onClick={() => isLocked 
+                                ? setUnlockConfirmClient({ email: submission.email, name: `${submission.first_name} ${submission.last_name}`, shopifyCustomerId: submission.shopify_customer_id })
+                                : toggleLockStatus(submission.email, isLocked, submission.shopify_customer_id)
+                              }
                               disabled={actionLoading === submission.email}
                               variant={isLocked ? "outline" : "destructive"}
                               size="sm"
@@ -1213,6 +1217,47 @@ export function AdminDashboard() {
           </div>
         </div>
       )}
+
+      {/* Unlock Confirmation Dialog */}
+      <AlertDialog open={!!unlockConfirmClient} onOpenChange={(open) => !open && setUnlockConfirmClient(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-orange-600">
+              <Unlock className="h-5 w-5" />
+              Klant Ontgrendelen
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-base">
+              <span className="block mb-2">
+                Weet je zeker dat je <strong className="text-foreground">{unlockConfirmClient?.name}</strong> ({unlockConfirmClient?.email}) wilt ontgrendelen?
+              </span>
+              <span className="block text-orange-600 font-medium">
+                Dit reset de klant volledig:
+              </span>
+              <ul className="list-disc list-inside mt-2 space-y-1 text-muted-foreground">
+                <li>Vragenlijst wordt gereset</li>
+                <li>Geüploade bestanden worden verwijderd</li>
+                <li>Goedgekeurde designs worden verwijderd</li>
+                <li>Klant kan opnieuw de vragenlijst invullen</li>
+              </ul>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuleren</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (unlockConfirmClient) {
+                  toggleLockStatus(unlockConfirmClient.email, true, unlockConfirmClient.shopifyCustomerId)
+                  setUnlockConfirmClient(null)
+                }
+              }}
+              className="bg-orange-600 hover:bg-orange-700 text-white"
+            >
+              <Unlock className="h-4 w-4 mr-2" />
+              Ontgrendelen
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={!!deleteConfirmClient} onOpenChange={(open) => !open && setDeleteConfirmClient(null)}>
