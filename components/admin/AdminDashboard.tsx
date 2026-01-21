@@ -112,41 +112,64 @@ export function AdminDashboard() {
       setAllDesignsData(designsData || [])
       setTotalDesignResponses(designsData?.length || 0)
 
-      const submissionsData = designsData?.map((design: any) => ({
-        id: design.id,
-        created_at: design.created_at,
-        updated_at: design.updated_at,
-        email: design.clients?.email,
-        first_name: design.clients?.first_name || design.data?.first_name,
-        last_name: design.clients?.last_name || design.data?.last_name,
-        phone: design.clients?.phone || design.data?.phone,
-        shopify_customer_id: design.clients?.shopify_customer_id,
-        style: design.data?.style || design.data?.Template,
-        text_color: design.data?.text_color,
-        color_palette: design.data?.color_palette,
-        color_mode: design.data?.color_mode,
-        ingredients: design.data?.ingredients || [],
-        product_colors: design.data?.product_colors || {},
-        is_locked: design.status === 'locked',
-        agree_terms: design.data?.agree_terms || false,
-        subscribe_newsletter: design.data?.subscribe_newsletter || false,
-        design_email_sent: design.design_email_sent || false,
-        design_status: design.design_status || 'afwachten',
-        design_feedback: design.design_feedback || null,
-        has_uploaded_files: false
-      })) || []
+      // Create lookup map for shopify_customer_id fallback
+      const clientEmailToShopifyId = new Map<string, string>()
+      clientsData?.forEach((client: any) => {
+        if (client.email && client.shopify_customer_id) {
+          clientEmailToShopifyId.set(client.email, client.shopify_customer_id)
+        }
+      })
+
+      const submissionsData = designsData?.map((design: any) => {
+        const email = design.clients?.email
+        // Use join value first, fallback to clients table lookup
+        const shopifyId = design.clients?.shopify_customer_id || 
+          (email ? clientEmailToShopifyId.get(email) : undefined)
+        
+        if (email && !design.clients?.shopify_customer_id && shopifyId) {
+          console.log("[Admin] Used fallback shopify_customer_id for", email, ":", shopifyId)
+        }
+        
+        return {
+          id: design.id,
+          created_at: design.created_at,
+          updated_at: design.updated_at,
+          email,
+          first_name: design.clients?.first_name || design.data?.first_name,
+          last_name: design.clients?.last_name || design.data?.last_name,
+          phone: design.clients?.phone || design.data?.phone,
+          shopify_customer_id: shopifyId,
+          style: design.data?.style || design.data?.Template,
+          text_color: design.data?.text_color,
+          color_palette: design.data?.color_palette,
+          color_mode: design.data?.color_mode,
+          ingredients: design.data?.ingredients || [],
+          product_colors: design.data?.product_colors || {},
+          is_locked: design.status === 'locked',
+          agree_terms: design.data?.agree_terms || false,
+          subscribe_newsletter: design.data?.subscribe_newsletter || false,
+          design_email_sent: design.design_email_sent || false,
+          design_status: design.design_status || 'afwachten',
+          design_feedback: design.design_feedback || null,
+          has_uploaded_files: false
+        }
+      }) || []
 
       for (const submission of submissionsData) {
         if (submission.email && submission.shopify_customer_id) {
           try {
+            console.log("[Admin] Checking files for", submission.email, "with shopify_id", submission.shopify_customer_id)
             const response = await fetch(`/api/admin/check-uploaded-files?email=${encodeURIComponent(submission.email)}&shopify_id=${encodeURIComponent(submission.shopify_customer_id)}`)
             if (response.ok) {
               const data = await response.json()
               submission.has_uploaded_files = data.hasFiles || false
+              console.log("[Admin] File check result for", submission.email, ":", data.hasFiles)
             }
           } catch (err) {
             console.log("[Admin] Could not check files for", submission.email)
           }
+        } else if (submission.email) {
+          console.log("[Admin] Skipping file check for", submission.email, "- no shopify_customer_id")
         }
       }
 
