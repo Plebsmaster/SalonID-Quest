@@ -812,6 +812,7 @@ export function AdminDashboard() {
                               size="sm"
                               className={`flex items-center gap-1 ${emailSent.has(submission.email) ? 'bg-green-600 hover:bg-green-700 text-white' : ''}`}
                               disabled={!isLocked || emailLoading === submission.email}
+                              title="Email versturen"
                             >
                               {emailLoading === submission.email ? (
                                 <RefreshCw className="h-3 w-3 animate-spin" />
@@ -825,7 +826,7 @@ export function AdminDashboard() {
                               onClick={() => resetDesignStatus(submission, 'pending_design')}
                               variant="outline"
                               size="sm"
-                              title="Reset design status om email opnieuw te kunnen versturen"
+                              title="Reset design status"
                               disabled={!isLocked || resetLoading === submission.email}
                             >
                               {resetLoading === submission.email ? (
@@ -839,6 +840,7 @@ export function AdminDashboard() {
                               variant="outline"
                               size="sm"
                               disabled={actionLoading === submission.email}
+                              title="Bestanden downloaden"
                             >
                               <Download className="h-3 w-3" />
                             </Button>
@@ -847,6 +849,7 @@ export function AdminDashboard() {
                               variant="outline"
                               size="sm"
                               disabled={actionLoading === submission.email}
+                              title="Bestanden uploaden"
                             >
                               <Download className="h-3 w-3 rotate-180" />
                             </Button>
@@ -855,6 +858,7 @@ export function AdminDashboard() {
                               disabled={actionLoading === submission.email}
                               variant={isLocked ? "outline" : "destructive"}
                               size="sm"
+                              title={isLocked ? "Ontgrendelen" : "Vergrendelen"}
                             >
                               {isLocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
                             </Button>
@@ -866,7 +870,7 @@ export function AdminDashboard() {
                               })}
                               variant="destructive"
                               size="sm"
-                              title="Klant volledig verwijderen"
+                              title="Klant verwijderen"
                               disabled={deleteLoading === submission.email}
                             >
                               {deleteLoading === submission.email ? (
@@ -963,6 +967,7 @@ export function AdminDashboard() {
                               size="sm"
                               className={`flex items-center gap-1 ${emailSent.has(submission.email) ? 'bg-green-600 hover:bg-green-700 text-white' : ''}`}
                               disabled={!isLocked || emailLoading === submission.email}
+                              title="Email versturen"
                             >
                               {emailLoading === submission.email ? (
                                 <RefreshCw className="h-3 w-3 animate-spin" />
@@ -976,7 +981,7 @@ export function AdminDashboard() {
                               onClick={() => resetDesignStatus(submission, 'pending_design')}
                               variant="outline"
                               size="sm"
-                              title="Reset naar pending en verwijder feedback om email opnieuw te kunnen versturen"
+                              title="Reset design status"
                               disabled={!isLocked || resetLoading === submission.email}
                             >
                               {resetLoading === submission.email ? (
@@ -990,6 +995,7 @@ export function AdminDashboard() {
                               variant="outline"
                               size="sm"
                               disabled={actionLoading === submission.email}
+                              title="Bestanden downloaden"
                             >
                               <Download className="h-3 w-3" />
                             </Button>
@@ -998,6 +1004,7 @@ export function AdminDashboard() {
                               variant="outline"
                               size="sm"
                               disabled={actionLoading === submission.email}
+                              title="Bestanden uploaden"
                             >
                               <Download className="h-3 w-3 rotate-180" />
                             </Button>
@@ -1006,6 +1013,7 @@ export function AdminDashboard() {
                               disabled={actionLoading === submission.email}
                               variant={isLocked ? "outline" : "destructive"}
                               size="sm"
+                              title={isLocked ? "Ontgrendelen" : "Vergrendelen"}
                             >
                               {isLocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
                             </Button>
@@ -1017,7 +1025,7 @@ export function AdminDashboard() {
                               })}
                               variant="destructive"
                               size="sm"
-                              title="Klant volledig verwijderen"
+                              title="Klant verwijderen"
                               disabled={deleteLoading === submission.email}
                             >
                               {deleteLoading === submission.email ? (
@@ -1139,16 +1147,18 @@ export function AdminDashboard() {
                               variant="outline"
                               size="sm"
                               disabled={actionLoading === submission.email}
+                              title="Bestanden downloaden"
                             >
                               <Download className="h-3 w-3" />
                             </Button>
                             <Button
-                              onClick={() => toggleLockStatus(submission.email, isLocked)}
-                              disabled={actionLoading === submission.email}
-                              variant={isLocked ? "outline" : "destructive"}
+                              onClick={() => uploadClientFiles(submission)}
+                              variant="outline"
                               size="sm"
+                              disabled={actionLoading === submission.email}
+                              title="Bestanden uploaden"
                             >
-                              {isLocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+                              <Download className="h-3 w-3 rotate-180" />
                             </Button>
                             <Button
                               onClick={() => rejectApproved(submission)}
