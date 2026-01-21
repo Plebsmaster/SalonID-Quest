@@ -784,7 +784,7 @@ export function AdminDashboard() {
                               onClick={() => downloadClientFolder(submission)}
                               variant="outline"
                               size="sm"
-                              disabled={!submission.has_uploaded_files || actionLoading === submission.email}
+                              disabled={actionLoading === submission.email}
                             >
                               <Download className="h-3 w-3" />
                             </Button>
@@ -935,7 +935,7 @@ export function AdminDashboard() {
                               onClick={() => downloadClientFolder(submission)}
                               variant="outline"
                               size="sm"
-                              disabled={!submission.has_uploaded_files || actionLoading === submission.email}
+                              disabled={actionLoading === submission.email}
                             >
                               <Download className="h-3 w-3" />
                             </Button>
@@ -1084,7 +1084,7 @@ export function AdminDashboard() {
                               onClick={() => downloadClientFolder(submission)}
                               variant="outline"
                               size="sm"
-                              disabled={!submission.has_uploaded_files || actionLoading === submission.email}
+                              disabled={actionLoading === submission.email}
                             >
                               <Download className="h-3 w-3" />
                             </Button>
