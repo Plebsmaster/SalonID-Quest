@@ -7,7 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser, Trash2, AlertTriangle, Undo2, Info } from "lucide-react"
+import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser, Trash2, AlertTriangle, Undo2, Info, Search } from "lucide-react"
+import { Input } from "@/components/ui/input"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { useRouter } from "next/navigation"
 
@@ -65,6 +66,8 @@ export function AdminDashboard() {
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const [statusFilter, setStatusFilter] = useState<'all' | 'locked' | 'unlocked'>('all')
+  const [sectionFilter, setSectionFilter] = useState<'all' | 'pending' | 'rejected' | 'approved' | 'waiting'>('all')
+  const [searchQuery, setSearchQuery] = useState('')
   const [emailLoading, setEmailLoading] = useState<string | null>(null)
   const [emailSent, setEmailSent] = useState<Set<string>>(new Set())
   const [resetLoading, setResetLoading] = useState<string | null>(null)
@@ -239,8 +242,16 @@ export function AdminDashboard() {
     const client = clients.find((c) => c.email === submission.email)
     const isLocked = submission.is_locked || client?.is_locked || false
 
-    if (statusFilter === 'locked') return isLocked
-    if (statusFilter === 'unlocked') return !isLocked
+    if (statusFilter === 'locked' && !isLocked) return false
+    if (statusFilter === 'unlocked' && isLocked) return false
+    
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase()
+      const fullName = `${submission.first_name || ''} ${submission.last_name || ''}`.toLowerCase()
+      const email = submission.email.toLowerCase()
+      if (!fullName.includes(query) && !email.includes(query)) return false
+    }
+    
     return true
   })
 
@@ -677,45 +688,115 @@ export function AdminDashboard() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
+        <div className="mb-6">
           <h2 className="text-3xl font-bold text-foreground mb-2">Dashboard</h2>
           <p className="text-muted-foreground">Manage client submissions and design responses</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Actieve Klanten</CardTitle>
+        <div className="flex flex-col sm:flex-row gap-4 mb-6">
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant={sectionFilter === 'all' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setSectionFilter('all')}
+            >
+              Alle
+            </Button>
+            <Button
+              variant={sectionFilter === 'pending' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setSectionFilter('pending')}
+              className={sectionFilter === 'pending' ? '' : 'border-gray-400 text-gray-600'}
+            >
+              <div className="w-2 h-2 rounded-full bg-gray-400 mr-2"></div>
+              Pending ({pendingSubmissions.length})
+            </Button>
+            <Button
+              variant={sectionFilter === 'rejected' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setSectionFilter('rejected')}
+              className={sectionFilter === 'rejected' ? 'bg-red-600 hover:bg-red-700' : 'border-red-400 text-red-600'}
+            >
+              <div className="w-2 h-2 rounded-full bg-red-500 mr-2"></div>
+              Rejected ({rejectedSubmissions.length})
+            </Button>
+            <Button
+              variant={sectionFilter === 'approved' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setSectionFilter('approved')}
+              className={sectionFilter === 'approved' ? 'bg-green-600 hover:bg-green-700' : 'border-green-400 text-green-600'}
+            >
+              <div className="w-2 h-2 rounded-full bg-green-500 mr-2"></div>
+              Approved ({approvedSubmissions.length})
+            </Button>
+            <Button
+              variant={sectionFilter === 'waiting' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setSectionFilter('waiting')}
+              className={sectionFilter === 'waiting' ? 'bg-yellow-600 hover:bg-yellow-700' : 'border-yellow-400 text-yellow-600'}
+            >
+              <div className="w-2 h-2 rounded-full bg-yellow-500 mr-2"></div>
+              Waiting ({waitingForOrderSubmissions.length})
+            </Button>
+          </div>
+          <div className="relative flex-1 max-w-sm">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Zoek op naam of e-mail..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+          <Card className="py-2">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-2 px-4">
+              <CardTitle className="text-xs font-medium text-muted-foreground">Actief</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{pendingSubmissions.length + rejectedSubmissions.length + approvedSubmissions.length}</div>
+            <CardContent className="pb-2 px-4">
+              <div className="text-xl font-bold">{pendingSubmissions.length + rejectedSubmissions.length + approvedSubmissions.length}</div>
             </CardContent>
           </Card>
           <Card 
-            className="cursor-pointer hover:bg-accent/50 transition-colors"
+            className="py-2 cursor-pointer hover:bg-accent/50 transition-colors"
             onClick={showInactiveClientsModal}
           >
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Ingevulde Vragenlijsten</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-2 px-4">
+              <CardTitle className="text-xs font-medium text-muted-foreground">Vragenlijsten</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{totalDesignResponses}</div>
-              <p className="text-xs text-muted-foreground mt-1">Klik voor inactieve klanten</p>
+            <CardContent className="pb-2 px-4">
+              <div className="text-xl font-bold">{totalDesignResponses}</div>
             </CardContent>
           </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Locked Klanten</CardTitle>
+          <Card className="py-2">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-2 px-4">
+              <CardTitle className="text-xs font-medium text-muted-foreground">Locked</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">
-                {
-                  submissions.filter((s) => {
-                    const client = clients.find((c) => c.email === s.email)
-                    return s.is_locked || client?.is_locked
-                  }).length
-                }
+            <CardContent className="pb-2 px-4">
+              <div className="text-xl font-bold">
+                {submissions.filter((s) => {
+                  const client = clients.find((c) => c.email === s.email)
+                  return s.is_locked || client?.is_locked
+                }).length}
               </div>
+            </CardContent>
+          </Card>
+          <Card className="py-2">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-2 px-4">
+              <CardTitle className="text-xs font-medium text-muted-foreground">Waiting</CardTitle>
+            </CardHeader>
+            <CardContent className="pb-2 px-4">
+              <div className="text-xl font-bold text-yellow-600">{waitingForOrderSubmissions.length}</div>
+            </CardContent>
+          </Card>
+          <Card className="py-2">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-2 px-4">
+              <CardTitle className="text-xs font-medium text-muted-foreground">Goedgekeurd</CardTitle>
+            </CardHeader>
+            <CardContent className="pb-2 px-4">
+              <div className="text-xl font-bold text-green-600">{approvedSubmissions.length}</div>
             </CardContent>
           </Card>
         </div>
@@ -753,6 +834,7 @@ export function AdminDashboard() {
         </div>
 
         {/* Pending Section */}
+        {(sectionFilter === 'all' || sectionFilter === 'pending') && (
         <Card className="mb-6">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
@@ -808,7 +890,7 @@ export function AdminDashboard() {
                     const isLocked = submission.is_locked || client?.is_locked || false
 
                     return (
-                      <TableRow key={submission.id}>
+                      <TableRow key={submission.id} className="bg-gray-50/50 dark:bg-gray-900/20 hover:bg-gray-100/70 dark:hover:bg-gray-800/30">
                         <TableCell className="font-medium">
                           {submission.first_name} {submission.last_name}
                         </TableCell>
@@ -909,8 +991,10 @@ export function AdminDashboard() {
             )}
           </CardContent>
         </Card>
+        )}
 
         {/* Rejected Section */}
+        {(sectionFilter === 'all' || sectionFilter === 'rejected') && (
         <Card className="mb-6">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
@@ -955,7 +1039,7 @@ export function AdminDashboard() {
                     const isLocked = submission.is_locked || client?.is_locked || false
 
                     return (
-                      <TableRow key={submission.id}>
+                      <TableRow key={submission.id} className="bg-red-50/50 dark:bg-red-900/10 hover:bg-red-100/70 dark:hover:bg-red-800/20">
                         <TableCell className="font-medium">
                           {submission.first_name} {submission.last_name}
                         </TableCell>
@@ -1068,12 +1152,14 @@ export function AdminDashboard() {
             )}
           </CardContent>
         </Card>
+        )}
 
         {/* Waiting for Order Section */}
+        {(sectionFilter === 'all' || sectionFilter === 'waiting') && (
         <Card className="mb-6">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-orange-500"></div>
+              <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
               <CardTitle className="text-lg">Waiting for Order</CardTitle>
               <Badge className="ml-2 bg-orange-500">{waitingForOrderSubmissions.length}</Badge>
             </div>
@@ -1099,7 +1185,7 @@ export function AdminDashboard() {
                     const designStatus = submission.design_status || 'pending_design'
 
                     return (
-                      <TableRow key={submission.id}>
+                      <TableRow key={submission.id} className="bg-yellow-50/50 dark:bg-yellow-900/10 hover:bg-yellow-100/70 dark:hover:bg-yellow-800/20">
                         <TableCell className="font-medium">
                           {submission.first_name} {submission.last_name}
                         </TableCell>
@@ -1119,8 +1205,10 @@ export function AdminDashboard() {
             )}
           </CardContent>
         </Card>
+        )}
 
         {/* Approved Section */}
+        {(sectionFilter === 'all' || sectionFilter === 'approved') && (
         <Card className="mb-6">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
@@ -1163,7 +1251,7 @@ export function AdminDashboard() {
                     const isLocked = submission.is_locked || client?.is_locked || false
 
                     return (
-                      <TableRow key={submission.id}>
+                      <TableRow key={submission.id} className="bg-green-50/50 dark:bg-green-900/10 hover:bg-green-100/70 dark:hover:bg-green-800/20">
                         <TableCell className="font-medium">
                           {submission.first_name} {submission.last_name}
                         </TableCell>
@@ -1215,6 +1303,7 @@ export function AdminDashboard() {
             )}
           </CardContent>
         </Card>
+        )}
       </main>
 
       {showInactiveModal && (
