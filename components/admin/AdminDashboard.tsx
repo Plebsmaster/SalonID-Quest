@@ -460,6 +460,7 @@ export function AdminDashboard() {
         }
 
         alert(`Upload voltooid: ${successCount} succesvol, ${errorCount} gefaald`)
+        await fetchData()
       } catch (error) {
         console.error("Upload error:", error)
         alert("Er is een fout opgetreden bij het uploaden")
@@ -749,7 +750,7 @@ export function AdminDashboard() {
                               onClick={() => downloadClientFolder(submission)}
                               variant="outline"
                               size="sm"
-                              disabled={!isLocked || actionLoading === submission.email}
+                              disabled={actionLoading === submission.email}
                             >
                               <Download className="h-3 w-3" />
                             </Button>
@@ -757,7 +758,7 @@ export function AdminDashboard() {
                               onClick={() => uploadClientFiles(submission)}
                               variant="outline"
                               size="sm"
-                              disabled={!isLocked || actionLoading === submission.email}
+                              disabled={actionLoading === submission.email}
                             >
                               <Download className="h-3 w-3 rotate-180" />
                             </Button>
@@ -900,7 +901,7 @@ export function AdminDashboard() {
                               onClick={() => downloadClientFolder(submission)}
                               variant="outline"
                               size="sm"
-                              disabled={!isLocked || actionLoading === submission.email}
+                              disabled={actionLoading === submission.email}
                             >
                               <Download className="h-3 w-3" />
                             </Button>
@@ -908,7 +909,7 @@ export function AdminDashboard() {
                               onClick={() => uploadClientFiles(submission)}
                               variant="outline"
                               size="sm"
-                              disabled={!isLocked || actionLoading === submission.email}
+                              disabled={actionLoading === submission.email}
                             >
                               <Download className="h-3 w-3 rotate-180" />
                             </Button>
@@ -1049,7 +1050,7 @@ export function AdminDashboard() {
                               onClick={() => downloadClientFolder(submission)}
                               variant="outline"
                               size="sm"
-                              disabled={!isLocked || actionLoading === submission.email}
+                              disabled={actionLoading === submission.email}
                             >
                               <Download className="h-3 w-3" />
                             </Button>
