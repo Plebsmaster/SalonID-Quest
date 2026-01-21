@@ -70,6 +70,7 @@ export async function POST(request: NextRequest) {
       design_responses: false,
       klantenbestand_open: false,
       klantenbestand: false,
+      closed: false,
       webdav_folder: false,
       barcodes: false,
       clients: false
@@ -125,6 +126,19 @@ export async function POST(request: NextRequest) {
     } else {
       console.log('[Delete Client] Deleted from klantenbestand')
       results.klantenbestand = true
+    }
+
+    // Delete from Closed table (Email is NOT NULL, so we must delete rows)
+    const { error: closedError } = await serviceSupabase
+      .from('Closed')
+      .delete()
+      .eq('Email', clientEmail)
+
+    if (closedError) {
+      console.error('[Delete Client] Error deleting from Closed:', closedError)
+    } else {
+      console.log('[Delete Client] Deleted from Closed')
+      results.closed = true
     }
 
     const { data: barcodeData, error: barcodeSelectError } = await serviceSupabase
