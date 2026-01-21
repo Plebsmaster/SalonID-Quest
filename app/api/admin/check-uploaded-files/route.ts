@@ -41,17 +41,23 @@ export async function GET(request: NextRequest) {
     const email = searchParams.get("email")
     const shopifyId = searchParams.get("shopify_id")
 
+    console.log("[Check Uploaded Files] Checking for email:", email, "shopifyId:", shopifyId)
+
     if (!email || !shopifyId) {
+      console.log("[Check Uploaded Files] Missing parameters")
       return NextResponse.json({ success: false, message: "Missing parameters" }, { status: 400 })
     }
 
     const folderName = `${email} - ${shopifyId}`
     const regularPath = `/users/salonid.design/SalonID/Graphic/Design/${folderName}/Regular`
 
+    console.log("[Check Uploaded Files] Checking path:", regularPath)
+
     const username = process.env.WEBDAV_USERNAME
     const password = process.env.WEBDAV_PASSWORD
 
     if (!username || !password) {
+      console.log("[Check Uploaded Files] Missing WebDAV credentials")
       return NextResponse.json({ hasFiles: false })
     }
 
@@ -65,7 +71,10 @@ export async function GET(request: NextRequest) {
   </D:prop>
 </D:propfind>`
 
-    const response = await fetch(`${WEBDAV_URL}${encodeURI(regularPath)}`, {
+    const fullUrl = `${WEBDAV_URL}${encodeURI(regularPath)}`
+    console.log("[Check Uploaded Files] Full WebDAV URL:", fullUrl)
+
+    const response = await fetch(fullUrl, {
       method: "PROPFIND",
       headers: {
         "Authorization": `Basic ${authHeader}`,
@@ -75,13 +84,18 @@ export async function GET(request: NextRequest) {
       body: propfindXml
     })
 
+    console.log("[Check Uploaded Files] WebDAV response status:", response.status)
+
     if (!response.ok) {
+      console.log("[Check Uploaded Files] WebDAV request failed with status:", response.status)
       return NextResponse.json({ hasFiles: false })
     }
 
     const xml = await response.text()
     const responseMatches = xml.match(/<D:response>/gi) || []
     const hasFiles = responseMatches.length > 1
+
+    console.log("[Check Uploaded Files] Found", responseMatches.length, "responses, hasFiles:", hasFiles)
 
     return NextResponse.json({ hasFiles })
 
