@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser, Trash2, AlertTriangle } from "lucide-react"
+import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser, Trash2, AlertTriangle, Undo2 } from "lucide-react"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { useRouter } from "next/navigation"
 
@@ -340,6 +340,50 @@ export function AdminDashboard() {
       alert('Fout bij resetten status')
     } finally {
       setResetLoading(null)
+    }
+  }
+
+  const rejectApproved = async (submission: Submission) => {
+    const email = submission.email
+    
+    if (!confirm(`Weet je zeker dat je ${email} wilt terugzetten naar afgekeurd? De bestanden worden uit de Approved map verwijderd.`)) {
+      return
+    }
+    
+    setActionLoading(email)
+    
+    try {
+      const response = await fetch('/api/admin/reject-approved', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          clientEmail: email
+        })
+      })
+      
+      const result = await response.json()
+      
+      if (!response.ok) {
+        alert(`Fout bij terugzetten: ${result.error || 'Onbekende fout'}`)
+        return
+      }
+      
+      if (result.deleteSuccess) {
+        alert(`Status teruggedraaid. ${result.filesDeleted.length} bestand(en) verwijderd uit Approved.`)
+      } else if (result.deleteError) {
+        alert(`Status teruggedraaid, maar kon bestanden niet verwijderen: ${result.deleteError}`)
+      } else {
+        alert('Status teruggedraaid naar afgekeurd.')
+      }
+      
+      fetchData()
+    } catch (error) {
+      console.error('Error rejecting approved:', error)
+      alert('Fout bij terugzetten status')
+    } finally {
+      setActionLoading(null)
     }
   }
 
@@ -1095,6 +1139,15 @@ export function AdminDashboard() {
                               size="sm"
                             >
                               {isLocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+                            </Button>
+                            <Button
+                              onClick={() => rejectApproved(submission)}
+                              disabled={actionLoading === submission.email}
+                              variant="outline"
+                              size="sm"
+                              title="Terugzetten naar afgekeurd"
+                            >
+                              <Undo2 className="h-3 w-3" />
                             </Button>
                           </div>
                         </TableCell>
