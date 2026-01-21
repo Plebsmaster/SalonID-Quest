@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser, Trash2, AlertTriangle, Undo2 } from "lucide-react"
+import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser, Trash2, AlertTriangle, Undo2, Info } from "lucide-react"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { useRouter } from "next/navigation"
 
@@ -760,6 +760,19 @@ export function AdminDashboard() {
                 <div className="w-3 h-3 rounded-full bg-gray-400"></div>
                 <CardTitle className="text-lg">Pending</CardTitle>
                 <Badge variant="secondary" className="ml-2">{pendingSubmissions.length}</Badge>
+                <div className="relative group">
+                  <Info className="h-4 w-4 text-muted-foreground cursor-help" />
+                  <div className="absolute left-0 top-6 z-50 hidden group-hover:block w-80 p-3 bg-popover border rounded-md shadow-lg text-sm">
+                    <p className="font-semibold mb-2">Nieuwe klant heeft vragenlijst ingevuld:</p>
+                    <ol className="list-decimal list-inside space-y-1 text-muted-foreground">
+                      <li>Bekijk de klantgegevens en voorkeuren</li>
+                      <li>Maak het design op basis van de instellingen</li>
+                      <li>Upload de design bestanden</li>
+                      <li>Stuur e-mail naar klant dat design klaar staat</li>
+                    </ol>
+                    <p className="mt-2 text-xs text-muted-foreground italic">Klant kan opnieuw beginnen? Klik op Ontgrendelen.</p>
+                  </div>
+                </div>
               </div>
               <Button
                 onClick={() => fetchData()}
@@ -903,6 +916,19 @@ export function AdminDashboard() {
               <div className="w-3 h-3 rounded-full bg-red-500"></div>
               <CardTitle className="text-lg">Rejected</CardTitle>
               <Badge variant="destructive" className="ml-2">{rejectedSubmissions.length}</Badge>
+              <div className="relative group">
+                <Info className="h-4 w-4 text-muted-foreground cursor-help" />
+                <div className="absolute left-0 top-6 z-50 hidden group-hover:block w-80 p-3 bg-popover border rounded-md shadow-lg text-sm">
+                  <p className="font-semibold mb-2">Klant heeft feedback gegeven:</p>
+                  <ol className="list-decimal list-inside space-y-1 text-muted-foreground">
+                    <li>Download de huidige bestanden indien nodig</li>
+                    <li>Pas het design aan op basis van feedback</li>
+                    <li>Upload de nieuwe/aangepaste bestanden</li>
+                    <li>Stuur e-mail dat het nieuwe design klaar staat</li>
+                  </ol>
+                  <p className="mt-2 text-xs text-muted-foreground italic">Klant bekijkt opnieuw en keurt goed of af.</p>
+                </div>
+              </div>
             </div>
           </CardHeader>
           <CardContent>
@@ -1100,6 +1126,17 @@ export function AdminDashboard() {
               <div className="w-3 h-3 rounded-full bg-green-500"></div>
               <CardTitle className="text-lg">Approved</CardTitle>
               <Badge className="ml-2 bg-green-600">{approvedSubmissions.length}</Badge>
+              <div className="relative group">
+                <Info className="h-4 w-4 text-muted-foreground cursor-help" />
+                <div className="absolute left-0 top-6 z-50 hidden group-hover:block w-80 p-3 bg-popover border rounded-md shadow-lg text-sm">
+                  <p className="font-semibold mb-2">Design is goedgekeurd:</p>
+                  <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                    <li>Bestanden staan in de Approved map</li>
+                    <li>Klaar voor productie!</li>
+                  </ul>
+                  <p className="mt-2 text-xs text-muted-foreground italic">Klant wil toch wijzigingen? Klik op Afkeuren.</p>
+                </div>
+              </div>
             </div>
           </CardHeader>
           <CardContent>
