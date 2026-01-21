@@ -68,7 +68,6 @@ export async function POST(request: NextRequest) {
 
     const results = {
       design_responses: false,
-      klantenbestand_open: false,
       klantenbestand: false,
       closed: false,
       webdav_folder: false,
@@ -104,20 +103,8 @@ export async function POST(request: NextRequest) {
       results.design_responses = true
     }
 
-    const { error: klantenOpenError } = await serviceSupabase
-      .from('klantenbestand_open')
-      .delete()
-      .eq('Email', clientEmail)
-
-    if (klantenOpenError) {
-      console.error('[Delete Client] Error deleting from klantenbestand_open:', klantenOpenError)
-    } else {
-      console.log('[Delete Client] Deleted from klantenbestand_open')
-      results.klantenbestand_open = true
-    }
-
     const { error: klantenError } = await serviceSupabase
-      .from('klantenbestand')
+      .from('Klantenbestand')
       .delete()
       .eq('Email', clientEmail)
 
