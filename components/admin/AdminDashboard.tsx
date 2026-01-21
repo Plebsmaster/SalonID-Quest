@@ -549,42 +549,44 @@ export function AdminDashboard() {
     input.click()
   }
 
-  const toggleLockStatus = async (clientEmail: string, currentLockStatus: boolean) => {
+  const toggleLockStatus = async (clientEmail: string, currentLockStatus: boolean, shopifyCustomerId?: string) => {
     setActionLoading(clientEmail)
     try {
       const newLockStatus = !currentLockStatus
 
-      const { error: clientError } = await supabase
-        .from("clients")
-        .update({ is_locked: newLockStatus })
-        .eq("email", clientEmail)
+      if (newLockStatus) {
+        const { error: clientError } = await supabase
+          .from("clients")
+          .update({ is_locked: true })
+          .eq("email", clientEmail)
 
-      if (clientError) throw clientError
+        if (clientError) throw clientError
 
-      const { data: client } = await supabase
-        .from("clients")
-        .select("id")
-        .eq("email", clientEmail)
-        .single()
+        const { data: client } = await supabase
+          .from("clients")
+          .select("id")
+          .eq("email", clientEmail)
+          .single()
 
-      if (client) {
-        // Als we UNlocken (newLockStatus = false), zet done op false
-        // Als we locken (newLockStatus = true), laat Supabase trigger de done kolom handelen
-        const updateData: any = {
-          status: newLockStatus ? 'locked' : 'unlocked'
+        if (client) {
+          const { error: designError } = await supabase
+            .from("design_responses")
+            .update({ status: 'locked' })
+            .eq("client_id", client.id)
+
+          if (designError) throw designError
         }
+      } else {
+        const response = await fetch('/api/admin/unlock-client', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clientEmail, shopifyCustomerId })
+        })
 
-        // Alleen done op false zetten bij unlock
-        if (!newLockStatus) {
-          updateData.done = false
+        if (!response.ok) {
+          const errorData = await response.json()
+          throw new Error(errorData.error || 'Failed to unlock client')
         }
-
-        const { error: designError } = await supabase
-          .from("design_responses")
-          .update(updateData)
-          .eq("client_id", client.id)
-
-        if (designError) throw designError
       }
 
       await fetchData()
@@ -854,7 +856,7 @@ export function AdminDashboard() {
                               <Download className="h-3 w-3 rotate-180" />
                             </Button>
                             <Button
-                              onClick={() => toggleLockStatus(submission.email, isLocked)}
+                              onClick={() => toggleLockStatus(submission.email, isLocked, submission.shopify_customer_id)}
                               disabled={actionLoading === submission.email}
                               variant={isLocked ? "outline" : "destructive"}
                               size="sm"
@@ -1007,15 +1009,6 @@ export function AdminDashboard() {
                               title="Bestanden uploaden"
                             >
                               <Download className="h-3 w-3 rotate-180" />
-                            </Button>
-                            <Button
-                              onClick={() => toggleLockStatus(submission.email, isLocked)}
-                              disabled={actionLoading === submission.email}
-                              variant={isLocked ? "outline" : "destructive"}
-                              size="sm"
-                              title={isLocked ? "Ontgrendelen" : "Vergrendelen"}
-                            >
-                              {isLocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
                             </Button>
                             <Button
                               onClick={() => setDeleteConfirmClient({
