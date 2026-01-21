@@ -770,7 +770,8 @@ export function AdminDashboard() {
                       <li>Upload de design bestanden</li>
                       <li>Stuur e-mail naar klant dat design klaar staat</li>
                     </ol>
-                    <p className="mt-2 text-xs text-muted-foreground italic">Klant kan opnieuw beginnen? Klik op Ontgrendelen.</p>
+                    <p className="mt-2 text-xs text-muted-foreground italic">E-mail opnieuw sturen? Klik eerst op het gummetje, dan op e-mail.</p>
+                    <p className="mt-1 text-xs text-muted-foreground italic">Klant kan opnieuw beginnen? Klik op Ontgrendelen.</p>
                   </div>
                 </div>
               </div>
@@ -1135,6 +1136,7 @@ export function AdminDashboard() {
                     <li>Klaar voor productie!</li>
                   </ul>
                   <p className="mt-2 text-xs text-muted-foreground italic">Klant wil toch wijzigingen? Klik op Afkeuren.</p>
+                  <p className="mt-1 text-xs text-muted-foreground italic">De klant verhuist dan naar Rejected en je volgt dat proces.</p>
                 </div>
               </div>
             </div>
