@@ -19,8 +19,8 @@ async function copyFilesToApproved(email: string, shopifyId: string): Promise<{ 
 
     const authHeader = Buffer.from(`${username}:${password}`).toString("base64")
     const folderName = `${email} - ${shopifyId}`
-    const uploadedPath = `/users/salonid.design/SalonID/Graphic/Design/${folderName}/Uploaded`
-    const approvedPath = `/users/salonid.design/SalonID/Graphic/Approved`
+    const uploadedPath = `/SalonID/Graphic/Design/${folderName}/Regular/Uploaded`
+    const approvedPath = `/SalonID/Graphic/Approved`
 
     console.log("[Design Status] Copying files from:", uploadedPath, "to:", approvedPath)
 
