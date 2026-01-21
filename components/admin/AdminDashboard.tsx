@@ -750,7 +750,7 @@ export function AdminDashboard() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">
           <Card className="py-2">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-2 px-4">
               <CardTitle className="text-xs font-medium text-muted-foreground">Actief</CardTitle>
@@ -768,6 +768,7 @@ export function AdminDashboard() {
             </CardHeader>
             <CardContent className="pb-2 px-4">
               <div className="text-xl font-bold">{totalDesignResponses}</div>
+              <p className="text-[10px] text-muted-foreground mt-1">klik voor niet-actieve klanten</p>
             </CardContent>
           </Card>
           <Card className="py-2">
@@ -781,22 +782,6 @@ export function AdminDashboard() {
                   return s.is_locked || client?.is_locked
                 }).length}
               </div>
-            </CardContent>
-          </Card>
-          <Card className="py-2">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-2 px-4">
-              <CardTitle className="text-xs font-medium text-muted-foreground">Waiting</CardTitle>
-            </CardHeader>
-            <CardContent className="pb-2 px-4">
-              <div className="text-xl font-bold text-yellow-600">{waitingForOrderSubmissions.length}</div>
-            </CardContent>
-          </Card>
-          <Card className="py-2">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-2 px-4">
-              <CardTitle className="text-xs font-medium text-muted-foreground">Goedgekeurd</CardTitle>
-            </CardHeader>
-            <CardContent className="pb-2 px-4">
-              <div className="text-xl font-bold text-green-600">{approvedSubmissions.length}</div>
             </CardContent>
           </Card>
         </div>
