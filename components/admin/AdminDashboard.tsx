@@ -19,6 +19,7 @@ interface Submission {
   phone: string
   created_at: string
   updated_at?: string
+  first_order_date?: string
   ingredients: any[]
   style: string
   text_color: string
@@ -79,12 +80,18 @@ export function AdminDashboard() {
     try {
       const { data: ordersData } = await supabase
         .from("shopify_orders")
-        .select("shopify_customer_id")
+        .select("shopify_customer_id, created_at")
+        .order("created_at", { ascending: true })
 
       const clientsWithOrdersSet = new Set<string>()
+      const firstOrderDateMap = new Map<string, string>()
       ordersData?.forEach(order => {
         if (order.shopify_customer_id) {
-          clientsWithOrdersSet.add(String(order.shopify_customer_id))
+          const customerId = String(order.shopify_customer_id)
+          clientsWithOrdersSet.add(customerId)
+          if (!firstOrderDateMap.has(customerId)) {
+            firstOrderDateMap.set(customerId, order.created_at)
+          }
         }
       })
       setClientsWithOrders(clientsWithOrdersSet)
@@ -129,11 +136,14 @@ export function AdminDashboard() {
         if (email && !design.clients?.shopify_customer_id && shopifyId) {
           console.log("[Admin] Used fallback shopify_customer_id for", email, ":", shopifyId)
         }
+
+        const firstOrderDate = shopifyId ? firstOrderDateMap.get(String(shopifyId)) : undefined
         
         return {
           id: design.id,
           created_at: design.created_at,
           updated_at: design.updated_at,
+          first_order_date: firstOrderDate,
           email,
           first_name: design.clients?.first_name || design.data?.first_name,
           last_name: design.clients?.last_name || design.data?.last_name,
@@ -769,7 +779,7 @@ export function AdminDashboard() {
                     <TableHead>Company</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>First Order Date</TableHead>
-                    <TableHead>Last Updated</TableHead>
+                    <TableHead>Questionnaire Date</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Status design</TableHead>
                     <TableHead>Actions</TableHead>
@@ -786,8 +796,8 @@ export function AdminDashboard() {
                           {submission.first_name} {submission.last_name}
                         </TableCell>
                         <TableCell>{submission.email}</TableCell>
+                        <TableCell>{submission.first_order_date ? new Date(submission.first_order_date).toLocaleDateString() : '-'}</TableCell>
                         <TableCell>{new Date(submission.created_at).toLocaleDateString()}</TableCell>
-                        <TableCell>{submission.updated_at ? new Date(submission.updated_at).toLocaleDateString() : new Date(submission.created_at).toLocaleDateString()}</TableCell>
                         <TableCell>
                           <Badge variant={isLocked ? "default" : "outline"}>{isLocked ? "Locked" : "Unlocked"}</Badge>
                         </TableCell>
@@ -895,7 +905,7 @@ export function AdminDashboard() {
                     <TableHead>Company</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>First Order Date</TableHead>
-                    <TableHead>Last Updated</TableHead>
+                    <TableHead>Questionnaire Date</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Status design</TableHead>
                     <TableHead>Feedback</TableHead>
@@ -913,8 +923,8 @@ export function AdminDashboard() {
                           {submission.first_name} {submission.last_name}
                         </TableCell>
                         <TableCell>{submission.email}</TableCell>
+                        <TableCell>{submission.first_order_date ? new Date(submission.first_order_date).toLocaleDateString() : '-'}</TableCell>
                         <TableCell>{new Date(submission.created_at).toLocaleDateString()}</TableCell>
-                        <TableCell>{submission.updated_at ? new Date(submission.updated_at).toLocaleDateString() : new Date(submission.created_at).toLocaleDateString()}</TableCell>
                         <TableCell>
                           <Badge variant={isLocked ? "default" : "outline"}>{isLocked ? "Locked" : "Unlocked"}</Badge>
                         </TableCell>
@@ -1097,7 +1107,7 @@ export function AdminDashboard() {
                     <TableHead>Company</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>First Order Date</TableHead>
-                    <TableHead>Last Updated</TableHead>
+                    <TableHead>Questionnaire Date</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Status design</TableHead>
                     <TableHead>Actions</TableHead>
@@ -1114,8 +1124,8 @@ export function AdminDashboard() {
                           {submission.first_name} {submission.last_name}
                         </TableCell>
                         <TableCell>{submission.email}</TableCell>
+                        <TableCell>{submission.first_order_date ? new Date(submission.first_order_date).toLocaleDateString() : '-'}</TableCell>
                         <TableCell>{new Date(submission.created_at).toLocaleDateString()}</TableCell>
-                        <TableCell>{submission.updated_at ? new Date(submission.updated_at).toLocaleDateString() : new Date(submission.created_at).toLocaleDateString()}</TableCell>
                         <TableCell>
                           <Badge variant={isLocked ? "default" : "outline"}>{isLocked ? "Locked" : "Unlocked"}</Badge>
                         </TableCell>
