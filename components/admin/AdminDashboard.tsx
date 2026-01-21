@@ -675,10 +675,21 @@ export function AdminDashboard() {
         {/* Pending Section */}
         <Card className="mb-6">
           <CardHeader className="pb-3">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-gray-400"></div>
-              <CardTitle className="text-lg">Pending</CardTitle>
-              <Badge variant="secondary" className="ml-2">{pendingSubmissions.length}</Badge>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-gray-400"></div>
+                <CardTitle className="text-lg">Pending</CardTitle>
+                <Badge variant="secondary" className="ml-2">{pendingSubmissions.length}</Badge>
+              </div>
+              <Button
+                onClick={() => fetchData()}
+                variant="ghost"
+                size="sm"
+                disabled={loading}
+                title="Ververs bestandsstatus"
+              >
+                <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+              </Button>
             </div>
           </CardHeader>
           <CardContent>
