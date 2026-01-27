@@ -15,6 +15,7 @@ const MobilePdfCanvas = dynamic(() => import('./MobilePdfCanvas'), {
 
 interface PdfViewerProps {
   url: string
+  jpgUrl?: string
   title?: string
   width?: number
   onPrevious?: () => void
@@ -26,7 +27,8 @@ interface PdfViewerProps {
 }
 
 export default function PdfViewer({ 
-  url, 
+  url,
+  jpgUrl, 
   title = 'PDF Document', 
   width = 280,
   onPrevious,
@@ -194,8 +196,21 @@ export default function PdfViewer({
               )}
 
               {isMobile ? (
-                <div className="absolute inset-0">
-                  <MobilePdfCanvas url={url} title={title} />
+                <div className="absolute inset-0 flex items-center justify-center p-4">
+                  {jpgUrl ? (
+                    <img
+                      src={jpgUrl}
+                      alt={displayTitle}
+                      className="max-w-full max-h-full object-contain"
+                      style={{ 
+                        maxHeight: 'calc(100vh - 80px)',
+                        backgroundColor: 'white',
+                        borderRadius: '8px'
+                      }}
+                    />
+                  ) : (
+                    <MobilePdfCanvas url={url} title={title} />
+                  )}
                 </div>
               ) : (
                 <div 
