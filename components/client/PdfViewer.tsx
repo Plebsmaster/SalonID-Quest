@@ -15,7 +15,6 @@ const MobilePdfCanvas = dynamic(() => import('./MobilePdfCanvas'), {
 
 interface PdfViewerProps {
   url: string
-  jpgUrl?: string
   title?: string
   width?: number
   onPrevious?: () => void
@@ -27,8 +26,7 @@ interface PdfViewerProps {
 }
 
 export default function PdfViewer({ 
-  url,
-  jpgUrl, 
+  url, 
   title = 'PDF Document', 
   width = 280,
   onPrevious,
@@ -75,7 +73,7 @@ export default function PdfViewer({
         {loading && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-white z-20">
             <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
-            <span className="text-sm text-gray-500 mt-2">{isMobile && jpgUrl ? 'Laden...' : 'PDF laden...'}</span>
+            <span className="text-sm text-gray-500 mt-2">PDF laden...</span>
           </div>
         )}
         
@@ -90,32 +88,20 @@ export default function PdfViewer({
               borderRadius: '12px'
             }}
           >
-            {isMobile && jpgUrl ? (
-              <img
-                src={jpgUrl}
-                alt={displayTitle}
-                className="absolute w-full h-full object-cover"
-                style={{
-                  backgroundColor: 'white'
-                }}
-                onLoad={() => setLoading(false)}
-              />
-            ) : (
-              <iframe
-                src={`${url}#view=FitH&toolbar=0&navpanes=0&scrollbar=0&zoom=page-width`}
-                className="absolute border-0"
-                style={{
-                  width: 'calc(100% + 20px)',
-                  height: 'calc(100% + 20px)',
-                  top: '-10px',
-                  left: '-10px',
-                  pointerEvents: 'none',
-                  backgroundColor: 'white'
-                }}
-                onLoad={() => setLoading(false)}
-                title={title}
-              />
-            )}
+            <iframe
+              src={`${url}#view=FitH&toolbar=0&navpanes=0&scrollbar=0&zoom=page-width`}
+              className="absolute border-0"
+              style={{
+                width: 'calc(100% + 20px)',
+                height: 'calc(100% + 20px)',
+                top: '-10px',
+                left: '-10px',
+                pointerEvents: 'none',
+                backgroundColor: 'white'
+              }}
+              onLoad={() => setLoading(false)}
+              title={title}
+            />
           </div>
           
           <div 
@@ -208,21 +194,8 @@ export default function PdfViewer({
               )}
 
               {isMobile ? (
-                <div className="absolute inset-0 flex items-center justify-center p-4">
-                  {jpgUrl ? (
-                    <img
-                      src={jpgUrl}
-                      alt={displayTitle}
-                      className="max-w-full max-h-full object-contain"
-                      style={{ 
-                        maxHeight: 'calc(100vh - 80px)',
-                        backgroundColor: 'white',
-                        borderRadius: '8px'
-                      }}
-                    />
-                  ) : (
-                    <MobilePdfCanvas url={url} title={title} />
-                  )}
+                <div className="absolute inset-0">
+                  <MobilePdfCanvas url={url} title={title} />
                 </div>
               ) : (
                 <div 

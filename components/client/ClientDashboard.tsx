@@ -148,7 +148,6 @@ const ProfitCard = ({ basePrice, isCenter, markup }: { basePrice: number; isCent
 interface DesignFile {
   name: string
   url: string
-  jpgUrl: string
   size: number
   created_at: string
   barcode: string
@@ -555,7 +554,6 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                     <div className="relative max-w-sm mx-auto flex items-center justify-center">
                       <PdfViewer
                         url={designFiles[currentPdfIndex]?.url}
-                        jpgUrl={designFiles[currentPdfIndex]?.jpgUrl}
                         title={designFiles[currentPdfIndex]?.productName || designFiles[currentPdfIndex]?.name || "Design PDF"}
                         width={280}
                         onPrevious={designFiles.length > 1 ? () => setCurrentPdfIndex(prev => Math.max(0, prev - 1)) : undefined}

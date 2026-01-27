@@ -7,7 +7,6 @@ const WEBDAV_URL = "https://webdav.hidrive.strato.com"
 interface DesignFile {
   name: string
   url: string
-  jpgUrl: string
   size: number
   created_at: string
   barcode: string
@@ -188,12 +187,10 @@ export async function GET(request: NextRequest) {
           const fileName = decodeURIComponent(file.href.split('/').pop() || '')
           const barcode = fileName.replace(/\.pdf$/i, '')
           const viewUrl = `/api/client/design-files/view?file=${encodeURIComponent(fileName)}`
-          const jpgUrl = `/api/client/design-files/view-jpg?file=${encodeURIComponent(fileName)}`
           
           return {
             name: fileName,
             url: viewUrl,
-            jpgUrl: jpgUrl,
             size: parseInt(file.getcontentlength) || 0,
             created_at: file.getlastmodified || new Date().toISOString(),
             barcode
