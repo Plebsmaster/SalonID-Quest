@@ -75,7 +75,7 @@ export default function PdfViewer({
         {loading && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-white z-20">
             <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
-            <span className="text-sm text-gray-500 mt-2">PDF laden...</span>
+            <span className="text-sm text-gray-500 mt-2">{isMobile && jpgUrl ? 'Laden...' : 'PDF laden...'}</span>
           </div>
         )}
         
@@ -90,20 +90,32 @@ export default function PdfViewer({
               borderRadius: '12px'
             }}
           >
-            <iframe
-              src={`${url}#view=FitH&toolbar=0&navpanes=0&scrollbar=0&zoom=page-width`}
-              className="absolute border-0"
-              style={{
-                width: 'calc(100% + 20px)',
-                height: 'calc(100% + 20px)',
-                top: '-10px',
-                left: '-10px',
-                pointerEvents: 'none',
-                backgroundColor: 'white'
-              }}
-              onLoad={() => setLoading(false)}
-              title={title}
-            />
+            {isMobile && jpgUrl ? (
+              <img
+                src={jpgUrl}
+                alt={displayTitle}
+                className="absolute w-full h-full object-cover"
+                style={{
+                  backgroundColor: 'white'
+                }}
+                onLoad={() => setLoading(false)}
+              />
+            ) : (
+              <iframe
+                src={`${url}#view=FitH&toolbar=0&navpanes=0&scrollbar=0&zoom=page-width`}
+                className="absolute border-0"
+                style={{
+                  width: 'calc(100% + 20px)',
+                  height: 'calc(100% + 20px)',
+                  top: '-10px',
+                  left: '-10px',
+                  pointerEvents: 'none',
+                  backgroundColor: 'white'
+                }}
+                onLoad={() => setLoading(false)}
+                title={title}
+              />
+            )}
           </div>
           
           <div 
