@@ -132,7 +132,7 @@ export default function Slide38({
       updates.standaardClaimRepairMask = "1. Intensief herstellend masker voor beschadigd en verzwakt haar"
       updates.standaardClaimColorShampoo = "1. Zachte reiniging die de haarkleur beschermt en behoudt"
       updates.standaardClaimColorConditioner = "1. Helpt bij het behouden van een langdurig levendige haarkleur"
-      updates.standaardClaimColorMask = "1. Intensief herstellend masker dat krullen diep voedt"
+      updates.standaardClaimColorMask = "1. Intensief verzorgend masker dat de haarkleur beschermt en ondersteunt"
       updates.standaardClaimCurlyGirlShampoo = "1. Milde reiniging speciaal ontwikkeld voor krullend en golvend haar"
       updates.standaardClaimCurlyGirlConditioner = "1. Intensief voedende conditioner die krullen ontwart en hydrateert"
       updates.standaardClaimCurlyGirlMask = "1. Intensief herstellend masker dat krullen diep van binnenuit voedt"
