@@ -832,13 +832,12 @@ export function AdminDashboard() {
                   <div className="absolute left-0 top-6 z-50 hidden group-hover:block w-80 p-3 bg-popover border rounded-md shadow-lg text-sm">
                     <p className="font-semibold mb-2">Nieuwe klant heeft vragenlijst ingevuld:</p>
                     <ol className="list-decimal list-inside space-y-1 text-muted-foreground">
-                      <li>Bekijk de klantgegevens en voorkeuren</li>
-                      <li>Maak het design op basis van de instellingen</li>
                       <li>Upload de design bestanden</li>
                       <li>Stuur e-mail naar klant dat design klaar staat</li>
                     </ol>
                     <p className="mt-2 text-xs text-muted-foreground italic">E-mail opnieuw sturen? Klik eerst op het gummetje, dan op e-mail.</p>
-                    <p className="mt-1 text-xs text-muted-foreground italic">Klant kan opnieuw beginnen? Klik op Ontgrendelen.</p>
+                    <p className="mt-1 text-xs text-muted-foreground italic">Klant wilt opnieuw beginnen? Klik op Ontgrendelen, dan kan de klant de vragenlijst opnieuw invullen. Door op deze knop te drukken verwijder je niet direct de oude vragenlijst data. Deze wordt pas overschreven als de klant hem opnieuw heeft ingevuld.</p>
+                    <p className="mt-1 text-xs text-muted-foreground italic">Klant helemaal verwijderen? Klik op de prullenbak. Alles wordt verwijderd. </p>
                   </div>
                 </div>
               </div>
@@ -991,10 +990,9 @@ export function AdminDashboard() {
                 <div className="absolute left-0 top-6 z-50 hidden group-hover:block w-80 p-3 bg-popover border rounded-md shadow-lg text-sm">
                   <p className="font-semibold mb-2">Klant heeft feedback gegeven:</p>
                   <ol className="list-decimal list-inside space-y-1 text-muted-foreground">
-                    <li>Download de huidige bestanden indien nodig</li>
                     <li>Pas het design aan op basis van feedback</li>
-                    <li>Upload de nieuwe/aangepaste bestanden</li>
-                    <li>Stuur e-mail dat het nieuwe design klaar staat</li>
+                    <li>Upload de nieuwe/aangepaste bestanden, de oude worden automatisch overschreven</li>
+                    <li>Stuur e-mail dat het nieuwe design klaar staat, na het sturen van de e-mail gaat de klant weer naar Pending.</li>
                   </ol>
                   <p className="mt-2 text-xs text-muted-foreground italic">Klant bekijkt opnieuw en keurt goed of af.</p>
                 </div>
@@ -1208,8 +1206,8 @@ export function AdminDashboard() {
                     <li>Bestanden staan in de Approved map</li>
                     <li>Klaar voor productie!</li>
                   </ul>
-                  <p className="mt-2 text-xs text-muted-foreground italic">Klant wil toch wijzigingen? Klik op Afkeuren.</p>
-                  <p className="mt-1 text-xs text-muted-foreground italic">De klant verhuist dan naar Rejected en je volgt dat proces.</p>
+                  <p className="mt-2 text-xs text-muted-foreground italic">Klant wil toch wijzigingen? Klik op Terugzetten naar afgekeurd.</p>
+                  <p className="mt-1 text-xs text-muted-foreground italic">De klant verhuist dan naar Rejected en dan volg je weer dat proces.</p>
                 </div>
               </div>
             </div>
@@ -1347,10 +1345,10 @@ export function AdminDashboard() {
                 Dit reset de klant volledig:
               </span>
               <ul className="list-disc list-inside mt-2 space-y-1 text-muted-foreground">
-                <li>Vragenlijst wordt gereset</li>
-                <li>Geüploade bestanden worden verwijderd</li>
-                <li>Goedgekeurde designs worden verwijderd</li>
-                <li>Klant kan opnieuw de vragenlijst invullen</li>
+                <li>Reset de status van de vragenlijst, waardoor de klant in het dashboard de vragenlijst eventueel opnieuw kan invullen</li>
+                <li>De oude design_responses blijven dus behouden tot de klant zelf klikt op "Opnieuw invullen"</li>
+                <li>Verwijdert de data uit closed, barcodes en klantenbestand</li>
+                <li>Verwijdert de WebDAV folder en eventuele approved files (indien nodig)</li>
               </ul>
             </AlertDialogDescription>
           </AlertDialogHeader>

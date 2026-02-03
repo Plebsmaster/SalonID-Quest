@@ -150,7 +150,8 @@ export async function POST(request: NextRequest) {
       .from("design_responses")
       .update({ 
         design_status: "afgekeurd",
-        design_feedback: "Status teruggedraaid door admin"
+        design_feedback: "Status teruggedraaid door admin",
+        design_email_sent: false
       })
       .eq("client_id", client.id)
 
