@@ -15,9 +15,12 @@ export default function Slide55({ updateFormData, formData }: StepProps) {
     : initial
   const [domain, setDomain] = useState<string>(extractedDomain)
 
+  // Check if user typed prefix that's already shown
+  const hasUnnecessaryPrefix = /^(https?:\/\/|www\.)/i.test(domain)
+  
   // Simple domain validation regex
   const domainRegex = /^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}(\/.*)?$/
-  const isValidDomain = domain ? domainRegex.test(domain) : false
+  const isValidDomain = domain && !hasUnnecessaryPrefix ? domainRegex.test(domain) : false
   
   // Full URL with prefix
   const fullUrl = domain ? `https://www.${domain}` : ""
@@ -94,9 +97,11 @@ export default function Slide55({ updateFormData, formData }: StepProps) {
                   flex items-center px-3 sm:px-4 py-3 sm:py-4 text-sm sm:text-base lg:text-lg
                   bg-gray-100 border-2 border-r-0 rounded-l-lg sm:rounded-l-xl
                   font-medium text-gray-600 select-none whitespace-nowrap
-                  ${!isValidDomain && domain
-                    ? "border-red-400 bg-red-100"
-                    : "border-gray-200"
+                  ${hasUnnecessaryPrefix && domain
+                    ? "border-amber-400 bg-amber-100"
+                    : !isValidDomain && domain
+                      ? "border-red-400 bg-red-100"
+                      : "border-gray-200"
                   }
                 `}>
                   https://www.
@@ -109,20 +114,36 @@ export default function Slide55({ updateFormData, formData }: StepProps) {
                   className={`
                     flex-1 px-3 sm:px-5 py-3 sm:py-4 text-sm sm:text-base lg:text-lg border-2 border-l-0 rounded-r-lg sm:rounded-r-xl
                     transition-all duration-200
-                    ${!isValidDomain && domain
-                      ? "border-red-400 bg-red-50 focus:border-red-500 focus:bg-red-50"
-                      : "border-gray-200 bg-white hover:border-gray-300 focus:border-gray-900 focus:bg-gray-50"
+                    ${hasUnnecessaryPrefix && domain
+                      ? "border-amber-400 bg-amber-50 focus:border-amber-500 focus:bg-amber-50"
+                      : !isValidDomain && domain
+                        ? "border-red-400 bg-red-50 focus:border-red-500 focus:bg-red-50"
+                        : "border-gray-200 bg-white hover:border-gray-300 focus:border-gray-900 focus:bg-gray-50"
                     }
                     focus:outline-none focus:ring-4 focus:ring-opacity-10
-                    ${!isValidDomain && domain ? "focus:ring-red-500" : "focus:ring-gray-900"}
+                    ${hasUnnecessaryPrefix && domain 
+                      ? "focus:ring-amber-500" 
+                      : !isValidDomain && domain 
+                        ? "focus:ring-red-500" 
+                        : "focus:ring-gray-900"}
                   `}
-                  aria-invalid={!isValidDomain && !!domain}
-                  aria-describedby={!isValidDomain && domain ? "qr-url-error" : undefined}
+                  aria-invalid={(!isValidDomain || hasUnnecessaryPrefix) && !!domain}
+                  aria-describedby={(!isValidDomain || hasUnnecessaryPrefix) && domain ? "qr-url-error" : undefined}
                 />
               </div>
 
-              {/* Error Message */}
-              {!isValidDomain && domain && (
+              {/* Error Message - Unnecessary prefix */}
+              {hasUnnecessaryPrefix && domain && (
+                <div className="flex items-start gap-2 mt-3" id="qr-url-error" role="alert">
+                  <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+                  <p className="text-sm text-amber-700 font-medium">
+                    Je hoeft https:// of www. niet in te vullen, dit staat er al voor!
+                  </p>
+                </div>
+              )}
+              
+              {/* Error Message - Invalid domain */}
+              {!isValidDomain && domain && !hasUnnecessaryPrefix && (
                 <div className="flex items-start gap-2 mt-3" id="qr-url-error" role="alert">
                   <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
                   <p className="text-sm text-red-600 font-medium">
