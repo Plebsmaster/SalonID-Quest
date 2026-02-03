@@ -514,8 +514,9 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
     }
   }, [])
 
-  // Loading state - matching ClientDashboard style
-  if (isCheckingOrder) {
+  // Loading state - show while checking order OR while submitting data
+  // This prevents flash of wrong content before data is ready
+  if (isCheckingOrder || isSubmittingData || (!hasSubmittedData && orderStatus !== null)) {
     return (
       <SlideContainer width="wide">
         <div className="text-center mb-6 sm:mb-8 mt-8 sm:mt-12 lg:mt-16">
@@ -523,7 +524,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
             <div className="animate-spin rounded-full h-full w-full border-b-2 border-[#AB8FE9]"></div>
           </div>
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">
-            Dashboard laden...
+            {isSubmittingData ? 'Gegevens verwerken...' : 'Bestelling controleren...'}
           </h1>
           <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">
             Even geduld
