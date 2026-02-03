@@ -524,10 +524,10 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
             <div className="animate-spin rounded-full h-full w-full border-b-2 border-[#AB8FE9]"></div>
           </div>
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">
-            {isSubmittingData ? 'Gegevens verwerken...' : 'Bestelling controleren...'}
+            {isSubmittingData ? 'Gegevens verwerken...' : 'Even geduld...'}
           </h1>
           <p className="text-gray-600 text-xs sm:text-sm lg:text-base px-4 sm:px-0">
-            Even geduld
+            We laden je gegevens
           </p>
         </div>
       </SlideContainer>
