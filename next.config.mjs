@@ -23,7 +23,7 @@ const nextConfig = {
     
     // Alias for canvas (pdf.js optional dependency)
     config.resolve.alias.canvas = false;
-
+    
     return config;
   },
   // Allow all hosts for Replit proxy environment

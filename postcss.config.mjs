@@ -2,7 +2,6 @@
 const config = {
   plugins: {
     '@tailwindcss/postcss': {},
-    './postcss-remove-mask-placeholder.cjs': {},
   },
 }
 
