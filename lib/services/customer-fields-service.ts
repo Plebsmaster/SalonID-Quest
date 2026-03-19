@@ -57,135 +57,30 @@ export class CustomerFieldsService {
   }
 
   async createCustomer(customerData: CustomerData): Promise<CustomerResponse> {
-    console.log('[v0] DEBUG: createCustomer called with data:', {
+    console.log('[CustomerFields] createCustomer called:', {
       email: customerData.email,
-      hasFirstName: !!customerData.firstName,
-      hasLastName: !!customerData.lastName,
       country: customerData.country,
       hasKvk: !!customerData.kvknummertekst,
-      hasTaxId: !!customerData.tax_id
+      kvk: customerData.kvknummertekst || 'none',
+      hasTaxId: !!customerData.tax_id,
+      taxId: customerData.tax_id || 'none'
     })
-    
+
     try {
-      // Step 1: Create customer through CustomerFields (creates Shopify customer)
       const response = await this.createViaCustomerFields(customerData)
-      
-      console.log('[v0] DEBUG: Customer created successfully:', response.customer)
-      
-      // Step 2: Set metafields via Shopify API (custom.kvk or custom.vat)
-      // Note: Customer Fields returns both 'id' (their internal ID) and 'shopify_id' (the actual Shopify customer ID)
-      // We need to use shopify_id for the Shopify GraphQL API
-      const shopifyCustomerId = response.customer.shopify_id || response.customer.id
-      console.log('[Shopify] Customer IDs - CustomerFields ID:', response.customer.id, ', Shopify ID:', response.customer.shopify_id)
-      
-      if (shopifyCustomerId) {
-        await this.setCustomerMetafields(shopifyCustomerId, customerData)
-      }
-      
+      console.log('[CustomerFields] Customer created successfully:', {
+        id: response.customer.id,
+        shopify_id: response.customer.shopify_id,
+        email: response.customer.email
+      })
       return response.customer
     } catch (error: any) {
-      console.error('[v0] DEBUG: Error creating customer:', error.response?.data || error.message)
+      console.error('[CustomerFields] Error creating customer:', error.response?.data || error.message)
       throw this.handleError(error)
     }
   }
 
-  private async setCustomerMetafields(customerId: number | string, data: CustomerData): Promise<void> {
-    const metafields: Array<{ namespace: string; key: string; value: string; type: string }> = []
-    
-    // Add KVK metafield for Dutch customers
-    if (data.country === 'NL' && data.kvknummertekst) {
-      metafields.push({
-        namespace: 'custom',
-        key: 'kvk',
-        value: data.kvknummertekst,
-        type: 'single_line_text_field'
-      })
-      console.log('[Shopify] Adding KVK metafield:', data.kvknummertekst)
-    }
-    
-    // Add VAT metafield for non-Dutch customers
-    if (data.country !== 'NL' && data.tax_id) {
-      metafields.push({
-        namespace: 'custom',
-        key: 'vat',
-        value: data.tax_id,
-        type: 'single_line_text_field'
-      })
-      console.log('[Shopify] Adding VAT metafield:', data.tax_id)
-    }
-    
-    if (metafields.length === 0) {
-      console.log('[Shopify] No metafields to set')
-      return
-    }
-
-    // Use Shopify GraphQL Admin API to set metafields
-    // Strip https:// prefix if present in shopDomain env var (same fix as submit-form route)
-    const cleanDomain = this.shopDomain.replace(/^https?:\/\//, '').replace(/\/$/, '')
-    const shopifyGraphQLUrl = `https://${cleanDomain}/admin/api/2024-01/graphql.json`
-    
-    const mutation = `
-      mutation metafieldsSet($metafields: [MetafieldsSetInput!]!) {
-        metafieldsSet(metafields: $metafields) {
-          metafields {
-            id
-            namespace
-            key
-            value
-          }
-          userErrors {
-            field
-            message
-          }
-        }
-      }
-    `
-    
-    const variables = {
-      metafields: metafields.map(mf => ({
-        namespace: mf.namespace,
-        key: mf.key,
-        value: mf.value,
-        type: mf.type,
-        ownerId: `gid://shopify/Customer/${customerId}`
-      }))
-    }
-
-    console.log('[Shopify] Setting metafields for customer:', customerId, variables)
-
-    try {
-      const response = await fetch(shopifyGraphQLUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Shopify-Access-Token': this.shopifyAccessToken
-        },
-        body: JSON.stringify({ query: mutation, variables })
-      })
-
-      const result = await response.json()
-      
-      if (result.errors) {
-        console.error('[Shopify] GraphQL errors:', result.errors)
-        throw new Error(`Shopify API error: ${JSON.stringify(result.errors)}`)
-      }
-      
-      if (result.data?.metafieldsSet?.userErrors?.length > 0) {
-        console.error('[Shopify] User errors:', result.data.metafieldsSet.userErrors)
-        throw new Error(`Metafield error: ${JSON.stringify(result.data.metafieldsSet.userErrors)}`)
-      }
-      
-      console.log('[Shopify] Metafields set successfully:', result.data?.metafieldsSet?.metafields)
-    } catch (error) {
-      console.error('[Shopify] Failed to set metafields:', error)
-      // Don't throw - customer was created, just metafields failed
-      // Log the error but continue
-    }
-  }
-
   private async createViaCustomerFields(data: CustomerData): Promise<{ customer: CustomerResponse }> {
-    // Build clean payload - only include fields that have values
-    // Note: KVK and VAT are set via Shopify API after customer creation
     const customerPayload: any = {
       first_name: data.firstName,
       last_name: data.lastName,
@@ -209,13 +104,42 @@ export class CustomerFieldsService {
       }
     }
 
+    // Include KVK or VAT directly as metafields in the CustomerFields payload
+    // namespace: custom, key: kvk (NL) or key: vat (non-NL) — per CustomerFields docs
+    const metafields: Array<{ namespace: string; key: string; value: string; type: string }> = []
+
+    if (data.country === 'NL' && data.kvknummertekst) {
+      metafields.push({
+        namespace: 'custom',
+        key: 'kvk',
+        value: data.kvknummertekst,
+        type: 'single_line_text_field'
+      })
+      console.log('[CustomerFields] Including KVK metafield in payload:', data.kvknummertekst)
+    }
+
+    if (data.country !== 'NL' && data.tax_id) {
+      metafields.push({
+        namespace: 'custom',
+        key: 'vat',
+        value: data.tax_id,
+        type: 'single_line_text_field'
+      })
+      console.log('[CustomerFields] Including VAT metafield in payload:', data.tax_id)
+    }
+
+    if (metafields.length > 0) {
+      customerPayload.metafields = metafields
+    } else {
+      console.log('[CustomerFields] No metafields to include (KVK/VAT missing or not applicable)')
+    }
+
     const requestBody = { customer: customerPayload }
 
-    console.log('[CustomerFields] Creating customer:', {
+    console.log('[CustomerFields] Sending payload:', {
       email: customerPayload.email,
       country: data.country,
-      hasKvk: !!data.kvknummertekst,
-      hasVat: !!data.tax_id
+      metafields: metafields.map(mf => ({ key: mf.key, value: mf.value }))
     })
 
     const response = await fetch(
@@ -232,18 +156,17 @@ export class CustomerFieldsService {
     )
 
     const responseText = await response.text()
-    
+
     if (!response.ok) {
       console.error('[CustomerFields] API error:', response.status, responseText)
-      
-      // Try to parse error response
+
       try {
         const errorData = JSON.parse(responseText)
-        throw { 
-          response: { 
-            status: response.status, 
-            data: errorData 
-          } 
+        throw {
+          response: {
+            status: response.status,
+            data: errorData
+          }
         }
       } catch (parseError) {
         throw new Error(`CustomerFields API error (${response.status}): ${responseText}`)
