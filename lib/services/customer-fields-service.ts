@@ -120,9 +120,7 @@ export class CustomerFieldsService {
     }
 
     // Use Shopify GraphQL Admin API to set metafields
-    // Strip https:// prefix if present in shopDomain env var (same fix as submit-form route)
     const shopifyGraphQLUrl = `https://${this.shopDomain}/admin/api/2024-01/graphql.json`
-
     
     const mutation = `
       mutation metafieldsSet($metafields: [MetafieldsSetInput!]!) {
