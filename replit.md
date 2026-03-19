@@ -52,6 +52,16 @@ Run the SQL script in `chat-widget/scripts/supabase-setup.sql` in your Supabase 
 ## Shopify Integration
 Webhook endpoint at `/api/webhooks/shopify/orders` receives `orders/paid` events for order tracking.
 
+## Tailwind v4 / Build Configuration
+
+**Problem solved**: Tailwind CSS v4.1.13 generates `mask-image: url(...)` as a placeholder in its CSS output. Next.js's css-loader attempts to resolve the literal `...` string as a webpack module (`./...`), causing a build failure.
+
+**Solution**: A custom PostCSS plugin (`postcss-remove-mask-placeholder.cjs`) runs after `@tailwindcss/postcss` and removes any CSS declarations containing `url(...)` (the three-dot placeholder). Configured in `postcss.config.mjs` using object syntax with the local path `'./postcss-remove-mask-placeholder.cjs'`.
+
+**Font loading**: Playfair Display is loaded via `@font-face` declarations in `globals.css` using relative paths (`../public/fonts/playfair-*.woff2`) so webpack can resolve and bundle the font files as assets from `public/fonts/`.
+
+**Dark mode**: Tailwind v4 class-based dark mode is enabled via `@custom-variant dark (&:is(.dark, .dark *))` in `globals.css`.
+
 ## Cookie Domain Configuration
 For subdomain deployments (e.g., design.salonid.com), the application uses a centralized cookie domain helper (`lib/cookies.ts`) that:
 - In production: Uses `COOKIE_DOMAIN` env var if set, otherwise derives root domain (e.g., `.salonid.com`) from host
