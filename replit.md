@@ -9,7 +9,7 @@ The SalonID Design application is a Next.js 14 multi-step form for creating cust
 - ESLint checking enabled for code quality
 
 ## System Architecture
-The application is built on Next.js 14 with TypeScript and React 18 for the frontend. Tailwind CSS is used for styling, complemented by Radix UI components for a modern and accessible user interface. The UI/UX prioritizes a multi-step questionnaire flow, incorporating style and color palette selection, and client detail collection.
+The application is built on Next.js 14 with TypeScript and React 18 for the frontend. Tailwind CSS v3 (with `tailwindcss-animate` plugin) is used for styling, complemented by Radix UI components for a modern and accessible user interface. CSS custom properties (via `:root` in `globals.css`) are mapped to Tailwind theme colors in `tailwind.config.js` for shadcn/ui-style theming. The UI/UX prioritizes a multi-step questionnaire flow, incorporating style and color palette selection, and client detail collection.
 
 Key technical implementations and design choices include:
 - A centralized image preload system for instant slide transitions, managing assets through `lib/form/image-registry.ts` and parallel preloading of components and images.
