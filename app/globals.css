@@ -71,6 +71,15 @@ body {
   animation: shimmer 3s ease-in-out infinite;
 }
 
+/* Shimmer animation for pills - fully traverses from left to right */
+@keyframes shimmer-pill {
+  0% { transform: translateX(-200%); }
+  100% { transform: translateX(400%); }
+}
+.animate-shimmer-pill {
+  animation: shimmer-pill 2.5s ease-in-out infinite;
+}
+
 /* Slow marquee for USP pills */
 @keyframes marquee-slow {
   0% { transform: translateX(0); }
