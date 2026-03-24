@@ -194,6 +194,13 @@ export class CustomerFieldsService {
       tags: ['registered-via-api', 'salon-id']
     }
 
+    // Add KVK for Dutch customers or VAT for non-Dutch customers
+    if (data.country === 'NL' && data.kvknummertekst) {
+      customerPayload.kvk = data.kvknummertekst
+    } else if (data.country !== 'NL' && data.tax_id) {
+      customerPayload.vat = data.tax_id
+    }
+
     // Add address if provided
     if (data.address1 || data.city || data.zip || data.company) {
       customerPayload.default_address = {
@@ -212,8 +219,8 @@ export class CustomerFieldsService {
     console.log('[CustomerFields] Creating customer:', {
       email: customerPayload.email,
       country: data.country,
-      hasKvk: !!data.kvknummertekst,
-      hasVat: !!data.tax_id
+      kvk: customerPayload.kvk || null,
+      vat: customerPayload.vat || null
     })
 
     const response = await fetch(
