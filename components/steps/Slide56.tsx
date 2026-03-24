@@ -791,7 +791,8 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
                         <div
                           className={`text-center mb-3 transition-all duration-300 transform-gpu ${isCenter ? "opacity-100 scale-100" : "opacity-60 scale-90"}`}
                         >
-                          <span className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-6 py-1.5 rounded-full text-sm font-bold shadow-lg whitespace-nowrap inline-block animate-pulse hover:shadow-xl hover:scale-105 transition-all duration-300 transform-gpu">
+                          <span className="relative bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-6 py-1.5 rounded-full text-sm font-bold shadow-lg whitespace-nowrap inline-flex items-center overflow-hidden hover:shadow-xl hover:scale-105 transition-all duration-300 transform-gpu">
+                            <span className="animate-shimmer absolute inset-0 w-2/5 bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-12 pointer-events-none" />
                             💎 MAXIMALE WINST
                           </span>
                         </div>
