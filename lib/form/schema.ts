@@ -841,6 +841,7 @@ export const getDefaultFormData = (): FormData => {
       email: '',
       firstName: '',
       lastName: '',
+      phone: '',
       company: '',
       address1: '',
       zip: '',
