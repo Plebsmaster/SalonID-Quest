@@ -3,6 +3,7 @@ interface CustomerData {
   password: string
   firstName: string
   lastName: string
+  phone?: string
   company?: string
   address1?: string
   zip?: string
@@ -189,6 +190,7 @@ export class CustomerFieldsService {
       last_name: data.lastName,
       email: data.email.toLowerCase().trim(),
       password: data.password,
+      phone: data.phone || '',
       tax_exempt: data.tax_exempt || false,
       accepts_marketing: data.acceptsMarketing || false,
       tags: ['registered-via-api', 'salon-id']
