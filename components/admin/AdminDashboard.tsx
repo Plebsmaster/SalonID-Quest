@@ -381,15 +381,15 @@ export function AdminDashboard() {
       const result = await response.json()
 
       if (!response.ok) {
-        alert(`Fout bij vrijmaken: ${result.error || 'Onbekende fout'}`)
+        alert(`Fout bij JSON aanpassen: ${result.error || 'Onbekende fout'}`)
         return
       }
 
-      alert('Klant is vrijgemaakt voor herbestelling. Design status blijft goedgekeurd.')
+      alert('Klant is ontgrendeld voor JSON aanpassing. Design status blijft goedgekeurd.')
       fetchData()
     } catch (error) {
       console.error('Error unlocking approved client:', error)
-      alert('Fout bij vrijmaken klant')
+      alert('Fout bij ontgrendelen voor JSON aanpassing')
     } finally {
       setActionLoading(null)
     }
