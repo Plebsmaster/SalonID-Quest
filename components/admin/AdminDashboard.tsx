@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser, Trash2, AlertTriangle, Undo2, Info, Search } from "lucide-react"
+import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser, Trash2, AlertTriangle, Undo2, Info, Search, ShoppingCart } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { useRouter } from "next/navigation"
@@ -74,6 +74,7 @@ export function AdminDashboard() {
   const [deleteLoading, setDeleteLoading] = useState<string | null>(null)
   const [deleteConfirmClient, setDeleteConfirmClient] = useState<{email: string, name: string, shopifyCustomerId?: string} | null>(null)
   const [unlockConfirmClient, setUnlockConfirmClient] = useState<{email: string, name: string, shopifyCustomerId?: string} | null>(null)
+  const [unlockApprovedConfirmClient, setUnlockApprovedConfirmClient] = useState<{email: string, name: string} | null>(null)
   const router = useRouter()
   const supabase = createClient()
 
@@ -362,6 +363,35 @@ export function AdminDashboard() {
       alert('Fout bij resetten status')
     } finally {
       setResetLoading(null)
+    }
+  }
+
+  const unlockApprovedClient = async (email: string) => {
+    setActionLoading(email)
+
+    try {
+      const response = await fetch('/api/admin/unlock-approved-client', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ clientEmail: email })
+      })
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        alert(`Fout bij vrijmaken: ${result.error || 'Onbekende fout'}`)
+        return
+      }
+
+      alert('Klant is vrijgemaakt voor herbestelling. Design status blijft goedgekeurd.')
+      fetchData()
+    } catch (error) {
+      console.error('Error unlocking approved client:', error)
+      alert('Fout bij vrijmaken klant')
+    } finally {
+      setActionLoading(null)
     }
   }
 
@@ -1276,6 +1306,15 @@ export function AdminDashboard() {
                             >
                               <Undo2 className="h-3 w-3" />
                             </Button>
+                            <Button
+                              onClick={() => setUnlockApprovedConfirmClient({ email: submission.email, name: `${submission.first_name} ${submission.last_name}` })}
+                              disabled={actionLoading === submission.email}
+                              variant="outline"
+                              size="sm"
+                              title="Herbestelling vrijmaken"
+                            >
+                              <ShoppingCart className="h-3 w-3" />
+                            </Button>
                           </div>
                         </TableCell>
                       </TableRow>
@@ -1365,6 +1404,48 @@ export function AdminDashboard() {
             >
               <Unlock className="h-4 w-4 mr-2" />
               Ontgrendelen
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Herbestelling Vrijmaken Confirmation Dialog */}
+      <AlertDialog open={!!unlockApprovedConfirmClient} onOpenChange={(open) => !open && setUnlockApprovedConfirmClient(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-green-700">
+              <ShoppingCart className="h-5 w-5" />
+              Herbestelling Vrijmaken
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-base">
+              <span className="block mb-2">
+                Weet je zeker dat je <strong className="text-foreground">{unlockApprovedConfirmClient?.name}</strong> ({unlockApprovedConfirmClient?.email}) wilt vrijmaken voor herbestelling?
+              </span>
+              <span className="block text-green-700 font-medium">
+                Dit doet het volgende:
+              </span>
+              <ul className="list-disc list-inside mt-2 space-y-1 text-muted-foreground">
+                <li>Ontgrendelt de klant zodat een nieuwe bestelling geplaatst kan worden</li>
+                <li>De design status blijft <strong className="text-foreground">goedgekeurd</strong> — de klant krijgt de vragenlijst niet terug</li>
+                <li>Verwijdert de data uit Closed en Klantenbestand</li>
+                <li>Bestanden op de server blijven bewaard</li>
+                <li>Barcodes blijven ongewijzigd</li>
+              </ul>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuleren</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (unlockApprovedConfirmClient) {
+                  unlockApprovedClient(unlockApprovedConfirmClient.email)
+                  setUnlockApprovedConfirmClient(null)
+                }
+              }}
+              className="bg-green-700 hover:bg-green-800 text-white"
+            >
+              <ShoppingCart className="h-4 w-4 mr-2" />
+              Herbestelling vrijmaken
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
