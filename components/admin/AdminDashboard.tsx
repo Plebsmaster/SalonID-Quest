@@ -1311,9 +1311,11 @@ export function AdminDashboard() {
                               disabled={actionLoading === submission.email}
                               variant="outline"
                               size="sm"
+                              className="text-green-700 border-green-600 hover:bg-green-50"
                               title="Herbestelling vrijmaken"
                             >
-                              <ShoppingCart className="h-3 w-3" />
+                              <ShoppingCart className="h-3 w-3 mr-1" />
+                              Herbestelling vrijmaken
                             </Button>
                           </div>
                         </TableCell>
