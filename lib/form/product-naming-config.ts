@@ -341,11 +341,11 @@ export const PRODUCT_NAMING_CONFIG: Record<string, ProductCategoryConfig> = {
         key: 'texturePaste',
         title: 'Texture Paste',
         options: generateOptions('Texture Paste', [
-          'Matte Texture Paste',
-          'Boost Texture Paste',
-          'Urban Control Texture Paste',
-          'Flex Control Texture Paste',
-          'Ultra Flex Texture Paste'
+          'Texture Paste',
+          'Matte Paste',
+          'Urban Control Paste',
+          'Flex Control Paste',
+          'Ultra Flex Paste'
         ]),
         formField: 'naamTexturePaste',
         storageKey: 'TexturePaste'
