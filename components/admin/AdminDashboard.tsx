@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser, Trash2, AlertTriangle, Undo2, Info, Search, ShoppingCart } from "lucide-react"
+import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser, Trash2, AlertTriangle, Undo2, Info, Search, FileJson } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { useRouter } from "next/navigation"
@@ -1312,11 +1312,24 @@ export function AdminDashboard() {
                               variant="outline"
                               size="sm"
                               className="text-green-700 border-green-600 hover:bg-green-50"
-                              title="Herbestelling vrijmaken"
+                              title="JSON aanpassen"
                             >
-                              <ShoppingCart className="h-3 w-3 mr-1" />
-                              Herbestelling vrijmaken
+                              <FileJson className="h-3 w-3 mr-1" />
+                              JSON aanpassen
                             </Button>
+                            {!isLocked && (
+                              <Button
+                                onClick={() => toggleLockStatus(submission.email, false)}
+                                disabled={actionLoading === submission.email}
+                                variant="outline"
+                                size="sm"
+                                className="text-orange-700 border-orange-500 hover:bg-orange-50"
+                                title="Klant vergrendelen"
+                              >
+                                <Lock className="h-3 w-3 mr-1" />
+                                Vergrendelen
+                              </Button>
+                            )}
                           </div>
                         </TableCell>
                       </TableRow>
@@ -1411,27 +1424,28 @@ export function AdminDashboard() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Herbestelling Vrijmaken Confirmation Dialog */}
+      {/* JSON Aanpassen Confirmation Dialog */}
       <AlertDialog open={!!unlockApprovedConfirmClient} onOpenChange={(open) => !open && setUnlockApprovedConfirmClient(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2 text-green-700">
-              <ShoppingCart className="h-5 w-5" />
-              Herbestelling Vrijmaken
+              <FileJson className="h-5 w-5" />
+              JSON Aanpassen
             </AlertDialogTitle>
             <AlertDialogDescription className="text-base">
               <span className="block mb-2">
-                Weet je zeker dat je <strong className="text-foreground">{unlockApprovedConfirmClient?.name}</strong> ({unlockApprovedConfirmClient?.email}) wilt vrijmaken voor herbestelling?
+                Weet je zeker dat je de JSON van <strong className="text-foreground">{unlockApprovedConfirmClient?.name}</strong> ({unlockApprovedConfirmClient?.email}) wilt aanpassen?
               </span>
               <span className="block text-green-700 font-medium">
                 Dit doet het volgende:
               </span>
               <ul className="list-disc list-inside mt-2 space-y-1 text-muted-foreground">
-                <li>Ontgrendelt de klant zodat een nieuwe bestelling geplaatst kan worden</li>
+                <li>Ontgrendelt de klant zodat de JSON bewerkt kan worden</li>
                 <li>De design status blijft <strong className="text-foreground">goedgekeurd</strong> — de klant krijgt de vragenlijst niet terug</li>
                 <li>Verwijdert de data uit Closed en Klantenbestand</li>
                 <li>Bestanden op de server blijven bewaard</li>
                 <li>Barcodes blijven ongewijzigd</li>
+                <li>Na aanpassen: gebruik de Vergrendelknop om de klant weer te sluiten</li>
               </ul>
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -1446,8 +1460,8 @@ export function AdminDashboard() {
               }}
               className="bg-green-700 hover:bg-green-800 text-white"
             >
-              <ShoppingCart className="h-4 w-4 mr-2" />
-              Herbestelling vrijmaken
+              <FileJson className="h-4 w-4 mr-2" />
+              JSON aanpassen
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
