@@ -6,14 +6,11 @@ import { supabaseStorage, STORAGE_BUCKET, generateFolderName } from '@/lib/supab
 const ALLOWED_EXTENSIONS = ['.pdf', '.ai', '.eps']
 const MAX_FILE_SIZE = 5 * 1024 * 1024
 
-// Magic bytes: %PDF (PDF and AI-as-PDF) and %!PS (PostScript, EPS, AI-as-PS)
-const MAGIC_PDF = [0x25, 0x50, 0x44, 0x46] // %PDF
-const MAGIC_PS  = [0x25, 0x21, 0x50, 0x53] // %!PS
+// Magic bytes for PDF strict check (%PDF)
+const MAGIC_PDF = [0x25, 0x50, 0x44, 0x46]
 
-function hasValidMagicBytes(bytes: Uint8Array): boolean {
-  const matchesPDF = MAGIC_PDF.every((b, i) => bytes[i] === b)
-  const matchesPS  = MAGIC_PS.every((b, i) => bytes[i] === b)
-  return matchesPDF || matchesPS
+function isPDF(bytes: Uint8Array): boolean {
+  return MAGIC_PDF.every((b, i) => bytes[i] === b)
 }
 
 export async function POST(request: NextRequest) {
@@ -76,14 +73,18 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Magic byte check (content sniff)
+    // Read file into buffer once (reused for upload)
     const fileBuffer = await file.arrayBuffer()
-    const headerBytes = new Uint8Array(fileBuffer.slice(0, 8))
-    if (!hasValidMagicBytes(headerBytes)) {
-      return NextResponse.json(
-        { error: 'Bestandsinhoud komt niet overeen met het opgegeven type (.pdf/.ai/.eps).' },
-        { status: 400 }
-      )
+
+    // Magic byte check: only enforce for .pdf (ai/eps have too many valid variants)
+    if (fileExtension === '.pdf') {
+      const headerBytes = new Uint8Array(fileBuffer.slice(0, 4))
+      if (!isPDF(headerBytes)) {
+        return NextResponse.json(
+          { error: 'Bestandsinhoud is geen geldig PDF-bestand.' },
+          { status: 400 }
+        )
+      }
     }
 
     const { data: client, error: clientError } = await serviceSupabase
