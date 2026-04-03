@@ -6,6 +6,16 @@ import { supabaseStorage, STORAGE_BUCKET, generateFolderName } from '@/lib/supab
 const ALLOWED_EXTENSIONS = ['.pdf', '.ai', '.eps']
 const MAX_FILE_SIZE = 5 * 1024 * 1024
 
+// Magic bytes: %PDF (PDF and AI-as-PDF) and %!PS (PostScript, EPS, AI-as-PS)
+const MAGIC_PDF = [0x25, 0x50, 0x44, 0x46] // %PDF
+const MAGIC_PS  = [0x25, 0x21, 0x50, 0x53] // %!PS
+
+function hasValidMagicBytes(bytes: Uint8Array): boolean {
+  const matchesPDF = MAGIC_PDF.every((b, i) => bytes[i] === b)
+  const matchesPS  = MAGIC_PS.every((b, i) => bytes[i] === b)
+  return matchesPDF || matchesPS
+}
+
 export async function POST(request: NextRequest) {
   console.log('[Admin Upload Logo] Request received')
 
@@ -49,6 +59,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'clientEmail is verplicht' }, { status: 400 })
     }
 
+    // Extension check
     const fileExtension = '.' + file.name.toLowerCase().split('.').pop()
     if (!ALLOWED_EXTENSIONS.includes(fileExtension)) {
       return NextResponse.json(
@@ -57,9 +68,20 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Size check
     if (file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
         { error: `Bestand te groot. Maximum is ${MAX_FILE_SIZE / 1024 / 1024} MB.` },
+        { status: 400 }
+      )
+    }
+
+    // Magic byte check (content sniff)
+    const fileBuffer = await file.arrayBuffer()
+    const headerBytes = new Uint8Array(fileBuffer.slice(0, 8))
+    if (!hasValidMagicBytes(headerBytes)) {
+      return NextResponse.json(
+        { error: 'Bestandsinhoud komt niet overeen met het opgegeven type (.pdf/.ai/.eps).' },
         { status: 400 }
       )
     }
@@ -118,13 +140,13 @@ export async function POST(request: NextRequest) {
       console.log('[Admin Upload Logo] Old logo(s) deleted:', logoFiles)
     }
 
-    // Upload new logo
+    // Upload new logo using the already-read buffer
     const newFileName = `logo${fileExtension}`
     const filePath = `${folderName}/${newFileName}`
 
     const { error: uploadError } = await supabaseStorage.storage
       .from(STORAGE_BUCKET)
-      .upload(filePath, file, { cacheControl: '3600', upsert: true })
+      .upload(filePath, fileBuffer, { cacheControl: '3600', upsert: true, contentType: file.type || 'application/octet-stream' })
 
     if (uploadError) {
       console.error('[Admin Upload Logo] Upload error:', uploadError)
@@ -138,7 +160,7 @@ export async function POST(request: NextRequest) {
     const publicUrl = urlData.publicUrl
     console.log('[Admin Upload Logo] Uploaded to:', publicUrl)
 
-    // STRICT: update design_responses.data — failure stops the process
+    // STRICT: update design_responses.data — if update fails, rollback the upload
     const { data: designResponse, error: fetchError } = await serviceSupabase
       .from('design_responses')
       .select('data')
@@ -147,8 +169,10 @@ export async function POST(request: NextRequest) {
 
     if (fetchError || !designResponse) {
       console.error('[Admin Upload Logo] Could not fetch design_response:', fetchError)
+      // Rollback: remove just-uploaded file
+      await supabaseStorage.storage.from(STORAGE_BUCKET).remove([filePath])
       return NextResponse.json(
-        { error: 'Bestand geüpload maar metadata kon niet opgehaald worden. Controleer design_responses.' },
+        { error: 'Metadata kon niet opgehaald worden. Upload ongedaan gemaakt.' },
         { status: 500 }
       )
     }
@@ -166,8 +190,10 @@ export async function POST(request: NextRequest) {
 
     if (updateError) {
       console.error('[Admin Upload Logo] Failed to update design_responses.data:', updateError)
+      // Rollback: remove just-uploaded file
+      await supabaseStorage.storage.from(STORAGE_BUCKET).remove([filePath])
       return NextResponse.json(
-        { error: `Bestand geüpload maar metadata-update mislukt: ${updateError.message}` },
+        { error: `Metadata-update mislukt: ${updateError.message}. Upload ongedaan gemaakt.` },
         { status: 500 }
       )
     }
