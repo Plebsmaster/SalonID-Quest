@@ -155,7 +155,7 @@ export async function POST(request: NextRequest) {
 
     const updatedData = {
       ...(designResponse.data || {}),
-      naamLogo: file.name,
+      naamLogo: newFileName,
       afbeeldingsURL: publicUrl,
     }
 
