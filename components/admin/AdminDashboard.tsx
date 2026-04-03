@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser, Trash2, AlertTriangle, Undo2, Info, Search, FileJson, Upload } from "lucide-react"
+import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser, Trash2, AlertTriangle, Undo2, Info, Search, FileJson, ImageUp } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { useRouter } from "next/navigation"
@@ -83,6 +83,11 @@ export function AdminDashboard() {
 
   const handleLogoFileSelected = async (file: File) => {
     if (!uploadLogoTarget) return
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Bestand te groot. Maximum is 5 MB.')
+      setUploadLogoTarget(null)
+      return
+    }
     const targetEmail = uploadLogoTarget.email
     setUploadLogoLoading(targetEmail)
     try {
@@ -1013,13 +1018,13 @@ export function AdminDashboard() {
                               }}
                               variant="outline"
                               size="sm"
-                              disabled={uploadLogoLoading === submission.email}
+                              disabled={uploadLogoLoading !== null}
                               title="Logo overschrijven"
                             >
                               {uploadLogoLoading === submission.email ? (
                                 <RefreshCw className="h-3 w-3 animate-spin" />
                               ) : (
-                                <Upload className="h-3 w-3" />
+                                <ImageUp className="h-3 w-3" />
                               )}
                             </Button>
                             <Button
@@ -1201,13 +1206,13 @@ export function AdminDashboard() {
                               }}
                               variant="outline"
                               size="sm"
-                              disabled={uploadLogoLoading === submission.email}
+                              disabled={uploadLogoLoading !== null}
                               title="Logo overschrijven"
                             >
                               {uploadLogoLoading === submission.email ? (
                                 <RefreshCw className="h-3 w-3 animate-spin" />
                               ) : (
-                                <Upload className="h-3 w-3" />
+                                <ImageUp className="h-3 w-3" />
                               )}
                             </Button>
                             <Button
@@ -1376,13 +1381,13 @@ export function AdminDashboard() {
                               }}
                               variant="outline"
                               size="sm"
-                              disabled={uploadLogoLoading === submission.email}
+                              disabled={uploadLogoLoading !== null}
                               title="Logo overschrijven"
                             >
                               {uploadLogoLoading === submission.email ? (
                                 <RefreshCw className="h-3 w-3 animate-spin" />
                               ) : (
-                                <Upload className="h-3 w-3" />
+                                <ImageUp className="h-3 w-3" />
                               )}
                             </Button>
                             <Button
