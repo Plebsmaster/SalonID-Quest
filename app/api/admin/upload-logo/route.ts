@@ -84,29 +84,41 @@ export async function POST(request: NextRequest) {
     const folderName = generateFolderName(client.email, client.shopify_customer_id)
     console.log('[Admin Upload Logo] Target folder:', folderName)
 
+    // STRICT: list existing files — failure stops the process
     const { data: existingFiles, error: listError } = await supabaseStorage.storage
       .from(STORAGE_BUCKET)
       .list(folderName)
 
-    if (!listError && existingFiles && existingFiles.length > 0) {
-      const logoFiles = existingFiles
-        .filter(f => f.name.toLowerCase().startsWith('logo.'))
-        .map(f => `${folderName}/${f.name}`)
-
-      if (logoFiles.length > 0) {
-        console.log('[Admin Upload Logo] Deleting existing logo files:', logoFiles)
-        const { error: deleteError } = await supabaseStorage.storage
-          .from(STORAGE_BUCKET)
-          .remove(logoFiles)
-
-        if (deleteError) {
-          console.error('[Admin Upload Logo] Failed to delete old logo:', deleteError)
-        } else {
-          console.log('[Admin Upload Logo] Old logo(s) deleted:', logoFiles)
-        }
-      }
+    if (listError) {
+      console.error('[Admin Upload Logo] Failed to list folder:', listError)
+      return NextResponse.json(
+        { error: `Kan bestanden in map niet ophalen: ${listError.message}` },
+        { status: 500 }
+      )
     }
 
+    // STRICT: delete all logo.* files — failure stops the process
+    const logoFiles = (existingFiles || [])
+      .filter(f => f.name.toLowerCase().startsWith('logo.'))
+      .map(f => `${folderName}/${f.name}`)
+
+    if (logoFiles.length > 0) {
+      console.log('[Admin Upload Logo] Deleting existing logo files:', logoFiles)
+      const { error: deleteError } = await supabaseStorage.storage
+        .from(STORAGE_BUCKET)
+        .remove(logoFiles)
+
+      if (deleteError) {
+        console.error('[Admin Upload Logo] Failed to delete old logo:', deleteError)
+        return NextResponse.json(
+          { error: `Oud logo kon niet verwijderd worden: ${deleteError.message}` },
+          { status: 500 }
+        )
+      }
+      console.log('[Admin Upload Logo] Old logo(s) deleted:', logoFiles)
+    }
+
+    // Upload new logo
     const newFileName = `logo${fileExtension}`
     const filePath = `${folderName}/${newFileName}`
 
@@ -126,6 +138,7 @@ export async function POST(request: NextRequest) {
     const publicUrl = urlData.publicUrl
     console.log('[Admin Upload Logo] Uploaded to:', publicUrl)
 
+    // STRICT: update design_responses.data — failure stops the process
     const { data: designResponse, error: fetchError } = await serviceSupabase
       .from('design_responses')
       .select('data')
@@ -133,25 +146,33 @@ export async function POST(request: NextRequest) {
       .single()
 
     if (fetchError || !designResponse) {
-      console.warn('[Admin Upload Logo] Could not fetch design_response to update JSONB')
-    } else {
-      const updatedData = {
-        ...(designResponse.data || {}),
-        naamLogo: file.name,
-        afbeeldingsURL: publicUrl,
-      }
-
-      const { error: updateError } = await serviceSupabase
-        .from('design_responses')
-        .update({ data: updatedData })
-        .eq('client_id', client.id)
-
-      if (updateError) {
-        console.error('[Admin Upload Logo] Failed to update design_responses.data:', updateError)
-      } else {
-        console.log('[Admin Upload Logo] design_responses.data updated (naamLogo + afbeeldingsURL)')
-      }
+      console.error('[Admin Upload Logo] Could not fetch design_response:', fetchError)
+      return NextResponse.json(
+        { error: 'Bestand geüpload maar metadata kon niet opgehaald worden. Controleer design_responses.' },
+        { status: 500 }
+      )
     }
+
+    const updatedData = {
+      ...(designResponse.data || {}),
+      naamLogo: file.name,
+      afbeeldingsURL: publicUrl,
+    }
+
+    const { error: updateError } = await serviceSupabase
+      .from('design_responses')
+      .update({ data: updatedData })
+      .eq('client_id', client.id)
+
+    if (updateError) {
+      console.error('[Admin Upload Logo] Failed to update design_responses.data:', updateError)
+      return NextResponse.json(
+        { error: `Bestand geüpload maar metadata-update mislukt: ${updateError.message}` },
+        { status: 500 }
+      )
+    }
+
+    console.log('[Admin Upload Logo] design_responses.data updated (naamLogo + afbeeldingsURL)')
 
     return NextResponse.json({
       success: true,
