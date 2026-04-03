@@ -122,7 +122,7 @@ export async function POST(request: NextRequest) {
 
     // STRICT: delete all logo.* files — failure stops the process
     const logoFiles = (existingFiles || [])
-      .filter(f => f.name.toLowerCase().startsWith('logo.'))
+      .filter(f => f.name.toLowerCase().startsWith('logo'))
       .map(f => `${folderName}/${f.name}`)
 
     if (logoFiles.length > 0) {
