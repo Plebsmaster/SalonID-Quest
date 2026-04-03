@@ -1,13 +1,13 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser, Trash2, AlertTriangle, Undo2, Info, Search, FileJson } from "lucide-react"
+import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser, Trash2, AlertTriangle, Undo2, Info, Search, FileJson, Upload } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { useRouter } from "next/navigation"
@@ -77,6 +77,33 @@ export function AdminDashboard() {
   const [unlockApprovedConfirmClient, setUnlockApprovedConfirmClient] = useState<{email: string, name: string} | null>(null)
   const router = useRouter()
   const supabase = createClient()
+  const logoInputRef = useRef<HTMLInputElement>(null)
+  const [uploadLogoLoading, setUploadLogoLoading] = useState<string | null>(null)
+  const [uploadLogoTarget, setUploadLogoTarget] = useState<{ email: string } | null>(null)
+
+  const handleLogoFileSelected = async (file: File) => {
+    if (!uploadLogoTarget) return
+    const targetEmail = uploadLogoTarget.email
+    setUploadLogoLoading(targetEmail)
+    try {
+      const fd = new FormData()
+      fd.append('file', file)
+      fd.append('clientEmail', targetEmail)
+      const response = await fetch('/api/admin/upload-logo', { method: 'POST', body: fd })
+      const result = await response.json()
+      if (!response.ok) {
+        alert(`Fout bij uploaden logo: ${result.error || 'Onbekende fout'}`)
+      } else {
+        alert(`Logo succesvol overschreven voor ${targetEmail}.`)
+      }
+    } catch (error) {
+      console.error('[Admin] Logo upload error:', error)
+      alert('Fout bij uploaden logo')
+    } finally {
+      setUploadLogoLoading(null)
+      setUploadLogoTarget(null)
+    }
+  }
 
   const fetchData = async () => {
     setLoading(true)
@@ -689,6 +716,19 @@ export function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-background">
+      <input
+        ref={logoInputRef}
+        type="file"
+        accept=".pdf,.ai,.eps"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          if (file) {
+            handleLogoFileSelected(file)
+            e.target.value = ''
+          }
+        }}
+      />
       <header className="bg-card border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
@@ -967,6 +1007,22 @@ export function AdminDashboard() {
                               <Download className="h-3 w-3 rotate-180" />
                             </Button>
                             <Button
+                              onClick={() => {
+                                setUploadLogoTarget({ email: submission.email })
+                                logoInputRef.current?.click()
+                              }}
+                              variant="outline"
+                              size="sm"
+                              disabled={uploadLogoLoading === submission.email}
+                              title="Logo overschrijven"
+                            >
+                              {uploadLogoLoading === submission.email ? (
+                                <RefreshCw className="h-3 w-3 animate-spin" />
+                              ) : (
+                                <Upload className="h-3 w-3" />
+                              )}
+                            </Button>
+                            <Button
                               onClick={() => isLocked 
                                 ? setUnlockConfirmClient({ email: submission.email, name: `${submission.first_name} ${submission.last_name}`, shopifyCustomerId: submission.shopify_customer_id })
                                 : toggleLockStatus(submission.email, isLocked, submission.shopify_customer_id)
@@ -1139,6 +1195,22 @@ export function AdminDashboard() {
                               <Download className="h-3 w-3 rotate-180" />
                             </Button>
                             <Button
+                              onClick={() => {
+                                setUploadLogoTarget({ email: submission.email })
+                                logoInputRef.current?.click()
+                              }}
+                              variant="outline"
+                              size="sm"
+                              disabled={uploadLogoLoading === submission.email}
+                              title="Logo overschrijven"
+                            >
+                              {uploadLogoLoading === submission.email ? (
+                                <RefreshCw className="h-3 w-3 animate-spin" />
+                              ) : (
+                                <Upload className="h-3 w-3" />
+                              )}
+                            </Button>
+                            <Button
                               onClick={() => setDeleteConfirmClient({
                                 email: submission.email,
                                 name: `${submission.first_name} ${submission.last_name}`,
@@ -1296,6 +1368,22 @@ export function AdminDashboard() {
                               title="Bestanden uploaden"
                             >
                               <Download className="h-3 w-3 rotate-180" />
+                            </Button>
+                            <Button
+                              onClick={() => {
+                                setUploadLogoTarget({ email: submission.email })
+                                logoInputRef.current?.click()
+                              }}
+                              variant="outline"
+                              size="sm"
+                              disabled={uploadLogoLoading === submission.email}
+                              title="Logo overschrijven"
+                            >
+                              {uploadLogoLoading === submission.email ? (
+                                <RefreshCw className="h-3 w-3 animate-spin" />
+                              ) : (
+                                <Upload className="h-3 w-3" />
+                              )}
                             </Button>
                             <Button
                               onClick={() => rejectApproved(submission)}
