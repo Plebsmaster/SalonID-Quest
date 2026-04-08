@@ -825,31 +825,32 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
 
                             <ProfitCard basePrice={pkg.basePrice} isCenter={isCenter} markup={markup} />
 
-                            <button
-                              className={`w-full font-bold py-2 sm:py-3 rounded-lg transition-all duration-300 mt-4 sm:mt-6 lg:mt-8 focus:outline-none focus:ring-2 focus:ring-offset-2 relative overflow-hidden group/btn transform-gpu text-sm sm:text-base
-                              ${
-                                isCenter
-                                  ? "bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white shadow-lg hover:shadow-2xl focus:ring-[#AB8FE9] hover:scale-105 hover:-translate-y-1"
-                                  : "bg-gradient-to-r from-gray-100 to-gray-200 text-gray-600 hover:from-[#AB8FE9]/10 hover:to-[#8EBBDD]/10 hover:text-[#AB8FE9] hover:border-[#AB8FE9]/30 border border-transparent hover:scale-102"
-                              }
-                            `}
-                              disabled={false}
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                handleCardClick(index, pkg.url)
-                              }}
-                              aria-label={`${isCenter ? "Kies" : "Selecteer"} ${pkg.name}`}
-                            >
-                              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-out" />
-
-                              <span className="relative z-10 transform-gpu">
-                                {isCenter ? "Kies dit pakket" : "Selecteer pakket"}
-                              </span>
-
-                              {isCenter && (
+                            {isCenter ? (
+                              <a
+                                href={pkg.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="block w-full font-bold py-2 sm:py-3 rounded-lg transition-all duration-300 mt-4 sm:mt-6 lg:mt-8 focus:outline-none focus:ring-2 focus:ring-offset-2 relative overflow-hidden group/btn transform-gpu text-sm sm:text-base text-center bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] text-white shadow-lg hover:shadow-2xl focus:ring-[#AB8FE9] hover:scale-105 hover:-translate-y-1"
+                                aria-label={`Kies ${pkg.name}`}
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-out" />
+                                <span className="relative z-10 transform-gpu">Kies dit pakket</span>
                                 <div className="absolute inset-0 bg-gradient-to-r from-[#AB8FE9] to-[#8EBBDD] rounded-lg opacity-0 group-hover/btn:opacity-20 transition-opacity duration-300" />
-                              )}
-                            </button>
+                              </a>
+                            ) : (
+                              <button
+                                className="w-full font-bold py-2 sm:py-3 rounded-lg transition-all duration-300 mt-4 sm:mt-6 lg:mt-8 focus:outline-none focus:ring-2 focus:ring-offset-2 relative overflow-hidden group/btn transform-gpu text-sm sm:text-base bg-gradient-to-r from-gray-100 to-gray-200 text-gray-600 hover:from-[#AB8FE9]/10 hover:to-[#8EBBDD]/10 hover:text-[#AB8FE9] hover:border-[#AB8FE9]/30 border border-transparent hover:scale-102"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  handleCardClick(index, pkg.url)
+                                }}
+                                aria-label={`Selecteer ${pkg.name}`}
+                              >
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-out" />
+                                <span className="relative z-10 transform-gpu">Selecteer pakket</span>
+                              </button>
+                            )}
                           </div>
                         </div>
                       </div>
