@@ -711,7 +711,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                 </button>
 
                 <div 
-                  className="relative w-full h-full overflow-hidden" 
+                  className="relative w-full h-full overflow-x-hidden" 
                   style={{ 
                     transformStyle: "preserve-3d",
                     contain: "layout style"

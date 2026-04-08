@@ -737,7 +737,7 @@ export default function Slide56({ formData, updateFormData, onNext }: StepProps)
 
           {/* Card container */}
           <div 
-            className="relative w-full h-full overflow-hidden" 
+            className="relative w-full h-full overflow-x-hidden" 
             style={{ 
               transformStyle: "preserve-3d",
               contain: "layout style"
