@@ -65,7 +65,7 @@ const packages = [
     basePrice: 425.00,
     boxes: 4,
     products: 48,
-    url: "https://salonid.com/shop?package=styling",
+    url: "https://salonid.com/products/startpakket-styling-compleet-salonid",
     highlights: [
       "Een complete styling voorraad",
       "8x Volume Mousse 300ml",
@@ -82,7 +82,7 @@ const packages = [
     basePrice: 575.00,
     boxes: 5,
     products: 60,
-    url: "https://salonid.com/shop?package=retail",
+    url: "https://salonid.com/products/startpakket-retail-compleet-salonid",
     highlights: [
       "Complete collectie voor je winkelschap",
       "Color, Repair, Curly & No Yellow",
@@ -100,7 +100,7 @@ const packages = [
     basePrice: 995.00,
     boxes: 10,
     products: 80,
-    url: "https://salonid.com/shop?package=complete",
+    url: "https://salonid.com/products/startpakket-salon-retail-salonid",
     highlights: [
       "Voor salongebruik én doorverkoop",
       "20x Salonliters (1000ml)",
@@ -392,7 +392,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
   }, [selectedIndex])
 
   const handleSelectPackage = useCallback((packageUrl: string) => {
-    window.location.href = packageUrl
+    window.open(packageUrl, '_blank', 'noopener,noreferrer')
   }, [])
 
   const handleCardClick = useCallback(
@@ -935,7 +935,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                 {/* CTA Buttons */}
                 <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-6 sm:mb-8">
                   <button
-                    onClick={() => (window.location.href = "https://salonid.com/shop")}
+                    onClick={() => window.open("https://salonid.com/collections/combipacks", '_blank', 'noopener,noreferrer')}
                     className="flex-1 group bg-white hover:bg-gray-50 border-2 border-gray-300 hover:border-[#AB8FE9] rounded-lg p-3 sm:p-4 transition-all duration-300 shadow-sm hover:shadow-md text-center focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
                   >
                     <span className="text-sm sm:text-base lg:text-lg font-semibold text-gray-900 group-hover:text-[#AB8FE9] transition-colors block">
@@ -944,7 +944,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                     <span className="text-xs sm:text-sm lg:text-base text-gray-600">Bekijk onze combipacks vanaf €107,-</span>
                   </button>
                   <button
-                    onClick={() => (window.location.href = "https://salonid.com/products")}
+                    onClick={() => window.open("https://salonid.com/products", '_blank', 'noopener,noreferrer')}
                     className="flex-1 group bg-white hover:bg-gray-50 border-2 border-gray-300 hover:border-[#AB8FE9] rounded-lg p-3 sm:p-4 transition-all duration-300 shadow-sm hover:shadow-md text-center focus:outline-none focus:ring-2 focus:ring-[#AB8FE9] focus:ring-offset-2"
                   >
                     <span className="text-sm sm:text-base lg:text-lg font-semibold text-gray-900 group-hover:text-[#AB8FE9] transition-colors block">
