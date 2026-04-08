@@ -354,9 +354,8 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
 
       if (position === 0) {
         const scale = isTablet ? 1.03 : 1.05
-        const translateZ = isTablet ? "100px" : "150px"
         return {
-          transform: `translateX(-50%) translateY(-50%) translateZ(${translateZ}) scale(${scale})`,
+          transform: `translateX(-50%) translateY(-50%) scale(${scale})`,
           opacity: 1,
           zIndex: 30,
           pointerEvents: "auto" as const,
@@ -364,9 +363,8 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
       }
       if (position === -1) {
         const translateX = isTablet ? "-130%" : "-140%"
-        const scale = 0.85
         return {
-          transform: `translateX(${translateX}) translateY(-50%) translateZ(-100px) scale(${scale})`,
+          transform: `translateX(${translateX}) translateY(-50%) scale(0.85)`,
           opacity: 0.7,
           zIndex: 20,
           pointerEvents: "none" as const,
@@ -374,16 +372,15 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
       }
       if (position === 1) {
         const translateX = isTablet ? "30%" : "40%"
-        const scale = 0.85
         return {
-          transform: `translateX(${translateX}) translateY(-50%) translateZ(-100px) scale(${scale})`,
+          transform: `translateX(${translateX}) translateY(-50%) scale(0.85)`,
           opacity: 0.7,
           zIndex: 20,
           pointerEvents: "none" as const,
         }
       }
       return {
-        transform: "translateX(-50%) translateY(-50%) translateZ(-300px) scale(0.5)",
+        transform: "translateX(-50%) translateY(-50%) scale(0.5)",
         opacity: 0,
         zIndex: 10,
         pointerEvents: "none" as const,
@@ -711,11 +708,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                 </button>
 
                 <div 
-                  className="relative w-full h-full overflow-x-hidden" 
-                  style={{ 
-                    transformStyle: "preserve-3d",
-                    contain: "layout style"
-                  }}
+                  className="relative w-full h-full overflow-x-hidden"
                 >
                   {packages.map((pkg, index) => {
                     const transforms = getCardTransform(index)
@@ -726,11 +719,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                         key={pkg.id}
                         className="absolute left-1/2 top-1/2 w-[90%] sm:w-[320px] lg:w-[360px] max-w-[340px] sm:max-w-none transition-all duration-700 ease-out select-none"
                         style={{ 
-                          ...transforms, 
-                          transformStyle: "preserve-3d", 
-                          backfaceVisibility: "hidden",
-                          willChange: "transform",
-                          contain: "layout style"
+                          ...transforms,
                         }}
                         role="tabpanel"
                         aria-hidden={!isCenter}
