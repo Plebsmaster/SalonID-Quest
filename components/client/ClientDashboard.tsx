@@ -730,7 +730,7 @@ export function ClientDashboard({ clientData, orderStatus, designResponse }: Cli
                           transformStyle: "preserve-3d", 
                           backfaceVisibility: "hidden",
                           willChange: "transform",
-                          contain: "layout style paint"
+                          contain: "layout style"
                         }}
                         role="tabpanel"
                         aria-hidden={!isCenter}
