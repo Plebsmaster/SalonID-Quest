@@ -1326,6 +1326,17 @@ export function AdminDashboard() {
                               <Download className="h-3 w-3 rotate-180" />
                             </Button>
                             <Button
+                              onClick={() => openJsonAanpassen(submission, 'pending')}
+                              disabled={actionLoading === submission.email}
+                              variant="outline"
+                              size="sm"
+                              className="text-green-700 border-green-600 hover:bg-green-50"
+                              title="JSON aanpassen"
+                            >
+                              <FileJson className="h-3 w-3 mr-1" />
+                              JSON aanpassen
+                            </Button>
+                            <Button
                               onClick={() => setDeleteConfirmClient({
                                 email: submission.email,
                                 name: `${submission.first_name} ${submission.last_name}`,
