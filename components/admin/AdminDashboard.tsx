@@ -415,10 +415,10 @@ export function AdminDashboard() {
   const SEP = ';'
 
   const csvEscapeValue = (val: unknown): string => {
-    if (typeof val === 'number') {
-      return "'" + String(val)
-    }
-    const str = typeof val === 'object' && val !== null ? JSON.stringify(val) : String(val ?? '')
+    if (val === null || val === undefined) return 'null'
+    if (typeof val === 'number') return "'" + String(val)
+    if (typeof val === 'boolean') return String(val)
+    const str = typeof val === 'object' ? JSON.stringify(val) : String(val)
     if (str.includes(SEP) || str.includes('\n') || str.includes('"')) {
       return '"' + str.replace(/"/g, '""') + '"'
     }
