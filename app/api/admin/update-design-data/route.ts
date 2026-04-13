@@ -5,6 +5,7 @@ import { createServiceRoleClient } from '@/lib/supabase/server'
 interface UpdateDesignDataRequest {
   clientEmail: string
   newData: Record<string, unknown>
+  mode?: 'approved' | 'pending'
 }
 
 export async function POST(request: NextRequest) {
@@ -45,13 +46,13 @@ export async function POST(request: NextRequest) {
     }
 
     const body: UpdateDesignDataRequest = await request.json()
-    const { clientEmail, newData } = body
+    const { clientEmail, newData, mode = 'approved' } = body
 
     if (!clientEmail || !newData) {
       return NextResponse.json({ error: 'clientEmail and newData are required' }, { status: 400 })
     }
 
-    console.log('[Update Design Data] Processing:', clientEmail)
+    console.log('[Update Design Data] Processing:', clientEmail, '| mode:', mode)
 
     const { data: client, error: clientError } = await serviceSupabase
       .from('clients')
@@ -102,6 +103,15 @@ export async function POST(request: NextRequest) {
     }
 
     console.log('[Update Design Data] design_responses.data updated')
+
+    if (mode === 'pending') {
+      console.log('[Update Design Data] Pending mode — skipping unlock steps')
+      return NextResponse.json({
+        success: true,
+        message: 'JSON bijgewerkt voor pending klant',
+        results: { data_updated: true }
+      })
+    }
 
     const results = {
       design_responses: false,
