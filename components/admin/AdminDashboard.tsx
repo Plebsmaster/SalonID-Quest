@@ -412,18 +412,42 @@ export function AdminDashboard() {
     setJsonUploadError(null)
   }
 
+  const csvEscapeValue = (val: unknown): string => {
+    const str = typeof val === 'object' && val !== null ? JSON.stringify(val) : String(val ?? '')
+    if (str.includes(',') || str.includes('\n') || str.includes('"')) {
+      return '"' + str.replace(/"/g, '""') + '"'
+    }
+    return str
+  }
+
+  const parseCsvRow = (line: string): [string, string] => {
+    const idx = line.indexOf(',')
+    if (idx === -1) return [line.trim(), '']
+    const key = line.slice(0, idx).trim()
+    let rawVal = line.slice(idx + 1).trim()
+    if (rawVal.startsWith('"') && rawVal.endsWith('"')) {
+      rawVal = rawVal.slice(1, -1).replace(/""/g, '"')
+    }
+    return [key, rawVal]
+  }
+
   const downloadDesignJson = () => {
     if (!jsonAanpassenClient) return
     const design = allDesignsData.find((d: any) => d.clients?.email === jsonAanpassenClient.email)
     if (!design?.data) {
-      alert('Geen JSON data gevonden voor deze klant.')
+      alert('Geen data gevonden voor deze klant.')
       return
     }
-    const blob = new Blob([JSON.stringify(design.data, null, 2)], { type: 'application/json' })
+    const rows = ['Veld,Waarde']
+    for (const [key, val] of Object.entries(design.data as Record<string, unknown>)) {
+      rows.push(`${csvEscapeValue(key)},${csvEscapeValue(val)}`)
+    }
+    const csv = rows.join('\n')
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `design-${jsonAanpassenClient.email}-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `design-${jsonAanpassenClient.email}-${new Date().toISOString().slice(0, 10)}.csv`
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
@@ -435,24 +459,50 @@ export function AdminDashboard() {
     setJsonNewData(null)
     const file = e.target.files?.[0]
     if (!file) return
-    if (!file.name.endsWith('.json')) {
-      setJsonUploadError('Alleen .json bestanden zijn toegestaan.')
+    const isCsv = file.name.endsWith('.csv')
+    const isJson = file.name.endsWith('.json')
+    if (!isCsv && !isJson) {
+      setJsonUploadError('Alleen .csv of .json bestanden zijn toegestaan.')
       return
     }
     const reader = new FileReader()
     reader.onload = (ev) => {
       try {
-        const parsed = JSON.parse(ev.target?.result as string)
-        if (typeof parsed !== 'object' || Array.isArray(parsed)) {
-          setJsonUploadError('Ongeldig formaat: het JSON bestand moet een object zijn (geen array).')
-          return
+        const content = (ev.target?.result as string).replace(/^\uFEFF/, '')
+        if (isJson) {
+          const parsed = JSON.parse(content)
+          if (typeof parsed !== 'object' || Array.isArray(parsed)) {
+            setJsonUploadError('Ongeldig formaat: het JSON bestand moet een object zijn.')
+            return
+          }
+          setJsonNewData(parsed)
+        } else {
+          const lines = content.split('\n').filter(l => l.trim())
+          if (lines.length < 2) {
+            setJsonUploadError('Het CSV bestand is leeg of heeft geen datarijen.')
+            return
+          }
+          const result: Record<string, unknown> = {}
+          for (const line of lines.slice(1)) {
+            const [key, rawVal] = parseCsvRow(line)
+            if (!key) continue
+            try {
+              result[key] = JSON.parse(rawVal)
+            } catch {
+              result[key] = rawVal
+            }
+          }
+          if (Object.keys(result).length === 0) {
+            setJsonUploadError('Geen velden gevonden in het CSV bestand.')
+            return
+          }
+          setJsonNewData(result)
         }
-        setJsonNewData(parsed)
       } catch {
-        setJsonUploadError('Ongeldig JSON bestand. Controleer de inhoud.')
+        setJsonUploadError('Kon het bestand niet verwerken. Controleer het formaat.')
       }
     }
-    reader.readAsText(file)
+    reader.readAsText(file, 'utf-8')
   }
 
   const submitJsonUpdate = async () => {
@@ -1540,9 +1590,9 @@ export function AdminDashboard() {
                 >
                   <Unlock className="h-5 w-5 mt-0.5 text-muted-foreground shrink-0" />
                   <div>
-                    <p className="font-medium text-sm">Vrijmaken voor herbestelling</p>
+                    <p className="font-medium text-sm">Klant opnieuw draaien zonder JSON aanpassing</p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Klant vrijmaken zonder de JSON data te wijzigen. De huidige gegevens blijven intact.
+                      Klant vrijmaken zonder de data te wijzigen. De huidige gegevens blijven intact.
                     </p>
                   </div>
                   <ArrowRight className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0 ml-auto" />
@@ -1571,8 +1621,9 @@ export function AdminDashboard() {
           {jsonAanpassenStep === 'download' && (
             <div className="space-y-4 pt-2">
               <div className="text-sm text-muted-foreground space-y-1">
-                <p className="font-medium text-foreground">Stap 1 van 2 — Download de huidige JSON</p>
-                <p>Download de huidige JSON data, pas hem aan in een teksteditor, en ga dan naar de volgende stap om hem te uploaden.</p>
+                <p className="font-medium text-foreground">Stap 1 van 2 — Download de huidige data</p>
+                <p>Download het CSV bestand, open het in Excel, pas de waardes aan in de <strong className="text-foreground">Waarde</strong> kolom, en ga daarna naar de volgende stap om het te uploaden.</p>
+                <p className="text-xs">Verwijder geen rijen en wijzig de veldnamen in de eerste kolom niet.</p>
               </div>
               <Button
                 onClick={downloadDesignJson}
@@ -1580,7 +1631,7 @@ export function AdminDashboard() {
                 variant="outline"
               >
                 <Download className="h-4 w-4 mr-2" />
-                Download huidige JSON
+                Download als CSV (Excel)
               </Button>
               <div className="flex justify-between pt-2">
                 <Button variant="ghost" size="sm" onClick={() => setJsonAanpassenStep('choice')}>
@@ -1597,18 +1648,18 @@ export function AdminDashboard() {
           {jsonAanpassenStep === 'upload' && (
             <div className="space-y-4 pt-2">
               <div className="text-sm text-muted-foreground space-y-1">
-                <p className="font-medium text-foreground">Stap 2 van 2 — Upload de aangepaste JSON</p>
-                <p>Selecteer het gewijzigde .json bestand. Controleer de preview en bevestig de upload.</p>
+                <p className="font-medium text-foreground">Stap 2 van 2 — Upload het aangepaste bestand</p>
+                <p>Selecteer het gewijzigde .csv bestand (of .json). Controleer de preview en bevestig de upload.</p>
               </div>
               <div className="flex items-center gap-2">
                 <label className="flex-1">
                   <div className="flex items-center gap-2 cursor-pointer rounded-md border border-dashed border-border px-4 py-3 hover:bg-muted/50 transition-colors">
                     <Upload className="h-4 w-4 text-muted-foreground" />
-                    <span className="text-sm text-muted-foreground">Kies .json bestand...</span>
+                    <span className="text-sm text-muted-foreground">Kies .csv bestand (of .json)...</span>
                   </div>
                   <input
                     type="file"
-                    accept=".json"
+                    accept=".csv,.json"
                     className="hidden"
                     onChange={handleJsonFileUpload}
                   />
