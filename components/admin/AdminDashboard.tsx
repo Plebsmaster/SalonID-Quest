@@ -399,12 +399,44 @@ export function AdminDashboard() {
     }
   }
 
-  const openJsonAanpassen = (submission: Submission, mode: 'approved' | 'pending' = 'approved') => {
-    setJsonAanpassenClient({ email: submission.email, name: `${submission.first_name} ${submission.last_name}` })
+  const openJsonAanpassen = async (submission: Submission, mode: 'approved' | 'pending' = 'approved') => {
+    const clientRecord = clients.find(c => c.email === submission.email)
+    const isLocked = submission.is_locked || clientRecord?.is_locked || false
+    const name = `${submission.first_name} ${submission.last_name}`
+
+    setJsonAanpassenClient({ email: submission.email, name })
     setJsonAanpassenMode(mode)
-    setJsonAanpassenStep(mode === 'pending' ? 'download' : 'choice')
     setJsonNewData(null)
     setJsonUploadError(null)
+
+    if (mode === 'pending' && isLocked) {
+      setJsonAanpassenStep('unlocking')
+      try {
+        const response = await fetch('/api/admin/unlock-client', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clientEmail: submission.email, shopifyCustomerId: submission.shopify_customer_id })
+        })
+        const result = await response.json()
+        if (!response.ok) {
+          alert(`Fout bij ontgrendelen: ${result.error || 'Onbekende fout'}`)
+          setJsonAanpassenClient(null)
+          setJsonAanpassenStep('choice')
+          setJsonAanpassenMode('approved')
+          return
+        }
+        fetchData()
+        setJsonAanpassenStep('download')
+      } catch (error) {
+        console.error('Error auto-unlocking:', error)
+        alert('Fout bij ontgrendelen.')
+        setJsonAanpassenClient(null)
+        setJsonAanpassenStep('choice')
+        setJsonAanpassenMode('approved')
+      }
+    } else {
+      setJsonAanpassenStep(mode === 'pending' ? 'download' : 'choice')
+    }
   }
 
   const closeJsonModal = () => {
@@ -1675,11 +1707,13 @@ export function AdminDashboard() {
             </div>
           )}
 
-          {/* Stap: unlocking (optie 1 loading) */}
+          {/* Stap: unlocking */}
           {jsonAanpassenStep === 'unlocking' && (
             <div className="flex flex-col items-center justify-center py-8 gap-3">
               <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">Klant wordt vrijgemaakt...</p>
+              <p className="text-sm text-muted-foreground">
+                {jsonAanpassenMode === 'pending' ? 'Klant wordt ontgrendeld...' : 'Klant wordt vrijgemaakt...'}
+              </p>
             </div>
           )}
 
@@ -1793,7 +1827,7 @@ export function AdminDashboard() {
                     <>
                       <p className="font-medium text-sm text-green-800">JSON is bijgewerkt</p>
                       <p className="text-xs text-muted-foreground mt-1">
-                        De formulierdata is opgeslagen. Design status en lock-status zijn ongewijzigd.
+                        De formulierdata is opgeslagen. Vergrendel de klant wanneer je klaar bent.
                       </p>
                     </>
                   ) : (
@@ -1815,15 +1849,13 @@ export function AdminDashboard() {
                 <Button variant="ghost" size="sm" onClick={closeJsonModal}>
                   Sluiten
                 </Button>
-                {jsonAanpassenMode === 'approved' && (
-                  <Button
-                    onClick={lockFromModal}
-                    className="bg-orange-600 hover:bg-orange-700 text-white"
-                    size="sm"
-                  >
-                    <Lock className="h-4 w-4 mr-1" /> Vergrendelen
-                  </Button>
-                )}
+                <Button
+                  onClick={lockFromModal}
+                  className="bg-orange-600 hover:bg-orange-700 text-white"
+                  size="sm"
+                >
+                  <Lock className="h-4 w-4 mr-1" /> Vergrendelen
+                </Button>
               </div>
             </div>
           )}
