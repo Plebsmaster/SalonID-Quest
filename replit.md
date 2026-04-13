@@ -52,6 +52,14 @@ Run the SQL script in `chat-widget/scripts/supabase-setup.sql` in your Supabase 
 ## Shopify Integration
 Webhook endpoint at `/api/webhooks/shopify/orders` receives `orders/paid` events for order tracking.
 
+## Admin Dashboard — JSON Aanpassen (Approved sectie)
+De "JSON aanpassen" knop in de Approved-sectie opent een multi-step modal met twee keuzes:
+1. **Vrijmaken voor herbestelling** — ontgrendelt de klant zonder de JSON te wijzigen (origineel gedrag)
+2. **JSON aanpassen + vrijmaken** — download de huidige `design_responses.data` als `.json`, bewerk lokaal, upload terug; oude data wordt automatisch opgeslagen in `design_responses_history` als backup; daarna worden dezelfde vrijmaak-stappen uitgevoerd
+
+Nieuwe tabel: `design_responses_history` (id, design_response_id, client_email, data, replaced_at, replaced_by)
+Nieuwe API route: `POST /api/admin/update-design-data`
+
 ## Cookie Domain Configuration
 For subdomain deployments (e.g., design.salonid.com), the application uses a centralized cookie domain helper (`lib/cookies.ts`) that:
 - In production: Uses `COOKIE_DOMAIN` env var if set, otherwise derives root domain (e.g., `.salonid.com`) from host

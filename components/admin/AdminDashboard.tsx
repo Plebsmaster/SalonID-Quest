@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser, Trash2, AlertTriangle, Undo2, Info, Search, FileJson } from "lucide-react"
+import { Download, Lock, Unlock, LogOut, RefreshCw, Users, X, Mail, Check, MessageSquare, Eraser, Trash2, AlertTriangle, Undo2, Info, Search, FileJson, Upload, ArrowRight, ArrowLeft, CheckCircle } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { useRouter } from "next/navigation"
@@ -74,7 +74,10 @@ export function AdminDashboard() {
   const [deleteLoading, setDeleteLoading] = useState<string | null>(null)
   const [deleteConfirmClient, setDeleteConfirmClient] = useState<{email: string, name: string, shopifyCustomerId?: string} | null>(null)
   const [unlockConfirmClient, setUnlockConfirmClient] = useState<{email: string, name: string, shopifyCustomerId?: string} | null>(null)
-  const [unlockApprovedConfirmClient, setUnlockApprovedConfirmClient] = useState<{email: string, name: string} | null>(null)
+  const [jsonAanpassenClient, setJsonAanpassenClient] = useState<{email: string, name: string} | null>(null)
+  const [jsonAanpassenStep, setJsonAanpassenStep] = useState<'choice' | 'download' | 'upload' | 'submitting'>('choice')
+  const [jsonNewData, setJsonNewData] = useState<Record<string, unknown> | null>(null)
+  const [jsonUploadError, setJsonUploadError] = useState<string | null>(null)
   const router = useRouter()
   const supabase = createClient()
 
@@ -392,6 +395,88 @@ export function AdminDashboard() {
       alert('Fout bij ontgrendelen voor JSON aanpassing')
     } finally {
       setActionLoading(null)
+    }
+  }
+
+  const openJsonAanpassen = (submission: Submission) => {
+    setJsonAanpassenClient({ email: submission.email, name: `${submission.first_name} ${submission.last_name}` })
+    setJsonAanpassenStep('choice')
+    setJsonNewData(null)
+    setJsonUploadError(null)
+  }
+
+  const closeJsonModal = () => {
+    setJsonAanpassenClient(null)
+    setJsonAanpassenStep('choice')
+    setJsonNewData(null)
+    setJsonUploadError(null)
+  }
+
+  const downloadDesignJson = () => {
+    if (!jsonAanpassenClient) return
+    const design = allDesignsData.find((d: any) => d.clients?.email === jsonAanpassenClient.email)
+    if (!design?.data) {
+      alert('Geen JSON data gevonden voor deze klant.')
+      return
+    }
+    const blob = new Blob([JSON.stringify(design.data, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `design-${jsonAanpassenClient.email}-${new Date().toISOString().slice(0, 10)}.json`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }
+
+  const handleJsonFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setJsonUploadError(null)
+    setJsonNewData(null)
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!file.name.endsWith('.json')) {
+      setJsonUploadError('Alleen .json bestanden zijn toegestaan.')
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target?.result as string)
+        if (typeof parsed !== 'object' || Array.isArray(parsed)) {
+          setJsonUploadError('Ongeldig formaat: het JSON bestand moet een object zijn (geen array).')
+          return
+        }
+        setJsonNewData(parsed)
+      } catch {
+        setJsonUploadError('Ongeldig JSON bestand. Controleer de inhoud.')
+      }
+    }
+    reader.readAsText(file)
+  }
+
+  const submitJsonUpdate = async () => {
+    if (!jsonAanpassenClient || !jsonNewData) return
+    setJsonAanpassenStep('submitting')
+    try {
+      const response = await fetch('/api/admin/update-design-data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clientEmail: jsonAanpassenClient.email, newData: jsonNewData })
+      })
+      const result = await response.json()
+      if (!response.ok) {
+        alert(`Fout: ${result.error || 'Onbekende fout'}`)
+        setJsonAanpassenStep('upload')
+        return
+      }
+      alert('JSON bijgewerkt en klant vrijgemaakt. Design status blijft goedgekeurd.')
+      closeJsonModal()
+      fetchData()
+    } catch (error) {
+      console.error('Error updating design data:', error)
+      alert('Fout bij bijwerken van JSON.')
+      setJsonAanpassenStep('upload')
     }
   }
 
@@ -1307,7 +1392,7 @@ export function AdminDashboard() {
                               <Undo2 className="h-3 w-3" />
                             </Button>
                             <Button
-                              onClick={() => setUnlockApprovedConfirmClient({ email: submission.email, name: `${submission.first_name} ${submission.last_name}` })}
+                              onClick={() => openJsonAanpassen(submission)}
                               disabled={actionLoading === submission.email}
                               variant="outline"
                               size="sm"
@@ -1424,48 +1509,151 @@ export function AdminDashboard() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* JSON Aanpassen Confirmation Dialog */}
-      <AlertDialog open={!!unlockApprovedConfirmClient} onOpenChange={(open) => !open && setUnlockApprovedConfirmClient(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2 text-green-700">
+      {/* JSON Aanpassen Multi-step Dialog */}
+      <Dialog open={!!jsonAanpassenClient} onOpenChange={(open) => { if (!open) closeJsonModal() }}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-green-700">
               <FileJson className="h-5 w-5" />
-              JSON Aanpassen
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-base">
-              <span className="block mb-2">
-                Weet je zeker dat je de JSON van <strong className="text-foreground">{unlockApprovedConfirmClient?.name}</strong> ({unlockApprovedConfirmClient?.email}) wilt aanpassen?
-              </span>
-              <span className="block text-green-700 font-medium">
-                Dit doet het volgende:
-              </span>
-              <ul className="list-disc list-inside mt-2 space-y-1 text-muted-foreground">
-                <li>Ontgrendelt de klant zodat de JSON bewerkt kan worden</li>
-                <li>De design status blijft <strong className="text-foreground">goedgekeurd</strong> — de klant krijgt de vragenlijst niet terug</li>
-                <li>Verwijdert de data uit Closed en Klantenbestand</li>
-                <li>Bestanden op de server blijven bewaard</li>
-                <li>Barcodes blijven ongewijzigd</li>
-                <li>Na aanpassen: gebruik de Vergrendelknop om de klant weer te sluiten</li>
-              </ul>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Annuleren</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (unlockApprovedConfirmClient) {
-                  unlockApprovedClient(unlockApprovedConfirmClient.email)
-                  setUnlockApprovedConfirmClient(null)
-                }
-              }}
-              className="bg-green-700 hover:bg-green-800 text-white"
-            >
-              <FileJson className="h-4 w-4 mr-2" />
-              JSON aanpassen
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+              JSON Aanpassen — {jsonAanpassenClient?.name}
+            </DialogTitle>
+          </DialogHeader>
+
+          {/* Stap: choice */}
+          {jsonAanpassenStep === 'choice' && (
+            <div className="space-y-4 pt-2">
+              <p className="text-sm text-muted-foreground">
+                Kies wat je wilt doen voor <strong className="text-foreground">{jsonAanpassenClient?.email}</strong>:
+              </p>
+              <p className="text-xs text-muted-foreground border-l-2 border-green-300 pl-3">
+                Design status blijft <strong>goedgekeurd</strong>. Barcodes en bestanden blijven ongewijzigd.
+              </p>
+              <div className="grid gap-3">
+                <button
+                  onClick={() => {
+                    if (jsonAanpassenClient) {
+                      unlockApprovedClient(jsonAanpassenClient.email)
+                      closeJsonModal()
+                    }
+                  }}
+                  className="flex items-start gap-3 rounded-lg border border-border p-4 text-left hover:bg-muted/50 transition-colors"
+                >
+                  <Unlock className="h-5 w-5 mt-0.5 text-muted-foreground shrink-0" />
+                  <div>
+                    <p className="font-medium text-sm">Vrijmaken voor herbestelling</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Klant vrijmaken zonder de JSON data te wijzigen. De huidige gegevens blijven intact.
+                    </p>
+                  </div>
+                  <ArrowRight className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0 ml-auto" />
+                </button>
+                <button
+                  onClick={() => setJsonAanpassenStep('download')}
+                  className="flex items-start gap-3 rounded-lg border border-green-600 p-4 text-left hover:bg-green-50 transition-colors"
+                >
+                  <FileJson className="h-5 w-5 mt-0.5 text-green-700 shrink-0" />
+                  <div>
+                    <p className="font-medium text-sm text-green-800">JSON aanpassen + vrijmaken</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Download de huidige JSON, pas hem aan en upload hem terug. Daarna wordt de klant vrijgemaakt.
+                    </p>
+                  </div>
+                  <ArrowRight className="h-4 w-4 mt-0.5 text-green-700 shrink-0 ml-auto" />
+                </button>
+              </div>
+              <div className="flex justify-end pt-2">
+                <Button variant="ghost" size="sm" onClick={closeJsonModal}>Annuleren</Button>
+              </div>
+            </div>
+          )}
+
+          {/* Stap: download */}
+          {jsonAanpassenStep === 'download' && (
+            <div className="space-y-4 pt-2">
+              <div className="text-sm text-muted-foreground space-y-1">
+                <p className="font-medium text-foreground">Stap 1 van 2 — Download de huidige JSON</p>
+                <p>Download de huidige JSON data, pas hem aan in een teksteditor, en ga dan naar de volgende stap om hem te uploaden.</p>
+              </div>
+              <Button
+                onClick={downloadDesignJson}
+                className="w-full"
+                variant="outline"
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Download huidige JSON
+              </Button>
+              <div className="flex justify-between pt-2">
+                <Button variant="ghost" size="sm" onClick={() => setJsonAanpassenStep('choice')}>
+                  <ArrowLeft className="h-4 w-4 mr-1" /> Terug
+                </Button>
+                <Button onClick={() => setJsonAanpassenStep('upload')} size="sm">
+                  Volgende stap <ArrowRight className="h-4 w-4 ml-1" />
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Stap: upload */}
+          {jsonAanpassenStep === 'upload' && (
+            <div className="space-y-4 pt-2">
+              <div className="text-sm text-muted-foreground space-y-1">
+                <p className="font-medium text-foreground">Stap 2 van 2 — Upload de aangepaste JSON</p>
+                <p>Selecteer het gewijzigde .json bestand. Controleer de preview en bevestig de upload.</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <label className="flex-1">
+                  <div className="flex items-center gap-2 cursor-pointer rounded-md border border-dashed border-border px-4 py-3 hover:bg-muted/50 transition-colors">
+                    <Upload className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-sm text-muted-foreground">Kies .json bestand...</span>
+                  </div>
+                  <input
+                    type="file"
+                    accept=".json"
+                    className="hidden"
+                    onChange={handleJsonFileUpload}
+                  />
+                </label>
+              </div>
+              {jsonUploadError && (
+                <p className="text-xs text-red-600 flex items-center gap-1">
+                  <AlertTriangle className="h-3 w-3" /> {jsonUploadError}
+                </p>
+              )}
+              {jsonNewData && (
+                <div className="space-y-2">
+                  <p className="text-xs text-green-700 flex items-center gap-1">
+                    <CheckCircle className="h-3 w-3" /> Bestand geladen — {Object.keys(jsonNewData).length} velden
+                  </p>
+                  <pre className="max-h-48 overflow-y-auto rounded-md bg-muted p-3 text-xs leading-relaxed whitespace-pre-wrap break-all">
+                    {JSON.stringify(jsonNewData, null, 2)}
+                  </pre>
+                </div>
+              )}
+              <div className="flex justify-between pt-2">
+                <Button variant="ghost" size="sm" onClick={() => setJsonAanpassenStep('download')}>
+                  <ArrowLeft className="h-4 w-4 mr-1" /> Terug
+                </Button>
+                <Button
+                  onClick={submitJsonUpdate}
+                  disabled={!jsonNewData}
+                  className="bg-green-700 hover:bg-green-800 text-white"
+                  size="sm"
+                >
+                  <CheckCircle className="h-4 w-4 mr-1" /> Bevestig en vrijmaken
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Stap: submitting */}
+          {jsonAanpassenStep === 'submitting' && (
+            <div className="flex flex-col items-center justify-center py-8 gap-3">
+              <RefreshCw className="h-6 w-6 animate-spin text-green-700" />
+              <p className="text-sm text-muted-foreground">JSON wordt bijgewerkt en klant wordt vrijgemaakt...</p>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={!!deleteConfirmClient} onOpenChange={(open) => !open && setDeleteConfirmClient(null)}>
