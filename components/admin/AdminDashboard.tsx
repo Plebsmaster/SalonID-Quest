@@ -412,21 +412,29 @@ export function AdminDashboard() {
     setJsonUploadError(null)
   }
 
+  const SEP = ';'
+
   const csvEscapeValue = (val: unknown): string => {
+    if (typeof val === 'number') {
+      return "'" + String(val)
+    }
     const str = typeof val === 'object' && val !== null ? JSON.stringify(val) : String(val ?? '')
-    if (str.includes(',') || str.includes('\n') || str.includes('"')) {
+    if (str.includes(SEP) || str.includes('\n') || str.includes('"')) {
       return '"' + str.replace(/"/g, '""') + '"'
     }
     return str
   }
 
   const parseCsvRow = (line: string): [string, string] => {
-    const idx = line.indexOf(',')
+    const idx = line.indexOf(SEP)
     if (idx === -1) return [line.trim(), '']
     const key = line.slice(0, idx).trim()
     let rawVal = line.slice(idx + 1).trim()
     if (rawVal.startsWith('"') && rawVal.endsWith('"')) {
       rawVal = rawVal.slice(1, -1).replace(/""/g, '"')
+    }
+    if (rawVal.startsWith("'")) {
+      rawVal = rawVal.slice(1)
     }
     return [key, rawVal]
   }
@@ -438,9 +446,9 @@ export function AdminDashboard() {
       alert('Geen data gevonden voor deze klant.')
       return
     }
-    const rows = ['Veld,Waarde']
+    const rows = [`Veld${SEP}Waarde`]
     for (const [key, val] of Object.entries(design.data as Record<string, unknown>)) {
-      rows.push(`${csvEscapeValue(key)},${csvEscapeValue(val)}`)
+      rows.push(`${csvEscapeValue(key)}${SEP}${csvEscapeValue(val)}`)
     }
     const csv = rows.join('\n')
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' })
