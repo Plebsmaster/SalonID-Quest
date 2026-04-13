@@ -75,7 +75,7 @@ export function AdminDashboard() {
   const [deleteConfirmClient, setDeleteConfirmClient] = useState<{email: string, name: string, shopifyCustomerId?: string} | null>(null)
   const [unlockConfirmClient, setUnlockConfirmClient] = useState<{email: string, name: string, shopifyCustomerId?: string} | null>(null)
   const [jsonAanpassenClient, setJsonAanpassenClient] = useState<{email: string, name: string} | null>(null)
-  const [jsonAanpassenStep, setJsonAanpassenStep] = useState<'choice' | 'download' | 'upload' | 'submitting'>('choice')
+  const [jsonAanpassenStep, setJsonAanpassenStep] = useState<'choice' | 'unlocking' | 'download' | 'upload' | 'submitting' | 'done'>('choice')
   const [jsonNewData, setJsonNewData] = useState<Record<string, unknown> | null>(null)
   const [jsonUploadError, setJsonUploadError] = useState<string | null>(null)
   const router = useRouter()
@@ -513,6 +513,30 @@ export function AdminDashboard() {
     reader.readAsText(file, 'utf-8')
   }
 
+  const unlockForOption1 = async () => {
+    if (!jsonAanpassenClient) return
+    setJsonAanpassenStep('unlocking')
+    try {
+      const response = await fetch('/api/admin/unlock-approved-client', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clientEmail: jsonAanpassenClient.email })
+      })
+      const result = await response.json()
+      if (!response.ok) {
+        alert(`Fout: ${result.error || 'Onbekende fout'}`)
+        setJsonAanpassenStep('choice')
+        return
+      }
+      fetchData()
+      setJsonAanpassenStep('done')
+    } catch (error) {
+      console.error('Error unlocking:', error)
+      alert('Fout bij vrijmaken.')
+      setJsonAanpassenStep('choice')
+    }
+  }
+
   const submitJsonUpdate = async () => {
     if (!jsonAanpassenClient || !jsonNewData) return
     setJsonAanpassenStep('submitting')
@@ -528,14 +552,20 @@ export function AdminDashboard() {
         setJsonAanpassenStep('upload')
         return
       }
-      alert('JSON bijgewerkt en klant vrijgemaakt. Design status blijft goedgekeurd.')
-      closeJsonModal()
       fetchData()
+      setJsonAanpassenStep('done')
     } catch (error) {
       console.error('Error updating design data:', error)
       alert('Fout bij bijwerken van JSON.')
       setJsonAanpassenStep('upload')
     }
+  }
+
+  const lockFromModal = async () => {
+    if (!jsonAanpassenClient) return
+    const email = jsonAanpassenClient.email
+    closeJsonModal()
+    await toggleLockStatus(email, false)
   }
 
   const rejectApproved = async (submission: Submission) => {
@@ -1588,12 +1618,7 @@ export function AdminDashboard() {
               </p>
               <div className="grid gap-3">
                 <button
-                  onClick={() => {
-                    if (jsonAanpassenClient) {
-                      unlockApprovedClient(jsonAanpassenClient.email)
-                      closeJsonModal()
-                    }
-                  }}
+                  onClick={unlockForOption1}
                   className="flex items-start gap-3 rounded-lg border border-border p-4 text-left hover:bg-muted/50 transition-colors"
                 >
                   <Unlock className="h-5 w-5 mt-0.5 text-muted-foreground shrink-0" />
@@ -1625,11 +1650,19 @@ export function AdminDashboard() {
             </div>
           )}
 
+          {/* Stap: unlocking (optie 1 loading) */}
+          {jsonAanpassenStep === 'unlocking' && (
+            <div className="flex flex-col items-center justify-center py-8 gap-3">
+              <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" />
+              <p className="text-sm text-muted-foreground">Klant wordt vrijgemaakt...</p>
+            </div>
+          )}
+
           {/* Stap: download */}
           {jsonAanpassenStep === 'download' && (
             <div className="space-y-4 pt-2">
               <div className="text-sm text-muted-foreground space-y-1">
-                <p className="font-medium text-foreground">Stap 1 van 2 — Download de huidige data</p>
+                <p className="font-medium text-foreground">Stap 1 van 3 — Download de huidige data</p>
                 <p>Download het CSV bestand, open het in Excel, pas de waardes aan in de <strong className="text-foreground">Waarde</strong> kolom, en ga daarna naar de volgende stap om het te uploaden.</p>
                 <p className="text-xs">Verwijder geen rijen en wijzig de veldnamen in de eerste kolom niet.</p>
               </div>
@@ -1656,7 +1689,7 @@ export function AdminDashboard() {
           {jsonAanpassenStep === 'upload' && (
             <div className="space-y-4 pt-2">
               <div className="text-sm text-muted-foreground space-y-1">
-                <p className="font-medium text-foreground">Stap 2 van 2 — Upload het aangepaste bestand</p>
+                <p className="font-medium text-foreground">Stap 2 van 3 — Upload het aangepaste bestand</p>
                 <p>Selecteer het gewijzigde .csv bestand (of .json). Controleer de preview en bevestig de upload.</p>
               </div>
               <div className="flex items-center gap-2">
@@ -1704,11 +1737,41 @@ export function AdminDashboard() {
             </div>
           )}
 
-          {/* Stap: submitting */}
+          {/* Stap: submitting (optie 2 loading) */}
           {jsonAanpassenStep === 'submitting' && (
             <div className="flex flex-col items-center justify-center py-8 gap-3">
               <RefreshCw className="h-6 w-6 animate-spin text-green-700" />
               <p className="text-sm text-muted-foreground">JSON wordt bijgewerkt en klant wordt vrijgemaakt...</p>
+            </div>
+          )}
+
+          {/* Stap: done — vergrendelknop */}
+          {jsonAanpassenStep === 'done' && (
+            <div className="space-y-4 pt-2">
+              <div className="flex items-start gap-3 rounded-lg bg-green-50 border border-green-200 p-4">
+                <CheckCircle className="h-5 w-5 text-green-700 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-medium text-sm text-green-800">Klant is vrijgemaakt</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Design status blijft <strong>goedgekeurd</strong>. Barcodes en bestanden zijn ongewijzigd.
+                  </p>
+                </div>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Vergrendel de klant wanneer je klaar bent met de aanpassingen.
+              </p>
+              <div className="flex justify-between pt-2">
+                <Button variant="ghost" size="sm" onClick={closeJsonModal}>
+                  Sluiten
+                </Button>
+                <Button
+                  onClick={lockFromModal}
+                  className="bg-orange-600 hover:bg-orange-700 text-white"
+                  size="sm"
+                >
+                  <Lock className="h-4 w-4 mr-1" /> Vergrendelen
+                </Button>
+              </div>
             </div>
           )}
         </DialogContent>
