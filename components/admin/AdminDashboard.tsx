@@ -1695,7 +1695,7 @@ export function AdminDashboard() {
                   <div>
                     <p className="font-medium text-sm text-green-800">JSON aanpassen + vrijmaken</p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Download de huidige JSON, pas hem aan en upload hem terug. Daarna wordt de klant vrijgemaakt.
+                      Download de huidige JSON, pas hem aan en upload hem terug. Daarna lock je de klant opnieuw en wordt het bestand opnieuw aangemaakt op de server. Let op dit duurt altijd even!
                     </p>
                   </div>
                   <ArrowRight className="h-4 w-4 mt-0.5 text-green-700 shrink-0 ml-auto" />
