@@ -61,6 +61,7 @@ export function AdminDashboard() {
   const [totalDesignResponses, setTotalDesignResponses] = useState(0)
   const [allDesignsData, setAllDesignsData] = useState<any[]>([])
   const [clientsWithOrders, setClientsWithOrders] = useState<Set<string>>(new Set())
+  const [clientsWithRealOrders, setClientsWithRealOrders] = useState<Set<string>>(new Set())
   const [showInactiveModal, setShowInactiveModal] = useState(false)
   const [inactiveClients, setInactiveClients] = useState<InactiveClient[]>([])
   const [loading, setLoading] = useState(true)
@@ -89,10 +90,23 @@ export function AdminDashboard() {
     try {
       const { data: ordersData } = await supabase
         .from("shopify_orders")
-        .select("shopify_customer_id, created_at")
+        .select("shopify_customer_id, created_at, line_items")
         .order("created_at", { ascending: true })
 
+      const isSampleOrder = (lineItems: any[]): boolean => {
+        if (!lineItems || !Array.isArray(lineItems)) return false
+        return lineItems.some((item: any) => {
+          const properties = item.properties || []
+          return properties.some((prop: any) =>
+            prop.name === '_sb_bundle_title' &&
+            typeof prop.value === 'string' &&
+            prop.value.toLowerCase().includes('sample')
+          )
+        })
+      }
+
       const clientsWithOrdersSet = new Set<string>()
+      const clientsWithRealOrdersSet = new Set<string>()
       const firstOrderDateMap = new Map<string, string>()
       ordersData?.forEach(order => {
         if (order.shopify_customer_id) {
@@ -101,9 +115,13 @@ export function AdminDashboard() {
           if (!firstOrderDateMap.has(customerId)) {
             firstOrderDateMap.set(customerId, order.created_at)
           }
+          if (!isSampleOrder(order.line_items || [])) {
+            clientsWithRealOrdersSet.add(customerId)
+          }
         }
       })
       setClientsWithOrders(clientsWithOrdersSet)
+      setClientsWithRealOrders(clientsWithRealOrdersSet)
 
       const { data: clientsData, error: clientsError } = await supabase
         .from("clients")
@@ -267,29 +285,30 @@ export function AdminDashboard() {
       s.design_status === 'pending_design' || 
       !s.design_status
     const hasShopifyId = !!s.shopify_customer_id
-    const hasOrder = hasShopifyId && clientsWithOrders.has(String(s.shopify_customer_id))
-    return isPendingStatus && hasShopifyId && hasOrder
+    const hasRealOrder = hasShopifyId && clientsWithRealOrders.has(String(s.shopify_customer_id))
+    return isPendingStatus && hasShopifyId && hasRealOrder
   })
-  // Rejected: must have design_response + shopify_customer_id + order in shopify_orders
+  // Rejected: must have design_response + shopify_customer_id + real (non-sample) order
   const rejectedSubmissions = filteredSubmissions.filter(s => {
     const isRejectedStatus = s.design_status === 'afgekeurd' || s.design_status === 'rejected'
     const hasShopifyId = !!s.shopify_customer_id
-    const hasOrder = hasShopifyId && clientsWithOrders.has(String(s.shopify_customer_id))
-    return isRejectedStatus && hasShopifyId && hasOrder
+    const hasRealOrder = hasShopifyId && clientsWithRealOrders.has(String(s.shopify_customer_id))
+    return isRejectedStatus && hasShopifyId && hasRealOrder
   })
-  // Approved: must have design_response + shopify_customer_id + order in shopify_orders
+  // Approved: must have design_response + shopify_customer_id + real (non-sample) order
   const approvedSubmissions = filteredSubmissions.filter(s => {
     const isApprovedStatus = s.design_status === 'goedgekeurd' || s.design_status === 'approved'
     const hasShopifyId = !!s.shopify_customer_id
-    const hasOrder = hasShopifyId && clientsWithOrders.has(String(s.shopify_customer_id))
-    return isApprovedStatus && hasShopifyId && hasOrder
+    const hasRealOrder = hasShopifyId && clientsWithRealOrders.has(String(s.shopify_customer_id))
+    return isApprovedStatus && hasShopifyId && hasRealOrder
   })
   
-  // Waiting for order: clients who have a Shopify customer ID but no order in shopify_orders yet
+  // Waiting for order: clients with a Shopify ID but no real (non-sample) order yet.
+  // Includes: no orders at all, or only sample orders.
   const waitingForOrderSubmissions = filteredSubmissions.filter(s => {
     const shopifyId = s.shopify_customer_id
-    if (!shopifyId) return false // No Shopify ID - don't include here
-    return !clientsWithOrders.has(String(shopifyId)) // Has Shopify ID but no order yet
+    if (!shopifyId) return false
+    return !clientsWithRealOrders.has(String(shopifyId))
   })
 
   const emailClient = async (submission: Submission) => {
