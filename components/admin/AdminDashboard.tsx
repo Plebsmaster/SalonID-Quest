@@ -311,6 +311,11 @@ export function AdminDashboard() {
     return !clientsWithRealOrders.has(String(shopifyId))
   })
 
+  // Clients who have at least one order but only sample orders (no real orders)
+  const clientsWithOnlySampleOrders = new Set<string>(
+    [...clientsWithOrders].filter(id => !clientsWithRealOrders.has(id))
+  )
+
   const emailClient = async (submission: Submission) => {
     const email = submission.email
     const clientName = `${submission.first_name || ''} ${submission.last_name || ''}`.trim()
@@ -1449,7 +1454,12 @@ export function AdminDashboard() {
                     return (
                       <TableRow key={submission.id} className="bg-yellow-50/50 dark:bg-yellow-900/10 hover:bg-yellow-100/70 dark:hover:bg-yellow-800/20">
                         <TableCell className="font-medium">
-                          {submission.first_name} {submission.last_name}
+                          <div className="flex items-center gap-2">
+                            <span>{submission.first_name} {submission.last_name}</span>
+                            {submission.shopify_customer_id && clientsWithOnlySampleOrders.has(String(submission.shopify_customer_id)) && (
+                              <Badge className="bg-blue-500 text-white text-xs">Sample besteld</Badge>
+                            )}
+                          </div>
                         </TableCell>
                         <TableCell>{submission.email}</TableCell>
                         <TableCell>{new Date(submission.created_at).toLocaleDateString()}</TableCell>
