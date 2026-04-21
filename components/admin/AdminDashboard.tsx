@@ -93,16 +93,20 @@ export function AdminDashboard() {
         .select("shopify_customer_id, created_at, line_items")
         .order("created_at", { ascending: true })
 
-      const isSampleOrder = (lineItems: any[]): boolean => {
-        if (!lineItems || !Array.isArray(lineItems)) return false
-        return lineItems.some((item: any) => {
-          const properties = item.properties || []
-          return properties.some((prop: any) =>
-            prop.name === '_sb_bundle_title' &&
-            typeof prop.value === 'string' &&
-            prop.value.toLowerCase().includes('sample')
-          )
-        })
+      const isItemSample = (item: any): boolean => {
+        const properties = item.properties || []
+        return properties.some((prop: any) =>
+          prop.name === '_sb_bundle_title' &&
+          typeof prop.value === 'string' &&
+          prop.value.toLowerCase().includes('sample')
+        )
+      }
+
+      // An order counts as "real" if at least one line item is NOT a sample.
+      // This correctly handles orders that mix sample + real products.
+      const hasRealItems = (lineItems: any[]): boolean => {
+        if (!lineItems || !Array.isArray(lineItems)) return true
+        return lineItems.some((item: any) => !isItemSample(item))
       }
 
       const clientsWithOrdersSet = new Set<string>()
@@ -115,7 +119,7 @@ export function AdminDashboard() {
           if (!firstOrderDateMap.has(customerId)) {
             firstOrderDateMap.set(customerId, order.created_at)
           }
-          if (!isSampleOrder(order.line_items || [])) {
+          if (hasRealItems(order.line_items || [])) {
             clientsWithRealOrdersSet.add(customerId)
           }
         }
