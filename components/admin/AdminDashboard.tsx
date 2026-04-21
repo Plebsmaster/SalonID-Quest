@@ -104,8 +104,9 @@ export function AdminDashboard() {
 
       // An order counts as "real" if at least one line item is NOT a sample.
       // This correctly handles orders that mix sample + real products.
+      // Empty or missing line_items are treated as real (cannot confirm sample-only).
       const hasRealItems = (lineItems: any[]): boolean => {
-        if (!lineItems || !Array.isArray(lineItems)) return true
+        if (!lineItems || !Array.isArray(lineItems) || lineItems.length === 0) return true
         return lineItems.some((item: any) => !isItemSample(item))
       }
 
