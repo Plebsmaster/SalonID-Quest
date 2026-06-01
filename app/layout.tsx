@@ -39,6 +39,9 @@ export const metadata: Metadata = {
   title: "SalonID Design - Your dream, Your brand",
   description: "Create custom salon product designs with SalonID",
   generator: "v0.app",
+  other: {
+    google: "notranslate",
+  },
 }
 
 export default function RootLayout({
@@ -47,7 +50,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={playfair.variable}>
+    <html lang="nl" translate="no" className={playfair.variable}>
       <body className="font-sans">
         <ErrorBoundary>
           <Suspense fallback={<div>Loading...</div>}>
