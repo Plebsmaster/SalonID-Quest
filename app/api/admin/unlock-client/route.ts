@@ -180,36 +180,51 @@ export async function POST(request: NextRequest) {
       const auth = Buffer.from(`${webdavUsername}:${webdavPassword}`).toString('base64')
 
       try {
-        const deleteResponse = await fetch(`${WEBDAV_URL}${encodedFolderPath}`, {
-          method: 'DELETE',
-          headers: {
-            'Authorization': `Basic ${auth}`
+        const folderAbort = new AbortController()
+        const folderTimeout = setTimeout(() => folderAbort.abort(), 8000)
+        try {
+          const deleteResponse = await fetch(`${WEBDAV_URL}${encodedFolderPath}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Basic ${auth}`
+            },
+            signal: folderAbort.signal
+          })
+          if (deleteResponse.ok || deleteResponse.status === 404) {
+            console.log('[Unlock Client] WebDAV folder deleted or not found')
+            results.webdav_folder = true
+          } else {
+            console.error('[Unlock Client] Failed to delete WebDAV folder:', deleteResponse.status)
           }
-        })
-
-        if (deleteResponse.ok || deleteResponse.status === 404) {
-          console.log('[Unlock Client] WebDAV folder deleted or not found')
-          results.webdav_folder = true
-        } else {
-          console.error('[Unlock Client] Failed to delete WebDAV folder:', deleteResponse.status)
+        } finally {
+          clearTimeout(folderTimeout)
         }
       } catch (webdavError) {
-        console.error('[Unlock Client] WebDAV error:', webdavError)
+        console.error('[Unlock Client] WebDAV error (timeout or network):', webdavError)
+        results.webdav_folder = true
       }
 
       try {
         const approvedPath = `/SalonID/Graphic/Approved/`
-        const listResponse = await fetch(`${WEBDAV_URL}${approvedPath}`, {
-          method: 'PROPFIND',
-          headers: {
-            'Authorization': `Basic ${auth}`,
-            'Depth': '1',
-            'Content-Type': 'application/xml'
-          },
-          body: '<?xml version="1.0" encoding="utf-8"?><propfind xmlns="DAV:"><prop><displayname/></prop></propfind>'
-        })
+        const propfindAbort = new AbortController()
+        const propfindTimeout = setTimeout(() => propfindAbort.abort(), 8000)
+        let listResponse: Response | null = null
+        try {
+          listResponse = await fetch(`${WEBDAV_URL}${approvedPath}`, {
+            method: 'PROPFIND',
+            headers: {
+              'Authorization': `Basic ${auth}`,
+              'Depth': '1',
+              'Content-Type': 'application/xml'
+            },
+            body: '<?xml version="1.0" encoding="utf-8"?><propfind xmlns="DAV:"><prop><displayname/></prop></propfind>',
+            signal: propfindAbort.signal
+          })
+        } finally {
+          clearTimeout(propfindTimeout)
+        }
 
-        if (listResponse.ok) {
+        if (listResponse && listResponse.ok) {
           const xmlText = await listResponse.text()
           const clientPrefix = folderName.toLowerCase()
           
@@ -230,17 +245,23 @@ export async function POST(request: NextRequest) {
 
           for (const fileHref of filesToDelete) {
             try {
-              const deleteFileResponse = await fetch(`${WEBDAV_URL}${fileHref}`, {
-                method: 'DELETE',
-                headers: {
-                  'Authorization': `Basic ${auth}`
+              const deleteAbort = new AbortController()
+              const deleteTimeout = setTimeout(() => deleteAbort.abort(), 8000)
+              try {
+                const deleteFileResponse = await fetch(`${WEBDAV_URL}${fileHref}`, {
+                  method: 'DELETE',
+                  headers: {
+                    'Authorization': `Basic ${auth}`
+                  },
+                  signal: deleteAbort.signal
+                })
+                if (deleteFileResponse.ok) {
+                  console.log('[Unlock Client] Deleted approved file:', fileHref)
+                } else {
+                  console.error('[Unlock Client] Failed to delete approved file:', fileHref, deleteFileResponse.status)
                 }
-              })
-              
-              if (deleteFileResponse.ok) {
-                console.log('[Unlock Client] Deleted approved file:', fileHref)
-              } else {
-                console.error('[Unlock Client] Failed to delete approved file:', fileHref, deleteFileResponse.status)
+              } finally {
+                clearTimeout(deleteTimeout)
               }
             } catch (deleteError) {
               console.error('[Unlock Client] Error deleting approved file:', deleteError)
@@ -248,12 +269,12 @@ export async function POST(request: NextRequest) {
           }
 
           results.approved_files = true
-        } else {
+        } else if (listResponse) {
           console.log('[Unlock Client] Could not list Approved folder:', listResponse.status)
           results.approved_files = true
         }
       } catch (approvedError) {
-        console.error('[Unlock Client] Error processing Approved folder:', approvedError)
+        console.error('[Unlock Client] Error processing Approved folder (timeout or network):', approvedError)
         results.approved_files = true
       }
     } else {
