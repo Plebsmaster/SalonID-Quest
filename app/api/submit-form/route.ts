@@ -3,6 +3,7 @@ import { createClient, createServiceRoleClient } from "@/lib/supabase/server"
 import { createDesignData, createSubmissionData } from "@/lib/database/field-mappings"
 import { CustomerFieldsService } from "@/lib/services/customer-fields-service"
 import { getCookieDomain } from "@/lib/cookies"
+import { syncHubSpotVragenlijst } from "@/lib/hubspot/sync"
 
 const CURRENT_SCHEMA_VERSION = 1
 
@@ -76,41 +77,9 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Sync with HubSpot - update heyflow_vragenlijst_ontwerp_ingevuld to true
-    if (clientId) {
-      try {
-        const edgeFunctionUrl = process.env.SUPABASE_EDGE_FUNCTION_URL
-        const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-        
-        if (edgeFunctionUrl && serviceRoleKey) {
-          console.log("[Submit Form] Syncing with HubSpot for client:", clientId)
-          
-          const hubspotResponse = await fetch(edgeFunctionUrl, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${serviceRoleKey}`,
-            },
-            body: JSON.stringify({
-              clientId: clientId,
-              email: formData.email,
-            }),
-          })
-          
-          if (hubspotResponse.ok) {
-            const hubspotResult = await hubspotResponse.json()
-            console.log("[Submit Form] HubSpot sync successful:", hubspotResult)
-          } else {
-            const errorText = await hubspotResponse.text()
-            console.error("[Submit Form] HubSpot sync failed:", hubspotResponse.status, errorText)
-          }
-        } else {
-          console.warn("[Submit Form] HubSpot sync skipped - missing environment variables")
-        }
-      } catch (hubspotError) {
-        console.error("[Submit Form] HubSpot sync error:", hubspotError)
-        // Don't fail the submission if HubSpot sync fails
-      }
+    // Sync with HubSpot - update heyflow_vragenlijst_ontwerp_ingevuld to Yes
+    if (fullSubmissionData.email) {
+      await syncHubSpotVragenlijst(fullSubmissionData.email, "Yes")
     }
 
     // Handle Shopify customer registration if shopifyRegistration data is present and not already completed
