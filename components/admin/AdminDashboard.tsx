@@ -80,6 +80,8 @@ export function AdminDashboard() {
   const [jsonAanpassenMode, setJsonAanpassenMode] = useState<'approved' | 'pending'>('approved')
   const [jsonNewData, setJsonNewData] = useState<Record<string, unknown> | null>(null)
   const [jsonUploadError, setJsonUploadError] = useState<string | null>(null)
+  const [hubspotSyncing, setHubspotSyncing] = useState(false)
+  const [hubspotSyncResult, setHubspotSyncResult] = useState<{synced: number, failed: number, total: number} | null>(null)
   const router = useRouter()
   const supabase = createClient()
 
@@ -924,6 +926,22 @@ export function AdminDashboard() {
     )
   }
 
+  const handleHubspotSync = async () => {
+    setHubspotSyncing(true)
+    setHubspotSyncResult(null)
+    try {
+      const res = await fetch('/api/admin/sync-hubspot-all', { method: 'POST' })
+      const data = await res.json()
+      if (data.success) {
+        setHubspotSyncResult({ synced: data.synced, failed: data.failed, total: data.total })
+      }
+    } catch (e) {
+      console.error('[HubSpot Sync]', e)
+    } finally {
+      setHubspotSyncing(false)
+    }
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <header className="bg-card border-b border-border">
@@ -941,6 +959,28 @@ export function AdminDashboard() {
                 <Users className="h-4 w-4" />
                 Manage Admins
               </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  onClick={handleHubspotSync}
+                  variant="outline"
+                  className="flex items-center gap-2 bg-transparent"
+                  disabled={hubspotSyncing}
+                  title="Zet heyflow_vragenlijst_ontwerp_ingevuld op Yes voor alle klanten die de vragenlijst hebben ingevuld"
+                >
+                  {hubspotSyncing ? (
+                    <RefreshCw className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Check className="h-4 w-4" />
+                  )}
+                  {hubspotSyncing ? 'HubSpot syncing...' : 'HubSpot sync'}
+                </Button>
+                {hubspotSyncResult && (
+                  <span className="text-xs text-muted-foreground">
+                    ✓ {hubspotSyncResult.synced}/{hubspotSyncResult.total}
+                    {hubspotSyncResult.failed > 0 && ` (${hubspotSyncResult.failed} mislukt)`}
+                  </span>
+                )}
+              </div>
               <Button onClick={exportToCSV} variant="outline" className="flex items-center gap-2 bg-transparent">
                 <Download className="h-4 w-4" />
                 Export All CSV
