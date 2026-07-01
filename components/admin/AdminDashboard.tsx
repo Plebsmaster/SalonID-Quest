@@ -310,11 +310,11 @@ export function AdminDashboard() {
     return isApprovedStatus && hasShopifyId && hasRealOrder
   })
   
-  // Waiting for order: clients with a Shopify ID but no real (non-sample) order yet.
-  // Includes: no orders at all, or only sample orders.
+  // Waiting for order: clients with a Shopify ID but no real (non-sample) order yet,
+  // OR clients without a Shopify ID at all (incomplete registration).
   const waitingForOrderSubmissions = filteredSubmissions.filter(s => {
     const shopifyId = s.shopify_customer_id
-    if (!shopifyId) return false
+    if (!shopifyId) return true // no shopify link → always show here
     return !clientsWithRealOrders.has(String(shopifyId))
   })
 
